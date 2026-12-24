@@ -120,6 +120,27 @@
       "commit": "2b6c62a",
       "blob": "eccb2aec9056d433e57da3d867e35b9961f508ef",
       "sha256": "6f4b428a9052809731196b71be3c7fa7b053ce834eb6e3fd238b11771e4266f9"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PulseRepository.kt",
+      "source": "app/src/main/kotlin/com/pulse/data/sync/PulseRepository.kt",
+      "commit": "2b6c62a",
+      "blob": "1cfab969a40bfd194ecf5d7c769a29ae26c1a91e",
+      "sha256": "a648973e6af5ba1b5077d95d04c039cac4571ec4c51bbfe7cda073c78e06ee02"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UniversalDao.kt",
+      "source": "app/src/main/kotlin/com/pulse/data/database/UniversalDao.kt",
+      "commit": "2b6c62a",
+      "blob": "5d1e3113f9feec5697496b3d77eea43ef536d8a5",
+      "sha256": "aaac66d3f70adfa38d5ce6596191247f1516f0522cc5ec5bd9139b0e90e68c07"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UserDao.kt",
+      "source": "app/src/main/kotlin/com/pulse/data/database/UserDao.kt",
+      "commit": "2b6c62a",
+      "blob": "bc2dff2533996d2705975d380c0c10cfdeff474d",
+      "sha256": "396617683b3231fb9affd4c1eeb3adfa2ffceab5175c266c1877a2f958907ea8"
     }
   ]
 }

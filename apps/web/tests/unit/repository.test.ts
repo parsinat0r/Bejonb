@@ -1,0 +1,387 @@
+import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createStudyItem, emptyBackup } from '../../src/lib/domain/model';
+import type { GoalEvent, UniversalBackupSnapshot } from '../../src/lib/domain/model';
+import { openRepository } from '../../src/lib/data/repository';
+import type { Repository } from '../../src/lib/data/repository';
+import { createAppState } from '../../src/lib/state/app.svelte';
+
+let indexedDB: IDBFactory;
+let now: number;
+const openRepos = new Set<Repository>();
+const item = (id: string) => createStudyItem({ id, title: id, scheduledDate: '2026-12-24' });
+
+beforeEach(() => {
+  indexedDB = new IDBFactory();
+  now = 100;
+});
+
+afterEach(async () => {
+  vi.useRealTimers();
+  for (const repo of openRepos) await repo.dispose();
+  openRepos.clear();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+async function openRepo(onError?: (error: unknown) => void): Promise<Repository> {
+  const repo = await openRepository({ indexedDB, now: () => now, onError });
+  openRepos.add(repo);
+  return repo;
+}
+
+async function closeRepo(repo: Repository): Promise<void> {
+  openRepos.delete(repo);
+  await repo.dispose();
+}
+
+function requestResult<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function withStore<T>(
+  mode: IDBTransactionMode, fn: (store: IDBObjectStore) => Promise<T>,
+): Promise<T> {
+  const db = await requestResult(indexedDB.open('bejonb', 1));
+  try {
+    const tx = db.transaction('kv', mode);
+    const committed = new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+    const [result] = await Promise.all([fn(tx.objectStore('kv')), committed]);
+    return result;
+  } finally {
+    db.close();
+  }
+}
+
+function storedSnapshot(key = 'state'): Promise<UniversalBackupSnapshot | undefined> {
+  return withStore('readonly', (store) => requestResult(store.get(key)));
+}
+
+describe('snapshot repository', () => {
+  it('creates only the two expected stores and supplies fresh live preferences without writing data', async () => {
+    const repo = await openRepo();
+    expect(repo.items()).toEqual([]);
+    expect(repo.subjects()).toEqual([]);
+    expect(repo.completions()).toEqual({});
+    expect(repo.activePlan()).toBeNull();
+    expect(repo.preferences()).toMatchObject({
+      accentPreset: 'pulse',
+      enabledOccasionCategories: [
+        'IRAN_NATIONAL_ANCIENT', 'RELIGIOUS', 'WORLD_FAMOUS', 'ON_THIS_DAY_BIO',
+      ],
+    });
+
+    const db = await requestResult(indexedDB.open('bejonb'));
+    try {
+      expect(db.version).toBe(1);
+      expect(Array.from(db.objectStoreNames)).toEqual(['attachments', 'kv']);
+      const tx = db.transaction(['attachments', 'kv']);
+      expect(tx.objectStore('attachments').keyPath).toBe('name');
+      expect(tx.objectStore('kv').keyPath).toBeNull();
+      expect(await requestResult(tx.objectStore('kv').getAllKeys())).toEqual([]);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('writes one state key and restores its records after reopening', async () => {
+    const repo = await openRepo();
+    await repo.saveItem(item('item-a'));
+    expect(await withStore('readonly', (store) => requestResult(store.getAllKeys())))
+      .toEqual(['state']);
+    expect((await storedSnapshot())?.studyItems['item-a']).toMatchObject({
+      id: 'item-a', createdAt: 100, updatedAt: 100,
+    });
+    await closeRepo(repo);
+    const reopened = await openRepo();
+    expect(reopened.items()).toEqual([expect.objectContaining({ id: 'item-a', createdAt: 100 })]);
+  });
+
+  it('uses the stored active snapshot and applies first-run defaults to null preferences', async () => {
+    await closeRepo(await openRepo());
+    const demo = emptyBackup(1);
+    demo.studyItems['demo-a'] = item('demo-a');
+    await withStore('readwrite', (store) => {
+      store.put(demo, 'demo_state');
+      return requestResult(store.put({ activeSnapshot: 'demo_state' }, 'device'));
+    });
+    const repo = await openRepo();
+    expect(repo.items().map(({ id }) => id)).toEqual(['demo-a']);
+    expect(repo.preferences().accentPreset).toBe('pulse');
+    await repo.saveItem(item('demo-b'));
+    expect(await storedSnapshot()).toBeUndefined();
+    expect((await storedSnapshot('demo_state'))?.studyItems['demo-b']).toBeDefined();
+  });
+
+  it('completes one-offs immediately with ONCE and preserves logged minutes when undone', async () => {
+    const repo = await openRepo();
+    await repo.saveItem(item('item-a'));
+    now = 200;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const saved = repo.toggleCompletion('item-a', '2026-12-24', true, 12);
+    expect(repo.items()[0]?.status).toBe('DONE');
+    expect(repo.completions()['item-a|ONCE']).toMatchObject({
+      done: true, occurrenceDate: 'ONCE', actualMinutes: 12, completedAt: 200, updatedAt: 200,
+    });
+    expect((await storedSnapshot())?.itemCompletions).toEqual({});
+    await vi.advanceTimersByTimeAsync(150);
+    await saved;
+    vi.useRealTimers();
+    now = 201;
+    await repo.toggleCompletion('item-a', 'ONCE', true);
+    expect(repo.completions()['item-a|ONCE']?.completedAt).toBe(200);
+    now = 300;
+    await repo.toggleCompletion('item-a', 'ONCE', false);
+    expect(repo.items()[0]?.status).toBe('TODO');
+    expect((await storedSnapshot())?.itemCompletions['item-a|ONCE']).toMatchObject({
+      done: false, actualMinutes: 12, completedAt: null, updatedAt: 300,
+    });
+  });
+
+  it('keeps recurring completion dates separate without completing the series', async () => {
+    const repo = await openRepo();
+    const repeating = createStudyItem({
+      id: 'repeat', title: 'Repeat', status: 'IN_PROGRESS',
+      recurrence: { type: 'DAILY', daysOfWeek: [], intervalDays: 1, intervalHours: null,
+        dayOfMonth: null, endDate: null, skippedDates: [] },
+    });
+    await repo.saveItem(repeating);
+    await repo.toggleCompletion('repeat', '2026-12-24', true, 10);
+    await repo.toggleCompletion('repeat', '2026-12-25', true, 15);
+    expect(repo.items()[0]?.status).toBe('IN_PROGRESS');
+    expect(repo.completions()).toMatchObject({
+      'repeat|2026-12-24': { done: true, actualMinutes: 10 },
+      'repeat|2026-12-25': { done: true, actualMinutes: 15 },
+    });
+    await expect(repo.toggleCompletion('repeat', 'ONCE', true)).rejects.toThrow(RangeError);
+  });
+
+  it('retains the first scheduled date, creation timestamp and tombstones on disk', async () => {
+    const repo = await openRepo();
+    await repo.saveItem(item('item-a'));
+    now = 200;
+    await repo.moveItem('item-a', '2026-12-28');
+    await repo.moveItem('item-a', '2026-12-30');
+    expect(repo.items()[0]).toMatchObject({
+      originalDate: '2026-12-24', scheduledDate: '2026-12-30', createdAt: 100, updatedAt: 200,
+    });
+    now = 300;
+    await repo.deleteItem('item-a');
+    expect(repo.items()).toEqual([]);
+    expect((await storedSnapshot())?.studyItems['item-a']).toMatchObject({
+      createdAt: 100, deletedAt: 300, updatedAt: 300,
+    });
+  });
+
+  it('updates one primary countdown and preserves existing day moves', async () => {
+    await closeRepo(await openRepo());
+    const existing = emptyBackup(1);
+    existing.dayOverrides['2026-12-24'] = {
+      localDate: '2026-12-24', movedTasks: { 3: '2026-12-28' }, customCapMinutes: null,
+      updatedAt: 1, deletedAt: null,
+    };
+    await withStore('readwrite', (store) => requestResult(store.put(existing, 'state')));
+    const repo = await openRepo();
+    const goal = (id: string): GoalEvent => ({
+      id, title: id, targetDate: '2027-01-01', kind: 'EXAM', isPrimaryCountdown: true,
+      createdAt: 0, updatedAt: 0, deletedAt: null, planId: null, subjectId: null, notes: '',
+    });
+    await repo.saveGoal(goal('first'));
+    now = 200;
+    await Promise.all([repo.saveGoal(goal('second')), repo.updateDayCap('2026-12-24', 90)]);
+    const snapshot = await storedSnapshot();
+    expect(snapshot?.goalEvents).toMatchObject({
+      first: { isPrimaryCountdown: false, createdAt: 100, updatedAt: 200 },
+      second: { isPrimaryCountdown: true, createdAt: 200, updatedAt: 200 },
+    });
+    expect(repo.dayOverrides()['2026-12-24']).toMatchObject({
+      movedTasks: { 3: '2026-12-28' }, customCapMinutes: 90, updatedAt: 200,
+    });
+  });
+
+  it('persists the remaining records and keeps a generic session separate from completion', async () => {
+    const repo = await openRepo();
+    const group = {
+      id: 'group', name: 'ریاضی', colorTokenIndex: 0, iconKey: 'book', dailyTargetMinutes: null,
+      weeklyTargetMinutes: null, sortOrder: 0, isArchived: false, createdAt: 0, updatedAt: 0,
+      deletedAt: null,
+    };
+    const card = {
+      id: 'card', question: 'سؤال', note: '', subject: '', subjectId: 'group', attachmentName: null,
+      easeFactor: 2.5, intervalDays: 1, reps: 0, dueDate: '2026-12-24', updatedAt: 0, deletedAt: null,
+    };
+    const mock = {
+      id: 'mock', title: 'آزمون', localDate: '2026-12-24', scorePercent: 78,
+      rank: null, source: 'manual', updatedAt: 0, deletedAt: null,
+    };
+    const session = {
+      id: 'session', itemId: 'item-a', taskId: null, subject: 'ریاضی', localDate: '2026-12-24',
+      durationMinutes: 12, startedAt: 1, endedAt: 2, updatedAt: 0, deletedAt: null,
+    };
+    await Promise.all([
+      repo.saveItem(item('item-a')), repo.saveSubject(group), repo.saveErrorCard(card),
+      repo.saveMockResult(mock), repo.logSession(session),
+    ]);
+    const visibleGroup = repo.subjects()[0]!;
+    visibleGroup.name = 'external edit';
+    await closeRepo(repo);
+    const reopened = await openRepo();
+    expect(reopened.subjects()).toEqual([{ ...group, createdAt: 100, updatedAt: 100 }]);
+    expect(reopened.errorCards()).toEqual([{ ...card, updatedAt: 100 }]);
+    expect(reopened.mocks()).toEqual([{ ...mock, updatedAt: 100 }]);
+    expect(reopened.sessions()).toEqual([{ ...session, updatedAt: 100 }]);
+    expect(reopened.completions()).toEqual({});
+  });
+
+  it('uses the Android ordering for sessions, due cards, and mock results restored out of order', async () => {
+    await closeRepo(await openRepo());
+    const snapshot = emptyBackup(1);
+    const session = {
+      id: 'old', itemId: null, taskId: null, subject: '', localDate: '2026-12-24',
+      durationMinutes: 12, startedAt: 12, endedAt: 13, updatedAt: 0, deletedAt: null,
+    };
+    snapshot.studySessions = {
+      old: session,
+      new: { ...session, id: 'new', startedAt: 15, endedAt: 16 },
+      deleted: { ...session, id: 'deleted', startedAt: 17, deletedAt: 20 },
+    };
+    const card = {
+      id: 'old', question: 'سؤال', note: '', subject: '', subjectId: null, attachmentName: null,
+      easeFactor: 2.5, intervalDays: 1, reps: 0, dueDate: '2026-12-24', updatedAt: 1, deletedAt: null,
+    };
+    snapshot.errorCards = {
+      later: { ...card, id: 'later', dueDate: '2026-12-25' },
+      old: card,
+      new: { ...card, id: 'new', updatedAt: 2 },
+    };
+    const mock = {
+      id: 'later', title: 'آزمون', localDate: '2026-12-25', scorePercent: 78,
+      rank: null, source: 'manual', updatedAt: 0, deletedAt: null,
+    };
+    snapshot.mockResults = { later: mock, earlier: { ...mock, id: 'earlier', localDate: '2026-12-24' } };
+    await withStore('readwrite', (store) => requestResult(store.put(snapshot, 'state')));
+
+    const repo = await openRepo();
+    expect(repo.sessions().map(({ id }) => id)).toEqual(['new', 'old']);
+    expect(repo.errorCards().map(({ id }) => id)).toEqual(['new', 'old', 'later']);
+    expect(repo.mocks().map(({ id }) => id)).toEqual(['earlier', 'later']);
+  });
+
+  it('batches back-to-back changes into one write 150 ms after the last mutation', async () => {
+    const repo = await openRepo();
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const first = repo.saveItem(item('item-a'));
+    await vi.advanceTimersByTimeAsync(100);
+    now = 200;
+    const second = repo.moveItem('item-a', '2026-12-28');
+    await vi.advanceTimersByTimeAsync(149);
+    expect(put).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await Promise.all([first, second]);
+
+    expect(put).toHaveBeenCalledTimes(1);
+    expect((await storedSnapshot())?.studyItems['item-a']).toMatchObject({
+      scheduledDate: '2026-12-28', updatedAt: 200,
+    });
+  });
+
+  it('serializes immutable snapshots captured by consecutive forced flushes', async () => {
+    const repo = await openRepo();
+    const snapshots: UniversalBackupSnapshot[] = [];
+    const put = IDBObjectStore.prototype.put;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, value, key) {
+      snapshots.push(value as UniversalBackupSnapshot);
+      return put.call(this, value, key);
+    });
+
+    const input = item('item-a');
+    const first = repo.saveItem(input);
+    const firstFlush = repo.flush();
+    input.tags.push('external');
+    const second = repo.moveItem('item-a', '2026-12-28');
+    const secondFlush = repo.flush();
+    expect(snapshots).toHaveLength(0);
+    await Promise.all([first, firstFlush, second, secondFlush]);
+    expect(snapshots.map((s) => s.studyItems['item-a']?.scheduledDate))
+      .toEqual(['2026-12-24', '2026-12-28']);
+    expect(snapshots.map((s) => s.studyItems['item-a']?.tags)).toEqual([[], []]);
+  });
+
+  it.each(['visibilitychange', 'pagehide'])('force-flushes on %s and removes listeners on disposal', async (event) => {
+    const document = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+    const window = new EventTarget();
+    vi.stubGlobal('document', document);
+    vi.stubGlobal('window', window);
+    const target = event === 'visibilitychange' ? document : window;
+    const remove = vi.spyOn(target, 'removeEventListener');
+    const repo = await openRepo();
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    const saved = repo.saveItem(item('item-a'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await Promise.resolve();
+    expect(put).not.toHaveBeenCalled();
+    document.visibilityState = 'hidden';
+    target.dispatchEvent(new Event(event));
+    await saved;
+    expect(put).toHaveBeenCalledTimes(1);
+    expect((await storedSnapshot())?.studyItems['item-a']).toBeDefined();
+    await closeRepo(repo);
+    expect(remove).toHaveBeenCalledWith(event, expect.any(Function));
+  });
+
+  it('rejects on transaction abort, calls the error hook, and allows explicit retry', async () => {
+    const onError = vi.fn();
+    const repo = await openRepo(onError);
+    const realPut = IDBObjectStore.prototype.put;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementationOnce(function (this: IDBObjectStore, value, key) {
+      const request = realPut.call(this, value, key);
+      request.addEventListener('success', () => this.transaction.abort());
+      return request;
+    });
+    const saving = repo.saveItem(item('item-a'));
+    const flushing = repo.flush();
+    await expect(Promise.all([saving, flushing])).rejects.toMatchObject({ name: 'AbortError' });
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(await storedSnapshot()).toBeUndefined();
+    expect(repo.items().map(({ id }) => id)).toEqual(['item-a']);
+    await repo.flush();
+    await repo.saveItem(item('item-b'));
+    expect(Object.keys((await storedSnapshot())?.studyItems ?? {})).toEqual(['item-a', 'item-b']);
+  });
+
+  it('requests persistent storage once after the first commit without waiting for the result', async () => {
+    const persist = vi.fn(() => new Promise<boolean>(() => {}));
+    vi.stubGlobal('navigator', { storage: { persist } });
+    const repo = await openRepo();
+    const saving = repo.saveItem(item('item-a'));
+    expect(persist).not.toHaveBeenCalled();
+    await repo.flush();
+    await saving;
+    expect(persist).toHaveBeenCalledTimes(1);
+    await repo.saveItem(item('item-b'));
+    expect(persist).toHaveBeenCalledTimes(1);
+  });
+
+  it('exposes loaded and optimistic repository data through the app state facade', async () => {
+    const app = createAppState({ indexedDB, now: () => now });
+    expect(app.items).toEqual([]);
+    expect(app.repository).toBeNull();
+    const firstBoot = app.boot();
+    expect(app.boot()).toBe(firstBoot);
+    const repo = await firstBoot;
+    openRepos.add(repo);
+    expect(app.repository).toBe(repo);
+    const saving = repo.saveItem(item('item-a'));
+    expect(app.items.map(({ id }) => id)).toEqual(['item-a']);
+    await saving;
+  });
+});

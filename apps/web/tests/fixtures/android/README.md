@@ -17,3 +17,8 @@ Task 1.2 pins `JalaliDate.kt`, `HijriCalendar.kt`, `BidiText.kt`,
 copy the Android expectations and add separate cases for IANA wall-time
 resolution, the exact tabular Hijri date 2026-06-25, and ASCII numeric isolates
 in Persian text. The latter is the web behavior specified by Task 1.2.
+
+Task 1.3 pins `PulseRepository.kt`, `UniversalDao.kt` and `UserDao.kt` for
+record behavior and read ordering. The storage transport is web-specific:
+`repository.test.ts` exercises real IndexedDB transactions through
+`fake-indexeddb`, including a transaction aborted after its put request succeeds.
