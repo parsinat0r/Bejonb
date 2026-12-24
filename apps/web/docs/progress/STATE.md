@@ -5,7 +5,7 @@
 
 - **Updated:** 2026-12-24 (Asia/Tehran)
 - **Current milestone:** M1 — Local data, navigation and a useful Today
-- **Current task:** Task 1.3 complete. Task 1.4 is next on resume.
+- **Current task:** Task 1.4 complete. Task 1.5 is next on resume.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 
 ## Locked decisions
@@ -27,6 +27,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-24 | Task 1.4 | Persistent RTL shell with repository boot, History API tabs, overlay-first Back, focus return, a floating dock with scroll hysteresis, a separate FAB on the saved side, and keyboard/safe-area insets. Today is preloaded. Calendar, Plan and Analytics are distinct lazy route shells. The RTL dock uses the pinned Android labels «برنامه‌ریز» and «آمار» where the earlier plan used different words. Task 1.6 owns the FAB editor and swipe-to-snap tracking. |
 | 2026-12-24 | Task 1.3 | IndexedDB v1 snapshot repository, serialized 150 ms writes, lifecycle flushes, retry after abort, live app-state adapter, and Android ordering. Added `fake-indexeddb` 6.2.9 and pinned three Android sources. Review grading, backup and demo switching extend the repository in their owning tasks. Task 1.4 will wire the shell to app-state boot. |
 | 2026-12-24 | Task 1.2 | Gregorian date/week and IANA wall-time helpers, Jalali and tabular Hijri ports, Persian digit/duration formatting and directional isolation. Eight pinned Android source/test fixtures. The web helper additionally isolates ASCII-only numbers in Persian text as required by the plan. Captured the mixed-direction WebKit screenshot under the test runner’s output directory. Verification below. |
 | 2026-12-24 | Task 1.1 + plan audit | Canonical wire records and pure constructors in `src/lib/domain/model.ts`, including Android priority normalization, split preference defaults and completion identity. Five Android source fixtures pinned to `2b6c62a`. Focused TDD run exited 1 with 31 assertion failures before the model existed, then exited 0 with 31 passing tests. Full checks below. |
@@ -39,20 +40,20 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Resume **Task 1.4 — Add the persistent shell, History navigation and lazy tabs**. Read Task 1.4 in full, write `tests/unit/navigation.test.ts` and run `pnpm test tests/unit/navigation.test.ts` from `apps/web/` for the first red step. The new shell can call `app.boot()` before first paint.
+Resume **Task 1.5 — Build the shared Sheet and SwipeRow gestures**. Read Task 1.5 in full, write `tests/unit/sheet-model.test.ts` and run `pnpm test tests/unit/sheet-model.test.ts` from `apps/web/` for the first red step.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
 
-- RED `TZ=Asia/Tehran pnpm test tests/unit/repository.test.ts` → exit 1, all 15 initial assertions failed with the repository and app-state module absent. The supplemental `-t 'Android ordering'` red run failed on unsorted session IDs (1 failed, 15 skipped).
-- GREEN `TZ=Asia/Tehran pnpm test tests/unit/repository.test.ts` → exit 0, 16 passed in 1 suite. Covered reload, keys, lifecycle flushes, serialized writes, an aborted transaction, retry and optimistic reads.
+- RED `TZ=Asia/Tehran pnpm test tests/unit/navigation.test.ts` → exit 1, all 12 tests failed with navigation absent. `pnpm test:e2e navigation.spec.ts --workers=4 --timeout=8000` → exit 1, all 7 failed against the pre-task shell and build.
+- GREEN `TZ=Asia/Tehran pnpm test tests/unit/navigation.test.ts` → exit 0, 12 passed. `pnpm test:e2e navigation.spec.ts --workers=1` → exit 0, 7 passed on `webkit-iphone` in 14.0 s.
 - `pnpm check` → exit 0, 0 errors and 0 warnings.
-- `TZ=Asia/Tehran pnpm test` → exit 0, 13 suites / 157 tests passed.
-- `pnpm build` → exit 0, entry JS 51.83 kB / gzip 20.93 kB, CSS 17.40 kB / gzip 3.66 kB, 13 PWA precache entries / 171.78 KiB.
-- `pnpm size` → exit 0, shell JS 18.84 kB Brotli, lazy chunk 2.09 kB Brotli, shell CSS 2.77 kB Brotli, first transfer 92.43 KB.
-- `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=1` → 6 passed, 1 failed on the existing Pressable reduced-motion timing assertion. Reran with `--workers=1 --retries=1` → exit 0, all 7 `webkit-iphone` tests passed on their first attempt in 11.3 s. The existing browser tests exercise the shell; repository behavior is verified through fake-indexeddb.
-- Fixture integrity → all 20 manifest hashes matched, including a byte-for-byte comparison of all 16 Kotlin fixtures to `git show 2b6c62a:<source>`.
+- `TZ=Asia/Tehran pnpm test` → exit 0, 14 suites / 169 tests passed, including the final direct-import navigation tests.
+- `pnpm build` → exit 0, shell and Today JS 28.79 kB gzip combined. Calendar, Plan and Analytics are distinct lazy chunks at 0.19, 0.20 and 0.18 kB gzip respectively. PWA precache contains 18 entries / 195.11 KiB.
+- `pnpm size` → exit 0, initial shell + Today JS 25.83 kB Brotli, initial CSS 3.52 kB Brotli, lazy JS 2.57 kB Brotli combined and first transfer 101.31 KB.
+- `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=1 --retries=1` → exit 0, all 14 `webkit-iphone` tests passed without a retry in 13.8 s. The suite captured `navigation-shell.png` under `test-results/` and verified offline access to Analytics.
+- Fixture integrity → all 22 manifest hashes matched, including byte-for-byte comparison of all 18 Android fixtures to `git show 2b6c62a:<source>`.
 
 ## Environment
 

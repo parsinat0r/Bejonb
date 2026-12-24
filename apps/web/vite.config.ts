@@ -47,5 +47,15 @@ export default defineConfig({
       devOptions: { enabled: false },
     }),
   ],
+  build: {
+    manifest: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.endsWith('/src/routes/Today.svelte')) return 'Today';
+        },
+      },
+    },
+  },
   test: { environment: 'node', include: ['tests/unit/**/*.test.ts'] },
 });

@@ -1,17 +1,17 @@
 [
   {
     "name": "initial shell JS",
-    "path": "dist/assets/index-*.js",
+    "path": ["dist/assets/index-*.js", "dist/assets/Today-*.js"],
     "limit": "55 KB"
   },
   {
     "name": "lazy route chunk",
-    "path": ["dist/assets/*.js", "!dist/assets/index-*.js"],
+    "path": ["dist/assets/*.js", "!dist/assets/index-*.js", "!dist/assets/Today-*.js"],
     "limit": "20 KB"
   },
   {
     "name": "initial shell CSS",
-    "path": "dist/assets/index-*.css",
+    "path": ["dist/assets/index-*.css", "dist/assets/Today-*.css"],
     "limit": "15 KB"
   }
 ]

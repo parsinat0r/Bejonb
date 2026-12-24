@@ -45,7 +45,7 @@ test('serves a direct /analytics request offline through the shell fallback, not
 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole('heading', { name: 'بجنب' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'دکمه آزمایشی' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'آمار' })).toBeVisible();
 
   await context.setOffline(false);
 });

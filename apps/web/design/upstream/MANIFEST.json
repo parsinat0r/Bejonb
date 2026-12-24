@@ -141,6 +141,20 @@
       "commit": "2b6c62a",
       "blob": "bc2dff2533996d2705975d380c0c10cfdeff474d",
       "sha256": "396617683b3231fb9affd4c1eeb3adfa2ffceab5175c266c1877a2f958907ea8"
+    },
+    {
+      "dest": "tests/fixtures/android/source/MainActivity.kt",
+      "source": "app/src/main/kotlin/com/pulse/MainActivity.kt",
+      "commit": "2b6c62a",
+      "blob": "d538f6b585d69103cd5a879a91131e9a5e0a036b",
+      "sha256": "12c52a436abcdc8c79a3d82a4eba22b677d56e2f9bf8c236e4f6a1cd88f520aa"
+    },
+    {
+      "dest": "tests/fixtures/android/source/strings.xml",
+      "source": "app/src/main/res/values/strings.xml",
+      "commit": "2b6c62a",
+      "blob": "cd74cb451d8e1e0dc3a5febee976bb9d0767d062",
+      "sha256": "dbfed665ed05b43c9e583e30dc04e1225e1ceb4a94ef505557eb119c67ee7fbc"
     }
   ]
 }

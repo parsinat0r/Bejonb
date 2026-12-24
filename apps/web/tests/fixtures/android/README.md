@@ -22,3 +22,7 @@ Task 1.3 pins `PulseRepository.kt`, `UniversalDao.kt` and `UserDao.kt` for
 record behavior and read ordering. The storage transport is web-specific:
 `repository.test.ts` exercises real IndexedDB transactions through
 `fake-indexeddb`, including a transaction aborted after its put request succeeds.
+
+Task 1.4 pins Android’s `MainActivity.kt` and `strings.xml` for the
+overlay-first Back behavior, dock order and 14 px scroll threshold. The pinned
+tab labels are «امروز»، «تقویم»، «برنامه‌ریز» and «آمار».
