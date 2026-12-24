@@ -29,6 +29,41 @@
       "commit": "2b6c62a",
       "blob": "7f4023f69574d8588400f81e136d25abfa09282d",
       "sha256": "912e7d36ae05c510bd4ac3070b00da32cc6c293fd9966bbc0ccdeccefb9e0522"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UniversalModels.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/model/UniversalModels.kt",
+      "commit": "2b6c62a",
+      "blob": "c7c48e041dafbaf479681833878c671b1a30c8e2",
+      "sha256": "09b3619c85ca8a4d3d7bdc090a539cb85d65cf58710c3c2e0111a439a507f575"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PlanModels.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/model/PlanModels.kt",
+      "commit": "2b6c62a",
+      "blob": "87d5a3de704b210798522a1407feda7dfdd400be",
+      "sha256": "28312f0499ef24aa754a9e6a01f8b52bd62ffd214f14be6ab3e9efaf6c10c98f"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UserModels.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/model/UserModels.kt",
+      "commit": "2b6c62a",
+      "blob": "516cef16b85f13cccca77265757aff454dde22e6",
+      "sha256": "416c86a7ced3ac5cb8b21b6ac872060daa5929ca91f398fd418582e7e0e369cc"
+    },
+    {
+      "dest": "tests/fixtures/android/source/StateMergeEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/engine/StateMergeEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "60487ef1359ef909c1f749c8296b97e6f49eb9b5",
+      "sha256": "ea87979e5a9ffe57d59ba486eafa2bef2c5f46b6a1ab0f411df5ce858b5a60f0"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PulsePreferences.kt",
+      "source": "app/src/main/kotlin/com/pulse/data/preferences/PulsePreferences.kt",
+      "commit": "2b6c62a",
+      "blob": "e2a17659c0a52f5bf34c0f065fff386721a601ce",
+      "sha256": "1bb1a06571373dbd9588c418be67bbaa7ea45b04e1fcf617c60a4f6aa232cf4b"
     }
   ]
 }
