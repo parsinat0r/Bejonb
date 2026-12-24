@@ -1,0 +1,160 @@
+@import './lib/theme/tokens.generated.css';
+
+@font-face {
+  font-family: 'Estedad';
+  src: url('/fonts/estedad-variable-subset.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Local metric-compatible fallback: Estedad's line box is 102.5% / 50% of the em
+   and Tahoma measures ~3% wider on the reference Persian line (size-adjust: 97%). */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: local('Vazirmatn'), local('Tahoma');
+  size-adjust: 97%;
+  ascent-override: 102.5%;
+  descent-override: 50%;
+  line-gap-override: 0%;
+}
+
+:root {
+  font-family: Estedad, Vazirmatn, Tahoma, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--md-background);
+  color: var(--md-on-background);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--md-background);
+  color: var(--md-on-background);
+  font-family: Estedad, Vazirmatn, Tahoma, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.icon-sprite {
+  position: absolute;
+  overflow: hidden;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-height: 100dvh;
+  padding-block: var(--space-8);
+  padding-inline: var(--space-6);
+  background: var(--md-background);
+  color: var(--md-on-background);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.brand-mark {
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: var(--radius-control);
+  background: var(--md-surface-container-low, var(--md-surface));
+}
+
+.brand-copy {
+  text-align: start;
+}
+
+.brand-copy h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.brand-copy p {
+  margin: var(--space-1) 0 0;
+  color: var(--md-on-surface-variant);
+  font-size: 0.95rem;
+}
+
+.steps {
+  --steps-mask: url('/brand/walking-steps.webp');
+  inline-size: min(100%, 360px);
+  block-size: 94px;
+  background-color: var(--md-primary);
+  -webkit-mask: var(--steps-mask) center / contain no-repeat;
+  mask: var(--steps-mask) center / contain no-repeat;
+}
+
+.todo-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--md-surface-container-low, var(--md-surface));
+  color: var(--md-on-surface);
+  font-size: 0.95rem;
+}
+
+.todo-preview .icon {
+  color: var(--md-primary);
+}
+
+.press-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.press-count {
+  margin: 0;
+  color: var(--md-on-surface-variant);
+  font-size: 0.95rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

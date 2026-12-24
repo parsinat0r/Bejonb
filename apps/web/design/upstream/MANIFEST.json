@@ -1,0 +1,34 @@
+{
+  "sourceRepo": "theParsosa/Bejonb",
+  "commit": "2b6c62a",
+  "entries": [
+    {
+      "dest": "design/upstream/Theme.kt",
+      "source": "app/src/main/kotlin/com/pulse/ui/designsystem/Theme.kt",
+      "commit": "2b6c62a",
+      "blob": "fe93e6340d57f0a3c242c60622d5813e104942f9",
+      "sha256": "002245d377c985a873db32a50dcb72866d71fbca71cac83546b8d112041cec25"
+    },
+    {
+      "dest": "design/upstream/estedad_vf.ttf",
+      "source": "app/src/main/res/font/estedad_vf.ttf",
+      "commit": "2b6c62a",
+      "blob": "e645fcbefaaea2b9cc150bbcaf3461675de9ad11",
+      "sha256": "4fe3ee65105cf3853675363550cc0516e12d69a258350838cb1a9f53a4ad41ca"
+    },
+    {
+      "dest": "docs/brand/bejonb_logo_color.png",
+      "source": "docs/brand/bejonb_logo_color.png",
+      "commit": "2b6c62a",
+      "blob": "471e6ce7cfeb2109cc42b82435c2c6b501f0f226",
+      "sha256": "27297aefdc572a17fee3f63920c8dfcf2c387f7414081d985eadfb07e52c0301"
+    },
+    {
+      "dest": "docs/brand/img_walking_steps.png",
+      "source": "app/src/main/res/drawable-nodpi/img_walking_steps.png",
+      "commit": "2b6c62a",
+      "blob": "7f4023f69574d8588400f81e136d25abfa09282d",
+      "sha256": "912e7d36ae05c510bd4ac3070b00da32cc6c293fd9966bbc0ccdeccefb9e0522"
+    }
+  ]
+}

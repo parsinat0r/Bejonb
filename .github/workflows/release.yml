@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release
+    paths: ["apps/android/**"]
     tags:
       - "v*"
   workflow_dispatch:
@@ -14,6 +15,9 @@ permissions:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -55,7 +59,7 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/public/release/app-public-release.apk "dist/Bejonb-${VERSION_TAG}.apk"
           echo "tag=${VERSION_TAG}" >> "$GITHUB_OUTPUT"
-          echo "apk=dist/Bejonb-${VERSION_TAG}.apk" >> "$GITHUB_OUTPUT"
+          echo "apk=apps/android/dist/Bejonb-${VERSION_TAG}.apk" >> "$GITHUB_OUTPUT"
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4

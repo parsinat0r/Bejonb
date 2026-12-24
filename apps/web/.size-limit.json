@@ -1,0 +1,17 @@
+[
+  {
+    "name": "initial shell JS",
+    "path": "dist/assets/index-*.js",
+    "limit": "55 KB"
+  },
+  {
+    "name": "lazy route chunk",
+    "path": ["dist/assets/*.js", "!dist/assets/index-*.js"],
+    "limit": "20 KB"
+  },
+  {
+    "name": "initial shell CSS",
+    "path": "dist/assets/index-*.css",
+    "limit": "15 KB"
+  }
+]

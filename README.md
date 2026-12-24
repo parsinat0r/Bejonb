@@ -51,6 +51,13 @@ flowchart LR
 
 ---
 
+## ساختار مخزن
+
+- [اندروید](apps/android/) — پروژه Gradle و برنامه Kotlin/Compose
+- [وب](apps/web/) — وب‌اپ آفلاین Svelte
+- [دسکتاپ](apps/desktop/) — محل پوستهٔ آیندهٔ Tauri
+- [هویت بصری](brand/) — نشان‌های بجنب
+
 ## معماری فنی
 
 پروژه با ساختار چندماژوله در **Kotlin** و **Jetpack Compose (Material 3 Expressive)** توسعه داده شده است:
