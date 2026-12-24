@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,6 +56,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pulse.domain.text.bidiIsolate
@@ -509,8 +511,12 @@ private fun StudyStoryCardPreview(
                                     } else {
                                         "۰ دقیقه"
                                     },
-                                    style = MaterialTheme.typography.titleLarge.tabular.copy(fontWeight = FontWeight.Bold),
+                                    modifier = Modifier.widthIn(max = 112.dp),
+                                    style = MaterialTheme.typography.titleMedium.tabular.copy(fontWeight = FontWeight.Bold),
                                     color = colors.inkPrimary,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Clip,
                                 )
                                 Text(
                                     text = "${(data.dayFraction * 100).toInt().toPersianDigits()}٪ تکمیل",

@@ -36,7 +36,8 @@ class Migration1To2Test {
                             db.execSQL("CREATE TABLE IF NOT EXISTS plan_tasks (id INTEGER NOT NULL PRIMARY KEY, dayNumber INTEGER NOT NULL, subject TEXT NOT NULL, title TEXT NOT NULL, minutes INTEGER NOT NULL, tier TEXT NOT NULL, difficulty INTEGER NOT NULL, depsJson TEXT NOT NULL, tagsJson TEXT NOT NULL, sourceNote TEXT)")
                             db.execSQL("CREATE TABLE IF NOT EXISTS plan_exams (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, localDate TEXT NOT NULL, dayNumber INTEGER NOT NULL, subject TEXT)")
                             db.execSQL("CREATE TABLE IF NOT EXISTS task_progress (taskId INTEGER NOT NULL PRIMARY KEY, completed INTEGER NOT NULL, completedAt INTEGER, actualMinutes INTEGER, updatedAt INTEGER NOT NULL)")
-                            db.execSQL("CREATE TABLE IF NOT EXISTS day_overrides (localDate TEXT NOT NULL PRIMARY KEY, capMinutes INTEGER, movedTasksJson TEXT NOT NULL, updatedAt INTEGER NOT NULL)")
+                            // This legacy shape has no capMinutes column, matching affected installs.
+                            db.execSQL("CREATE TABLE IF NOT EXISTS day_overrides (localDate TEXT NOT NULL PRIMARY KEY, movedTasksJson TEXT NOT NULL, updatedAt INTEGER NOT NULL)")
                             db.execSQL("CREATE TABLE IF NOT EXISTS study_sessions (id TEXT NOT NULL PRIMARY KEY, taskId INTEGER, subject TEXT NOT NULL, localDate TEXT NOT NULL, durationMinutes INTEGER NOT NULL, startedAt INTEGER NOT NULL, endedAt INTEGER NOT NULL, updatedAt INTEGER NOT NULL, deletedAt INTEGER)")
                             db.execSQL("CREATE TABLE IF NOT EXISTS error_cards (id TEXT NOT NULL PRIMARY KEY, subject TEXT NOT NULL, question TEXT NOT NULL, note TEXT NOT NULL, attachmentName TEXT, easeFactor REAL NOT NULL, intervalDays INTEGER NOT NULL, reps INTEGER NOT NULL, dueDate TEXT NOT NULL, updatedAt INTEGER NOT NULL, deletedAt INTEGER)")
                             db.execSQL("CREATE TABLE IF NOT EXISTS mock_results (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, localDate TEXT NOT NULL, scorePercent REAL NOT NULL, rank INTEGER, source TEXT NOT NULL, updatedAt INTEGER NOT NULL, deletedAt INTEGER)")
@@ -50,6 +51,7 @@ class Migration1To2Test {
                             db.execSQL("INSERT INTO task_progress VALUES (76, 1, 5000, 22, 5000)")
                             db.execSQL("INSERT INTO study_sessions VALUES ('s1', 76, 'Neurology', '2026-12-14', 22, 4000, 5000, 5000, NULL)")
                             db.execSQL("INSERT INTO error_cards VALUES ('e1', 'Neurology', 'Q1', 'Note', NULL, 2.5, 1, 1, '2026-12-15', 5000, NULL)")
+                            db.execSQL("INSERT INTO day_overrides VALUES ('2026-12-15', '{}', 6000)")
                         }
 
                         override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
@@ -72,6 +74,12 @@ class Migration1To2Test {
             val goals = v2Db.universalDao().observeGoalEvents().first()
             val errors = v2Db.userDao().observeActiveErrorCards().first()
             val sessions = v2Db.userDao().observeActiveStudySessions().first()
+            val migratedOverride = v2Db.openHelper.readableDatabase.query(
+                "SELECT customCapMinutes, movedTasksJson, updatedAt FROM day_overrides WHERE localDate = '2026-12-15'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                Triple(cursor.isNull(0), cursor.getString(1), cursor.getLong(2))
+            }
 
             assertEquals(1, items.size)
             assertEquals("plan_76", items.first().id)
@@ -81,6 +89,9 @@ class Migration1To2Test {
             assertTrue(goals.any { it.title == "Psych Exam" })
             assertEquals(1, errors.size)
             assertEquals(1, sessions.size)
+            assertTrue(migratedOverride.first)
+            assertEquals("{}", migratedOverride.second)
+            assertEquals(6000L, migratedOverride.third)
         } finally {
             v2Db.close()
             context.deleteDatabase(dbName)

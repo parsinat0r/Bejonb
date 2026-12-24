@@ -139,9 +139,24 @@ object PulseMigrations {
                 )
                 """.trimIndent()
             )
+            // Legacy installations do not all have the same day_overrides cap column.
+            // Inspect the table before building the copy query so upgrades never reference
+            // a column that is absent from that user's schema.
+            val dayOverrideColumns = mutableSetOf<String>()
+            db.query("PRAGMA table_info(`day_overrides`)").use { cursor ->
+                val nameIndex = cursor.getColumnIndex("name")
+                while (cursor.moveToNext()) {
+                    dayOverrideColumns += cursor.getString(nameIndex)
+                }
+            }
+            val capExpression = when {
+                "capMinutes" in dayOverrideColumns -> "`capMinutes`"
+                "customCapMinutes" in dayOverrideColumns -> "`customCapMinutes`"
+                else -> "NULL"
+            }
             db.execSQL(
                 "INSERT INTO `day_overrides_new` (`localDate`, `customCapMinutes`, `movedTasksJson`, `updatedAt`, `deletedAt`) " +
-                    "SELECT `localDate`, `capMinutes`, `movedTasksJson`, `updatedAt`, NULL FROM `day_overrides`"
+                    "SELECT `localDate`, $capExpression, `movedTasksJson`, `updatedAt`, NULL FROM `day_overrides`"
             )
             db.execSQL("DROP TABLE `day_overrides`")
             db.execSQL("ALTER TABLE `day_overrides_new` RENAME TO `day_overrides`")
