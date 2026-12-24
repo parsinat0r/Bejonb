@@ -1,9 +1,11 @@
 import { gregorianParts, todayIso } from '../../lib/domain/date/gregorian';
 import { createStudyItem, newId } from '../../lib/domain/model';
-import type { IsoDate } from '../../lib/domain/model';
+import type { IsoDate, StudyItem } from '../../lib/domain/model';
 import { app } from '../../lib/state/app.svelte';
 import type { UndoAction } from '../../lib/ui/UndoSnackbar.svelte';
 import type { TodayOccurrence } from './today-selectors';
+
+type TaskFields = Pick<StudyItem, 'title' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
 
 const DATE_KEY = 'bejonb.today.selectedDate';
 const writeOptions = { rollbackOnFailure: true };
@@ -47,15 +49,21 @@ export function createTodayActions() {
       if (selectedDate === today) pick(current);
       today = current;
     },
-    async add(title: string, date: IsoDate) {
+    async save(fields: TaskFields, itemId?: string) {
       const repo = app.repository;
       if (!repo || busy) throw new Error('Task write unavailable');
-      const id = newId('item');
+      const existing = itemId ? repo.items().find(({ id }) => id === itemId) : undefined;
+      if (itemId && !existing) throw new Error('Task no longer exists');
+      const id = itemId ?? newId('item');
       busy = true;
       error = '';
       try {
-        await repo.saveItem(createStudyItem({ id, title, scheduledDate: date }), writeOptions);
-        undo = { label: 'ذخیره شد', run: () => repo.deleteItem(id, writeOptions) };
+        const item = existing ? { ...existing, ...fields } : createStudyItem({ ...fields, id });
+        await repo.saveItem(item, writeOptions);
+        undo = {
+          label: 'ذخیره شد',
+          run: existing ? () => repo.saveItem(existing, writeOptions) : () => repo.deleteItem(id, writeOptions),
+        };
       } finally {
         busy = false;
       }

@@ -42,3 +42,8 @@ regression inputs. The expected fields were captured by running the pinned
 parser on the JVM with its pinned Jalali and model dependencies. Dates and
 priorities are serialized as strings and Kotlin sets as arrays in iteration
 order. Each original case records the corresponding test method and line.
+
+Task 2.2 pins `PulsePickers.kt` for the Persian date, time and duration
+picker labels. The editor reuses the already pinned `TaskEditorSheet.kt` for
+suggestion and quick-edit copy. The web duration slider uses the 1–360 minute
+range specified in the web design.

@@ -11,17 +11,20 @@
   import { settleTarget, sheetDismiss } from './sheet-model';
   import type { SheetSnap } from './sheet-model';
 
-  let { open, onclose, title, children, returnFocus }: {
+  let { open, onclose, title, children, footer, returnFocus, initialFocus }: {
     open: boolean;
     onclose: () => void;
     title: string;
     children: Snippet;
+    footer?: Snippet;
+    initialFocus?: HTMLElement;
     returnFocus?: HTMLElement | null;
   } = $props();
 
   const titleId = $props.id();
   let dialog: HTMLDialogElement;
   let panel: HTMLDivElement;
+  let body: HTMLDivElement;
   let scrim!: HTMLButtonElement;
   let handle: HTMLButtonElement;
   let closeButton: HTMLButtonElement;
@@ -162,7 +165,8 @@
         dialog.showModal();
         height = Math.max(1, panel.offsetHeight);
         visual = height;
-        closeButton.focus({ preventScroll: true });
+        body.scrollTop = 0;
+        (initialFocus ?? closeButton).focus({ preventScroll: true });
         resting = 0;
         ensureHistory();
         installDrag();
@@ -249,9 +253,10 @@
         </button>
       </div>
     </header>
-    <div class="sheet-body">
+    <div class="sheet-body" bind:this={body}>
       {@render children()}
     </div>
+    {#if footer}<footer class="sheet-footer">{@render footer()}</footer>{/if}
   </div>
 </dialog>
 
@@ -296,7 +301,7 @@
   .sheet-panel {
     position: relative;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto var(--sheet-hidden, 0px);
     inline-size: min(100%, 36rem);
     block-size: var(--sheet-height);
     overflow: hidden;
@@ -337,8 +342,12 @@
     outline-offset: -3px;
   }
 
+  .sheet-footer {
+    padding: var(--space-2) max(var(--space-5), env(safe-area-inset-left), env(safe-area-inset-right));
+    padding-block-end: max(var(--space-3), env(safe-area-inset-bottom));
+  }
+
   .sheet-body {
-    max-block-size: calc(100% - var(--sheet-hidden, 0px));
     padding: var(--space-4) max(var(--space-5), env(safe-area-inset-left), env(safe-area-inset-right));
     padding-block-end: max(var(--space-4), env(safe-area-inset-bottom));
     overflow: auto;

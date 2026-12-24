@@ -50,8 +50,8 @@ test('creates on the selected local day, survives reload and tombstones an undon
 
 test('completes a one-off by swiping and undoes its persisted completion', async ({ page }) => {
   await page.goto('/today');
-  await addTask(page, 'مطالعهٔ امروز');
-  const row = page.locator('[data-today-row]').filter({ hasText: 'مطالعهٔ امروز' });
+  await addTask(page, 'مطالعهٔ فصل');
+  const row = page.locator('[data-today-row]').filter({ hasText: 'مطالعهٔ فصل' });
   const box = (await row.boundingBox())!;
   await page.mouse.move(box.x + 95, box.y + box.height / 2);
   await page.mouse.down();
@@ -63,7 +63,7 @@ test('completes a one-off by swiping and undoes its persisted completion', async
   await page.getByRole('button', { name: 'بازگردانی' }).click();
   await expect(page.getByRole('button', { name: 'بازگردانی' })).toHaveCount(0);
   await page.reload();
-  await expect(page.locator('[data-today-row]').filter({ hasText: 'مطالعهٔ امروز' })).toBeVisible();
+  await expect(page.locator('[data-today-row]').filter({ hasText: 'مطالعهٔ فصل' })).toBeVisible();
   const persisted = (await snapshot(page))!;
   expect(Object.values(persisted.studyItems)[0]?.status).toBe('TODO');
   expect(Object.values(persisted.itemCompletions)[0]?.done).toBe(false);

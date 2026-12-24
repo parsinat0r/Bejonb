@@ -1,14 +1,15 @@
 <script lang="ts">
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import { formatJalali } from '../../lib/domain/date/jalali';
-  import type { IsoDate } from '../../lib/domain/model';
+  import type { IsoDate, StudyItem } from '../../lib/domain/model';
   import TaskRow from './TaskRow.svelte';
   import TodayEmpty from './TodayEmpty.svelte';
   import type { TodayOccurrence } from './today-selectors';
 
-  let { pending, completed, shield, hasItems, otherDays, busy, ontoggle, onadd, onselect }: {
+  let { pending, completed, shield, hasItems, otherDays, busy, ontoggle, onedit, onadd, onselect }: {
     pending: TodayOccurrence[]; completed: TodayOccurrence[]; shield: boolean;
     hasItems: boolean; otherDays: IsoDate[]; busy: boolean;
+    onedit: (trigger: HTMLElement, item: StudyItem) => void;
     ontoggle: (row: TodayOccurrence) => void; onadd: (trigger: HTMLElement) => void; onselect: (day: IsoDate) => void;
   } = $props();
 </script>
@@ -17,7 +18,7 @@
   {#if pending.length}
     <ul>
       {#each pending as row (row.key)}
-        <TaskRow {row} {busy} {ontoggle} />
+        <TaskRow {row} {busy} {ontoggle} {onedit} />
       {/each}
     </ul>
   {:else}
@@ -29,7 +30,7 @@
       <summary>تکمیل‌شده‌ها ({toPersianDigits(completed.length)})</summary>
       <ul>
         {#each completed as row (row.key)}
-          <TaskRow {row} {busy} {ontoggle} />
+          <TaskRow {row} {busy} {ontoggle} {onedit} />
         {/each}
       </ul>
     </details>

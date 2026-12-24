@@ -2,7 +2,12 @@
   import { formatGregorian } from '../../lib/domain/date/gregorian';
   import { formatJalali } from '../../lib/domain/date/jalali';
   import type { IsoDate } from '../../lib/domain/model';
-  let { date, today, onselect }: { date: IsoDate; today: IsoDate; onselect: (date: IsoDate) => void } = $props();
+  import Icon from '../../lib/ui/Icon.svelte';
+
+  let { date, today, onselect, onadd, busy }: {
+    date: IsoDate; today: IsoDate; onselect: (date: IsoDate) => void;
+    onadd: (trigger: HTMLElement) => void; busy: boolean;
+  } = $props();
 </script>
 
 <header class="today-header">
@@ -11,9 +16,13 @@
     <p><time datetime={date}>{formatJalali(date, 'long')}</time>
       <bdi dir="ltr">{formatGregorian(date, 'compact-en')}</bdi></p>
   </div>
-  {#if date !== today}
-    <button type="button" class="shell-action" onclick={() => onselect(today)}>امروز</button>
-  {/if}
+  <div class="actions">
+    {#if date !== today}
+      <button type="button" class="shell-action" onclick={() => onselect(today)}>امروز</button>
+    {/if}
+    <button type="button" class="shell-action" aria-label="افزودن وظیفه" disabled={busy}
+      onclick={(event) => onadd(event.currentTarget)}><Icon name="plus" size={20} /></button>
+  </div>
 </header>
 
 <style>
@@ -24,6 +33,7 @@
     align-items: center;
     gap: var(--space-2);
   }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
   p {
     display: flex;
     flex-wrap: wrap;

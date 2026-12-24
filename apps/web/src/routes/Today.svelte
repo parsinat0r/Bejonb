@@ -1,6 +1,6 @@
 <script lang="ts">
   import { weekDates } from '../lib/domain/date/gregorian';
-  import type { IsoDate } from '../lib/domain/model';
+  import type { IsoDate, StudyItem } from '../lib/domain/model';
   import { toPersianDigits } from '../lib/domain/text/digits';
   import { formatDuration } from '../lib/domain/text/duration';
   import { bidiIsolate } from '../lib/domain/text/bidi';
@@ -11,9 +11,10 @@
   import { todayNextItem, visibleToday } from './today/today-selectors';
   import type { TodayOccurrence } from './today/today-selectors';
 
-  let { date, today, busy, onselect, onadd, ontoggle }: {
+  let { date, today, busy, onselect, onadd, onedit, ontoggle }: {
     date: IsoDate; today: IsoDate; busy: boolean;
     onselect: (date: IsoDate) => void; onadd: (trigger: HTMLElement) => void;
+    onedit: (trigger: HTMLElement, item: StudyItem) => void;
     ontoggle: (row: TodayOccurrence) => void;
   } = $props();
 
@@ -40,7 +41,7 @@
 </script>
 
 <div class="today-view">
-  <TodayHeader {date} {today} {onselect} />
+  <TodayHeader {date} {today} {onselect} {onadd} {busy} />
   <WeekMonth {date} {today} {onselect} {hasTasks} />
 
   <section class="hero" aria-label="نمای سریع امروز">
@@ -68,7 +69,7 @@
     </section>
   {/if}
 
-  <TodayAgenda {pending} {completed} {busy} {ontoggle} {onadd} {onselect}
+  <TodayAgenda {pending} {completed} {busy} {ontoggle} {onedit} {onadd} {onselect}
     shield={floorOnly} hasItems={all.length > 0} {otherDays} />
 </div>
 

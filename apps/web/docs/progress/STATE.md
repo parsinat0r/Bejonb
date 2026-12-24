@@ -4,9 +4,10 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-24 (Asia/Tehran)
-- **Current milestone:** M2 — parser complete. The physical iPhone M1 gate is explicitly deferred and M1 acceptance remains pending.
-- **Current task:** Task 2.1 complete. Task 2.2 is next.
+- **Current milestone:** M2 — parser and quick-add complete. The physical iPhone M1 gate is explicitly deferred and M1 acceptance remains pending.
+- **Current task:** Task 2.2 complete. Task 2.3 is next.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
+- **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
 ## Locked decisions
 
@@ -27,6 +28,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-24 | Task 2.2 | Today and the dock open the Persian quick-add editor with live suggestions, typed picker fallbacks, clearing and reapplying overrides, and undo on save. Plain titles use the selected date. Existing tasks open with literal titles and stored fields. The 390×844 light/dark captures and keyboard verification use local WebKit. Detailed recurrence controls and edit scopes belong to Task 2.4. |
 | 2026-12-24 | Task 2.1 | Ported the pure Persian task parser in Android precedence order. Pinned the parser and test sources, captured the full Kotlin output for 28 upstream inputs and 15 additional regressions, and verified the parser against them. The editor integration belongs to Task 2.2. The product owner deferred the physical iPhone M1 gate in `docs/qa/M1.md`. |
 | 2026-12-24 | Task 1.6 | Today shows the selected-day agenda, progress, floor shield, Saturday-first week and expandable Jalali month. Dock quick-add and completion work with persisted undo and write-failure recovery. Read-only recurrence matching supports restored records. The native pager syncs with History. The local 390×844 screenshot was reviewed, including ASCII Gregorian digits and the pinned Android copy. M1 device acceptance remains open in `docs/qa/M1.md`. |
 | 2026-12-24 | Task 1.5 | Shared native-modal Sheet with snap points, scrollable content, Back/Escape, focus wrapping and return, keyboard inset and reduced motion. SwipeRow provides an 88 px action tray, a keyboard alternative and cancellable 450 ms long press. Shared drag tracking defers capture past horizontal slop and clears stale release velocity. WebKit exercised the primitives in a test-only fixture. |
@@ -43,11 +45,24 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Resume **Task 2.2 — Turn the Today sheet into the quick-add editor with live chips**. Read Task 2.2 in full, write the draft tests for create-mode extraction, manual overrides, and the selected-date fallback, then run `pnpm test tests/unit/task-draft.test.ts` from `apps/web/` for the first red step.
+Resume **Task 2.3 — Evaluate recurring occurrences correctly**. Read Task 2.3 in full, pin the upstream recurrence tests, and begin with failing date, identity and scope tests. Run `pnpm test tests/unit/recurrence.test.ts` from `apps/web/` for the first red step.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
+
+- RED `pnpm test tests/unit/task-draft.test.ts` → exit 1, all 6 tests failed before the draft functions existed. GREEN same command → exit 0, all 6 passed.
+- RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e quick-add.spec.ts --workers=2 --retries=0 --timeout=10000` → exit 1, all 5 failed against the pre-task editor. The first green run with `--timeout=15000` passed all 5 in 15.7 s.
+- The first full run exposed two fixture issues. The keyboard test now sends a viewport resize after app mount. The swipe test uses a plain title since the parser correctly consumes «امروز» as a date. An isolated rerun of both passed in 20.2 s.
+- `pnpm check` → exit 0, 0 errors and 0 warnings. The type check verifies the mismatched field/value pair is rejected.
+- `TZ=Asia/Tehran pnpm test` → exit 0, 18 suites / 263 tests passed.
+- `pnpm build` → exit 0, 21 PWA precache entries / 270.61 KiB.
+- `pnpm size` → exit 0, first transfer 114.29 KB / 200 KB, initial JS 35.93 kB Brotli, initial CSS 4.84 kB Brotli, lazy JS 13.79 kB Brotli combined. The editor chunk is 12.74 kB gzip.
+- `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=1 --retries=1` → exit 0, 31 passed on the first attempt and 1 passed on retry in 2.0 min. The existing Pressable reduced-motion check saw its pressed scale after release on the first attempt. All five quick-add tests, including tabbing at 200% text with a simulated 170 px viewport inset and saving with Enter, passed on the first attempt.
+- Reviewed the `quick-add-390x844-light.png` and `quick-add-390x844-dark.png` captures in `test-results/`. Both measure 390×844 and use the app's light/dark token sets.
+- Fixture integrity → all 32 manifest entries matched their SHA-256, Git blob and pinned source bytes.
+
+### Task 2.1 verification
 
 - RED `pnpm test tests/unit/nlp.test.ts` → exit 1, 44 behavior checks failed and 1 fixture coverage check passed before the web parser existed.
 - Kotlin 2.4.20 / JUnit 4.13.2 on the pinned sources → 15 original Android tests passed and 43 full result records captured. An additional temporary comparison against the same Kotlin parser matched 1,714 of 1,714 inputs.

@@ -9,10 +9,11 @@
     disabled?: boolean;
     type?: 'button' | 'submit' | 'reset';
     class?: string;
+    form?: string;
     children?: Snippet;
   }
 
-  let { onclick, disabled = false, type = 'button', class: className = '', children }: Props =
+  let { onclick, disabled = false, type = 'button', class: className = '', form, children }: Props =
     $props();
 
   let button: HTMLButtonElement | undefined = $state();
@@ -71,6 +72,7 @@
 <button
   bind:this={button}
   {type}
+  {form}
   {disabled}
   class={`pressable ${className}`.trim()}
   onclick={(event) => onclick?.(event)}

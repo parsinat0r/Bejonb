@@ -4,10 +4,12 @@
   import { formatDuration } from '../../lib/domain/text/duration';
   import Icon from '../../lib/ui/Icon.svelte';
   import SwipeRow from '../../lib/ui/SwipeRow.svelte';
+  import type { StudyItem } from '../../lib/domain/model';
   import type { TodayOccurrence } from './today-selectors';
 
-  let { row, busy, ontoggle }: {
+  let { row, busy, ontoggle, onedit }: {
     row: TodayOccurrence; busy: boolean; ontoggle: (row: TodayOccurrence) => void;
+    onedit: (trigger: HTMLElement, item: StudyItem) => void;
   } = $props();
   let open = $state(false);
   const title = $derived(bidiIsolate(row.item.title));
@@ -29,10 +31,12 @@
         aria-label={`${label}: ${row.item.title}`} onclick={toggle}>
         <Icon name="check" size={20} />
       </button>
-      <div>
+      <div class="task-copy">
         <p class={{ done: row.done }}>{title}</p>
         <small>{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{formatDuration(row.actualMinutes ?? row.item.estimatedMinutes)}</small>
       </div>
+      <button type="button" class="shell-action" aria-label="ویرایش وظیفه" disabled={busy}
+        onclick={(event) => onedit(event.currentTarget, row.item)}><Icon name="edit" size={20} /></button>
     </div>
   </SwipeRow>
 </li>
@@ -48,6 +52,7 @@
     padding-inline-start: var(--space-2);
     padding-block: var(--space-2);
   }
+  .task-copy { flex: 1; min-inline-size: 0; }
   p { margin: 0; overflow-wrap: anywhere; }
   small { color: var(--md-on-surface-variant); }
   .done { text-decoration: line-through; }

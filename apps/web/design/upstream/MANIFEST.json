@@ -218,6 +218,13 @@
       "commit": "2b6c62a",
       "blob": "7d6f9f7d1f523a626de7be69478da14c1dbb86f2",
       "sha256": "2243374041dd042d88fcf501e629c0a80c90be18c8e30d50c6adc3f72fdfbd75"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PulsePickers.kt",
+      "source": "app/src/main/kotlin/com/pulse/ui/designsystem/PulsePickers.kt",
+      "commit": "2b6c62a",
+      "blob": "4bc1846865e5783cdf99e485d26d2b13e8c902cd",
+      "sha256": "cc1bc67a7ab2de1c209ae92899ba8efcca07cbdd3214f3285609664448bb24a6"
     }
   ]
 }

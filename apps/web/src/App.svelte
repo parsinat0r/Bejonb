@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { app } from './lib/state/app.svelte';
   import { closeOverlay, installNavigation, nav, openOverlay, pushTab, tabs } from './lib/state/navigation.svelte';
+  import type { StudyItem } from './lib/domain/model';
   import type { Overlay, Tab } from './lib/state/navigation.svelte';
   import Dock from './lib/ui/Dock.svelte';
   import UndoSnackbar from './lib/ui/UndoSnackbar.svelte';
@@ -36,9 +37,12 @@
   let editorTrigger = $state<HTMLElement | null>(null);
   let editorDate = $state(todayActions.selectedDate);
 
-  function openEditor(trigger: HTMLElement) {
+  let editingItem = $state.raw<StudyItem | null>(null);
+
+  function openEditor(trigger: HTMLElement, item: StudyItem | null = null) {
     if (editorOpen || todayActions.busy) return;
     editorTrigger = trigger;
+    editingItem = item;
     editorDate = todayActions.selectedDate;
     editor ??= import('./routes/today/TaskEditorSheet.svelte');
     editorOpen = true;
@@ -156,7 +160,7 @@
             {#if tab === '/today'}
               <RouteBoundary>
                 <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
-                  onselect={todayActions.pick} onadd={openEditor} ontoggle={todayActions.toggle} />
+                  onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} />
               </RouteBoundary>
             {:else}
               <RouteBoundary load={loaders[tab]} />
@@ -178,8 +182,8 @@
 
 {#if editor}
   {#await editor then { default: Editor }}
-    <Editor open={editorOpen} date={editorDate} returnFocus={editorTrigger}
-      onsave={todayActions.add} onclose={() => { editorOpen = false; }} />
+    <Editor open={editorOpen} date={editorDate} today={todayActions.today} item={editingItem} returnFocus={editorTrigger}
+      onsave={todayActions.save} onclose={() => { editorOpen = false; }} />
   {:catch}
     <div class="editor-load-error" role="alert">
       <span>این بخش باز نشد.</span>

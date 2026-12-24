@@ -1,62 +1,182 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { addDays } from '../../lib/domain/date/gregorian';
   import { formatJalali } from '../../lib/domain/date/jalali';
-  import type { IsoDate } from '../../lib/domain/model';
+  import type { IsoDate, RecurrenceRule, StudyItem } from '../../lib/domain/model';
+  import { draftFromText, overrideField, syncDraft } from '../../lib/domain/task-draft';
+  import type { DraftField, DraftOverride, TaskDraft } from '../../lib/domain/task-draft';
+  import { toPersianDigits } from '../../lib/domain/text/digits';
+  import { formatDuration } from '../../lib/domain/text/duration';
+  import Icon from '../../lib/ui/Icon.svelte';
   import Pressable from '../../lib/ui/Pressable.svelte';
   import Sheet from '../../lib/ui/Sheet.svelte';
+  import DateTimeFields from './DateTimeFields.svelte';
 
-  let { open, date, returnFocus, onsave, onclose }: {
+  type TaskFields = Pick<StudyItem, 'title' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
+
+  let { open, date, today, item, returnFocus, onsave, onclose }: {
     open: boolean;
     date: IsoDate;
+    today: IsoDate;
+    item: StudyItem | null;
     returnFocus: HTMLElement | null;
-    onsave: (title: string, date: IsoDate) => Promise<void>;
+    onsave: (fields: TaskFields, itemId?: string) => Promise<void>;
     onclose: () => void;
   } = $props();
 
-  let title = $state('');
-  let error = $state('');
+  const formId = $props.id();
+  let titleInput = $state<HTMLInputElement>();
+  let draft = $state.raw<TaskDraft>();
   let saving = $state(false);
+  let picker = $state<DraftField>('date');
+  let pickerOpen = $state(false);
+  let pickerTrigger = $state<HTMLElement>();
+
+  const names = { date: 'تاریخ', time: 'ساعت', duration: 'مدت', priority: 'اولویت', recurrence: 'تکرار' };
+  const fields: DraftField[] = ['date', 'time', 'duration', 'priority', 'recurrence'];
+  const priorityLabels = { P1: 'فوری', P2: 'بالا', P3: 'متوسط', P4: 'اولویت' };
+  const clear: Record<DraftField, DraftOverride> = {
+    date: { field: 'date', value: null },
+    time: { field: 'time', value: null },
+    duration: { field: 'duration', value: 25 },
+    priority: { field: 'priority', value: 'P4' },
+    recurrence: { field: 'recurrence', value: null },
+  };
+  const visibleSuggestions = $derived(draft && item === null
+    ? fields.filter((field) => draft?.suggested.has(field) || draft?.overridden.has(field)) : []);
+  const labels = $derived(draft ? {
+    date: dateLabel(draft.scheduledDate),
+    time: draft.scheduledTime === null ? 'ساعت' : toPersianDigits(draft.scheduledTime),
+    duration: formatDuration(draft.estimatedMinutes),
+    priority: priorityLabels[draft.priority],
+    recurrence: repeatLabel(draft.recurrence),
+  } : names);
+  const summary = $derived(visibleSuggestions.filter((field) => !draft?.overridden.has(field))
+    .map((field) => labels[field]).join('، '));
 
   $effect(() => {
-    if (!open) {
-      title = '';
-      error = '';
-    }
+    if (!open) return;
+    untrack(() => {
+      pickerOpen = false;
+      draft = item
+        ? { ...item, text: item.title, suggested: new Set(), overridden: new Set(), saveError: null }
+        : draftFromText('', today, date);
+    });
   });
+
+  function dateLabel(value: IsoDate | null): string {
+    if (value === null) return 'صندوق';
+    if (value === today) return 'امروز';
+    if (value === addDays(today, 1)) return 'فردا';
+    return formatJalali(value, 'short');
+  }
+
+  function repeatLabel(rule: RecurrenceRule | null): string {
+    if (rule?.intervalHours != null) return `هر ${toPersianDigits(rule.intervalHours)} ساعت`;
+    switch (rule?.type) {
+      case 'DAILY': return 'هر روز';
+      case 'WEEKDAYS': return 'روزهای کاری';
+      case 'SPECIFIC_DAYS': return `روزهای ${rule.daysOfWeek.map((day) => ['دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه', 'یکشنبه'][day - 1]).join('، ')}`;
+      case 'WEEKLY': return 'هر هفته';
+      case 'MONTHLY': return rule.dayOfMonth ? `${toPersianDigits(rule.dayOfMonth)} ام هر ماه` : 'هر ماه';
+      case 'INTERVAL_DAYS': return `هر ${toPersianDigits(rule.intervalDays)} روز`;
+      default: return 'یک‌بار';
+    }
+  }
+
+  function changeText(text: string) {
+    if (!draft) return;
+    draft = item
+      ? { ...draft, title: text, text, saveError: null }
+      : syncDraft(draft, text, today, date);
+  }
+
+  function showPicker(field: DraftField, trigger: HTMLElement) {
+    picker = field;
+    pickerTrigger = trigger;
+    pickerOpen = true;
+  }
+
+  function apply(change: DraftOverride) {
+    if (!draft) return;
+    draft = overrideField(draft, change);
+    pickerOpen = false;
+  }
+
+  function reapply(field: DraftField) {
+    if (!draft) return;
+    const overridden = new Set(draft.overridden);
+    overridden.delete(field);
+    draft = syncDraft({ ...draft, overridden }, draft.text, today, date);
+  }
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
-    const text = title.trim();
-    if (!text || saving) return;
+    if (!draft?.title.trim() || saving) return;
+    const { title, scheduledDate, scheduledTime, estimatedMinutes, priority, recurrence } = draft;
     saving = true;
-    error = '';
+    draft = { ...draft, saveError: null };
     try {
-      await onsave(text, date);
+      await onsave({ title, scheduledDate, scheduledTime, estimatedMinutes, priority, recurrence }, item?.id);
       onclose();
     } catch {
-      error = 'ذخیره نشد. دوباره تلاش کن.';
+      draft = { ...draft, saveError: 'ذخیره نشد. دوباره تلاش کن.' };
     } finally {
       saving = false;
     }
   }
 </script>
 
-<Sheet {open} {returnFocus} title="افزودن وظیفه" onclose={() => { if (!saving) onclose(); }}>
-  <form onsubmit={submit}>
-    <p>{formatJalali(date, 'long')}</p>
+<Sheet {open} {returnFocus} initialFocus={titleInput} title={item ? 'ویرایش وظیفه' : 'افزودن وظیفه'}
+  onclose={() => { if (!saving) onclose(); }}>
+  {#snippet footer()}
+    {#if draft?.saveError}<p class="save-error" role="alert">{draft.saveError}</p>{/if}
+    <Pressable type="submit" form={formId} disabled={saving || !draft?.title.trim()}>ذخیره</Pressable>
+  {/snippet}
+  <form id={formId} onsubmit={submit}>
     <label>عنوان وظیفه
-      <input bind:value={title} required enterkeyhint="done" />
+      <input bind:this={titleInput} value={draft?.text ?? ''} required enterkeyhint="done" disabled={saving}
+        oninput={(event) => changeText(event.currentTarget.value)} />
     </label>
-    {#if error}<p role="alert">{error}</p>{/if}
-    <Pressable type="submit" disabled={saving || !title.trim()}>ذخیره</Pressable>
+    {#if item === null}
+      {#if visibleSuggestions.length}
+        <div class="chips" role="group" aria-label="پیشنهادها">
+          {#each visibleSuggestions as field (field)}
+            <div class="chip">
+              <button type="button" disabled={saving} onclick={(event) => showPicker(field, event.currentTarget)}>{labels[field]}</button>
+              {#if draft?.overridden.has(field)}
+                <button type="button" aria-label={`اعمال مجدد ${names[field]}`} disabled={saving} onclick={() => reapply(field)}>
+                  <Icon name="review" size={18} />
+                </button>
+              {:else}
+                <button type="button" aria-label={`حذف ${names[field]} پیشنهادی`} disabled={saving} onclick={() => apply(clear[field])}>
+                  <Icon name="close" size={18} />
+                </button>
+              {/if}
+            </div>
+          {/each}
+        </div>
+      {/if}
+      <p class="visually-hidden" aria-live="polite" aria-atomic="true">{summary}</p>
+    {/if}
+    <div class="fields">
+      {#each fields.filter((field) => !visibleSuggestions.includes(field)) as field (field)}
+        <button type="button" class="shell-action" aria-label={`${names[field]}: ${labels[field]}`}
+          disabled={saving} onclick={(event) => showPicker(field, event.currentTarget)}>
+          <span>{names[field]}</span>
+          {#if names[field] !== labels[field]}<bdi>{labels[field]}</bdi>{/if}
+        </button>
+      {/each}
+    </div>
   </form>
 </Sheet>
 
+{#if draft}
+  <DateTimeFields field={picker} open={pickerOpen} {draft} {today} returnFocus={pickerTrigger} onpick={apply} onclose={() => { pickerOpen = false; }} />
+{/if}
+
 <style>
-  form, label {
-    display: grid;
-    gap: var(--space-3);
-  }
-  p { margin: 0; }
+  form, label { display: grid; gap: var(--space-2); }
   input {
     inline-size: 100%;
     min-block-size: var(--target-min);
@@ -65,6 +185,35 @@
     border-radius: var(--radius-control);
     background: var(--md-surface);
   }
-  input:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
-  [role='alert'] { color: var(--md-error); }
+  .chips, .fields { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip {
+    display: flex;
+    max-inline-size: 100%;
+    border-radius: var(--radius-control);
+    color: var(--md-on-primary-container);
+    background: var(--md-primary-container);
+  }
+  .chip button {
+    min-block-size: var(--target-min);
+    min-inline-size: var(--target-min);
+    padding-inline: var(--space-2);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    overflow-wrap: anywhere;
+  }
+  .fields button {
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .fields span { color: var(--md-on-surface-variant); }
+  .visually-hidden {
+    position: absolute;
+    block-size: 1px;
+    inline-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .save-error { margin: 0 0 var(--space-2); color: var(--md-error); }
 </style>
