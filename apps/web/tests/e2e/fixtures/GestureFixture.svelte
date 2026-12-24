@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Pressable from '../../../src/lib/ui/Pressable.svelte';
   import Sheet from '../../../src/lib/ui/Sheet.svelte';
   import SwipeRow from '../../../src/lib/ui/SwipeRow.svelte';
 
@@ -10,6 +11,7 @@
   let holds = $state(0);
   let clicks = $state(0);
   let dismissals = $state(0);
+  let pressCount = $state(0);
 </script>
 
 <main class="app-shell">
@@ -27,6 +29,8 @@
     {/snippet}
     <button class="row-title" type="button" onclick={() => { clicks++; }}>وظیفهٔ آزمایشی</button>
   </SwipeRow>
+  <Pressable onclick={() => { pressCount++; }}>دکمه آزمایشی</Pressable>
+  <output data-press-count>{pressCount}</output>
 </main>
 
 <Sheet open={sheetOpen} title="ویرایش وظیفه" returnFocus={trigger}

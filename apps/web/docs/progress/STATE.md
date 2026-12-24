@@ -4,8 +4,8 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-24 (Asia/Tehran)
-- **Current milestone:** M1 — Local data, navigation and a useful Today
-- **Current task:** Task 1.5 complete. Task 1.6 is next on resume.
+- **Current milestone:** M1 — local work complete. Deployed-preview and physical-iPhone acceptance pending.
+- **Current task:** Task 1.6 local implementation complete. Task 2.1 is the next implementation task after the M1 acceptance gate is resolved or explicitly deferred.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 
 ## Locked decisions
@@ -27,6 +27,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-24 | Task 1.6 | Today shows the selected-day agenda, progress, floor shield, Saturday-first week and expandable Jalali month. Dock quick-add and completion work with persisted undo and write-failure recovery. Read-only recurrence matching supports restored records. The native pager syncs with History. The local 390×844 screenshot was reviewed, including ASCII Gregorian digits and the pinned Android copy. M1 device acceptance remains open in `docs/qa/M1.md`. |
 | 2026-12-24 | Task 1.5 | Shared native-modal Sheet with snap points, scrollable content, Back/Escape, focus wrapping and return, keyboard inset and reduced motion. SwipeRow provides an 88 px action tray, a keyboard alternative and cancellable 450 ms long press. Shared drag tracking defers capture past horizontal slop and clears stale release velocity. WebKit exercised the primitives in a test-only fixture. |
 | 2026-12-24 | Task 1.4 | Persistent RTL shell with repository boot, History API tabs, overlay-first Back, focus return, a floating dock with scroll hysteresis, a separate FAB on the saved side, and keyboard/safe-area insets. Today is preloaded. Calendar, Plan and Analytics are distinct lazy route shells. The RTL dock uses the pinned Android labels «برنامه‌ریز» and «آمار» where the earlier plan used different words. Task 1.6 owns the FAB editor and swipe-to-snap tracking. |
 | 2026-12-24 | Task 1.3 | IndexedDB v1 snapshot repository, serialized 150 ms writes, lifecycle flushes, retry after abort, live app-state adapter, and Android ordering. Added `fake-indexeddb` 6.2.9 and pinned three Android sources. Review grading, backup and demo switching extend the repository in their owning tasks. Task 1.4 will wire the shell to app-state boot. |
@@ -41,20 +42,20 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Resume **Task 1.6 — Implement Today, the tab pager and the week↔month block**. Read Task 1.6 in full, write `tests/unit/today-selectors.test.ts` and run `pnpm test tests/unit/today-selectors.test.ts` from `apps/web/` for the first red step. Use the shared Sheet and SwipeRow in the Today feature.
+The next release gate is the deployed-preview and physical-iPhone run in `docs/qa/M1.md`. Once accepted or explicitly deferred, resume **Task 2.1 — Port the Persian task parser with its Android examples**. Read Task 2.1 in full, pin the parser and test sources, map the 15 Android tests and 28 inputs, then run `pnpm test tests/unit/nlp.test.ts` from `apps/web/` for the first red step.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
 
-- RED `TZ=Asia/Tehran pnpm test tests/unit/sheet-model.test.ts` → exit 1, all 24 assertions failed before the model and focus helpers existed. The targeted drag tests failed separately for premature capture and stale flick velocity. `pnpm test:e2e sheet-gesture.spec.ts --workers=4 --timeout=8000` → exit 1, all 7 failed before the gesture components existed.
-- GREEN `TZ=Asia/Tehran pnpm test tests/unit/sheet-model.test.ts tests/unit/drag.test.ts` → exit 0, 34 passed across 2 suites. `pnpm test:e2e sheet-gesture.spec.ts --workers=1` → exit 0, 7 passed on `webkit-iphone` in 24.0 s.
+- RED `TZ=Asia/Tehran pnpm test tests/unit/today-selectors.test.ts` → exit 1, all 15 failed before the selector existed. Repository regressions filtered by `Today creation|prior one-off` → 2 failed before repair, then both passed. `pnpm test:e2e today.spec.ts --workers=4 --timeout=8000` → exit 1, all 6 failed on the pre-task shell.
+- GREEN `TZ=Asia/Tehran pnpm test tests/unit/today-selectors.test.ts` → exit 0, 15 passed. The final WebKit run below passed all six Today tests. Mobile WebKit lacks Playwright wheel input, so the pager test uses real native `scrollTo` and asserts IntersectionObserver-driven navigation. Physical touch swipe and hardware/software keyboard checks remain in the device checklist.
 - `pnpm check` → exit 0, 0 errors and 0 warnings.
-- `TZ=Asia/Tehran pnpm test` → exit 0, 15 suites / 195 tests passed.
-- `pnpm build` → exit 0, 18 PWA precache entries / 195.11 KiB. Task 1.6 will mount the shared primitives in Today.
-- `pnpm size` → exit 0, first transfer 101.31 KB, initial shell + Today JS 25.83 kB Brotli, initial CSS 3.52 kB Brotli, lazy JS 2.57 kB Brotli combined.
-- `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=1 --retries=1` → exit 0, all 21 `webkit-iphone` tests passed without a retry in 31.2 s, including the 7 gesture fixture tests.
-- Fixture integrity → all 25 manifest hashes matched, including byte-for-byte comparison of all 21 Android fixtures to `git show 2b6c62a:<source>`.
+- `TZ=Asia/Tehran pnpm test` → exit 0, 16 suites / 212 tests passed.
+- `pnpm build` → exit 0, 21 PWA precache entries / 239.14 KiB. Shell and Today JS total 39.42 kB gzip and the lazy editor is 3.15 kB gzip.
+- `pnpm size` → exit 0, first transfer 113.48 KB, initial shell + Today JS 35.33 kB Brotli, initial CSS 4.82 kB Brotli and lazy JS 5.35 kB Brotli combined.
+- `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=1 --retries=1` → exit 0, 27 `webkit-iphone` tests passed without retries in 53.5 s, including offline creation and reload. The preceding full run had 25 passes and two navigation locator failures because the Today empty state adds another Add button. Scoping those checks to the dock FAB fixed both.
+- Fixture integrity → all 29 manifest hashes matched, including byte-for-byte verification of 25 Android fixtures from `2b6c62a`.
 
 ## Environment
 
@@ -70,4 +71,5 @@ Resume **Task 1.6 — Implement Today, the tab pager and the week↔month block*
 
 ## Open questions/blockers
 
-- Cloudflare preview, physical iPhone acceptance and Lighthouse remain explicitly deferred. Task 1.5 verified the WebKit accessibility tree and simulated keyboard inset. Physical VoiceOver, keyboard and home-indicator inspection remain pending.
+- M0 Cloudflare preview, physical iPhone acceptance and Lighthouse remain explicitly deferred. M1 has no deployed preview configured and its physical acceptance is pending. WebKit emulation verified the keyboard inset and text scaling. Device checks still cover physical touch, VoiceOver and the home indicator.
+- The design spec has no §5.3 text table. Task 1.6 used the pinned Android Today copy and scope decisions recorded in the plan.

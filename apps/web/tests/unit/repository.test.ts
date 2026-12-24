@@ -358,6 +358,35 @@ describe('snapshot repository', () => {
     expect(Object.keys((await storedSnapshot())?.studyItems ?? {})).toEqual(['item-a', 'item-b']);
   });
 
+  it('rolls back a failed Today creation before the next write', async () => {
+    const repo = await openRepo();
+    const realPut = IDBObjectStore.prototype.put;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementationOnce(function (this: IDBObjectStore, value, key) {
+      const request = realPut.call(this, value, key);
+      request.addEventListener('success', () => this.transaction.abort());
+      return request;
+    });
+    await expect(repo.saveItem(item('failed'), { rollbackOnFailure: true })).rejects.toMatchObject({ name: 'AbortError' });
+    expect(repo.items()).toEqual([]);
+    await repo.saveItem(item('next'));
+    expect(Object.keys((await storedSnapshot())!.studyItems)).toEqual(['next']);
+  });
+
+  it('restores a prior one-off status and completion without dropping newly recorded minutes', async () => {
+    const repo = await openRepo();
+    await repo.saveItem({ ...item('item-a'), status: 'IN_PROGRESS' });
+    await repo.toggleCompletion('item-a', 'ONCE', false, 12);
+    await repo.saveItem({ ...repo.items()[0]!, status: 'IN_PROGRESS' });
+    const previous = repo.completions()['item-a|ONCE']!;
+    await repo.toggleCompletion('item-a', 'ONCE', true, 5);
+    await repo.restoreCompletion('item-a', 'ONCE', 'IN_PROGRESS', previous);
+    const persisted = (await storedSnapshot())!;
+    expect(persisted.studyItems['item-a']?.status).toBe('IN_PROGRESS');
+    expect(persisted.itemCompletions['item-a|ONCE']).toMatchObject({
+      done: false, actualMinutes: 17, completedAt: null, deletedAt: null,
+    });
+  });
+
   it('requests persistent storage once after the first commit without waiting for the result', async () => {
     const persist = vi.fn(() => new Promise<boolean>(() => {}));
     vi.stubGlobal('navigator', { storage: { persist } });

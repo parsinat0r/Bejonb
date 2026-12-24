@@ -18,7 +18,7 @@ test('normalizes the entry and offers four RTL tabs plus the separate FAB', asyn
     expect(width).toBeGreaterThanOrEqual(48);
     expect(height).toBeGreaterThanOrEqual(48);
   }
-  const fab = await page.getByRole('button', { name: 'افزودن وظیفه' }).boundingBox();
+  const fab = await page.locator('.dock-chrome').getByRole('button', { name: 'افزودن وظیفه' }).boundingBox();
   expect(fab!.x).toBeGreaterThan(positions[0]!.left);
   expect(fab!.width).toBeGreaterThanOrEqual(48);
   await page.screenshot({ path: testInfo.outputPath('navigation-shell.png') });
@@ -89,7 +89,7 @@ test('uses scroll hysteresis and restores the dock on a direction or tab change'
 
 test('loads the stored FAB side before showing the dock', async ({ page }) => {
   await page.goto('/today');
-  const fab = page.getByRole('button', { name: 'افزودن وظیفه' });
+  const fab = page.locator('.dock-chrome').getByRole('button', { name: 'افزودن وظیفه' });
   await expect(fab).toBeVisible();
   const snapshot = { ...emptyBackup(1), preferences: { ...firstRunPreferences(), fabOnRight: false } };
   await page.evaluate((snapshot) => new Promise<void>((resolve, reject) => {

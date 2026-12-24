@@ -1,17 +1,16 @@
 import { expect, test } from '@playwright/test';
-import { bidiIsolate } from '../../src/lib/domain/text/bidi';
 
 test('lays out an isolated Latin task-title fragment left to right in the Persian shell', async ({ page }, testInfo) => {
   await page.goto('/today');
-  const title = page.getByText('هر روز یک قدم تازه');
-  const mixed = bidiIsolate('مرور فصل Neurology - Stroke (D12)');
-  await title.evaluate((element, text) => { element.textContent = text; }, mixed);
-
-  const preview = page.locator('.todo-preview');
-  await expect(preview).toContainText(mixed);
+  await page.locator('.dock-chrome').getByRole('button', { name: 'افزودن وظیفه' }).click();
+  const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
+  await editor.getByRole('textbox').fill('مرور فصل Neurology - Stroke (D12)');
+  await editor.getByRole('button', { name: 'ذخیره' }).click();
+  const preview = page.locator('.next-card p');
+  await expect(preview).toContainText('مرور فصل');
   await page.evaluate(() => document.fonts.ready);
 
-  const order = await preview.locator('span').evaluate((element) => {
+  const order = await preview.evaluate((element) => {
     const text = element.firstChild!;
     const content = text.textContent!;
     const x = (index: number) => {

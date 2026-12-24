@@ -9,7 +9,7 @@
     overlayOpen: boolean;
     fabOnRight: boolean;
     onSelect: (tab: Tab) => void;
-    onAdd?: () => void;
+    onAdd?: (trigger: HTMLElement) => void;
   } = $props();
 
   const destinations: { path: Tab; label: string; icon: IconName }[] = [
@@ -84,7 +84,7 @@
     {/each}
   </nav>
 
-  <button class="fab" type="button" aria-label="افزودن وظیفه" onclick={onAdd} disabled={!onAdd}>
+  <button class="fab" type="button" aria-label="افزودن وظیفه" onclick={(event) => onAdd?.(event.currentTarget)} disabled={!onAdd}>
     <Icon name="plus" size={26} />
   </button>
 </div>

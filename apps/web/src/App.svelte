@@ -4,6 +4,8 @@
   import { closeOverlay, installNavigation, nav, openOverlay, pushTab, tabs } from './lib/state/navigation.svelte';
   import type { Overlay, Tab } from './lib/state/navigation.svelte';
   import Dock from './lib/ui/Dock.svelte';
+  import UndoSnackbar from './lib/ui/UndoSnackbar.svelte';
+  import { createTodayActions } from './routes/today/today-actions.svelte';
   import Icon from './lib/ui/Icon.svelte';
   import RouteBoundary from './lib/ui/RouteBoundary.svelte';
   import Today from './routes/Today.svelte';
@@ -22,12 +24,28 @@
 
   let pager: HTMLDivElement;
   let settingsButton: HTMLButtonElement;
-  let closeButton: HTMLButtonElement;
+  let closeButton = $state<HTMLButtonElement>();
   let opener: HTMLElement | null = null;
   let previousTab: Tab = '/today';
   let previousOverlay: Overlay = null;
+  let pagerTarget: Tab | null = null;
+  let fromPager = false;
+  const todayActions = createTodayActions();
+  let editor = $state<Promise<typeof import('./routes/today/TaskEditorSheet.svelte')>>();
+  let editorOpen = $state(false);
+  let editorTrigger = $state<HTMLElement | null>(null);
+  let editorDate = $state(todayActions.selectedDate);
+
+  function openEditor(trigger: HTMLElement) {
+    if (editorOpen || todayActions.busy) return;
+    editorTrigger = trigger;
+    editorDate = todayActions.selectedDate;
+    editor ??= import('./routes/today/TaskEditorSheet.svelte');
+    editorOpen = true;
+  }
 
   function movePager(tab: Tab, smooth = false) {
+    pagerTarget = tab;
     pager.scrollTo({
       left: -tabs.indexOf(tab) * pager.clientWidth,
       behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
@@ -47,8 +65,9 @@
   }
 
   onMount(() => {
+    todayActions.restoreDate();
     const stop = installNavigation((tab, overlay, change) => {
-      if (change === 'initial' || tab !== previousTab) {
+      if (!fromPager && (change === 'initial' || tab !== previousTab)) {
         movePager(tab, change === 'tab');
       }
       if (overlay && !previousOverlay) {
@@ -63,6 +82,25 @@
       previousTab = tab;
       previousOverlay = overlay;
     });
+
+    const observer = new IntersectionObserver((entries) => {
+      const shown = entries.find((entry) => entry.intersectionRatio >= 0.6);
+      if (!shown) return;
+      const tab = tabs.find((candidate) => candidate === (shown.target as HTMLElement).dataset.tab);
+      if (!tab || (pagerTarget && tab !== pagerTarget)) return;
+      pagerTarget = null;
+      if (tab === nav.tab || editorOpen || nav.overlay) return;
+      fromPager = true;
+      pushTab(tab);
+      fromPager = false;
+    }, { root: pager, threshold: 0.6 });
+    for (const panel of pager.children) observer.observe(panel);
+    const clearPagerTarget = () => { pagerTarget = null; };
+    pager.addEventListener('pointerdown', clearPagerTarget, { passive: true });
+    pager.addEventListener('wheel', clearPagerTarget, { passive: true });
+    const handleVisibility = () => { if (!document.hidden) todayActions.refreshToday(); };
+    document.addEventListener('visibilitychange', handleVisibility);
+    const dateTimer = window.setInterval(() => todayActions.refreshToday(), 60_000);
 
     const onResize = () => movePager(nav.tab);
     const viewport = window.visualViewport;
@@ -79,6 +117,11 @@
     updateKeyboardInset();
     return () => {
       stop();
+      observer.disconnect();
+      pager.removeEventListener('pointerdown', clearPagerTarget);
+      pager.removeEventListener('wheel', clearPagerTarget);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      clearInterval(dateTimer);
       window.removeEventListener('resize', onResize);
       viewport?.removeEventListener('resize', updateKeyboardInset);
       viewport?.removeEventListener('scroll', updateKeyboardInset);
@@ -108,10 +151,13 @@
 
     <div class="tab-pager" bind:this={pager}>
       {#each tabs as tab (tab)}
-        <section class="tab-panel" inert={nav.tab !== tab}>
+        <section class="tab-panel" data-tab={tab} inert={nav.tab !== tab}>
           {#if nav.tab === tab}
             {#if tab === '/today'}
-              <RouteBoundary><Today /></RouteBoundary>
+              <RouteBoundary>
+                <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
+                  onselect={todayActions.pick} onadd={openEditor} ontoggle={todayActions.toggle} />
+              </RouteBoundary>
             {:else}
               <RouteBoundary load={loaders[tab]} />
             {/if}
@@ -121,8 +167,28 @@
     </div>
   </main>
 
-  <Dock tab={nav.tab} overlayOpen={nav.overlay !== null} fabOnRight={app.preferences.fabOnRight} onSelect={pushTab} />
+  {#if todayActions.error}<p class="today-error" role="alert">{todayActions.error}</p>{/if}
+  {#if !editorOpen}
+    <UndoSnackbar action={todayActions.undo} busy={todayActions.busy}
+      onundo={todayActions.runUndo} onexpire={todayActions.dismissUndo} />
+  {/if}
+  <Dock tab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen} fabOnRight={app.preferences.fabOnRight}
+    onSelect={pushTab} onAdd={todayActions.busy ? undefined : openEditor} />
 </div>
+
+{#if editor}
+  {#await editor then { default: Editor }}
+    <Editor open={editorOpen} date={editorDate} returnFocus={editorTrigger}
+      onsave={todayActions.add} onclose={() => { editorOpen = false; }} />
+  {:catch}
+    <div class="editor-load-error" role="alert">
+      <span>این بخش باز نشد.</span>
+      <button type="button" class="shell-action" onclick={() => { editor = undefined; editorOpen = false; }}>
+        بستن
+      </button>
+    </div>
+  {/await}
+{/if}
 
 {#if nav.overlay}
   <div class="shell-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
@@ -145,12 +211,29 @@
 
   .tab-pager {
     display: flex;
-    overflow-x: hidden;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
   }
 
   .tab-panel {
     flex: 0 0 100%;
     min-inline-size: 0;
+    scroll-snap-align: start;
+  }
+
+  .today-error, .editor-load-error {
+    position: fixed;
+    z-index: 1;
+    inset-block-end: 6rem;
+    inset-inline: var(--space-4);
+    margin: 0;
+    padding: var(--space-3);
+    background: var(--md-error-container);
+    color: var(--md-on-error-container);
+    border-radius: var(--radius-control);
   }
 
   .shell-overlay {

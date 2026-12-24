@@ -24,6 +24,7 @@ async function start() {
     return;
   }
 
+  target.replaceChildren();
   mount(App, { target });
 
   // Registration waits until after the shell paints. Updates still wait for consent.

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('Pressable fires its click callback and releases immediately under reduced motion', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('http://127.0.0.1:4174/tests/e2e/fixtures/sheet-gestures.html');
 
   const button = page.getByRole('button', { name: 'دکمه آزمایشی' });
   const count = page.locator('[data-press-count]');

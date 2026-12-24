@@ -24,8 +24,13 @@ test('reloads /today offline from the precached shell, font and icons', async ({
 
   await expect(page.getByRole('heading', { name: 'بجنب' })).toBeVisible();
   await expect(page.locator('.brand-mark')).toBeVisible();
-  await expect(page.getByRole('img', { name: 'نقش گام‌های حرکت' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'دکمه آزمایشی' })).toBeVisible();
+  await page.locator('.dock-chrome').getByRole('button', { name: 'افزودن وظیفه' }).click();
+  const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
+  await editor.getByRole('textbox').fill('مطالعهٔ آفلاین');
+  await editor.getByRole('button', { name: 'ذخیره' }).click();
+  await expect(editor).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('[data-today-row]').filter({ hasText: 'مطالعهٔ آفلاین' })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.fonts.check('400 16px Estedad')))
     .toBe(true);

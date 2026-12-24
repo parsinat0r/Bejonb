@@ -31,3 +31,7 @@ Task 1.5 pins `SwipeRow.kt`, `MotionPrimitives.kt` and `TaskEditorSheet.kt` for
 drag response, accessibility actions and modal behavior. The web plan defines
 the persistent action tray, sheet snap thresholds and browser Back handling.
 The Sheet and SwipeRow browser fixture is served from the test-only Vite server.
+
+Task 1.6 pins `TodayScreen.kt`, `TodayViewModel.kt`, `JalaliMonthCalendar.kt`
+and `RecurrenceEngine.kt` for Today copy, Saturday-first calendar layout, and
+read-only occurrence matching. Recurrence scope edits still belong to M2.

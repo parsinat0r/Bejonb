@@ -1,6 +1,6 @@
 import { completionKey, emptyBackup, firstRunPreferences, ONCE } from '../domain/model';
 import type {
-  BackupPreferences, CompletionMap, DayOverride, ErrorCard, GoalEvent, MockResult, StudyItem,
+  BackupPreferences, CompletionMap, DayOverride, ErrorCard, GoalEvent, ItemCompletion, MockResult, StudyItem, StudyItemStatus,
   StudyPlan, StudySession, Subject, UniversalBackupSnapshot,
 } from '../domain/model';
 import { gregorianParts } from '../domain/date/gregorian';
@@ -9,6 +9,8 @@ import { openDatabase, readActiveSnapshot, writeSnapshot } from './db';
 import type { SnapshotKey } from './db';
 
 export type { DeviceRecord, SnapshotKey } from './db';
+
+interface TaskWriteOptions { rollbackOnFailure?: boolean }
 
 export interface Repository {
   subjects(): Subject[];
@@ -21,9 +23,10 @@ export interface Repository {
   errorCards(): ErrorCard[];
   mocks(): MockResult[];
   preferences(): BackupPreferences;
-  saveItem(item: StudyItem): Promise<void>;
-  deleteItem(id: string): Promise<void>;
-  toggleCompletion(itemId: string, occurrenceKey: string, completed: boolean, addedMinutes?: number): Promise<void>;
+  saveItem(item: StudyItem, options?: TaskWriteOptions): Promise<void>;
+  deleteItem(id: string, options?: TaskWriteOptions): Promise<void>;
+  toggleCompletion(itemId: string, occurrenceKey: string, completed: boolean, addedMinutes?: number, options?: TaskWriteOptions): Promise<void>;
+  restoreCompletion(itemId: string, occurrence: string, status: StudyItemStatus, previous: ItemCompletion | null): Promise<void>;
   moveItem(id: string, targetDate: string | null): Promise<void>;
   saveSubject(subject: Subject): Promise<void>;
   saveGoal(goal: GoalEvent): Promise<void>;
@@ -195,6 +198,41 @@ function createRepository(
     return persistence.markDirty();
   }
 
+  async function patchTask(
+    changes: Pick<Partial<UniversalBackupSnapshot>, 'studyItems' | 'itemCompletions'>,
+    itemId: string,
+    key: string | null,
+    options?: TaskWriteOptions,
+  ): Promise<void> {
+    const before = state.snapshot;
+    try {
+      await patch(changes);
+    } catch (error) {
+      if (options?.rollbackOnFailure) {
+        const current = state.snapshot;
+        state.snapshot = {
+          ...current,
+          studyItems: rollbackRecord(current.studyItems, changes.studyItems, before.studyItems, itemId),
+          itemCompletions: key
+            ? rollbackRecord(current.itemCompletions, changes.itemCompletions, before.itemCompletions, key)
+            : current.itemCompletions,
+        };
+      }
+      throw error;
+    }
+  }
+
+  function rollbackRecord<T>(
+    current: Record<string, T>, attempted: Record<string, T> | undefined, previous: Record<string, T>, key: string,
+  ): Record<string, T> {
+    if (!attempted || current[key] !== attempted[key]) return current;
+    const restored = { ...current };
+    const before = ownRecord(previous, key);
+    if (before === undefined) delete restored[key];
+    else restored[key] = before;
+    return restored;
+  }
+
   function liveItem(id: string): StudyItem | undefined {
     const item = ownRecord(state.snapshot.studyItems, id);
     return item?.deletedAt == null ? item : undefined;
@@ -215,20 +253,20 @@ function createRepository(
     mocks: () => liveValues(state.snapshot.mockResults).sort((a, b) => a.localDate.localeCompare(b.localDate)),
     preferences: () => structuredClone(state.snapshot.preferences ?? firstRunPreferences()),
 
-    async saveItem(item) {
+    async saveItem(item, options) {
       const updatedAt = now();
       const items = state.snapshot.studyItems;
       const createdAt = ownRecord(items, item.id)?.createdAt || item.createdAt || updatedAt;
       const record = { ...structuredClone(item), createdAt, updatedAt };
-      return patch({ studyItems: { ...items, [item.id]: record } });
+      return patchTask({ studyItems: { ...items, [item.id]: record } }, item.id, null, options);
     },
-    async deleteItem(id) {
+    async deleteItem(id, options) {
       const item = liveItem(id);
       if (!item) return;
       const updatedAt = now();
-      return patch({ studyItems: { ...state.snapshot.studyItems, [id]: { ...item, deletedAt: updatedAt, updatedAt } } });
+      return patchTask({ studyItems: { ...state.snapshot.studyItems, [id]: { ...item, deletedAt: updatedAt, updatedAt } } }, id, null, options);
     },
-    async toggleCompletion(itemId, occurrenceKey, completed, addedMinutes = 0) {
+    async toggleCompletion(itemId, occurrenceKey, completed, addedMinutes = 0, options) {
       const item = liveItem(itemId);
       if (!item) return;
       const recurring = item.recurrence !== null && item.recurrence.type !== 'NONE';
@@ -246,12 +284,34 @@ function createRepository(
           updatedAt, deletedAt: null,
         },
       };
-      if (recurring) return patch({ itemCompletions });
+      if (recurring) return patchTask({ itemCompletions }, itemId, key, options);
       const status = completed ? 'DONE' : 'TODO';
-      return patch({
+      return patchTask({
         itemCompletions,
         studyItems: { ...state.snapshot.studyItems, [itemId]: { ...item, status, updatedAt } },
-      });
+      }, itemId, key, options);
+    },
+    async restoreCompletion(itemId, occurrence, status, previous) {
+      const item = liveItem(itemId);
+      if (!item) return;
+      const key = `${itemId}|${occurrence}`;
+      const current = ownRecord(state.snapshot.itemCompletions, key);
+      const updatedAt = now();
+      const actualMinutes = current?.actualMinutes ?? previous?.actualMinutes ?? null;
+      const itemCompletions = {
+        ...state.snapshot.itemCompletions,
+        [key]: {
+          itemId, occurrenceDate: occurrence, done: previous?.done ?? false,
+          actualMinutes, completedAt: previous?.completedAt ?? null, updatedAt,
+          deletedAt: previous || actualMinutes !== null ? null : updatedAt,
+        },
+      };
+      return patchTask({
+        itemCompletions,
+        ...(occurrence === ONCE
+          ? { studyItems: { ...state.snapshot.studyItems, [itemId]: { ...item, status, updatedAt } } }
+          : {}),
+      }, itemId, key, { rollbackOnFailure: true });
     },
     async moveItem(id, scheduledDate) {
       const item = liveItem(id);
