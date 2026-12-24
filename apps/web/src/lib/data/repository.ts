@@ -12,7 +12,15 @@ export type { DeviceRecord, SnapshotKey } from './db';
 
 interface TaskWriteOptions { rollbackOnFailure?: boolean }
 
+type TaskRecords = Pick<UniversalBackupSnapshot, 'studyItems' | 'itemCompletions'>;
+type RecordChanges<T> = Record<string, T | null>;
+interface TaskChanges {
+  studyItems?: RecordChanges<StudyItem>;
+  itemCompletions?: RecordChanges<ItemCompletion>;
+}
+
 export interface Repository {
+  transaction(update: (records: Readonly<TaskRecords>) => TaskChanges): Promise<() => Promise<void>>;
   subjects(): Subject[];
   items(): StudyItem[];
   completions(): CompletionMap;
@@ -150,6 +158,32 @@ function ownRecord<T>(records: Record<string, T>, id: string): T | undefined {
   return Object.hasOwn(records, id) ? records[id] : undefined;
 }
 
+function applyRecords<T>(current: Record<string, T>, changes?: RecordChanges<T>): Record<string, T> {
+  if (!changes) return current;
+  const next = { ...current };
+  for (const [key, record] of Object.entries(changes)) {
+    if (record === null) delete next[key];
+    else Object.defineProperty(next, key, { value: record, enumerable: true, writable: true, configurable: true });
+  }
+  return next;
+}
+
+function previousRecords<T>(current: Record<string, T>, changes: RecordChanges<T> = {}): RecordChanges<T> {
+  return Object.fromEntries(Object.keys(changes).map((id) => [id, ownRecord(current, id) ?? null]));
+}
+
+function matchesRecords<T>(current: Record<string, T>, changes: RecordChanges<T> = {}): boolean {
+  return Object.entries(changes).every(([key, record]) => (ownRecord(current, key) ?? null) === record);
+}
+
+function rollbackChanges<T>(
+  latest: Record<string, T>, changes: RecordChanges<T> | undefined, inverse: RecordChanges<T>,
+): Record<string, T> {
+  if (!changes) return latest;
+  return applyRecords(latest, Object.fromEntries(Object.entries(inverse).filter(([id]) =>
+    (ownRecord(latest, id) ?? null) === changes[id])));
+}
+
 function studyOrder<T extends { sortOrder: number; createdAt: number }>(left: T, right: T): number {
   return left.sortOrder - right.sortOrder || left.createdAt - right.createdAt;
 }
@@ -182,6 +216,8 @@ function createRepository(
 ): Repository {
   const persistence = createPersistence(db, key, () => state.snapshot, onError);
   let closing: Promise<void> | undefined;
+
+  let taskTail = Promise.resolve();
 
   const doc = globalThis.document;
   const win = globalThis.window;
@@ -233,12 +269,58 @@ function createRepository(
     return restored;
   }
 
+  function transaction(update: (records: Readonly<TaskRecords>) => TaskChanges): ReturnType<Repository['transaction']> {
+    if (closing) return Promise.reject(new Error('Repository is disposed'));
+    const write = taskTail.then(async () => {
+      const current = state.snapshot;
+      const changes = update(current);
+      const inverse = {
+        studyItems: previousRecords(current.studyItems, changes.studyItems),
+        itemCompletions: previousRecords(current.itemCompletions, changes.itemCompletions),
+      };
+      if (!Object.keys(inverse.studyItems).length && !Object.keys(inverse.itemCompletions).length) return async () => {};
+
+      state.snapshot = {
+        ...current,
+        studyItems: applyRecords(current.studyItems, changes.studyItems),
+        itemCompletions: applyRecords(current.itemCompletions, changes.itemCompletions),
+      };
+      const pending = persistence.markDirty();
+      void persistence.flush().catch(() => {});
+      try {
+        await pending;
+      } catch (error) {
+        const latest = state.snapshot;
+        // A legacy writer may have updated a different record while IndexedDB was flushing.
+        state.snapshot = {
+          ...latest,
+          studyItems: rollbackChanges(latest.studyItems, changes.studyItems, inverse.studyItems),
+          itemCompletions: rollbackChanges(latest.itemCompletions, changes.itemCompletions, inverse.itemCompletions),
+        };
+        throw error;
+      }
+
+      return async () => {
+        await transaction((latest) => {
+          if (!matchesRecords(latest.studyItems, changes.studyItems)
+              || !matchesRecords(latest.itemCompletions, changes.itemCompletions)) {
+            throw new Error('Task records have changed since the command');
+          }
+          return inverse;
+        });
+      };
+    });
+    taskTail = write.then(() => {}, () => {});
+    return write;
+  }
+
   function liveItem(id: string): StudyItem | undefined {
     const item = ownRecord(state.snapshot.studyItems, id);
     return item?.deletedAt == null ? item : undefined;
   }
 
   return {
+    transaction,
     subjects: () => liveValues(state.snapshot.subjects).sort(studyOrder),
     items: () => liveValues(state.snapshot.studyItems).sort(studyOrder),
     completions: () => structuredClone(Object.fromEntries(liveEntries(state.snapshot.itemCompletions))),
@@ -365,7 +447,7 @@ function createRepository(
       if (!closing) {
         doc?.removeEventListener('visibilitychange', visibilityChanged);
         win?.removeEventListener('pagehide', forceFlush);
-        closing = persistence.dispose().finally(() => db.close());
+        closing = taskTail.then(() => persistence.dispose()).finally(() => db.close());
       }
       return closing;
     },

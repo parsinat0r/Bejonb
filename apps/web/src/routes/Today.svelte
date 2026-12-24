@@ -11,10 +11,11 @@
   import { todayNextItem, visibleToday } from './today/today-selectors';
   import type { TodayOccurrence } from './today/today-selectors';
 
-  let { date, today, busy, onselect, onadd, onedit, ontoggle }: {
+  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction }: {
     date: IsoDate; today: IsoDate; busy: boolean;
     onselect: (date: IsoDate) => void; onadd: (trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
+    onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) => void;
     ontoggle: (row: TodayOccurrence) => void;
   } = $props();
 
@@ -69,7 +70,7 @@
     </section>
   {/if}
 
-  <TodayAgenda {pending} {completed} {busy} {ontoggle} {onedit} {onadd} {onselect}
+  <TodayAgenda {pending} {completed} {busy} {ontoggle} {onedit} {onrowaction} {onadd} {onselect}
     shield={floorOnly} hasItems={all.length > 0} {otherDays} />
 </div>
 

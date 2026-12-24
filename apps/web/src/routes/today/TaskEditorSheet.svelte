@@ -1,5 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { isRecurring } from '../../lib/domain/engine/recurrence';
+  import type { EditScope } from '../../lib/domain/engine/task-actions';
   import { addDays } from '../../lib/domain/date/gregorian';
   import { formatJalali } from '../../lib/domain/date/jalali';
   import type { IsoDate, RecurrenceRule, StudyItem } from '../../lib/domain/model';
@@ -10,6 +12,7 @@
   import Icon from '../../lib/ui/Icon.svelte';
   import Pressable from '../../lib/ui/Pressable.svelte';
   import Sheet from '../../lib/ui/Sheet.svelte';
+  import ScopeDialog from './ScopeDialog.svelte';
   import DateTimeFields from './DateTimeFields.svelte';
 
   type TaskFields = Pick<StudyItem, 'title' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
@@ -20,7 +23,7 @@
     today: IsoDate;
     item: StudyItem | null;
     returnFocus: HTMLElement | null;
-    onsave: (fields: TaskFields, itemId?: string) => Promise<void>;
+    onsave: (fields: TaskFields, itemId: string | undefined, scope: EditScope, date: IsoDate) => Promise<void>;
     onclose: () => void;
   } = $props();
 
@@ -28,6 +31,9 @@
   let titleInput = $state<HTMLInputElement>();
   let draft = $state.raw<TaskDraft>();
   let saving = $state(false);
+  let choosingScope = $state(false);
+  let closeAfterScope = false;
+  let saveButton = $state<HTMLElement | null>(null);
   let picker = $state<DraftField>('date');
   let pickerOpen = $state(false);
   let pickerTrigger = $state<HTMLElement>();
@@ -58,6 +64,8 @@
     if (!open) return;
     untrack(() => {
       pickerOpen = false;
+      choosingScope = false;
+      closeAfterScope = false;
       draft = item
         ? { ...item, text: item.title, suggested: new Set(), overridden: new Set(), saveError: null }
         : draftFromText('', today, date);
@@ -110,15 +118,31 @@
     draft = syncDraft({ ...draft, overridden }, draft.text, today, date);
   }
 
-  async function submit(event: SubmitEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
+    if (!draft?.title.trim() || saving || choosingScope) return;
+    if (item && isRecurring(item)) {
+      draft = { ...draft, saveError: null };
+      saveButton = event.submitter ?? titleInput ?? null;
+      choosingScope = true;
+    } else {
+      void save('ALL');
+    }
+  }
+
+  async function save(scope: EditScope) {
     if (!draft?.title.trim() || saving) return;
     const { title, scheduledDate, scheduledTime, estimatedMinutes, priority, recurrence } = draft;
     saving = true;
     draft = { ...draft, saveError: null };
     try {
-      await onsave({ title, scheduledDate, scheduledTime, estimatedMinutes, priority, recurrence }, item?.id);
-      onclose();
+      await onsave({ title, scheduledDate, scheduledTime, estimatedMinutes, priority, recurrence }, item?.id, scope, date);
+      if (choosingScope) {
+        closeAfterScope = true;
+        choosingScope = false;
+      } else {
+        onclose();
+      }
     } catch {
       draft = { ...draft, saveError: 'ذخیره نشد. دوباره تلاش کن.' };
     } finally {
@@ -170,6 +194,10 @@
     </div>
   </form>
 </Sheet>
+
+<ScopeDialog open={choosingScope} kind="save" busy={saving} error={draft?.saveError} returnFocus={saveButton}
+  onselect={save} onclose={() => { choosingScope = false; }}
+  onclosed={() => { if (closeAfterScope) { closeAfterScope = false; onclose(); } }} />
 
 {#if draft}
   <DateTimeFields field={picker} open={pickerOpen} {draft} {today} returnFocus={pickerTrigger} onpick={apply} onclose={() => { pickerOpen = false; }} />

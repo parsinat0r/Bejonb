@@ -1,35 +1,29 @@
-<script module lang="ts">
-  export interface UndoAction {
-    label: string;
-    run(): Promise<void>;
-  }
-</script>
-
 <script lang="ts">
-  let { action, busy, onundo, onexpire }: {
-    action: UndoAction | null;
-    busy: boolean;
-    onundo: (action: UndoAction) => void;
-    onexpire: (action: UndoAction) => void;
+  import { onDestroy } from 'svelte';
+  import { undoQueue, type UndoEntry } from '../state/undo.svelte';
+  import Icon from './Icon.svelte';
+
+  let { action, busy, onundo }: {
+    action: UndoEntry | undefined; busy: boolean; onundo: (entry: UndoEntry) => void;
   } = $props();
 
   let hasFocus = $state(false);
   $effect(() => {
-    const current = action;
-    if (!current || busy || hasFocus) return;
-    const timeout = setTimeout(() => onexpire(current), 6000);
-    return () => clearTimeout(timeout);
+    if (!action) hasFocus = false;
+    undoQueue.setPaused(!action || busy || hasFocus);
   });
+  onDestroy(() => undoQueue.dispose());
 </script>
 
 {#if action}
-  <div class="snackbar">
+  <div class="snackbar" onfocusin={() => { hasFocus = true; }}
+    onfocusout={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) hasFocus = false; }}>
     <span role="status">{action.label}</span>
-    <button class="shell-action" type="button" disabled={busy}
-      onfocus={() => { hasFocus = true; }} onblur={() => { hasFocus = false; }}
-      onclick={() => action && onundo(action)}>
-      بازگردانی
-    </button>
+    <div class="snackbar-actions">
+      <button class="shell-action" type="button" disabled={busy} onclick={() => action && onundo(action)}>بازگردانی</button>
+      <button class="shell-action" type="button" aria-label="بستن پیام" disabled={busy}
+        onclick={() => action && undoQueue.dismiss(action)}><Icon name="close" size={18} /></button>
+    </div>
   </div>
 {/if}
 
@@ -50,6 +44,7 @@
     background: var(--md-inverse-surface);
     color: var(--md-inverse-on-surface);
   }
+  .snackbar-actions { display: flex; flex-wrap: wrap; }
   .snackbar button {
     background: transparent;
     color: var(--md-inverse-primary);

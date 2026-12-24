@@ -7,24 +7,37 @@
   import type { StudyItem } from '../../lib/domain/model';
   import type { TodayOccurrence } from './today-selectors';
 
-  let { row, busy, ontoggle, onedit }: {
+  let { row, busy, ontoggle, onedit, onrowaction }: {
     row: TodayOccurrence; busy: boolean; ontoggle: (row: TodayOccurrence) => void;
+    onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
   } = $props();
   let open = $state(false);
+  let editTrigger: HTMLButtonElement;
   const title = $derived(bidiIsolate(row.item.title));
   const label = $derived(row.done ? 'بازگرداندن به انجام‌نشده' : 'تکمیل وظیفه');
 
   function toggle() {
+    if (busy) return;
     open = false;
     ontoggle(row);
+  }
+  function rowAction(kind: 'delete' | 'snooze') {
+    if (busy) return;
+    open = false;
+    onrowaction(kind, row, editTrigger);
   }
 </script>
 
 <li data-today-row>
-  <SwipeRow {open} onopen={() => { open = true; }} onclose={() => { open = false; }}>
+  <SwipeRow {open} actionWidth={144} oncommit={(direction) => direction === 'right' ? toggle() : rowAction('snooze')}
+    onopen={() => { open = true; }} onclose={() => { open = false; }}>
     {#snippet actions()}
-      <button class="row-action" type="button" disabled={busy} onclick={toggle}>{label}</button>
+      <div class="row-actions">
+        <button class="row-action" type="button" aria-label={label} disabled={busy} onclick={toggle}><Icon name="check" size={20} /></button>
+        <button class="row-action" type="button" aria-label="انتقال به روز بعد" disabled={busy} onclick={() => rowAction('snooze')}><Icon name="calendar" size={20} /></button>
+        <button class="row-action" type="button" aria-label="حذف وظیفه" disabled={busy} onclick={() => rowAction('delete')}><Icon name="trash" size={20} /></button>
+      </div>
     {/snippet}
     <div class="task">
       <button type="button" class="shell-action completion" disabled={busy} aria-pressed={row.done}
@@ -35,7 +48,7 @@
         <p class={{ done: row.done }}>{title}</p>
         <small>{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{formatDuration(row.actualMinutes ?? row.item.estimatedMinutes)}</small>
       </div>
-      <button type="button" class="shell-action" aria-label="ویرایش وظیفه" disabled={busy}
+      <button type="button" class="shell-action" aria-label="ویرایش وظیفه" disabled={busy} bind:this={editTrigger}
         onclick={(event) => onedit(event.currentTarget, row.item)}><Icon name="edit" size={20} /></button>
     </div>
   </SwipeRow>
@@ -60,11 +73,13 @@
     background: var(--md-secondary-container);
     color: var(--md-on-secondary-container);
   }
+  .row-actions { display: flex; }
   .row-action {
-    inline-size: 100%;
+    inline-size: var(--target-min);
     min-block-size: var(--target-min);
     border: 0;
     background: transparent;
-    font-size: 0.875rem;
+    display: grid;
+    place-items: center;
   }
 </style>

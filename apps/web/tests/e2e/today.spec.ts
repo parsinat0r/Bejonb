@@ -48,15 +48,12 @@ test('creates on the selected local day, survives reload and tombstones an undon
     .toEqual(expect.any(Number));
 });
 
-test('completes a one-off by swiping and undoes its persisted completion', async ({ page }) => {
+test('completes a one-off through the row actions and undoes its persisted completion', async ({ page }) => {
   await page.goto('/today');
   await addTask(page, 'مطالعهٔ فصل');
+  await page.getByRole('button', { name: 'بستن پیام' }).click();
   const row = page.locator('[data-today-row]').filter({ hasText: 'مطالعهٔ فصل' });
-  const box = (await row.boundingBox())!;
-  await page.mouse.move(box.x + 95, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 171, box.y + box.height / 2, { steps: 8 });
-  await page.mouse.up();
+  await row.getByRole('button', { name: 'کنش‌های ردیف' }).click();
   await row.getByRole('button', { name: 'تکمیل وظیفه', exact: true }).click();
   await expect(page.getByText('تکمیل‌شده‌ها (۱)', { exact: true })).toBeVisible();
   await expect.poll(async () => Object.values((await snapshot(page))!.itemCompletions)[0]?.done).toBe(true);
@@ -66,7 +63,7 @@ test('completes a one-off by swiping and undoes its persisted completion', async
   await expect(page.locator('[data-today-row]').filter({ hasText: 'مطالعهٔ فصل' })).toBeVisible();
   const persisted = (await snapshot(page))!;
   expect(Object.values(persisted.studyItems)[0]?.status).toBe('TODO');
-  expect(Object.values(persisted.itemCompletions)[0]?.done).toBe(false);
+  expect(persisted.itemCompletions).toEqual({});
 });
 
 test('reports an aborted save without success or an undo and allows retry', async ({ page }) => {

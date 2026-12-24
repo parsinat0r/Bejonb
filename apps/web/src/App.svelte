@@ -2,6 +2,11 @@
   import { onMount, tick } from 'svelte';
   import { app } from './lib/state/app.svelte';
   import { closeOverlay, installNavigation, nav, openOverlay, pushTab, tabs } from './lib/state/navigation.svelte';
+  import { isRecurring } from './lib/domain/engine/recurrence';
+  import type { EditScope } from './lib/domain/engine/task-actions';
+  import { undoQueue } from './lib/state/undo.svelte';
+  import ScopeDialog from './routes/today/ScopeDialog.svelte';
+  import type { TodayOccurrence } from './routes/today/today-selectors';
   import type { StudyItem } from './lib/domain/model';
   import type { Overlay, Tab } from './lib/state/navigation.svelte';
   import Dock from './lib/ui/Dock.svelte';
@@ -46,6 +51,31 @@
     editorDate = todayActions.selectedDate;
     editor ??= import('./routes/today/TaskEditorSheet.svelte');
     editorOpen = true;
+  }
+
+  let rowScopeOpen = $state(false);
+  let rowAction = $state.raw<{
+    kind: 'delete' | 'snooze'; row: TodayOccurrence; date: string; trigger: HTMLElement;
+  }>();
+  let rowError = $state('');
+
+  function onrowaction(kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) {
+    if (rowScopeOpen || todayActions.busy) return;
+    rowAction = { kind, row, trigger, date: todayActions.selectedDate };
+    rowError = '';
+    if (kind === 'snooze' && !isRecurring(row.item)) void applyRowAction('ALL');
+    else rowScopeOpen = true;
+  }
+
+  async function applyRowAction(scope: EditScope) {
+    if (!rowAction || todayActions.busy) return;
+    rowError = '';
+    try {
+      await todayActions.change(rowAction.kind, rowAction.row, rowAction.date, scope);
+      rowScopeOpen = false;
+    } catch {
+      rowError = 'ذخیره نشد. دوباره تلاش کن.';
+    }
   }
 
   function movePager(tab: Tab, smooth = false) {
@@ -93,7 +123,7 @@
       const tab = tabs.find((candidate) => candidate === (shown.target as HTMLElement).dataset.tab);
       if (!tab || (pagerTarget && tab !== pagerTarget)) return;
       pagerTarget = null;
-      if (tab === nav.tab || editorOpen || nav.overlay) return;
+      if (tab === nav.tab || editorOpen || rowScopeOpen || nav.overlay) return;
       fromPager = true;
       pushTab(tab);
       fromPager = false;
@@ -160,7 +190,7 @@
             {#if tab === '/today'}
               <RouteBoundary>
                 <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
-                  onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} />
+                  onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} />
               </RouteBoundary>
             {:else}
               <RouteBoundary load={loaders[tab]} />
@@ -172,11 +202,10 @@
   </main>
 
   {#if todayActions.error}<p class="today-error" role="alert">{todayActions.error}</p>{/if}
-  {#if !editorOpen}
-    <UndoSnackbar action={todayActions.undo} busy={todayActions.busy}
-      onundo={todayActions.runUndo} onexpire={todayActions.dismissUndo} />
-  {/if}
-  <Dock tab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen} fabOnRight={app.preferences.fabOnRight}
+  {#if rowError && !rowScopeOpen}<p class="today-error" role="alert">{rowError}</p>{/if}
+  <UndoSnackbar action={editorOpen || rowScopeOpen ? undefined : undoQueue.current} busy={todayActions.busy}
+    onundo={todayActions.runUndo} />
+  <Dock tab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen} fabOnRight={app.preferences.fabOnRight}
     onSelect={pushTab} onAdd={todayActions.busy ? undefined : openEditor} />
 </div>
 
@@ -192,6 +221,12 @@
       </button>
     </div>
   {/await}
+{/if}
+
+{#if rowAction}
+  <ScopeDialog open={rowScopeOpen} kind={rowAction.kind} recurring={isRecurring(rowAction.row.item)}
+    busy={todayActions.busy} error={rowError} returnFocus={rowAction.trigger}
+    onselect={applyRowAction} onclose={() => { rowScopeOpen = false; rowError = ''; }} />
 {/if}
 
 {#if nav.overlay}

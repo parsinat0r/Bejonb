@@ -11,9 +11,10 @@
   import { settleTarget, sheetDismiss } from './sheet-model';
   import type { SheetSnap } from './sheet-model';
 
-  let { open, onclose, title, children, footer, returnFocus, initialFocus }: {
+  let { open, onclose, onclosed, title, children, footer, returnFocus, initialFocus }: {
     open: boolean;
     onclose: () => void;
+    onclosed?: () => void;
     title: string;
     children: Snippet;
     footer?: Snippet;
@@ -98,6 +99,7 @@
       closing = false;
       previousFocus?.focus({ preventScroll: true });
       previousFocus = null;
+      onclosed?.();
     });
   }
 

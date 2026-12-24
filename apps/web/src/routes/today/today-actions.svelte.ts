@@ -1,8 +1,9 @@
-import { gregorianParts, todayIso } from '../../lib/domain/date/gregorian';
+import { addDays, gregorianParts, todayIso } from '../../lib/domain/date/gregorian';
 import { createStudyItem, newId } from '../../lib/domain/model';
 import type { IsoDate, StudyItem } from '../../lib/domain/model';
 import { app } from '../../lib/state/app.svelte';
-import type { UndoAction } from '../../lib/ui/UndoSnackbar.svelte';
+import { applyTaskCommand, type EditScope } from '../../lib/domain/engine/task-actions';
+import { pushUndo, undoQueue, type UndoEntry } from '../../lib/state/undo.svelte';
 import type { TodayOccurrence } from './today-selectors';
 
 type TaskFields = Pick<StudyItem, 'title' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
@@ -14,7 +15,6 @@ export function createTodayActions() {
   const initialDate = todayIso();
   let today = $state(initialDate);
   let selectedDate = $state(initialDate);
-  let undo = $state.raw<UndoAction | null>(null);
   let error = $state('');
   let busy = $state(false);
 
@@ -30,9 +30,8 @@ export function createTodayActions() {
   return {
     get today() { return today; },
     get selectedDate() { return selectedDate; },
-    get undo() { return undo; },
     get error() { return error; },
-    get busy() { return busy; },
+    get busy() { return busy || undoQueue.busy; },
     pick,
     restoreDate() {
       try {
@@ -49,61 +48,66 @@ export function createTodayActions() {
       if (selectedDate === today) pick(current);
       today = current;
     },
-    async save(fields: TaskFields, itemId?: string) {
+    async save(fields: TaskFields, itemId: string | undefined, scope: EditScope, date: IsoDate) {
       const repo = app.repository;
-      if (!repo || busy) throw new Error('Task write unavailable');
-      const existing = itemId ? repo.items().find(({ id }) => id === itemId) : undefined;
-      if (itemId && !existing) throw new Error('Task no longer exists');
-      const id = itemId ?? newId('item');
+      if (!repo || busy || undoQueue.busy) throw new Error('Task write unavailable');
       busy = true;
       error = '';
       try {
-        const item = existing ? { ...existing, ...fields } : createStudyItem({ ...fields, id });
-        await repo.saveItem(item, writeOptions);
-        undo = {
-          label: 'ذخیره شد',
-          run: existing ? () => repo.saveItem(existing, writeOptions) : () => repo.deleteItem(id, writeOptions),
-        };
+        if (itemId) {
+          const { undo } = await applyTaskCommand(repo, {
+            kind: 'save', itemId, occurrenceDate: date, scope, patch: fields, nowMs: Date.now(),
+          });
+          pushUndo('ذخیره شد', undo);
+        } else {
+          const id = newId('item');
+          await repo.saveItem(createStudyItem({ ...fields, id }), writeOptions);
+          pushUndo('ذخیره شد', () => repo.deleteItem(id, writeOptions));
+        }
       } finally {
         busy = false;
       }
     },
     async toggle(row: TodayOccurrence) {
       const repo = app.repository;
-      if (!repo || busy) return;
+      if (!repo || busy || undoQueue.busy) return;
       busy = true;
       error = '';
       try {
-        await repo.toggleCompletion(row.item.id, row.occurrence, !row.done, 0, writeOptions);
-        if (!row.done) {
-          undo = {
-            label: 'وظیفه انجام شد',
-            run: () => repo.restoreCompletion(row.item.id, row.occurrence, row.item.status, row.completion),
-          };
-        } else {
-          undo = null;
-        }
+        const { undo } = await applyTaskCommand(repo, {
+          kind: 'complete', itemId: row.item.id, occurrenceDate: row.occurrence === 'ONCE' ? selectedDate : row.occurrence,
+          scope: 'THIS_ONLY', completed: !row.done, nowMs: Date.now(),
+        });
+        pushUndo(row.done ? 'وظیفه به انجام‌نشده برگشت' : 'وظیفه انجام شد', undo);
       } catch {
         report();
       } finally {
         busy = false;
       }
     },
-    async runUndo(action: UndoAction) {
-      if (busy || action !== undo) return;
+    async change(kind: 'delete' | 'snooze', row: TodayOccurrence, date: IsoDate, scope: EditScope) {
+      const repo = app.repository;
+      if (!repo || busy || undoQueue.busy) throw new Error('Task write unavailable');
       busy = true;
       error = '';
       try {
-        await action.run();
-        undo = null;
-      } catch {
-        report('بازگردانی انجام نشد. دوباره تلاش کن.');
+        const { undo } = await applyTaskCommand(repo, {
+          kind, itemId: row.item.id, occurrenceDate: date, scope, nowMs: Date.now(),
+          patch: kind === 'snooze' ? { scheduledDate: addDays(date, 1) } : undefined,
+        });
+        pushUndo(kind === 'delete' ? 'حذف شد' : 'وظیفه منتقل شد', undo);
       } finally {
         busy = false;
       }
     },
-    dismissUndo(action: UndoAction) {
-      if (action === undo) undo = null;
+    async runUndo(entry: UndoEntry) {
+      if (busy) return;
+      error = '';
+      try {
+        await undoQueue.run(entry);
+      } catch {
+        report('بازگردانی انجام نشد. دوباره تلاش کن.');
+      }
     },
   };
 }

@@ -103,7 +103,7 @@ test('validates typed Jalali and clock entries and reapplies a cleared date sugg
   await typedDate.fill('۱۴۰۵/۱۲/۳۰');
   await expect(calendar.getByRole('button', { name: 'تایید' })).toBeDisabled();
   await typedDate.fill('۱۴۰۵/۱۰/۰۶');
-  await calendar.getByRole('button', { name: 'تایید' }).click();
+  await typedDate.press('Enter');
   await expect(calendar).toHaveCount(0);
   await editor.getByRole('button', { name: '۰۷:۰۰', exact: true }).click();
   const clock = page.getByRole('dialog', { name: 'انتخاب ساعت' });

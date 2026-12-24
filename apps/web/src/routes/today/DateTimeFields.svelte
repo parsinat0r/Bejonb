@@ -4,6 +4,7 @@
   import Sheet from '../../lib/ui/Sheet.svelte';
   import DurationSlider from './DurationSlider.svelte';
   import JalaliDialog from './JalaliDialog.svelte';
+  import RecurrenceEditor from './RecurrenceEditor.svelte';
   import TimeDial from './TimeDial.svelte';
 
   let { field, open, draft, today, returnFocus, onpick, onclose }: {
@@ -23,9 +24,6 @@
   const priorities: ReadonlyArray<[TaskPriority, string]> = [
     ['P1', 'فوری'], ['P2', 'بالا'], ['P3', 'متوسط'], ['P4', 'عادی'],
   ];
-  const simpleRepeats = [
-    ['DAILY', 'هر روز'], ['WEEKDAYS', 'روزهای کاری'], ['WEEKLY', 'هر هفته'], ['MONTHLY', 'هر ماه'],
-  ] as const;
 </script>
 
 <Sheet {open} {returnFocus} title={titles[field]} {onclose}>
@@ -44,17 +42,7 @@
         {/each}
       </div>
     {:else}
-      <div class="picker-actions">
-        <button type="button" class="shell-action" aria-pressed={!draft.recurrence || draft.recurrence.type === 'NONE'}
-          onclick={() => onpick({ field: 'recurrence', value: null })}>یک‌بار</button>
-        {#each simpleRepeats as [type, label] (type)}
-          <button type="button" class="shell-action" aria-pressed={draft.recurrence?.type === type}
-            onclick={() => onpick({
-              field: 'recurrence',
-              value: { type, daysOfWeek: [], intervalDays: 1, intervalHours: null, dayOfMonth: null, endDate: null, skippedDates: [] },
-            })}>{label}</button>
-        {/each}
-      </div>
+      <RecurrenceEditor rule={draft.recurrence} onpick={(value) => onpick({ field: 'recurrence', value })} />
     {/if}
   {/if}
 </Sheet>

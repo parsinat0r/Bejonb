@@ -6,10 +6,11 @@
   import TodayEmpty from './TodayEmpty.svelte';
   import type { TodayOccurrence } from './today-selectors';
 
-  let { pending, completed, shield, hasItems, otherDays, busy, ontoggle, onedit, onadd, onselect }: {
+  let { pending, completed, shield, hasItems, otherDays, busy, ontoggle, onedit, onrowaction, onadd, onselect }: {
     pending: TodayOccurrence[]; completed: TodayOccurrence[]; shield: boolean;
     hasItems: boolean; otherDays: IsoDate[]; busy: boolean;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
+    onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) => void;
     ontoggle: (row: TodayOccurrence) => void; onadd: (trigger: HTMLElement) => void; onselect: (day: IsoDate) => void;
   } = $props();
 </script>
@@ -18,7 +19,7 @@
   {#if pending.length}
     <ul>
       {#each pending as row (row.key)}
-        <TaskRow {row} {busy} {ontoggle} {onedit} />
+        <TaskRow {row} {busy} {ontoggle} {onedit} {onrowaction} />
       {/each}
     </ul>
   {:else}
@@ -30,7 +31,7 @@
       <summary>تکمیل‌شده‌ها ({toPersianDigits(completed.length)})</summary>
       <ul>
         {#each completed as row (row.key)}
-          <TaskRow {row} {busy} {ontoggle} {onedit} />
+          <TaskRow {row} {busy} {ontoggle} {onedit} {onrowaction} />
         {/each}
       </ul>
     </details>

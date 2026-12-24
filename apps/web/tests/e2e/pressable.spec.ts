@@ -17,12 +17,6 @@ test('Pressable fires its click callback and releases immediately under reduced 
   // Let the snappy spring settle back to the natural transform.
   await expect.poll(() => button.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
 
-  // Reduced motion is consulted at pointerup time, with no reload.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect
-    .poll(() => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches))
-    .toBe(true);
-
   const box = await button.boundingBox();
   if (!box) throw new Error('Pressable has no bounding box');
 
@@ -32,10 +26,26 @@ test('Pressable fires its click callback and releases immediately under reduced 
     .poll(() => button.evaluate((el) => getComputedStyle(el).transform))
     .toContain('0.94');
 
-  await page.mouse.up();
+  // Change the preference after pointerdown to exercise release-time behavior.
+  // WebKit's emulated preference can change during synthesized pointer input.
+  await page.evaluate(() => {
+    const nativeMatchMedia = window.matchMedia.bind(window);
+    window.matchMedia = (query) => {
+      const match = nativeMatchMedia(query);
+      if (query === '(prefers-reduced-motion: reduce)') Object.defineProperty(match, 'matches', { value: true });
+      return match;
+    };
+  });
 
-  // With reduced motion the pressed scale is undone in the same tick: no spring runs.
-  const transformAfterRelease = await button.evaluate((el) => getComputedStyle(el).transform);
-  expect(transformAfterRelease).toBe('none');
+  // Observe the release in the browser's click event, after its pointerup handlers.
+  await button.evaluate((element) => {
+    element.addEventListener('click', () => {
+      element.setAttribute('data-release-transform', getComputedStyle(element).transform);
+      element.setAttribute('data-release-animations', String(element.getAnimations().length));
+    }, { once: true });
+  });
+  await page.mouse.up();
   await expect(count).toHaveText('2');
+  await expect(button).toHaveAttribute('data-release-transform', 'none');
+  await expect(button).toHaveAttribute('data-release-animations', '0');
 });

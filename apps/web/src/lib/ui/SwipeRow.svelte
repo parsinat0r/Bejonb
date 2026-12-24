@@ -8,11 +8,13 @@
   import Icon from './Icon.svelte';
   import { ROW_ACTION_WIDTH, ROW_DRAG_SLOP, ROW_HOLD_MS, swipeRowOffset, swipeRowOpen } from './sheet-model';
 
-  let { open, onopen, onclose, onlongpress, children, actions }: {
+  let { open, onopen, onclose, onlongpress, oncommit, actionWidth = ROW_ACTION_WIDTH, children, actions }: {
     open: boolean;
     onopen: () => void;
     onclose: () => void;
     onlongpress?: () => void;
+    oncommit?: (direction: 'right' | 'left') => void;
+    actionWidth?: number;
     children: Snippet;
     actions?: Snippet;
   } = $props();
@@ -23,6 +25,7 @@
   let target: boolean | undefined;
   let visual = 0;
   let start = 0;
+  let rowWidth = 0;
   let startX = 0;
   let startY = 0;
   let pointer: number | null = null;
@@ -30,6 +33,8 @@
   let suppressClick = false;
   let holdCommitted = false;
   let alive = false;
+  let actionsReady = $state(false);
+  let motionId = 0;
   const transform = (offset: number) => `translate3d(${offset * direction}px, 0, 0)`;
 
   const frame = gestureFrame((offset) => {
@@ -45,6 +50,7 @@
   }
 
   function cancelMotion() {
+    motionId++;
     for (const animation of foreground.getAnimations()) animation.cancel();
   }
 
@@ -53,15 +59,20 @@
     cancelMotion();
     target = next;
     const previous = visual;
-    visual = next ? ROW_ACTION_WIDTH : 0;
+    visual = next ? actionWidth : 0;
     foreground.style.setProperty('--row-rest', transform(visual));
     foreground.style.removeProperty('transform');
-    if (!animate || reducedMotion() || previous === visual) return;
+    const moving = animate && !reducedMotion() && previous !== visual;
+    actionsReady = next && !moving;
+    if (!moving) return;
 
     const easing = springEasing(springs.snappy);
+    const id = motionId;
     void play(foreground, [{ transform: transform(previous) }, { transform: transform(visual) }], {
       easing,
       duration: easing === SPRING_FALLBACK_EASE ? 180 : springDurationMs(springs.snappy),
+    }).then(() => {
+      if (alive && motionId === id) actionsReady = next;
     });
   }
 
@@ -76,6 +87,7 @@
     visual = start;
     foreground.style.transform = transform(start);
     pointer = event.pointerId;
+    rowWidth = foreground.offsetWidth;
     startX = event.clientX;
     startY = event.clientY;
     suppressClick = false;
@@ -118,7 +130,8 @@
         // A fired long press owns the sequence until release.
         if (holdCommitted) return;
         suppressClick = true;
-        frame.move(swipeRowOffset(start, offset * direction));
+        const drag = offset * direction;
+        frame.move(oncommit && !open ? Math.sign(drag) * swipeRowOffset(0, Math.abs(drag)) : swipeRowOffset(start, drag));
       },
       onSettle(offset, velocity) {
         pointer = null;
@@ -129,6 +142,13 @@
           return;
         }
         suppressClick = true;
+        if (oncommit && !open) {
+          settle(false);
+          const crossed = Math.abs(offset) > rowWidth * 0.35
+            || (Math.abs(velocity) > 0.5 && Math.sign(velocity) === Math.sign(offset));
+          if (crossed) oncommit(offset > 0 ? 'right' : 'left');
+          return;
+        }
         const next = swipeRowOpen(open, swipeRowOffset(start, offset * direction), velocity * direction);
         settle(next);
         if (next !== open) {
@@ -169,8 +189,8 @@
   }
 </script>
 
-<div class="swipe-row">
-  <div class="swipe-actions" id={trayId} aria-hidden={!open} inert={!open}>
+<div class="swipe-row" style:--action-width={`${actionWidth}px`}>
+  <div class="swipe-actions" id={trayId} aria-hidden={!open || !actionsReady} inert={!open || !actionsReady}>
     {@render actions?.()}
   </div>
   <div class="swipe-foreground" bind:this={foreground}>
@@ -197,7 +217,7 @@
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;
-    inline-size: 88px;
+    inline-size: var(--action-width);
     display: grid;
     place-items: center;
   }
