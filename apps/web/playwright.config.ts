@@ -16,10 +16,18 @@ export default defineConfig({
       use: { ...devices['iPhone 15'] },
     },
   ],
-  webServer: {
-    command: 'pnpm preview --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-  },
+  webServer: [
+    {
+      command: 'pnpm preview --host 127.0.0.1 --port 4173 --strictPort',
+      url: 'http://127.0.0.1:4173',
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    {
+      command: 'pnpm dev --host 127.0.0.1 --port 4174 --strictPort',
+      url: 'http://127.0.0.1:4174/tests/e2e/fixtures/sheet-gestures.html',
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+  ],
 });

@@ -155,6 +155,27 @@
       "commit": "2b6c62a",
       "blob": "cd74cb451d8e1e0dc3a5febee976bb9d0767d062",
       "sha256": "dbfed665ed05b43c9e583e30dc04e1225e1ceb4a94ef505557eb119c67ee7fbc"
+    },
+    {
+      "dest": "tests/fixtures/android/source/SwipeRow.kt",
+      "source": "app/src/main/kotlin/com/pulse/ui/designsystem/SwipeRow.kt",
+      "commit": "2b6c62a",
+      "blob": "964cfe9fe9216305b9aab7d8ede0bb7f398422c1",
+      "sha256": "cb17000dd4639bfab98ff29a9d7a3c2a4804f9e4022bc2084d185190d4dfc0d0"
+    },
+    {
+      "dest": "tests/fixtures/android/source/MotionPrimitives.kt",
+      "source": "app/src/main/kotlin/com/pulse/ui/designsystem/MotionPrimitives.kt",
+      "commit": "2b6c62a",
+      "blob": "8ba282169a90e418d00dfa422c7b5aa8595d7b99",
+      "sha256": "c00b2a090f4f7264071d33d2120905ddbe48b98ebf7859db5180411914ecc828"
+    },
+    {
+      "dest": "tests/fixtures/android/source/TaskEditorSheet.kt",
+      "source": "app/src/main/kotlin/com/pulse/feature/common/TaskEditorSheet.kt",
+      "commit": "2b6c62a",
+      "blob": "85dcde18807f45550013144dcf52747f38705b34",
+      "sha256": "bd76586333dff45863f7844ebd5c812ee93acaf928d16649610ee19fbc23d916"
     }
   ]
 }

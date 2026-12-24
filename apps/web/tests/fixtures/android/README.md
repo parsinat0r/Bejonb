@@ -26,3 +26,8 @@ record behavior and read ordering. The storage transport is web-specific:
 Task 1.4 pins Android’s `MainActivity.kt` and `strings.xml` for the
 overlay-first Back behavior, dock order and 14 px scroll threshold. The pinned
 tab labels are «امروز»، «تقویم»، «برنامه‌ریز» and «آمار».
+
+Task 1.5 pins `SwipeRow.kt`, `MotionPrimitives.kt` and `TaskEditorSheet.kt` for
+drag response, accessibility actions and modal behavior. The web plan defines
+the persistent action tray, sheet snap thresholds and browser Back handling.
+The Sheet and SwipeRow browser fixture is served from the test-only Vite server.

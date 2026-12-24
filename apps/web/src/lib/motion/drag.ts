@@ -10,21 +10,26 @@ export interface DragCallbacks {
 
 export interface DragOptions {
   axis: 'x' | 'y';
+  axisLock?: number;
   onMove?: (offset: number) => void;
   onSettle?: (offset: number, velocity: number) => void;
   onCancel?: () => void;
 }
 
 const VELOCITY_SMOOTHING = 0.4;
+const RELEASE_PAUSE_MS = 80;
 
 export function trackDrag(handle: HTMLElement, callbacks: DragCallbacks, options: DragOptions): () => void {
   const axis = options.axis;
+  const axisLock = options.axisLock ?? 0;
   const move = options.onMove ?? callbacks.onMove;
   const settle = options.onSettle ?? callbacks.onSettle;
   const cancel = options.onCancel ?? callbacks.onCancel;
 
   let activePointerId: number | null = null;
   let startCoord = 0;
+  let startCross = 0;
+  let locked = false;
   let lastCoord = 0;
   let lastOffset = 0;
   let lastTime = 0;
@@ -40,6 +45,8 @@ export function trackDrag(handle: HTMLElement, callbacks: DragCallbacks, options
     const value = axis === 'x' ? event.clientX : event.clientY;
     return Number.isFinite(value) ? value : null;
   };
+
+  const cross = (event: PointerEvent): number => axis === 'x' ? event.clientY : event.clientX;
 
   const capture = (pointerId: number): void => {
     try {
@@ -91,7 +98,8 @@ export function trackDrag(handle: HTMLElement, callbacks: DragCallbacks, options
     if (activePointerId === null) return;
     const pointerId = activePointerId;
     activePointerId = null;
-    release(pointerId);
+    if (locked) release(pointerId);
+    locked = false;
     removeWillChange();
     settle(offset, velocity);
   };
@@ -100,13 +108,14 @@ export function trackDrag(handle: HTMLElement, callbacks: DragCallbacks, options
     if (activePointerId === null) return;
     const pointerId = activePointerId;
     activePointerId = null;
-    release(pointerId);
+    if (locked) release(pointerId);
+    locked = false;
     removeWillChange();
     cancel();
   };
 
   const onPointerDown = (event: PointerEvent): void => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.isPrimary === false || (event.pointerType === 'mouse' && event.button !== 0)) return;
     const position = coord(event);
     if (position === null) return;
 
@@ -115,31 +124,51 @@ export function trackDrag(handle: HTMLElement, callbacks: DragCallbacks, options
 
     activePointerId = event.pointerId;
     startCoord = position;
+    startCross = cross(event);
+    locked = axisLock === 0;
     lastCoord = position;
     lastOffset = 0;
     lastTime = stamp(event);
     lastVelocity = 0;
     applyWillChange();
-    capture(event.pointerId);
+    if (locked) capture(event.pointerId);
   };
 
   const onPointerMove = (event: PointerEvent): void => {
     if (activePointerId === null || event.pointerId !== activePointerId) return;
     const position = coord(event);
     if (position === null) return;
-    updateVelocity(position, stamp(event));
     lastOffset = position - startCoord;
+    if (!locked) {
+      const along = Math.abs(lastOffset);
+      const across = Math.abs(cross(event) - startCross);
+      if (across >= axisLock && across > along) {
+        abortActive();
+        return;
+      }
+      if (along < axisLock) return;
+      locked = true;
+      capture(event.pointerId);
+    }
+    updateVelocity(position, stamp(event));
     move(lastOffset);
   };
 
   const onPointerUp = (event: PointerEvent): void => {
     if (activePointerId === null || event.pointerId !== activePointerId) return;
     const position = coord(event);
+    if (!locked) {
+      abortActive();
+      return;
+    }
     let offset = lastOffset;
     let velocity = lastVelocity;
     if (position !== null) {
       offset = position - startCoord;
-      velocity = updateVelocity(position, stamp(event));
+      const time = stamp(event);
+      velocity = position === lastCoord && time - lastTime >= RELEASE_PAUSE_MS
+        ? 0
+        : updateVelocity(position, time);
     }
     finishSettle(offset, velocity);
   };
@@ -150,14 +179,20 @@ export function trackDrag(handle: HTMLElement, callbacks: DragCallbacks, options
   };
 
   const onLostPointerCapture = (event: PointerEvent): void => {
+    if (event.target && event.target !== handle) return;
     if (activePointerId === null || event.pointerId !== activePointerId) return;
     abortActive();
+  };
+
+  const onPointerLeave = (event: PointerEvent): void => {
+    if (!locked && event.pointerId === activePointerId) abortActive();
   };
 
   handle.addEventListener('pointerdown', onPointerDown);
   handle.addEventListener('pointermove', onPointerMove);
   handle.addEventListener('pointerup', onPointerUp);
   handle.addEventListener('pointercancel', onPointerCancel);
+  handle.addEventListener('pointerleave', onPointerLeave);
   handle.addEventListener('lostpointercapture', onLostPointerCapture);
 
   return () => {
@@ -165,6 +200,7 @@ export function trackDrag(handle: HTMLElement, callbacks: DragCallbacks, options
     handle.removeEventListener('pointermove', onPointerMove);
     handle.removeEventListener('pointerup', onPointerUp);
     handle.removeEventListener('pointercancel', onPointerCancel);
+    handle.removeEventListener('pointerleave', onPointerLeave);
     handle.removeEventListener('lostpointercapture', onLostPointerCapture);
     if (activePointerId !== null) abortActive();
   };

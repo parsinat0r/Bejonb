@@ -107,6 +107,39 @@ describe('trackDrag', () => {
     expect(handle.listenerCount()).toBe(0);
   });
 
+  it('defers capture until a horizontal gesture crosses slop, preserving taps and vertical scroll', () => {
+    const handle = fakeHandle();
+    const moves: number[] = [];
+    let cancelled = 0;
+    let settled = 0;
+    const stop = trackDrag(
+      handle as unknown as HTMLElement,
+      { onMove: (offset) => moves.push(offset), onSettle: () => { settled++; }, onCancel: () => { cancelled++; } },
+      { axis: 'x', axisLock: 8 },
+    );
+    handle.dispatch('pointerdown', event('x', 100, 1));
+    expect(handle.captured.size).toBe(0);
+    handle.dispatch('pointermove', event('x', 105, 10));
+    expect(moves).toEqual([]);
+    handle.dispatch('pointerup', event('x', 105, 20));
+    expect(settled).toBe(0);
+
+    handle.dispatch('pointerdown', event('x', 100, 25));
+    handle.dispatch('pointermove', event('x', 104, 35, { clientY: 10 }));
+    handle.dispatch('pointermove', event('x', 140, 45, { clientY: 12 }));
+    expect(cancelled).toBe(2);
+    expect(moves).toEqual([]);
+
+    handle.dispatch('pointerdown', event('x', 100, 50));
+    handle.dispatch('pointermove', event('x', 108, 60));
+    expect([...handle.captured]).toEqual([1]);
+    expect(moves).toEqual([8]);
+    handle.dispatch('pointerup', event('x', 128, 70));
+    expect(settled).toBe(1);
+    expect(handle.captured.size).toBe(0);
+    stop();
+  });
+
   it('uses the cached initial point instead of reading layout on each move', () => {
     const handle = fakeHandle();
     const moves: number[] = [];
@@ -201,6 +234,21 @@ describe('trackDrag', () => {
       expect(cancels, exitEvent).toBe(1);
       stop();
     }
+  });
+
+  it('does not report a flick after the pointer has paused before release', () => {
+    const handle = fakeHandle();
+    const settles: Array<[number, number]> = [];
+    const stop = trackDrag(
+      handle as unknown as HTMLElement,
+      { onMove: () => {}, onSettle: (offset, velocity) => settles.push([offset, velocity]), onCancel: () => {} },
+      { axis: 'y' },
+    );
+    handle.dispatch('pointerdown', event('y', 100, 100));
+    handle.dispatch('pointermove', event('y', 155, 110));
+    handle.dispatch('pointerup', event('y', 155, 230));
+    expect(settles).toEqual([[55, 0]]);
+    stop();
   });
 
   it('uses the pointerup coordinates when they differ from the last pointermove', () => {
