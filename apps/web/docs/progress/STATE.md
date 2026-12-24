@@ -4,8 +4,8 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-24 (Asia/Tehran)
-- **Current milestone:** M1 — local work complete. Deployed-preview and physical-iPhone acceptance pending.
-- **Current task:** Task 1.6 local implementation complete. Task 2.1 is the next implementation task after the M1 acceptance gate is resolved or explicitly deferred.
+- **Current milestone:** M2 — parser complete. The physical iPhone M1 gate is explicitly deferred and M1 acceptance remains pending.
+- **Current task:** Task 2.1 complete. Task 2.2 is next.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 
 ## Locked decisions
@@ -27,6 +27,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-24 | Task 2.1 | Ported the pure Persian task parser in Android precedence order. Pinned the parser and test sources, captured the full Kotlin output for 28 upstream inputs and 15 additional regressions, and verified the parser against them. The editor integration belongs to Task 2.2. The product owner deferred the physical iPhone M1 gate in `docs/qa/M1.md`. |
 | 2026-12-24 | Task 1.6 | Today shows the selected-day agenda, progress, floor shield, Saturday-first week and expandable Jalali month. Dock quick-add and completion work with persisted undo and write-failure recovery. Read-only recurrence matching supports restored records. The native pager syncs with History. The local 390×844 screenshot was reviewed, including ASCII Gregorian digits and the pinned Android copy. M1 device acceptance remains open in `docs/qa/M1.md`. |
 | 2026-12-24 | Task 1.5 | Shared native-modal Sheet with snap points, scrollable content, Back/Escape, focus wrapping and return, keyboard inset and reduced motion. SwipeRow provides an 88 px action tray, a keyboard alternative and cancellable 450 ms long press. Shared drag tracking defers capture past horizontal slop and clears stale release velocity. WebKit exercised the primitives in a test-only fixture. |
 | 2026-12-24 | Task 1.4 | Persistent RTL shell with repository boot, History API tabs, overlay-first Back, focus return, a floating dock with scroll hysteresis, a separate FAB on the saved side, and keyboard/safe-area insets. Today is preloaded. Calendar, Plan and Analytics are distinct lazy route shells. The RTL dock uses the pinned Android labels «برنامه‌ریز» and «آمار» where the earlier plan used different words. Task 1.6 owns the FAB editor and swipe-to-snap tracking. |
@@ -42,11 +43,23 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-The next release gate is the deployed-preview and physical-iPhone run in `docs/qa/M1.md`. Once accepted or explicitly deferred, resume **Task 2.1 — Port the Persian task parser with its Android examples**. Read Task 2.1 in full, pin the parser and test sources, map the 15 Android tests and 28 inputs, then run `pnpm test tests/unit/nlp.test.ts` from `apps/web/` for the first red step.
+Resume **Task 2.2 — Turn the Today sheet into the quick-add editor with live chips**. Read Task 2.2 in full, write the draft tests for create-mode extraction, manual overrides, and the selected-date fallback, then run `pnpm test tests/unit/task-draft.test.ts` from `apps/web/` for the first red step.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
+
+- RED `pnpm test tests/unit/nlp.test.ts` → exit 1, 44 behavior checks failed and 1 fixture coverage check passed before the web parser existed.
+- Kotlin 2.4.20 / JUnit 4.13.2 on the pinned sources → 15 original Android tests passed and 43 full result records captured. An additional temporary comparison against the same Kotlin parser matched 1,714 of 1,714 inputs.
+- GREEN `pnpm test tests/unit/nlp.test.ts` → exit 0, 45 passed. Family runs passed 14 recurrence, 5 duration, 4 explicit-time, 11 date, 2 fuzzy-time and 4 priority checks.
+- `pnpm check` → exit 0, 0 errors and 0 warnings.
+- `TZ=Asia/Tehran pnpm test` → exit 0, 17 suites / 257 tests passed.
+- `pnpm build` → exit 0, 21 PWA precache entries / 239.14 KiB.
+- `pnpm size` → exit 0, first transfer 113.48 KB (200.00 KB limit), initial JS 35.33 kB Brotli, initial CSS 4.82 kB Brotli and lazy JS 5.35 kB Brotli combined.
+- `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=1 --retries=1` → exit 0, 26 passed and 1 flaky in 53.4 s. The existing Pressable reduced-motion check saw the pressed scale after release on its first attempt and passed on retry.
+- Fixture integrity → all 31 manifest entries matched their SHA-256, Git blob and pinned source bytes.
+
+### Task 1.6 verification
 
 - RED `TZ=Asia/Tehran pnpm test tests/unit/today-selectors.test.ts` → exit 1, all 15 failed before the selector existed. Repository regressions filtered by `Today creation|prior one-off` → 2 failed before repair, then both passed. `pnpm test:e2e today.spec.ts --workers=4 --timeout=8000` → exit 1, all 6 failed on the pre-task shell.
 - GREEN `TZ=Asia/Tehran pnpm test tests/unit/today-selectors.test.ts` → exit 0, 15 passed. The final WebKit run below passed all six Today tests. Mobile WebKit lacks Playwright wheel input, so the pager test uses real native `scrollTo` and asserts IntersectionObserver-driven navigation. Physical touch swipe and hardware/software keyboard checks remain in the device checklist.
@@ -71,5 +84,5 @@ The next release gate is the deployed-preview and physical-iPhone run in `docs/q
 
 ## Open questions/blockers
 
-- M0 Cloudflare preview, physical iPhone acceptance and Lighthouse remain explicitly deferred. M1 has no deployed preview configured and its physical acceptance is pending. WebKit emulation verified the keyboard inset and text scaling. Device checks still cover physical touch, VoiceOver and the home indicator.
+- M0 Cloudflare preview, physical iPhone acceptance and Lighthouse remain explicitly deferred. The M1 gate on a deployed preview and physical iPhone is explicitly deferred. M1 has no deployed preview configured and its acceptance is pending. WebKit emulation verified the keyboard inset and text scaling. Device checks still cover physical touch, VoiceOver and the home indicator.
 - The design spec has no §5.3 text table. Task 1.6 used the pinned Android Today copy and scope decisions recorded in the plan.

@@ -204,6 +204,20 @@
       "commit": "2b6c62a",
       "blob": "c0fc5c8e2a04596183bfcebed68034c2fac1d3e1",
       "sha256": "4df6f8862a46b0ad8000a75dc2e0bbd555f623adc41c8deb44c16b17b9541512"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PersianTaskNlpParser.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/text/PersianTaskNlpParser.kt",
+      "commit": "2b6c62a",
+      "blob": "858f63a1aa1d06968af6152099337a5f1cdc3227",
+      "sha256": "7052605524e14d1b0bec7656f04a45f25302b14dd50873a07aa979065800c53f"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PersianTaskNlpParserTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/text/PersianTaskNlpParserTest.kt",
+      "commit": "2b6c62a",
+      "blob": "7d6f9f7d1f523a626de7be69478da14c1dbb86f2",
+      "sha256": "2243374041dd042d88fcf501e629c0a80c90be18c8e30d50c6adc3f72fdfbd75"
     }
   ]
 }

@@ -35,3 +35,10 @@ The Sheet and SwipeRow browser fixture is served from the test-only Vite server.
 Task 1.6 pins `TodayScreen.kt`, `TodayViewModel.kt`, `JalaliMonthCalendar.kt`
 and `RecurrenceEngine.kt` for Today copy, Saturday-first calendar layout, and
 read-only occurrence matching. Recurrence scope edits still belong to M2.
+
+Task 2.1 pins `PersianTaskNlpParser.kt` and `PersianTaskNlpParserTest.kt`.
+`nlp-cases.json` contains 28 inputs from the 15 JUnit methods and 15 extra
+regression inputs. The expected fields were captured by running the pinned
+parser on the JVM with its pinned Jalali and model dependencies. Dates and
+priorities are serialized as strings and Kotlin sets as arrays in iteration
+order. Each original case records the corresponding test method and line.
