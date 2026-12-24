@@ -11,3 +11,9 @@ preference defaults, first-run settings, priority aliases and snapshot/key
 constructors. Task 8.2 owns the JSON round-trip rules. It fills omitted fields
 from the Android serializer defaults, ignores extra keys, and preserves known
 records, tombstones and well-formed orphaned references.
+
+Task 1.2 pins `JalaliDate.kt`, `HijriCalendar.kt`, `BidiText.kt`,
+`DurationFormatting.kt` and their four relevant test sources. The web tests
+copy the Android expectations and add separate cases for IANA wall-time
+resolution, the exact tabular Hijri date 2026-06-25, and ASCII numeric isolates
+in Persian text. The latter is the web behavior specified by Task 1.2.

@@ -5,7 +5,7 @@
 
 - **Updated:** 2026-12-24 (Asia/Tehran)
 - **Current milestone:** M1 — Local data, navigation and a useful Today
-- **Current task:** Task 1.1 complete. Task 1.2 is next on resume.
+- **Current task:** Task 1.2 complete. Task 1.3 is next on resume.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 
 ## Locked decisions
@@ -27,6 +27,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-24 | Task 1.2 | Gregorian date/week and IANA wall-time helpers, Jalali and tabular Hijri ports, Persian digit/duration formatting and directional isolation. Eight pinned Android source/test fixtures. The web helper additionally isolates ASCII-only numbers in Persian text as required by the plan. Captured the mixed-direction WebKit screenshot under the test runner’s output directory. Verification below. |
 | 2026-12-24 | Task 1.1 + plan audit | Canonical wire records and pure constructors in `src/lib/domain/model.ts`, including Android priority normalization, split preference defaults and completion identity. Five Android source fixtures pinned to `2b6c62a`. Focused TDD run exited 1 with 31 assertion failures before the model existed, then exited 0 with 31 passing tests. Full checks below. |
 | 2026-12-24 | Monorepo move | Moved the web PWA to `apps/web/` and CI to the repository root. From `apps/web/`, `pnpm check` reported 0 errors and 0 warnings, and `pnpm test` passed all 58 tests. |
 | 2026-12-23 | Task 0.4 | Installable offline PWA shell. `src/lib/services/manifest.ts` (Bejonb name/short_name, fa/rtl, standalone/portrait, start_url `/today`, scope `/`, tokens theme `#0f121a` / background `#fbf8f7`, icons 180/192/512/maskable, shortcuts امروز `/today` + مرور برنامه `/plan`); iOS `<head>` metas in `index.html`; `VitePWA` 2.0.0 with `registerType: 'prompt'`, `injectRegister: false`, `navigateFallback: '/index.html'`, `skipWaiting: false`, `clientsClaim: true`, 13 unique precached shell entries, runtime CacheFirst only for future `/audio/` + `/images/`; `src/lib/services/pwa.ts` (`updateReady` writable, `registerServiceWorker` after load via `requestIdleCallback` fallback `setTimeout`, `activateUpdate` only on explicit call) wired in `src/main.ts`; `public/_redirects` (`/* /index.html 200`), `public/_headers` (self-only CSP/security headers, `sw.js` no-cache); `.size-limit.json` initial JS 55 KB / lazy chunk 20 KB / CSS 15 KB + `scripts/check-budgets.mjs` (first transfer ≤200 KB, lazy ceiling 30 KB) wired into `pnpm size`; `tests/e2e/{install,offline}.spec.ts`, `tests/unit/{pwa-config,pwa-service,audio-budget}.test.ts`, `docs/qa/M0.md`, `.github/workflows/lighthouse.yml`. Evidence: `pnpm check` 0/0; `pnpm test` 9 files / 58 tests; `pnpm build` OK (JS 51.83 kB / gzip 20.93 kB, CSS 17.40 kB / gzip 3.66 kB, workbox-window chunk 5.75 kB / gzip 2.36 kB; sw.js 13 precache entries 171.78 KiB); `pnpm size` initial JS 18.84 kB brotlied, lazy chunk 2.09 kB, CSS 2.77 kB, first transfer 92.43 KB; `pnpm test:e2e` 6 passed on `webkit-iphone` (offline reload + `/analytics` fallback 200). **External gates not run: Cloudflare preview deploy, physical iPhone checklist, Lighthouse mobile — rows in `docs/qa/M0.md` remain pending/not run.** |
@@ -37,20 +38,20 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Resume **Task 1.2 — Port local dates, Persian text and bidi**. Read Task 1.2 in full, pin its Android source and test inputs, write `tests/unit/date.test.ts` and run `pnpm test tests/unit/date.test.ts` from `apps/web/` for the red step.
+Resume **Task 1.3 — Persist one snapshot atomically through a serialized pump**. Read the task in full, use its planned `fake-indexeddb` test dependency, write `tests/unit/repository.test.ts` and run `pnpm test tests/unit/repository.test.ts` from `apps/web/` for the first red step.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
 
-- RED `pnpm test tests/unit/model-defaults.test.ts` → exit 1, 1 suite / 31 assertion failures. The model was absent and the asserted values were undefined.
-- GREEN `pnpm test tests/unit/model-defaults.test.ts` → exit 0, 1 suite / 31 tests passed, including after switching the test to a direct model import.
+- RED `TZ=Asia/Tehran pnpm test tests/unit/date.test.ts tests/unit/text.test.ts` → exit 1, 52 failed across 2 suites with the date/text helpers absent.
+- GREEN `TZ=Asia/Tehran pnpm test tests/unit/date.test.ts -t Gregorian` → 24 passed (10 skipped by the filter), then the complete focused date/text run → 52 passed across 2 suites. `TZ=UTC pnpm test tests/unit/date.test.ts tests/unit/text.test.ts` → 52 passed across 2 suites with direct imports.
 - `pnpm check` → exit 0, 0 errors and 0 warnings.
-- `pnpm test` → exit 0, 10 suites / 89 tests passed.
-- `pnpm build` → exit 0, entry JS 51.83 kB / gzip 20.93 kB, CSS 17.40 kB / gzip 3.66 kB, PWA precache 13 entries / 171.78 KiB.
-- `pnpm size` → exit 0, shell JS 18.84 kB Brotli, lazy chunk 2.09 kB Brotli, shell CSS 2.77 kB Brotli, first transfer 92.43 KB and gzip lazy chunk 2.36 KB.
-- `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e` → exit 0, 6 `webkit-iphone` tests passed in 17.5 s. The initial local launch was blocked by loopback sandboxing and the default browser cache lacked WebKit 2413. The successful run used loopback approval and a temporary pinned browser install.
-- Fixture integrity → all 9 manifest blob IDs and SHA-256 digests matched, including byte-for-byte comparison of the 5 new files to `git show 2b6c62a:<source>`.
+- `TZ=Asia/Tehran pnpm test` → exit 0, 12 suites / 141 tests passed.
+- `pnpm build` → exit 0, entry JS 51.83 kB / gzip 20.93 kB, CSS 17.40 kB / gzip 3.66 kB, 13 PWA precache entries / 171.78 KiB.
+- `pnpm size` → exit 0, shell JS 18.84 kB Brotli, lazy chunk 2.09 kB Brotli, shell CSS 2.77 kB Brotli and first transfer 92.43 KB.
+- `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=1` → exit 0, 7 `webkit-iphone` tests passed in 10.0 s. The initial four-worker run passed the RTL test but failed the existing Pressable reduced-motion timing assertion (6 passed / 1 failed). The serial run produced and verified `mixed-title-rtl.png` under `test-results/`.
+- Fixture integrity → all 17 manifest blob IDs and SHA-256 digests matched, including byte-for-byte comparison of all 13 Kotlin fixtures to `git show 2b6c62a:<source>`.
 
 ## Environment
 

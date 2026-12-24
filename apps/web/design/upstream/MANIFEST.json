@@ -64,6 +64,62 @@
       "commit": "2b6c62a",
       "blob": "e2a17659c0a52f5bf34c0f065fff386721a601ce",
       "sha256": "1bb1a06571373dbd9588c418be67bbaa7ea45b04e1fcf617c60a4f6aa232cf4b"
+    },
+    {
+      "dest": "tests/fixtures/android/source/JalaliDate.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/date/JalaliDate.kt",
+      "commit": "2b6c62a",
+      "blob": "3703117ab94223ad90ab313202c601c31f0042b2",
+      "sha256": "13475b30c6b73793b55496934c70717df7d60c89d534eec90d3a0c7fe140f4f3"
+    },
+    {
+      "dest": "tests/fixtures/android/source/HijriCalendar.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/date/HijriCalendar.kt",
+      "commit": "2b6c62a",
+      "blob": "fc727114862125e89cc5fc952c1056cc0ca84ef9",
+      "sha256": "d1a8ae62f7d85995a7fc7f00cee218bc45567ade03e0b1f125c54f29c24449a5"
+    },
+    {
+      "dest": "tests/fixtures/android/source/BidiText.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/text/BidiText.kt",
+      "commit": "2b6c62a",
+      "blob": "14f2d7a1f1ff8db1fcbcdc3ef36c7103564ebea4",
+      "sha256": "49efab3d7ac8059ea984f8fa0adcf12c94586ab45e78341e4f46b4b42efc0c4f"
+    },
+    {
+      "dest": "tests/fixtures/android/source/DurationFormatting.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/text/DurationFormatting.kt",
+      "commit": "2b6c62a",
+      "blob": "c728b2addb16e48cafb55cbb75d8c25850d1aa49",
+      "sha256": "929a38e3f624fe468e1de0a641f05b4a24a16f91220ac16f217e6121f19c0d5c"
+    },
+    {
+      "dest": "tests/fixtures/android/source/JalaliDateTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/date/JalaliDateTest.kt",
+      "commit": "2b6c62a",
+      "blob": "1ccc7be3cfeb7134c448af106e8a39d103a359ce",
+      "sha256": "1ffe36d5491b27b59a778d2493c3d8ca5ee9aa37da904105fd2a7691ca08cd10"
+    },
+    {
+      "dest": "tests/fixtures/android/source/CalendarOccasionsTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/date/CalendarOccasionsTest.kt",
+      "commit": "2b6c62a",
+      "blob": "88ba941db25647de3f01b672e3554648daade8b8",
+      "sha256": "f5f496b38c235011733994264670e61676f772bf3ca86380ec20525fbdbe95e7"
+    },
+    {
+      "dest": "tests/fixtures/android/source/BidiTextTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/text/BidiTextTest.kt",
+      "commit": "2b6c62a",
+      "blob": "9aa7ac10a7bee5bff8ec207dd13b1538abbf371d",
+      "sha256": "5e96d2b340bc95325119f471b026512d120a1fdc8661a660c006f1a9327266ea"
+    },
+    {
+      "dest": "tests/fixtures/android/source/DurationFormattingTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/text/DurationFormattingTest.kt",
+      "commit": "2b6c62a",
+      "blob": "eccb2aec9056d433e57da3d867e35b9961f508ef",
+      "sha256": "6f4b428a9052809731196b71be3c7fa7b053ce834eb6e3fd238b11771e4266f9"
     }
   ]
 }
