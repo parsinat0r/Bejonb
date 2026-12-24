@@ -47,3 +47,10 @@ Task 2.2 pins `PulsePickers.kt` for the Persian date, time and duration
 picker labels. The editor reuses the already pinned `TaskEditorSheet.kt` for
 suggestion and quick-edit copy. The web duration slider uses the 1–360 minute
 range specified in the web design.
+
+Task 2.3 pins `RecurrenceEngineTest.kt` and reuses the pinned
+`RecurrenceEngine.kt` and `JalaliDate.kt`. The derived
+`recurrence-matrix.json` runs each stored rule and the common anchor through
+the Kotlin engine for all 394 days from 2024-02-24 through 2025-03-23. Each
+ascending day contributes a `1` when the task occurs or a `0` otherwise.
+The interval covers Gregorian February 29 and the Jalali leap Esfand ending.

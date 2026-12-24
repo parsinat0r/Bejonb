@@ -437,7 +437,8 @@ The three controls must have accessible typed fallbacks: clock dial/24-hour fiel
 ### Task 2.3 — Evaluate recurring occurrences correctly
 
 **Files:**
-- Extend: `src/lib/domain/engine/recurrence.ts`, where Task 1.6 supplied read-only matching and occurrence identity. Create `tests/unit/recurrence.test.ts`
+- Extend: `src/lib/domain/engine/recurrence.ts`, where Task 1.6 supplied read-only matching and occurrence identity, and `src/lib/domain/date/gregorian.ts` for noon UTC day differences.
+- Create: `tests/unit/recurrence.test.ts`. Pin `RecurrenceEngineTest.kt` and capture the derived `recurrence-matrix.json` under `tests/fixtures/android/`.
 - Responsibility: occurrence dates, keys, skip and pure series edits. No UI.
 
 **Interfaces:**
@@ -446,9 +447,9 @@ The three controls must have accessible typed fallbacks: clock dial/24-hour fiel
 
 The engine must match the inspected port in behaviour: deleted or archived items never occur; recurrence anchors on `scheduledDate`; no occurrence before the anchor; `endDate` and `skippedDates` are inclusive/exclusion gates; `DAILY` every day; `WEEKDAYS` is Saturday–Wednesday; `SPECIFIC_DAYS` uses ISO weekdays (Monday 1 … Sunday 7); `WEEKLY` matches anchor weekday; `MONTHLY` uses the Jalali day-of-month and clamps to a short Jalali month; `INTERVAL_DAYS` uses at least 1 and noon UTC day differences. `intervalHours` is preserved only; it must not invent times. `occurrenceKey` returns `ONCE` for a non-recurring item and the date for a recurring item.
 
-- [ ] Put the upstream recurrence engine tests into this test file and add Iranian-week, leap-month clamp, anchor-before-start, end-date equality and skipped equality. Test both edit scopes: THIS_ONLY adds the new date to the original's skipped set and creates a non-recurring copy at that date with the new ID; THIS_AND_FUTURE at or before the anchor replaces the original ID for edit and tombstones it for delete. After the anchor both operations end the old series the day before the cutoff, and edit creates a new series ID anchored on the cutoff. Assert IDs and dates for both paths; ALL writes the edited series. Assert `occurrenceDates` is inclusive and ordered and never enumerates before anchor or after an end date.
-- [ ] Write the dedicated recurrence tests and keep the read-only behavior from Task 1.6. Use no `Date` parsing via ISO strings without the date module; do day stepping with `addDays`. Write the key/occurrence tests next, then the scoped edits. Validate the original is not mutated: tests should deep-freeze inputs and require new records. Do not write a local DB or UI.
-- [ ] Add an exhaustive date matrix for one item per recurrence type over a leap year boundary, compare selected dates against the same generated fixtures from upstream. Run the unit suite and commit `feat: port recurrence occurrence engine`.
+- [x] Put the upstream recurrence engine tests into this test file and add Iranian-week, leap-month clamp, anchor-before-start, end-date equality and skipped equality. Test both edit scopes: THIS_ONLY adds the new date to the original's skipped set and creates a non-recurring copy at that date with the new ID; THIS_AND_FUTURE at or before the anchor replaces the original ID for edit and tombstones it for delete. After the anchor both operations end the old series the day before the cutoff, and edit creates a new series ID anchored on the cutoff. Assert IDs and dates for both paths; ALL writes the edited series. Assert `occurrenceDates` is inclusive and ordered and never enumerates before anchor or after an end date.
+- [x] Write the dedicated recurrence tests and keep the read-only behavior from Task 1.6. Use no `Date` parsing via ISO strings without the date module; do day stepping with `addDays`. Write the key/occurrence tests next, then the scoped edits. Validate the original is not mutated: tests should deep-freeze inputs and require new records. Do not write a local DB or UI.
+- [x] Compare every date in the pinned Kotlin matrix, covering all seven recurrence types across Gregorian February 29 and the Jalali leap Esfand ending. [Verification on 2026-12-25](../../progress/STATE.md) records both TDD cycles, 2,758 matching date/type pairs, 293 unit passes and 11 targeted WebKit passes. Commit `feat: port recurrence occurrence engine`.
 
 ### Task 2.4 — Wire repeat editing, skips, three scopes and undo
 

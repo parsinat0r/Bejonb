@@ -3,9 +3,9 @@
 > Any agent resuming the project: read `AGENTS.md`, this file, then the plan's first unchecked box.
 > Keep this file current at every task boundary and before ending a turn.
 
-- **Updated:** 2026-12-24 (Asia/Tehran)
-- **Current milestone:** M2 — parser and quick-add complete. The physical iPhone M1 gate is explicitly deferred and M1 acceptance remains pending.
-- **Current task:** Task 2.2 complete. Task 2.3 is next.
+- **Updated:** 2026-12-25 (Asia/Tehran)
+- **Current milestone:** M2 — parser, quick-add and recurrence engine complete. The physical iPhone M1 gate is explicitly deferred and M1 acceptance remains pending.
+- **Current task:** Task 2.3 complete. Task 2.4 is next.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -28,6 +28,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 2.3 | Added inclusive recurrence dates, skip and unskip, and pure scoped edits and deletes. The engine retains the existing ID for in-place saves and starts a new series at a cutoff after the anchor. The pinned Kotlin matrix covers 2,758 date/type pairs. Transactional writes and the scope UI belong to Task 2.4. |
 | 2026-12-24 | Task 2.2 | Today and the dock open the Persian quick-add editor with live suggestions, typed picker fallbacks, clearing and reapplying overrides, and undo on save. Plain titles use the selected date. Existing tasks open with literal titles and stored fields. The 390×844 light/dark captures and keyboard verification use local WebKit. Detailed recurrence controls and edit scopes belong to Task 2.4. |
 | 2026-12-24 | Task 2.1 | Ported the pure Persian task parser in Android precedence order. Pinned the parser and test sources, captured the full Kotlin output for 28 upstream inputs and 15 additional regressions, and verified the parser against them. The editor integration belongs to Task 2.2. The product owner deferred the physical iPhone M1 gate in `docs/qa/M1.md`. |
 | 2026-12-24 | Task 1.6 | Today shows the selected-day agenda, progress, floor shield, Saturday-first week and expandable Jalali month. Dock quick-add and completion work with persisted undo and write-failure recovery. Read-only recurrence matching supports restored records. The native pager syncs with History. The local 390×844 screenshot was reviewed, including ASCII Gregorian digits and the pinned Android copy. M1 device acceptance remains open in `docs/qa/M1.md`. |
@@ -45,11 +46,22 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Resume **Task 2.3 — Evaluate recurring occurrences correctly**. Read Task 2.3 in full, pin the upstream recurrence tests, and begin with failing date, identity and scope tests. Run `pnpm test tests/unit/recurrence.test.ts` from `apps/web/` for the first red step.
+Resume **Task 2.4 — Wire repeat editing, skips, three scopes and undo**. Read Task 2.4 in full and start with failing fake-indexeddb tests for scoped writes, completion keys, rollback and undo. Run `pnpm test tests/unit/task-actions.test.ts` from `apps/web/` for the first red step.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/recurrence.test.ts` → exit 1, 14 date and enumeration checks failed and 3 pinned parity checks passed before enumeration existed. GREEN same command → exit 0, 17 passed.
+- RED same command with the scope tests → exit 1, 13 new checks failed and 17 passed. GREEN same command after skip and scoped changes → exit 0, 30 passed. All 30 also passed with `TZ=America/Los_Angeles`.
+- Kotlin 2.4.20 / JUnit 4.13.2 on the pinned sources → 3 original Android tests passed. The JVM generated a 7 × 394 matrix, and the web engine matched all 2,758 date/type pairs.
+- `pnpm check` → exit 0, 0 errors and 0 warnings. `TZ=Asia/Tehran pnpm test` → exit 0, 19 suites / 293 tests passed.
+- `pnpm build` → exit 0, 21 PWA precache entries / 270.69 KiB.
+- `pnpm size` → exit 0, first transfer 114.33 KB / 200 KB, initial JS 35.99 kB Brotli, initial CSS 4.84 kB Brotli and lazy JS 13.79 kB Brotli combined.
+- `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e today.spec.ts quick-add.spec.ts --workers=1 --retries=0 --output=/private/tmp/bejonb-task23-webkit` → exit 0, all 11 passed in 34.2 s.
+- Fixture integrity → all 33 manifest entries matched their SHA-256, Git blob and pinned source bytes.
+
+### Task 2.2 verification
 
 - RED `pnpm test tests/unit/task-draft.test.ts` → exit 1, all 6 tests failed before the draft functions existed. GREEN same command → exit 0, all 6 passed.
 - RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e quick-add.spec.ts --workers=2 --retries=0 --timeout=10000` → exit 1, all 5 failed against the pre-task editor. The first green run with `--timeout=15000` passed all 5 in 15.7 s.

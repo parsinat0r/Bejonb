@@ -225,6 +225,13 @@
       "commit": "2b6c62a",
       "blob": "4bc1846865e5783cdf99e485d26d2b13e8c902cd",
       "sha256": "cc1bc67a7ab2de1c209ae92899ba8efcca07cbdd3214f3285609664448bb24a6"
+    },
+    {
+      "dest": "tests/fixtures/android/source/RecurrenceEngineTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/engine/RecurrenceEngineTest.kt",
+      "commit": "2b6c62a",
+      "blob": "fe27ed4cae458e49f1adcae0b5c926f1e4582cf4",
+      "sha256": "0182e8a5541d5393eaa1ee7588512cd8ca541b3763eeff3404a4753f4c32f254"
     }
   ]
 }

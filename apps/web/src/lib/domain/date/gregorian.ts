@@ -127,6 +127,12 @@ export function addDays(iso: IsoDate, n: number): IsoDate {
   return formatIsoDate(utcParts(utc));
 }
 
+export function daysBetween(from: IsoDate, to: IsoDate): number {
+  const start = requireIsoDate(from).setUTCHours(12, 0, 0, 0);
+  const end = requireIsoDate(to).setUTCHours(12, 0, 0, 0);
+  return (end - start) / DAY_MS;
+}
+
 export function weekdayIso(iso: IsoDate): IsoWeekday {
   return (requireIsoDate(iso).getUTCDay() || 7) as IsoWeekday;
 }
