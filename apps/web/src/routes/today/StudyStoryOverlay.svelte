@@ -77,66 +77,156 @@
       sharing = false;
     }
   }
+  async function downloadPng() {
+    if (!canvas || rendering || sharing) return;
+    sharing = true;
+    status = '';
+    error = '';
+    try {
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas!.toBlob((b) => (b ? resolve(b) : reject(new Error('empty-blob'))), 'image/png');
+      });
+      const filename = `bejonb-story-${date}.png`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status = 'کارت به صورت تصویر ذخیره شد.';
+    } catch {
+      error = 'ذخیره کارت ناموفق بود. دوباره تلاش کن.';
+    } finally {
+      sharing = false;
+    }
+  }
 </script>
 
-<div class="story-overlay" role="dialog" aria-modal="true" aria-label="داستان مطالعه">
-  <header class="story-header">
-    <h2>داستان مطالعه</h2>
-    <button type="button" class="shell-action" aria-label="بستن" onclick={onclose}>
-      <Icon name="close" />
-    </button>
-  </header>
+<div class="story-scrim" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) onclose(); }}>
+  <div class="story-sheet" role="dialog" aria-modal="true" aria-label="داستان مطالعه">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <header class="story-header">
+      <div class="head-title">
+        <span class="spark-badge" aria-hidden="true"><Icon name="sparkles" size={20} /></span>
+        <h2>داستان مطالعه</h2>
+      </div>
+      <button type="button" class="close-btn" aria-label="بستن" onclick={onclose}>
+        <Icon name="close" size={20} />
+      </button>
+    </header>
 
-  <p class="story-caption">{data.accessibleDescription}</p>
+    <div class="canvas-wrap">
+      <canvas bind:this={canvas} aria-label={data.accessibleDescription}></canvas>
+    </div>
 
-  <div class="canvas-wrap">
-    <canvas bind:this={canvas} aria-label={data.accessibleDescription}></canvas>
-  </div>
+    <p class="story-caption">{data.accessibleDescription}</p>
 
-  <fieldset class="style-row">
-    <legend>سبک کارت</legend>
-    {#each STUDY_STORY_STYLES as option (option.id)}
-      <label class="style-opt">
-        <input type="radio" name="story-style" value={option.id} bind:group={style} />
-        <span>{option.labelFa}</span>
-      </label>
-    {/each}
-  </fieldset>
+    <fieldset class="style-row">
+      <legend class="sr-legend">سبک کارت</legend>
+      {#each STUDY_STORY_STYLES as option (option.id)}
+        <label class={style === option.id ? 'style-opt is-active' : 'style-opt'}>
+          <input type="radio" name="story-style" value={option.id} bind:group={style} />
+          <span>{option.labelFa}</span>
+        </label>
+      {/each}
+    </fieldset>
 
-  {#if error}<p class="story-error" role="alert">{error}</p>{/if}
-  {#if status}<p class="story-status" role="status">{status}</p>{/if}
+    {#if error}<p class="story-error" role="alert">{error}</p>{/if}
+    {#if status}<p class="story-status" role="status">{status}</p>{/if}
 
-  <div class="story-actions">
-    <button type="button" class="shell-action primary" disabled={rendering || sharing} onclick={shareOrSave}>
-      {rendering ? 'در حال ساخت…' : sharing ? 'در حال آماده‌سازی…' : 'اشتراک یا ذخیره'}
-    </button>
+    <div class="story-actions">
+      <button type="button" class="act-btn tonal" disabled={rendering || sharing} onclick={downloadPng}>
+        <Icon name="download" size={18} />
+        ذخیره
+      </button>
+      <button type="button" class="act-btn primary" disabled={rendering || sharing} onclick={shareOrSave}>
+        <Icon name="share" size={18} />
+        {rendering ? 'در حال ساخت…' : sharing ? 'در حال آماده‌سازی…' : 'اشتراک'}
+      </button>
+    </div>
   </div>
 </div>
 
 <style>
-  .story-overlay {
+  .story-scrim {
     position: fixed;
-    z-index: 3;
+    z-index: 4;
     inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.32);
+  }
+  .story-sheet {
+    inline-size: min(100%, 480px);
+    max-block-size: 92dvh;
     overflow: auto;
     display: grid;
     align-content: start;
-    gap: var(--space-3);
-    padding-block: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-6), env(safe-area-inset-bottom));
-    padding-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
-    background: var(--md-background);
-    color: var(--md-on-background);
+    gap: 14px;
+    padding: 10px 20px max(28px, env(safe-area-inset-bottom));
+    border-start-start-radius: var(--radius-hero);
+    border-start-end-radius: var(--radius-hero);
+    background: var(--md-surface-container-low);
+    color: var(--md-on-surface);
   }
-  .story-header { display: flex; justify-content: space-between; align-items: center; }
+  .sheet-handle {
+    justify-self: center;
+    inline-size: 36px;
+    block-size: 4px;
+    border-radius: 999px;
+    background: var(--md-outline-variant);
+    opacity: 0.6;
+  }
+  .story-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .head-title { display: flex; align-items: center; gap: 10px; }
+  .spark-badge { inline-size: 36px; block-size: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--md-primary-container); color: var(--md-on-primary-container); }
   h2, p { margin: 0; }
-  .story-caption { font-size: 0.9rem; color: var(--md-on-surface-variant); }
+  h2 { font: var(--type-title-m); }
+  .close-btn { inline-size: 40px; block-size: 40px; display: grid; place-items: center; border: none; border-radius: 50%; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
   .canvas-wrap { display: grid; justify-items: center; }
-  canvas { inline-size: min(100%, 320px); block-size: auto; border-radius: var(--radius-card); }
-  .style-row { display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; padding: 0; margin: 0; }
-  .style-row legend { font-size: 0.85rem; color: var(--md-on-surface-variant); margin-block-end: var(--space-1); }
-  .style-opt { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: var(--target-min); }
-  .story-error { color: var(--md-error); }
-  .story-status { color: var(--md-primary); }
-  .story-actions { display: flex; justify-content: stretch; }
-  .primary { flex: 1; background: var(--md-primary); color: var(--md-on-primary); }
+  canvas { inline-size: min(100%, 280px); block-size: auto; border-radius: var(--radius-card); box-shadow: 0 4px 20px rgb(0 0 0 / 0.16); }
+  .story-caption { font: var(--type-body-s); color: var(--md-on-surface-variant); text-align: center; }
+  .style-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    margin: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--md-surface-container);
+  }
+  .sr-legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .style-opt {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: 44px;
+    padding-inline: 8px;
+    border-radius: 14px;
+    font: var(--type-label-m);
+    color: var(--md-on-surface-variant);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .style-opt.is-active { background: var(--md-primary-container); color: var(--md-on-primary-container); font-weight: 700; }
+  .style-opt input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .story-error { color: var(--md-error); font: var(--type-body-s); text-align: center; }
+  .story-status { color: var(--md-primary); font: var(--type-body-s); text-align: center; }
+  .story-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .act-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 48px;
+    border: none;
+    border-radius: 999px;
+    font: var(--type-label-l);
+    font-weight: 700;
+  }
+  .act-btn.tonal { background: var(--md-surface-container-high); color: var(--md-on-surface); }
+  .act-btn.primary { background: var(--md-primary); color: var(--md-on-primary); }
 </style>
