@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Page } from '@playwright/test';
+import { guidanceStorageState } from './guidance';
 import {
   completionKey,
   createStudyItem,
@@ -30,6 +31,8 @@ export interface VpMeta {
   oledBlack: boolean;
   calmMotion: boolean;
   url: string;
+  localTime: string;
+  layers: string[];
   activeTag: string | null;
   activeLabel: string | null;
 }
@@ -178,6 +181,7 @@ export async function seedVpPage(
   route = '/today',
 ): Promise<string | null> {
   const base = resolveVpBase();
+  await page.context().setStorageState(guidanceStorageState(base));
   let entryHtml = '';
   page.on('response', async (res) => {
     if (res.request().resourceType() === 'document' && res.url().startsWith(base)) {
@@ -235,7 +239,12 @@ export async function captureVpState(
 ): Promise<VpMeta> {
   const origin = resolveVpBase();
   const dir = `${origin.replace(/[^a-z0-9]+/gi, '_')}/${caseId}/${scheme}`;
-  const info = await page.evaluate(() => {
+  const info = await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.allSettled(document.getAnimations()
+      .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+      .map((animation) => animation.finished));
+    await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
     const html = document.documentElement;
     const active = document.activeElement as HTMLElement | null;
     return {
@@ -244,6 +253,10 @@ export async function captureVpState(
       oledBlack: html.getAttribute('data-oled') === 'true',
       calmMotion: html.getAttribute('data-calm-motion') === 'true',
       url: location.href,
+      localTime: new Date().toLocaleString('sv-SE'),
+      layers: Array.from(document.querySelectorAll('dialog[open], [role="dialog"]:not(dialog)'))
+        .filter((layer) => layer.getClientRects().length > 0)
+        .map((layer) => layer.getAttribute('aria-label') ?? layer.querySelector('h2')?.textContent ?? ''),
       activeTag: active?.tagName.toLowerCase() ?? null,
       activeLabel: active?.getAttribute('aria-label') ?? active?.textContent?.trim().slice(0, 40) ?? null,
       viewport: { width: window.innerWidth, height: window.innerHeight },

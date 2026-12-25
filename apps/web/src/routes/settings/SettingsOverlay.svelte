@@ -9,7 +9,8 @@
   import { effectiveScheme } from '../../lib/settings/theme-runtime.svelte';
   import { OCCASION_CATEGORIES, type OccasionCategory } from '../../lib/domain/date/occasions';
   import Icon from '../../lib/ui/Icon.svelte';
-  import InstallHint from '../onboarding/InstallHint.svelte';
+  import { readInstallState, writeInstallState, type InstallState } from '../../lib/data/guidance';
+  import { canOfferInstallGuide, hasInstallConfirmation, isStandaloneWindow, watchInstallWindow } from '../../lib/services/install-prompt';
   import Onboarding from '../onboarding/Onboarding.svelte';
   import AccentChoice from './AccentChoice.svelte';
   import BackupPanel from './BackupPanel.svelte';
@@ -32,6 +33,26 @@
   let updateDeferred = $state(false);
   let onboardingOpen = $state(false);
   let installOpen = $state(false);
+  let installHint = $state<Promise<typeof import('../onboarding/InstallHint.svelte')>>();
+  let installState = $state<InstallState | null>(null);
+  let browserInstall = $state(canOfferInstallGuide());
+  let installedWindow = $state(isStandaloneWindow());
+
+  async function refreshInstallState() {
+    installState = await readInstallState();
+  }
+
+  $effect(() => watchInstallWindow(() => {
+    browserInstall = canOfferInstallGuide();
+    installedWindow = isStandaloneWindow() || hasInstallConfirmation();
+    void refreshInstallState();
+  }));
+
+  async function resetInstallDecision() {
+    await writeInstallState({ version: 1, installed: false, suppressed: false, lastShownAt: null, nextEligibleDate: null });
+    await refreshInstallState();
+  }
+
   let demoBusy = $state(false);
   let demoActive = $state(app.repository?.isDemoMode() ?? false);
   let emblemTurns = $state(0);
@@ -559,14 +580,26 @@
           />
         </label>
 
-        <button type="button" class="row-action joined-item" onclick={() => { installOpen = true; }}>
-          <span class="badge s"><Icon name="plus" size={20} /></span>
-          <span class="copy">
-            <span class="title">افزودن به صفحه اصلی</span>
-            <span class="sub">راه نصب بجنب رو ببین.</span>
-          </span>
-          <Icon name="chevron-left" size={20} class="trail" />
-        </button>
+        {#if installedWindow || installState?.installed}
+          <p class="joined-item" role="status">بجنب نصب شده</p>
+        {:else if browserInstall}
+          <button type="button" class="row-action joined-item" onclick={() => {
+            installHint ??= import('../onboarding/InstallHint.svelte');
+            installOpen = true;
+          }}>
+            <span class="badge s"><Icon name="plus" size={20} /></span>
+            <span class="copy">
+              <span class="title">افزودن به صفحه اصلی</span>
+              <span class="sub">راه نصب بجنب رو ببین.</span>
+            </span>
+            <Icon name="chevron-left" size={20} class="trail" />
+          </button>
+        {/if}
+        {#if browserInstall && (installState?.installed || installState?.suppressed || installState?.nextEligibleDate)}
+          <button type="button" class="row-action joined-item" onclick={() => void resetInstallDecision()}>
+            نمایش دوبارهٔ راهنمای نصب
+          </button>
+        {/if}
 
         <div class="notif-row joined-item">
           <span class="badge {$updateReady ? 'p' : 'n'}"><Icon name="system-update" size={20} /></span>
@@ -594,7 +627,13 @@
   ondemo={() => { onboardingOpen = false; void toggleDemo(true); }}
   onskip={() => { onboardingOpen = false; }}
 />
-<InstallHint open={installOpen} onclose={() => { installOpen = false; }} />
+{#if installHint}
+  {#await installHint then { default: InstallHint }}
+    <InstallHint open={installOpen} onclose={() => { installOpen = false; void refreshInstallState(); }} />
+  {:catch}
+    <p role="alert">راهنمای نصب باز نشد.</p>
+  {/await}
+{/if}
 
 <style>
   .settings-body { display: grid; gap: 10px; padding-block: 8px 32px; }

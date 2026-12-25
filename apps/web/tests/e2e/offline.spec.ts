@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { seed, stored } from './fixtures/plan-snapshot';
+import { buildRichSnapshot } from './fixtures/visual-parity';
 
 async function waitForServiceWorkerControl(page: Page): Promise<void> {
   await page.evaluate(async () => {
@@ -53,4 +55,22 @@ test('serves a direct /analytics request offline through the shell fallback, not
   await expect(page.getByRole('heading', { name: 'آمار' })).toBeVisible();
 
   await context.setOffline(false);
+});
+
+test('recovers active Focus and opens a due Review card after an offline relaunch (R18)', async ({ context, page }) => {
+  await seed(page, buildRichSnapshot(), '/today');
+  await waitForServiceWorkerControl(page);
+
+  await page.getByRole('button', { name: 'تمرکز آزاد', exact: true }).click();
+  await page.getByRole('dialog', { name: 'شروع تمرکز' }).getByRole('button', { name: 'شروع', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'تمرکز', exact: true })).toBeVisible();
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'نوار تمرکز فعال' })).toBeVisible();
+  await page.getByRole('link', { name: 'برنامه‌ریز', exact: true }).click();
+  await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور' }).click();
+  await page.getByRole('button', { name: 'شروع مرور' }).click();
+  await expect(page.getByRole('region', { name: 'جلسه مرور' })).toContainText('تفاوت میتوز و میوز چیست؟');
+  expect(Object.keys((await stored(page)).studySessions)).toHaveLength(1);
 });

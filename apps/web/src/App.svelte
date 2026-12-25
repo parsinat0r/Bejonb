@@ -90,12 +90,9 @@
   function loadTab(tab: LazyTab): Promise<AnyRouteModule> {
     let promise = routeLoads[tab];
     if (!promise) {
-      promise = (loaders[tab]() as Promise<AnyRouteModule>).catch((err) => {
-        const next = { ...routeLoads };
-        delete next[tab];
-        routeLoads = next;
-        throw err;
-      });
+      promise = loaders[tab]() as Promise<AnyRouteModule>;
+      // The boundary owns the error even if its tab has not rendered yet.
+      void promise.catch(() => {});
       routeLoads = { ...routeLoads, [tab]: promise };
     }
     return promise;
@@ -313,7 +310,7 @@
       if (pagerTarget && tab !== pagerTarget) return;
       pagerTarget = null;
       releaseHeight();
-      if (tab === nav.tab || editorOpen || rowScopeOpen || manager || nav.overlay) return;
+      if (tab === nav.tab || editorOpen || rowScopeOpen || manager || nav.overlay || document.querySelector('dialog[open]')) return;
       savedScroll[nav.tab] = window.scrollY;
       mountedTabs[tab] = true;
       fromPager = true;
@@ -350,7 +347,7 @@
     }
 
     const onScroll = () => {
-      if (pagerTarget || nav.overlay || editorOpen || rowScopeOpen || manager) return;
+      if (pagerTarget || nav.overlay || editorOpen || rowScopeOpen || manager || document.querySelector('dialog[open]')) return;
       if (lockedHeight === 0) lockHeight();
       scheduleSettle();
     };
@@ -372,13 +369,14 @@
       cancelAnimationFrame(settleRaf);
       stableFrames = 0;
     };
-    const onPointerDown = () => {
+    const onPointerDown = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
       pointerDown = true;
       userScrollArmed = true;
       pagerTarget = null;
-      lockHeight();
     };
     const onPointerUp = () => {
+      if (!pointerDown) return;
       pointerDown = false;
       scheduleSettle();
     };
@@ -654,7 +652,7 @@
 
 {#if guidanceHost}
   {#await guidanceHost then { default: Guidance }}
-    <Guidance activeTab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null || aiOpen} />
+    <Guidance activeTab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null || aiOpen || Boolean(focusModule?.focusView.launcherOpen) || Boolean(undoQueue.current)} />
   {/await}
 {/if}
 

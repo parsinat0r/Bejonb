@@ -27,7 +27,7 @@
   </div>
   <div class="week-days">
     {#each weekDates(date) as day, index (day)}
-      <button type="button" data-week-date={day} aria-label={formatJalali(day, 'long')}
+      <button type="button" data-week-date={day} aria-label={`${labels[index]} ${toPersianDigits(jalaliParts(day).day)}، ${formatJalali(day, 'long')}`}
         aria-pressed={day === date} aria-current={day === today ? 'date' : undefined}
         onclick={() => onselect(day)}>
         <span class="dow" aria-hidden="true">{labels[index]}</span>

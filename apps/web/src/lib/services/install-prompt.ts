@@ -12,16 +12,38 @@ export function nextEligibleAfterLater(today: string): string {
   return addDays(today, 7);
 }
 
+const installedModes = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'];
+
 export function isStandaloneWindow(): boolean {
   if (typeof window === 'undefined') return false;
-  if ((navigator as unknown as { standalone?: boolean }).standalone === true) return true;
-  if (typeof window.matchMedia !== 'function') return false;
-  return (
-    window.matchMedia('(display-mode: standalone)').matches
-    || window.matchMedia('(display-mode: fullscreen)').matches
-    || window.matchMedia('(display-mode: minimal-ui)').matches
-    || window.matchMedia('(display-mode: window-controls-overlay)').matches
-  );
+  return (navigator as Navigator & { standalone?: boolean }).standalone === true
+    || installedModes.some((mode) => window.matchMedia?.(`(display-mode: ${mode})`).matches);
+}
+
+export function hasInstallConfirmation(): boolean {
+  return (window as Window & { __bejonbInstalled?: boolean }).__bejonbInstalled === true;
+}
+
+export function canOfferInstallGuide(): boolean {
+  return window.self === window.top
+    && window.matchMedia('(display-mode: browser)').matches
+    && !isStandaloneWindow()
+    && !hasInstallConfirmation();
+}
+
+export function watchInstallWindow(check: () => void): () => void {
+  const modes = [...installedModes, 'browser'].map((mode) => window.matchMedia(`(display-mode: ${mode})`));
+  for (const mode of modes) mode.addEventListener('change', check);
+  window.addEventListener('pageshow', check);
+  window.addEventListener('appinstalled', check);
+  document.addEventListener('visibilitychange', check);
+  check();
+  return () => {
+    for (const mode of modes) mode.removeEventListener('change', check);
+    window.removeEventListener('pageshow', check);
+    window.removeEventListener('appinstalled', check);
+    document.removeEventListener('visibilitychange', check);
+  };
 }
 
 export function isEligibleForInstallGuide(params: {

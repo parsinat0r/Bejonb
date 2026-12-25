@@ -5,6 +5,7 @@ import { registerServiceWorker } from './lib/services/pwa';
 import { applyPreferences, watchPreferences } from './lib/settings/theme-runtime.svelte';
 import { app } from './lib/state/app.svelte';
 
+const installWindow = window as Window & { __bejonbInstallEvent?: Event | null; __bejonbInstalled?: boolean };
 const target = document.getElementById('app')!;
 
 async function start() {
@@ -44,11 +45,19 @@ async function start() {
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
+  if (window.self !== window.top || installWindow.__bejonbInstalled || !matchMedia('(display-mode: browser)').matches
+    || (navigator as Navigator & { standalone?: boolean }).standalone) return;
   e.preventDefault();
-  (window as unknown as { __bejonbInstallEvent?: Event }).__bejonbInstallEvent = e;
+  if (installWindow.__bejonbInstallEvent !== undefined) return;
+  installWindow.__bejonbInstallEvent = e;
+  window.dispatchEvent(new Event('bejonb-install-available'));
 });
 window.addEventListener('appinstalled', () => {
-  (window as unknown as { __bejonbInstallEvent?: Event | null }).__bejonbInstallEvent = null;
+  installWindow.__bejonbInstallEvent = null;
+  installWindow.__bejonbInstalled = true;
+  void import('./lib/data/guidance').then(({ writeInstallState }) =>
+    writeInstallState({ version: 1, installed: true, suppressed: false, lastShownAt: null, nextEligibleDate: null }),
+  ).catch(() => {});
 });
 
 void start();

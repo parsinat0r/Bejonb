@@ -85,9 +85,11 @@ describe('iOS head metadata', () => {
     expect(indexHtml).toMatch(/<meta\s+name="format-detection"\s+content="telephone=no"\s*\/?>/);
   });
 
-  it('never listens for beforeinstallprompt in source', () => {
+  it('captures beforeinstallprompt only in the application entry point', () => {
     expect(indexHtml).not.toContain('beforeinstallprompt');
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('beforeinstallprompt');
     for (const file of sourceFiles('src')) {
+      if (file === join('src', 'main.ts')) continue;
       expect(readFileSync(file, 'utf8'), file).not.toContain('beforeinstallprompt');
     }
   });

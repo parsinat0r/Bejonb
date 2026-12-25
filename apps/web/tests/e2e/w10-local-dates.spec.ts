@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { guidanceStorageState } from './fixtures/guidance';
 import { createStudyItem, emptyBackup } from '../../src/lib/domain/model';
 
 const FIXED_TIME = new Date('2026-12-24T21:00:00Z');
@@ -28,8 +29,8 @@ async function seedAt(page: import('@playwright/test').Page, route: string, snap
 }
 
 test.describe('W10 local dates across routes and export', () => {
-  test('uses Asia/Tehran local day (Dec 25) at 2026-12-24T21:00Z', async ({ browser }) => {
-    const context = await browser.newContext({ timezoneId: 'Asia/Tehran' });
+  test('uses Asia/Tehran local day (Dec 25) at 2026-12-24T21:00Z', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ storageState: guidanceStorageState(baseURL!), timezoneId: 'Asia/Tehran' });
     const page = await context.newPage();
     await seedAt(page, '/today');
     await expect(page.locator('.tab-panel[data-tab="/today"]').getByText('25 Dec 2026')).toBeVisible();
@@ -38,8 +39,8 @@ test.describe('W10 local dates across routes and export', () => {
     await context.close();
   });
 
-  test('uses America/Los_Angeles local day (Dec 24) and exports exact UTC DTSTART', async ({ browser }) => {
-    const context = await browser.newContext({ timezoneId: 'America/Los_Angeles', acceptDownloads: true });
+  test('uses America/Los_Angeles local day (Dec 24) and exports exact UTC DTSTART', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ storageState: guidanceStorageState(baseURL!), timezoneId: 'America/Los_Angeles', acceptDownloads: true });
     const page = await context.newPage();
     const snap = emptyBackup(1);
     snap.studyItems['la-1'] = createStudyItem({

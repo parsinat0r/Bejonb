@@ -28,9 +28,10 @@ test('replays 4-step onboarding, opens install hint, toggles reminder, and isola
 
   // Install hint
   await settings.getByRole('button', { name: /افزودن به صفحه اصلی/ }).click();
-  const hint = page.getByRole('dialog', { name: 'افزودن به صفحه اصلی' });
+  const hint = page.getByRole('dialog', { name: 'بجنب رو به صفحهٔ اصلی اضافه کن' });
   await expect(hint).toContainText('Safari');
-  await hint.getByRole('button', { name: 'متوجه شدم' }).click();
+  await expect(hint.getByText('Add to Home Screen', { exact: true })).toBeVisible();
+  await hint.getByRole('button', { name: 'بعداً', exact: true }).click();
   await expect(hint).toHaveCount(0);
 
   // Demo mode isolation: enable -> disable -> real data intact!

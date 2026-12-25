@@ -236,7 +236,7 @@ export const focusView = {
     const canPlaySession = record !== null && !minimized && !needsAck && record.phase === 'WORK' && record.anchor.kind === 'running' && !document.hidden;
     if (!canPlayPreview && !canPlaySession) return;
     const ok = await ensureMedia().setAmbient(mode);
-    if (!ok && ambient === mode && !soundMuted) {
+    if (!ok && ambient === mode && !soundMuted && (canPlayPreview ? launcherOpen : !minimized && record)) {
       soundError = 'صدا پخش نشد. دوباره امتحان کن.';
     }
   },
@@ -313,7 +313,9 @@ export const focusView = {
       syncLockScreen(created);
       if (ambient !== 'off' && !soundMuted && created.phase === 'WORK') {
         const ok = await ensureMedia().setAmbient(ambient);
-        if (!ok && !soundMuted) soundError = 'صدا پخش نشد. دوباره امتحان کن.';
+        if (!soundMuted && !minimized && record === created) {
+          soundError = ok ? '' : 'صدا پخش نشد. دوباره امتحان کن.';
+        }
       }
     } catch {
       disposeMedia();

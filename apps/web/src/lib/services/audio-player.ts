@@ -116,14 +116,14 @@ export function createAudioPlayer(options: {
       try {
         await target.play();
         if (disposed || token !== generation) {
-          silenceElement(target);
-          if (ambientEl === target) ambientEl = null;
+          // A newer selection may already own the same element.
+          if (ambientEl !== target) silenceElement(target);
           return false;
         }
         return true;
       } catch {
         // Autoplay or offline uncached asset never blocks the focus clock.
-        if (ambientEl === target) stopAmbient();
+        if (token === generation && ambientEl === target) stopAmbient();
         return false;
       }
     },

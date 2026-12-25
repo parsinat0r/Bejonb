@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { guidanceStorageState } from './tests/e2e/fixtures/guidance';
+
+const baseURL = 'http://127.0.0.1:4173';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -7,7 +10,8 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL,
+    storageState: guidanceStorageState(baseURL),
     trace: 'retain-on-failure',
   },
   projects: [

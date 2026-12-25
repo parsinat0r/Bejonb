@@ -77,3 +77,53 @@ test('registers the root-scoped service worker after the first paint', async ({ 
   expect(registration.scope).toBe(new URL('/', page.url()).href);
   expect(new URL(registration.scriptURL).pathname).toBe('/sw.js');
 });
+
+test.describe('first-visit installation guidance', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('shows Safari steps after dismissing the tour and defers on reload (R17)', async ({ page }) => {
+    await page.goto('/today');
+    const tour = page.getByRole('dialog', { name: 'راهنمای بخش' });
+    const install = page.getByRole('dialog', { name: 'بجنب رو به صفحهٔ اصلی اضافه کن' });
+    await expect(tour).toBeVisible();
+    await expect(install).toHaveCount(0);
+    await tour.getByRole('button', { name: 'رد کردن' }).click();
+    await expect(tour).toHaveCount(0);
+    await expect(install).toHaveCount(0);
+    await expect(install).toBeVisible({ timeout: 12_000 });
+    await expect(install.getByText('Add to Home Screen', { exact: true })).toBeVisible();
+    await install.getByRole('button', { name: 'بعداً', exact: true }).click();
+    await expect(install).toHaveCount(0);
+    await page.reload();
+    await expect(tour).toHaveCount(0);
+    await page.getByRole('button', { name: 'تنظیمات', exact: true }).click();
+    await page.getByRole('button', { name: /راهنما و درباره بجنب/ }).click();
+    await page.getByRole('button', { name: /افزودن به صفحه اصلی/ }).click();
+    await expect(install).toBeVisible();
+  });
+
+  test('closes the live guide on installation and remembers confirmation across reload (R17)', async ({ page }) => {
+    await page.goto('/today');
+    await page.getByRole('button', { name: 'تنظیمات', exact: true }).click();
+    const settings = page.getByRole('dialog', { name: 'تنظیمات', exact: true });
+    const about = settings.getByRole('button', { name: /راهنما و درباره بجنب/ });
+    await about.click();
+    await settings.getByRole('button', { name: /افزودن به صفحه اصلی/ }).click();
+    const guide = page.getByRole('dialog', { name: 'بجنب رو به صفحهٔ اصلی اضافه کن' });
+    await expect(guide).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+    await expect(guide).toHaveCount(0);
+    await expect(settings.getByText('بجنب نصب شده')).toBeVisible();
+
+    await expect.poll(async () => {
+      const storage = await page.context().storageState({ indexedDB: true });
+      return JSON.stringify(storage).includes('"installed":true');
+    }).toBe(true);
+    await page.reload();
+    await page.getByRole('button', { name: 'تنظیمات', exact: true }).click();
+    await about.click();
+    await expect(settings.getByText('بجنب نصب شده')).toBeVisible();
+    await expect(settings.getByRole('button', { name: /افزودن به صفحه اصلی/ })).toHaveCount(0);
+  });
+
+});

@@ -5,7 +5,8 @@
     clearCapturedInstallPrompt,
     detectInstallPlatform,
     getCapturedInstallPrompt,
-    isStandaloneWindow,
+    canOfferInstallGuide,
+    watchInstallWindow,
     nextEligibleAfterLater,
   } from '../../lib/services/install-prompt';
   import Icon from '../../lib/ui/Icon.svelte';
@@ -18,7 +19,30 @@
   let prompting = $state(false);
   let feedback = $state('');
   let promptFailed = $state(false);
-  const hasNativePrompt = $derived(open && getCapturedInstallPrompt() !== null);
+  let eligibleWindow = $state(canOfferInstallGuide());
+  let nativeEvent = $state.raw(getCapturedInstallPrompt());
+  const hasNativePrompt = $derived(eligibleWindow && open && nativeEvent !== null);
+
+  $effect(() => watchInstallWindow(() => {
+    eligibleWindow = canOfferInstallGuide();
+    if (!eligibleWindow) {
+      clearCapturedInstallPrompt();
+      nativeEvent = null;
+    }
+  }));
+
+  $effect(() => {
+    if (!eligibleWindow && open) onclose();
+  });
+
+  $effect(() => {
+    window.addEventListener('bejonb-install-available', refreshPrompt);
+    return () => window.removeEventListener('bejonb-install-available', refreshPrompt);
+  });
+
+  function refreshPrompt() {
+    nativeEvent = getCapturedInstallPrompt();
+  }
 
   async function saveDecision(patch: { suppressed?: boolean; installed?: boolean; nextEligibleDate?: string | null }) {
     const prev = await readInstallState();
@@ -58,16 +82,17 @@
 
   async function triggerNativePrompt() {
     const ev = getCapturedInstallPrompt();
-    if (!ev || prompting) {
+    if (!ev || prompting || !canOfferInstallGuide()) {
       promptFailed = true;
       return;
     }
     prompting = true;
+    clearCapturedInstallPrompt();
     promptFailed = false;
     try {
       await ev.prompt();
       const choice = await ev.userChoice;
-      clearCapturedInstallPrompt();
+      if (!canOfferInstallGuide()) return;
       if (choice.outcome === 'accepted') {
         await saveDecision({ suppressed: true, nextEligibleDate: null });
         onclose();
@@ -75,16 +100,16 @@
         await later();
       }
     } catch {
-      clearCapturedInstallPrompt();
       promptFailed = true;
     } finally {
       prompting = false;
+      refreshPrompt();
     }
   }
 </script>
 
-{#if !isStandaloneWindow()}
-  <Sheet {open} title="بجنب رو به صفحهٔ اصلی اضافه کن" {onclose}>
+{#if eligibleWindow}
+  <Sheet {open} title="بجنب رو به صفحهٔ اصلی اضافه کن" onclose={() => void later()}>
     <div class="install-guide" dir="rtl">
       <div class="guide-head">
         <img class="brand-mark" src="/icons/logo-128.webp" alt="" width="40" height="40" />

@@ -58,8 +58,9 @@
     return toPersianDigits(day.hijri.day);
   }
 
-  function ariaLabel(day: CalendarDay, occasionCount: number, taskCount: number): string {
-    const parts = [formatJalali(day.date, 'long'), formatGregorian(day.date, 'compact-en'), formatHijri(day.date)];
+  function describeDay(day: CalendarDay, occasionCount: number, taskCount: number): string {
+    const visible = `${cornerStart(day)} ${cornerEnd(day)} ${dayNumber(day)}${day.isHoliday ? ' تعطیل' : ''}`;
+    const parts = [visible, formatJalali(day.date, 'long'), formatGregorian(day.date, 'compact-en'), formatHijri(day.date)];
     if (day.isHoliday) parts.push('تعطیل رسمی');
     else if (day.isRedDay) parts.push('جمعه');
     if (occasionCount > 0) parts.push(`${toPersianDigits(occasionCount)} مناسبت`);
@@ -109,7 +110,7 @@
             data-date={slot.day.date}
             aria-current={slot.day.isToday ? 'date' : undefined}
             aria-selected={slot.day.date === selectedDate}
-            aria-label={ariaLabel(slot.day, filterOccasions(slot.day.occasions, categories).length, taskCounts.get(slot.day.date) ?? 0)}
+            aria-label={describeDay(slot.day, filterOccasions(slot.day.occasions, categories).length, taskCounts.get(slot.day.date) ?? 0)}
             tabindex={slot.day.date === focusDate ? 0 : -1}
             onclick={(event) => {
               rovingDate = slot.day.date;
@@ -174,7 +175,6 @@
     padding-inline: 2px;
     font-size: 0.56rem;
     line-height: 1;
-    opacity: 0.6;
     font-variant-numeric: tabular-nums;
   }
   .c-start { font-family: system-ui, sans-serif; }

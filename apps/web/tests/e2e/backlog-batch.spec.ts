@@ -18,14 +18,21 @@ const tasks = () => {
 
 async function press(page: Page, task: Locator, move?: (x: number, y: number) => Promise<void>) {
   await expect(task).toBeVisible();
-  let box: Awaited<ReturnType<Locator['boundingBox']>> = null;
+  await task.evaluate(async (element) => {
+    element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    // Deliver the preparation scroll before the row starts listening for drag cancellation.
+    await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+  });
+  let point: { x: number; y: number } | null = null;
   await expect.poll(async () => {
-    await task.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })).catch(() => {});
-    box = await task.boundingBox();
-    return box && box.x >= 0 && box.x + box.width <= 390 ? box : null;
+    point = await task.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      const center = { x: x + width / 2, y: y + height / 2 };
+      return element.contains(document.elementFromPoint(center.x, center.y)) ? center : null;
+    });
+    return point;
   }).not.toBeNull();
-  const x = box!.x + box!.width / 2;
-  const y = box!.y + box!.height / 2;
+  const { x, y } = point!;
   await page.mouse.move(x, y);
   await page.mouse.down();
   if (move) await move(x, y);

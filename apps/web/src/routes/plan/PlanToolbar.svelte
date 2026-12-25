@@ -55,7 +55,7 @@
         <button type="button" class="step-btn" aria-label="بازه قبل" disabled={!canStep} onclick={() => planView.stepRange(-1)}>
           <Icon name="chevron-right" size={20} />
         </button>
-        <button type="button" class="date-pill" aria-label="تاریخ برنامه" onclick={(event) => ondate(event.currentTarget)}>
+        <button type="button" class="date-pill" aria-label={`تاریخ برنامه، ${formatJalali(planView.selectedDate, 'long')}`} onclick={(event) => ondate(event.currentTarget)}>
           <Icon name="calendar" size={16} />
           <span>{formatJalali(planView.selectedDate, 'long')}</span>
         </button>

@@ -3,10 +3,11 @@
 > Any agent resuming the project: read `AGENTS.md`, this file, then the plan's first unchecked box.
 > Keep this file current at every task boundary and before ending a turn.
 
-- **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M9 preview deployed. Visual parity review precedes the single M9.4 physical iPhone release pass.
-- **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** VP01–VP24 preview deployed & live-verified (`https://exp-codex-monorepo-s4vs.bejonb.pages.dev`, deploy `9ae33f0d`). Live headers green + live `visual-parity.spec.ts` **28/28 passed**. Next: manual visual review / Safari Web Inspector / mobile Lighthouse + single physical iPhone **M9.4** RC pass (`docs/qa/M9.md`).
+- **Updated:** 2026-12-26 (Asia/Tehran)
+- **Current milestone:** Remediation Phase A, R18 exit gate. The existing Cloudflare branch preview still contains VP24.
+- **Resume point:** Antigravity's last commit was `8740281` (R17). The PWA config test for early install event capture was left in the worktree. History contains R01–R17 implementation commits. Their presence does not establish full plan acceptance.
+- **Current task:** Verify the local R18 candidate and resolve any remaining local check failures. See [R18 local evidence](../qa/M9.md#remediation-r18-local-evidence).
+- **Next action:** From `apps/web`, run `pnpm check && TZ=Asia/Tehran pnpm test && TZ=UTC pnpm test && pnpm build && pnpm size && PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --project=webkit-iphone --workers=1 --retries=0` on the checkpointed Web source. Preview sign-off requires a separately authorized deployment of the accepted candidate. Keep Android Phase B paused until Web acceptance.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 

@@ -106,7 +106,8 @@
 <style>
   .bar {
     display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
-    position: fixed; z-index: 2; inset-block-start: max(var(--space-3), env(safe-area-inset-top));
+    position: fixed; z-index: 2;
+    inset-block-end: calc(88px + max(16px, env(safe-area-inset-bottom), var(--keyboard-inset, 0px)));
     inset-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
     max-inline-size: 34rem; margin-inline: auto; padding: var(--space-2);
     background: var(--md-surface-container-high); color: var(--md-on-surface);

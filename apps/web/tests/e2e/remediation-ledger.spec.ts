@@ -1,0 +1,157 @@
+import { expect, test } from '@playwright/test';
+import { stored } from './fixtures/plan-snapshot';
+import { buildRichSnapshot, captureVpState, seedVpPage, VP_FIXED_MS } from './fixtures/visual-parity';
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`R18 ledger · ${colorScheme}`, () => {
+    test.use({ colorScheme, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, timezoneId: 'Asia/Tehran', locale: 'fa-IR' });
+
+    test('captures Today, Calendar, Plan, Review, Analytics and sheets (01–17, 28–29)', async ({ page }) => {
+      test.setTimeout(60_000);
+      const snap = buildRichSnapshot();
+      const rich = await seedVpPage(page, null);
+      const capture = (name: string) => captureVpState(page, 'R18', colorScheme, name, rich);
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      const dialog = (name: string) => page.getByRole('dialog', { name, exact: true });
+      const mode = (name: string) => page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name, exact: true });
+
+      await expect(page.getByRole('heading', { name: 'برای این روز وظیفه‌ای برنامه‌ریزی نشده' })).toBeVisible();
+      await capture('01-empty');
+      await seedVpPage(page, snap);
+      const hero = page.getByRole('region', { name: 'نمای سریع امروز' });
+      await expect(hero).toContainText('۳۰ دقیقه');
+      await capture('02-today');
+      await page.evaluate(() => window.scrollTo(0, 200));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+      await capture('03-scroll');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.locator('.dock-chrome .fab').click();
+      const editor = dialog('افزودن وظیفه');
+      await expect(editor.getByRole('button', { name: 'ذخیره' })).toBeInViewport();
+      await capture('04-editor');
+      await editor.getByRole('button', { name: 'بستن', exact: true }).click();
+
+      await page.getByRole('link', { name: 'تقویم', exact: true }).click();
+      const calendar = page.getByRole('grid', { name: 'جدول ماه' });
+      await expect(calendar).toBeVisible();
+      await capture('05-calendar');
+      await calendar.locator('[data-date="2026-12-24"]').click();
+      await expect(page.locator('.day-task-toggle')).toHaveCount(3);
+      await capture('06-day');
+      await page.getByRole('dialog').getByRole('button', { name: 'بستن', exact: true }).click();
+
+      await page.getByRole('link', { name: 'برنامه‌ریز', exact: true }).click();
+      await expect(mode('فهرست')).toHaveAttribute('aria-pressed', 'true');
+      await capture('07-list');
+      await mode('ماه').click();
+      await expect(page.locator('.plan-cal [data-plan-day]')).toHaveCount(30);
+      await capture('08-month');
+      await mode('برد').click();
+      await expect(page.getByRole('region', { name: 'برای انجام' })).toBeVisible();
+      await capture('09-board');
+      await page.getByRole('region', { name: 'انجام‌شده' }).scrollIntoViewIfNeeded();
+      await capture('28-lanes');
+      const recovery = page.getByRole('button', { name: /ساماندهی · همه گروه‌ها/ });
+      await recovery.click();
+      await expect(dialog('ساماندهی وظایف')).toContainText('عقب‌افتاده');
+      await capture('29-triage');
+      await dialog('ساماندهی وظایف').getByRole('button', { name: 'بستن', exact: true }).click();
+
+      await mode('مرور').click();
+      await expect(page.getByRole('region', { name: 'کارت‌های مرور' })).toBeVisible();
+      await capture('10-review');
+      await page.getByRole('button', { name: /شروع مرور/ }).click();
+      const review = page.getByRole('region', { name: 'جلسه مرور' });
+      await expect(review.getByText('تفاوت میتوز و میوز چیست؟')).toBeVisible();
+      await expect(review.locator('.card-face')).toHaveCount(1);
+      await capture('11-session');
+      await review.getByRole('button', { name: /نمایش پاسخ/ }).click();
+      await expect(review.getByRole('group', { name: 'ارزیابی مرور' }).getByRole('button')).toHaveCount(4);
+      await capture('12-answer');
+      await review.getByRole('button', { name: 'بستن جلسه' }).click();
+
+      await page.getByRole('link', { name: 'آمار', exact: true }).click();
+      await expect(button('داستان روز')).toBeVisible();
+      await capture('13-analytics');
+      await button('داستان روز').click();
+      await expect(dialog('داستان مطالعه').locator('canvas')).toBeVisible();
+      await capture('14-story');
+      await dialog('داستان مطالعه').getByRole('button', { name: 'بستن', exact: true }).click();
+
+      await page.getByRole('link', { name: 'امروز', exact: true }).click();
+      await button('تنظیمات').click();
+      await expect(dialog('تنظیمات').locator('.group-head')).toHaveCount(7);
+      await capture('15-settings');
+      await dialog('تنظیمات').getByRole('button', { name: 'بستن', exact: true }).click();
+      await button('دستیار هوش مصنوعی').click();
+      await expect(page.getByRole('dialog').getByText(/بدون کلید/).first()).toBeVisible();
+      await capture('16-ai');
+      await page.getByRole('dialog').getByRole('button', { name: 'بستن', exact: true }).click();
+
+      await button('تمرکز آزاد').click();
+      await expect(dialog('شروع تمرکز').getByRole('button', { name: 'شروع', exact: true })).toBeInViewport();
+      await capture('17-launch');
+    });
+
+    test('captures Focus lifetime, Back, cancel and early completion (18–22, 24–27)', async ({ page }) => {
+      test.setTimeout(60_000);
+      const hash = await seedVpPage(page, buildRichSnapshot());
+      const capture = (name: string) => captureVpState(page, 'R18', colorScheme, name, hash);
+      const launcher = page.getByRole('dialog', { name: 'شروع تمرکز', exact: true });
+      const overlay = page.getByRole('dialog', { name: 'تمرکز', exact: true });
+      const mini = page.getByRole('region', { name: 'نوار تمرکز فعال' });
+      const launch = () => page.getByRole('button', { name: 'تمرکز آزاد', exact: true }).click();
+      const start = () => launcher.getByRole('button', { name: 'شروع', exact: true }).click();
+      const cancel = () => overlay.getByRole('button', { name: 'لغو', exact: true }).click();
+      const exit = () => page.getByRole('button', { name: 'لغو بدون ثبت', exact: true }).click();
+      const finish = overlay.getByRole('button', { name: 'پایان و ثبت', exact: true });
+
+      await launch();
+      await launcher.getByRole('button', { name: 'باران', exact: true }).click();
+      await start();
+      await expect(finish).toBeDisabled();
+      await capture('18-focus');
+      await overlay.getByRole('button', { name: 'کوچک کردن' }).click();
+      await expect(mini).toBeVisible();
+      await capture('19-mini');
+      await mini.getByRole('button', { name: 'باز کردن تمرکز' }).click();
+      await page.clock.setFixedTime(new Date(VP_FIXED_MS + 65_000));
+      await expect(finish).toBeEnabled();
+      await capture('20-finish');
+      await cancel();
+      await expect(page.getByRole('dialog', { name: 'تأیید لغو' })).toBeVisible();
+      await capture('21-confirm');
+      await exit();
+      await expect(overlay).toHaveCount(0);
+      expect(Object.keys((await stored(page)).studySessions)).toHaveLength(1);
+      await capture('22-exit');
+
+      await launch();
+      await start();
+      await page.goBack();
+      await expect(overlay).toHaveCount(0);
+      await expect(mini).toBeVisible();
+      await capture('24-back');
+      await mini.getByRole('button', { name: 'باز کردن تمرکز' }).click();
+      await cancel();
+      await exit();
+      await launch();
+      await launcher.getByRole('button', { name: 'بستن', exact: true }).click();
+      await expect(launcher).toHaveCount(0);
+      await capture('25-dismiss');
+
+      await launch();
+      await launcher.getByRole('button', { name: 'تمرکز تکی', exact: true }).click();
+      await start();
+      await page.clock.setFixedTime(new Date(VP_FIXED_MS + 130_000));
+      await finish.click();
+      const confirmation = page.getByRole('dialog', { name: 'تأیید پایان' });
+      await expect(confirmation).toBeVisible();
+      await capture('26-early');
+      await confirmation.getByRole('button', { name: 'ثبت و پایان' }).click();
+      await expect(page.getByRole('dialog', { name: 'جلسه تمرکز تمام شد' })).toBeVisible();
+      expect(Object.keys((await stored(page)).studySessions)).toHaveLength(2);
+      await capture('27-complete');
+    });
+  });
+}

@@ -1,5 +1,3 @@
-import type { Page } from '@playwright/test';
-
 export const ALL_TOUR_SECTIONS = [
   'today',
   'calendar',
@@ -13,55 +11,38 @@ export const ALL_TOUR_SECTIONS = [
   'story',
 ] as const;
 
-export type TourSection = (typeof ALL_TOUR_SECTIONS)[number];
 
-/** Preseeds device-local guidance keys in IndexedDB `kv` without touching `state` or `demo_state`. */
-export async function seedGuidanceDecisions(
-  page: Page,
-  options: {
-    tours?: readonly TourSection[];
-    installSuppressed?: boolean;
-  } = {},
-): Promise<void> {
-  const tours = options.tours ?? ALL_TOUR_SECTIONS;
-  const installSuppressed = options.installSuppressed ?? true;
-  await page.evaluate(
-    ({ tourList, suppressInstall }) =>
-      new Promise<void>((resolve, reject) => {
-        const open = indexedDB.open('bejonb', 1);
-        open.onerror = () => reject(open.error);
-        open.onsuccess = () => {
-          const db = open.result;
-          const tx = db.transaction('kv', 'readwrite');
-          const store = tx.objectStore('kv');
-          for (const section of tourList) {
-            store.put(
-              { version: 1, stepId: 'done', status: 'completed', updatedAt: Date.now() },
-              `tour:v1:${section}`,
-            );
-          }
-          if (suppressInstall) {
-            store.put(
-              {
-                version: 1,
-                suppressed: true,
-                installed: false,
-                lastShownAt: Date.now(),
-                nextEligibleDate: null,
-              },
-              'install:v1',
-            );
-          }
-          tx.oncomplete = () => {
-            db.close();
-            resolve();
-          };
-          tx.onabort = () => {
-            db.close();
-            reject(tx.error);
-          };
-        };
-      }),
-    { tourList: tours, suppressInstall: installSuppressed },
-  );
+// Seed the same device decisions a returning user makes before the first app navigation.
+export function guidanceStorageState(origin: string, {
+  tours = ALL_TOUR_SECTIONS,
+  installSuppressed = true,
+}: {
+  tours?: readonly (typeof ALL_TOUR_SECTIONS)[number][];
+  installSuppressed?: boolean;
+} = {}) {
+  const records: { key: string; value: object }[] = tours.map((section) => ({
+    key: `tour:v1:${section}`,
+    value: { version: 1, stepId: 'done', status: 'completed', updatedAt: 1 },
+  }));
+  if (installSuppressed) {
+    records.push({
+      key: 'install:v1',
+      value: { version: 1, suppressed: true, installed: false, lastShownAt: 1, nextEligibleDate: null },
+    });
+  }
+  return {
+    cookies: [],
+    origins: [{
+      origin: new URL(origin).origin,
+      localStorage: [],
+      indexedDB: [{
+        name: 'bejonb',
+        version: 1,
+        stores: [
+          { name: 'kv', autoIncrement: false, indexes: [], records },
+          { name: 'attachments', keyPath: 'name', autoIncrement: false, indexes: [], records: [] },
+        ],
+      }],
+    }],
+  };
 }

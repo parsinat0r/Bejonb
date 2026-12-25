@@ -5,6 +5,8 @@ test.use({ timezoneId: 'Asia/Tehran', viewport: { width: 390, height: 844 } });
 test('round-trips two groups, an assigned task and the primary countdown', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-24T09:30:00+03:30'));
   await page.goto('/today');
+  const manage = page.locator('.tab-panel[data-active="true"] summary').filter({ hasText: 'مدیریت' });
+  await manage.click();
   await page.getByRole('button', { name: 'مدیریت گروه‌ها' }).click();
   const manager = page.getByRole('dialog', { name: 'مدیریت گروه‌ها' });
   for (const name of ['زیست', 'فیزیک']) {
@@ -45,6 +47,7 @@ test('round-trips two groups, an assigned task and the primary countdown', async
   await editor.getByRole('button', { name: 'ذخیره' }).click();
   await expect(editor).toHaveCount(0);
   await page.reload();
+  await manage.click();
   const row = page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'مرور فصل' });
   await expect(row).toContainText('زیست');
   await page.getByRole('combobox', { name: 'فیلتر گروه' }).selectOption({ label: 'فیزیک' });

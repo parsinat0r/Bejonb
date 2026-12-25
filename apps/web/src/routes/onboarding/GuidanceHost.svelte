@@ -1,7 +1,7 @@
 <script lang="ts">
   import { todayIso } from '../../lib/domain/date/gregorian';
   import { clearTourState, readInstallState, readTourState, writeTourState, type TourSection } from '../../lib/data/guidance';
-  import { isEligibleForInstallGuide, isStandaloneWindow } from '../../lib/services/install-prompt';
+  import { canOfferInstallGuide, isEligibleForInstallGuide } from '../../lib/services/install-prompt';
   import { app } from '../../lib/state/app.svelte';
   import Spotlight from '../../lib/ui/Spotlight.svelte';
   import InstallHint from './InstallHint.svelte';
@@ -17,23 +17,58 @@
   let targetEl = $state<HTMLElement | null>(null);
   let resolvedCopy = $state('');
   let installOpen = $state(false);
-  let installChecked = false;
+  let todayTourDone = $state(false);
+  let installShown = $state(false);
 
-  async function maybeShowInstall() {
-    if (installChecked || activeSection || overlayOpen || document.hidden || document.querySelector('dialog[open]')) return;
+  $effect(() => {
+    if (!todayTourDone || installShown || activeTab !== '/today' || activeSection || overlayOpen) return;
     if (app.repository?.isDemoMode()) return;
-    installChecked = true;
-    const state = await readInstallState();
-    const device = await app.repository?.device().catch(() => null);
-    if (isEligibleForInstallGuide({
-      standalone: isStandaloneWindow(),
-      state,
-      legacySeen: Boolean(device?.installHintSeen),
-      today: todayIso(),
-    })) {
-      installOpen = true;
+
+    let timer: number;
+    let generation = 0;
+    async function showIfEligible(current: number) {
+      if (document.hidden || document.querySelector('dialog[open], [role="alert"]')) {
+        schedule(8_000);
+        return;
+      }
+      const state = await readInstallState();
+      const device = await app.repository?.device().catch(() => null);
+      if (current !== generation || document.hidden || app.repository?.isDemoMode()) return;
+      if (overlayOpen || document.querySelector('dialog[open], [role="alert"]')) {
+        schedule(8_000);
+        return;
+      }
+      if (isEligibleForInstallGuide({
+        standalone: !canOfferInstallGuide(),
+        state,
+        legacySeen: Boolean(device?.installHintSeen),
+        today: todayIso(),
+      })) {
+        installShown = true;
+        installOpen = true;
+      }
     }
-  }
+    function schedule(delay: number) {
+      clearTimeout(timer);
+      const current = ++generation;
+      if (!document.hidden) timer = window.setTimeout(() => void showIfEligible(current), delay);
+    }
+    const idle = () => schedule(8_000);
+    const interaction = () => schedule(550);
+    idle();
+    document.addEventListener('visibilitychange', idle);
+    window.addEventListener('scroll', idle, { passive: true });
+    window.addEventListener('pointerup', interaction);
+    window.addEventListener('keyup', interaction);
+    return () => {
+      generation++;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', idle);
+      window.removeEventListener('scroll', idle);
+      window.removeEventListener('pointerup', interaction);
+      window.removeEventListener('keyup', interaction);
+    };
+  });
 
   const sectionForTab = (tab: string): TourSection | null => {
     if (tab === '/today') return 'today';
@@ -64,7 +99,7 @@
     if (overlayOpen || document.hidden || document.querySelector('dialog[open]')) return;
     const saved = await readTourState(section);
     if (saved && (saved.status === 'completed' || saved.status === 'skipped')) {
-      if (section === 'today') void maybeShowInstall();
+      if (section === 'today') todayTourDone = true;
       return;
     }
     const steps = TOUR_STEPS[section];
@@ -99,6 +134,7 @@
       const sec = activeSection;
       activeSection = null;
       await writeTourState(sec, { version: 1, stepId: 'done', status: 'completed', updatedAt: Date.now() });
+      if (sec === 'today') todayTourDone = true;
       return;
     }
     const nextIdx = stepIndex + 1;
@@ -123,6 +159,7 @@
     const sec = activeSection;
     activeSection = null;
     await writeTourState(sec, { version: 1, stepId: TOUR_STEPS[sec][stepIndex]?.id ?? 'done', status: 'skipped', updatedAt: Date.now() });
+    if (sec === 'today') todayTourDone = true;
   }
 </script>
 

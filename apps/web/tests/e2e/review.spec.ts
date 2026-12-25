@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { guidanceStorageState } from './fixtures/guidance';
 import { createStudyItem, emptyBackup, firstRunPreferences } from '../../src/lib/domain/model';
 import { seed, stored, today } from './fixtures/plan-snapshot';
 
@@ -100,9 +101,10 @@ test('shows flagged review tasks separately from SM-2 cards and schedules a foll
   expect(db.studyItems['flag-1']?.scheduledDate).toBe(today);
 });
 
-test('paints Review question visibly before reveal and hides Plan toolbar during session (R02)', async ({ browser }) => {
+test('paints Review question visibly before reveal and hides Plan toolbar during session (R02)', async ({ browser, baseURL }) => {
   for (const colorScheme of ['light', 'dark'] as const) {
     const ctx = await browser.newContext({
+      storageState: guidanceStorageState(baseURL!),
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 1,
       colorScheme,
@@ -142,28 +144,35 @@ test('paints Review question visibly before reveal and hides Plan toolbar during
       // Verify actual painted pixels of the question text differ from the card background.
       const question = session.locator('.question');
       await expect(question).toBeVisible();
-      await page.waitForTimeout(350);
-      const box = await question.boundingBox();
-      expect(box).not.toBeNull();
-      const png = await page.screenshot({ clip: box!, animations: 'allow' });
-      const contrastPixels = await page.evaluate(async (base64) => {
-        const img = new Image();
-        img.src = `data:image/png;base64,${base64}`;
-        await img.decode();
-        const canvas = document.createElement('canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        const c = canvas.getContext('2d')!;
-        c.drawImage(img, 0, 0);
-        const { data } = c.getImageData(0, 0, canvas.width, canvas.height);
-        const r0 = data[0]!, g0 = data[1]!, b0 = data[2]!;
-        let diff = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          const d = Math.abs(data[i]! - r0) + Math.abs(data[i + 1]! - g0) + Math.abs(data[i + 2]! - b0);
-          if (d > 80) diff++;
+      await page.evaluate(() => document.fonts.ready);
+      const png = await question.screenshot({ animations: 'disabled', scale: 'css' });
+      const blank = await question.screenshot({
+        animations: 'disabled',
+        scale: 'css',
+        style: '.session .question { color: transparent !important; }',
+      });
+      const contrastPixels = await page.evaluate(async ([normal, hidden]) => {
+        async function pixels(base64: string) {
+          const img = new Image();
+          img.src = `data:image/png;base64,${base64}`;
+          await img.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d')!;
+          ctx.drawImage(img, 0, 0);
+          return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
         }
-        return diff;
-      }, png.toString('base64'));
+        const [visible, reference] = await Promise.all([pixels(normal), pixels(hidden)]);
+        let count = 0;
+        for (let i = 0; i < visible.length; i += 4) {
+          const delta = Math.abs(visible[i]! - reference[i]!)
+            + Math.abs(visible[i + 1]! - reference[i + 1]!)
+            + Math.abs(visible[i + 2]! - reference[i + 2]!);
+          if (delta > 80) count++;
+        }
+        return count;
+      }, [png.toString('base64'), blank.toString('base64')] as const);
       expect(contrastPixels).toBeGreaterThan(20);
     } finally {
       await ctx.close();

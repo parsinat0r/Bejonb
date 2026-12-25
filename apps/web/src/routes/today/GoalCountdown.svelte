@@ -5,21 +5,20 @@
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import type { IsoDate } from '../../lib/domain/model';
 
-  let { today, onopen }: { today: IsoDate; onopen: (trigger: HTMLElement) => void } = $props();
+  let { today }: { today: IsoDate } = $props();
   const goal = $derived(app.repository ? primaryGoal(app.repository) : null);
   const days = $derived(goal ? daysUntilGoal(goal, today) : 0);
 </script>
 
-<section aria-label="شمارش معکوس">
-  {#if goal}
+{#if goal}
+  <section aria-label="شمارش معکوس">
     <div class="countdown">
       <h3 title={goal.title}>{goal.title}</h3>
       <span>{days === 0 ? 'امروز' : days > 0 ? `${toPersianDigits(days)} روز مانده` : `${toPersianDigits(-days)} روز گذشته`}</span>
       <time datetime={goal.targetDate}>{formatJalali(goal.targetDate, 'long')}</time>
     </div>
-  {/if}
-  <button class="shell-action" type="button" onclick={(event) => onopen(event.currentTarget)}>مدیریت هدف‌ها</button>
-</section>
+  </section>
+{/if}
 
 <style>
   section { min-inline-size:0; }

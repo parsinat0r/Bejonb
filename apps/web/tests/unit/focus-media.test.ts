@@ -152,6 +152,31 @@ describe('createFocusMedia (Task 5.3 + W03)', () => {
     media.dispose();
   });
 
+  it('keeps session playback when a stale preview shares its element (R03)', async () => {
+    const pending: Array<() => void> = [];
+    const play = vi.fn(() => new Promise<void>((resolve) => pending.push(resolve)));
+    const pause = vi.fn();
+    const media = createFocusMedia({
+      fetchFn: async () => ({ ok: true, json: async () => manifest }),
+      createAudio: (src, loop) => ({ src, loop, preload: 'none', currentTime: 0, play, pause }),
+    });
+    await media.unlock();
+
+    const preview = media.setAmbient('rain');
+    await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+    const session = media.setAmbient('rain');
+    await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(2));
+    pending[0]!();
+    pending[1]!();
+    await expect(preview).resolves.toBe(false);
+    await expect(session).resolves.toBe(true);
+    expect(pause).not.toHaveBeenCalled();
+
+    media.stopAudio();
+    expect(pause).toHaveBeenCalledTimes(1);
+    media.dispose();
+  });
+
   it('resets failed non-OK manifest fetch so a retry succeeds (R03)', async () => {
     const fetchFn = vi.fn()
       .mockResolvedValueOnce({ ok: false, json: async () => ({}) })

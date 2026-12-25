@@ -219,10 +219,11 @@
     zeroEssentials={floorOnly && all.length > 0 && floor.length === 0}
     onclearFilter={() => { group = ''; }} onshowAll={() => { shield = false; }} {otherDays} />
 
+  <GoalCountdown {today} />
   <details class="manage-disclosure">
     <summary>مدیریت</summary>
     <div class="manage-body">
-      <GoalCountdown {today} onopen={ongoals} />
+      <button class="shell-action" type="button" onclick={(event) => ongoals(event.currentTarget)}>مدیریت هدف‌ها</button>
       <button class="manage-btn" type="button" onclick={(event) => ongroups(event.currentTarget)}>
         <Icon name="workspaces" size={16} />
         <span>مدیریت گروه‌ها</span>
