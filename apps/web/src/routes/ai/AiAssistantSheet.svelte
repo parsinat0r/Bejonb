@@ -83,7 +83,7 @@
       return;
     }
     const snap = app.repository.exportSnapshot();
-    const today = todayIso(undefined, 'Asia/Tehran');
+    const today = todayIso();
     const prompt = buildAutonomousPrompt(requestText, buildCompactContext(snap, today));
 
     const mySeq = ++seq;

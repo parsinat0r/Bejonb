@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-25 (Asia/Tehran)
 - **Current milestone:** M8 complete on local Mac checks (Tasks 8.1 W1–W6, 8.2, 8.3, 8.4 + W08, 8.5 + W09, 8.6, 8.7 W7). Live M4–M8 preview redeploy & QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 8.7 (W7) complete. Next tasks are remaining Web **P0** then **P1** audit tasks (`W10–W27` in plan order) before starting **M9**.
+- **Current task:** W10 complete. Next Web P0 audit task is **W11 — Day sheet and undo**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | W10 | Replaced hardcoded `'Asia/Tehran'` with device IANA zone across `App.svelte`, `calendar-view`, `plan-view`, `analytics-view`, `CalendarSyncSheet`, `SettingsOverlay`, `BackupPanel`, `ZeroKeyPanel`, `AiAssistantSheet`, `Analytics`, and `story-data.ts`. Added `calendarView.refreshToday()` on mount/visibilitychange/60 s interval in `Calendar.svelte`. Added `tests/e2e/w10-local-dates.spec.ts` (Tehran Dec 25 + LA Dec 24 & `DTSTART:20261224T173000Z`). `pnpm check` 0/0, 445/445 unit, `calendar.spec.ts` + `ics-export.spec.ts` 5/5, `w10-local-dates.spec.ts` 2/2 (6.8 s). |
 | 2026-12-25 | Task 8.7 (W7) | Extended `preferences.test.ts` (single-field mutation isolation) and `settings.spec.ts` (7-section order, no native-only controls, no external calls on open, ≥48 px targets, 320/390/430 px + 200% text no overflow, Escape focus return, 390×844 light/dark captures). `pnpm check` 0/0, 445/445 unit (42 suites), 51 precache (590.52 KiB), initial JS 55 kB gzip / 55 kB, WebKit `settings.spec.ts` 6/6 (17.0 s). Updated `docs/qa/M8.md`. |
 | 2026-12-25 | Task 8.6 | Added `src/lib/ai/{providers,key-store,byok}.ts` (4 providers, Gemini key in `x-goog-api-key` header, strict HTTPS/no-userinfo/query/fragment custom URL validation, separate `bejonb-ai` IndexedDB key store, `ai_config` in `bejonb` `kv` outside snapshots, secret-free errors, CORS fallback message, 30 s timeout & abort), lazy `AiAssistantSheet.svelte` / `ByokSettings.svelte`, and Settings section 6 trigger. `pnpm check` 0/0, 444/444 unit (42 suites), initial JS 55 kB gzip / 55 kB, lazy `AiAssistantSheet` 10.56 KB, `SettingsOverlay` 14.62 KB, WebKit `ai.spec.ts` 1/1 (2.4 s). |
 | 2026-12-25 | Task 8.5 + W09 | Added pure zero-network AI proposal modules (`types.ts`, `prompt.ts`, `parse-proposal.ts`, `validate-proposal.ts`, `apply-proposal.ts`) with W09 safety tightening (deletions unchecked by default with real local target, `needsAttention` for invalid/missing/no-op rows, 5–360 clamp, implicit group notice, stale-revision abort, fixed Android execution order) and `ProposalChecklist.svelte` / `ZeroKeyPanel.svelte`. Zero bytes added to initial shell JS. |
@@ -92,7 +93,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start the next unchecked Web **P0** audit task (`W10`) from the Full-App Audit & Polish Plan before **M9**. Initial shell JS is at **`55 kB / 55 kB` gzip** — keep new UI lazy-loaded or trim dead initial shell weight before adding code to `Today`/`App`.
+Start **W11 · Day sheet and undo** from the Full-App Audit & Polish Plan.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 

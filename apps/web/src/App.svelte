@@ -3,7 +3,6 @@
   import { app } from './lib/state/app.svelte';
   import { closeOverlay, installNavigation, nav, openOverlay, pushTab, tabs } from './lib/state/navigation.svelte';
   import { isRecurring } from './lib/domain/engine/recurrence';
-  import { todayIso } from './lib/domain/date/gregorian';
   import { reducedMotion } from './lib/motion/motion-tokens';
   import type { EditScope } from './lib/domain/engine/task-actions';
   import { undoQueue } from './lib/state/undo.svelte';
@@ -88,7 +87,7 @@
     editorTrigger = trigger;
     editingItem = item;
     editorDate = date;
-    editorToday = nav.tab === '/plan' || nav.tab === '/calendar' ? todayIso(undefined, 'Asia/Tehran') : todayActions.today;
+    editorToday = todayActions.today;
     editor ??= import('./routes/today/TaskEditorSheet.svelte');
     editorOpen = true;
   }

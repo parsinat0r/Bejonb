@@ -18,7 +18,7 @@ interface StoredCalendarView {
 }
 
 const storageKey = 'bejonb.calendar.view';
-const currentDate = () => todayIso(undefined, 'Asia/Tehran');
+const currentDate = () => todayIso();
 
 function partsFor(system: CalendarSystem, iso: IsoDate): { year: number; month: number } {
   if (system === 'gregorian') return gregorianParts(iso);

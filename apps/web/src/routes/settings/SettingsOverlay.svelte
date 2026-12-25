@@ -45,7 +45,7 @@
     demoBusy = true;
     error = '';
     try {
-      await app.repository.setDemoMode(enabled, todayIso(undefined, 'Asia/Tehran'));
+      await app.repository.setDemoMode(enabled, todayIso());
       demoActive = app.repository.isDemoMode();
     } catch {
       error = 'تغییر فضای نمونه ناموفق بود.';

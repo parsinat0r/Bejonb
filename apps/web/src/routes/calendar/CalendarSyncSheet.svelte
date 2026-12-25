@@ -5,7 +5,7 @@
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import Sheet from '../../lib/ui/Sheet.svelte';
 
-  let { open, date, events, timeZone = 'Asia/Tehran', returnFocus, onclose }: {
+  let { open, date, events, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone, returnFocus, onclose }: {
     open: boolean;
     date: IsoDate;
     events: readonly IcsEvent[];

@@ -20,7 +20,7 @@
     try {
       const now = Date.now();
       const blob = exportSnapshot(app.repository.exportSnapshot(), now);
-      const outcome = await shareOrDownloadBackup(blob, todayIso(new Date(now), 'Asia/Tehran'));
+      const outcome = await shareOrDownloadBackup(blob, todayIso(new Date(now)));
       if (outcome === 'shared') status = 'فایل پشتیبان آماده اشتراک شد.';
       else if (outcome === 'downloaded') status = 'فایل پشتیبان ذخیره شد.';
     } catch {

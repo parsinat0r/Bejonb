@@ -47,7 +47,7 @@ export interface StudyStoryInput {
 }
 
 export function buildStoryData(input: StudyStoryInput): StudyStoryData {
-  const tz = input.timeZone ?? 'Asia/Tehran';
+  const tz = input.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const completionMap: CompletionMap = Object.fromEntries(
     input.completions.map((c) => [`${c.itemId}|${c.occurrenceDate}`, c]),
   );

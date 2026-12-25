@@ -11,7 +11,7 @@ export const planFrames = ['TODAY', 'WEEK', 'MONTH', 'ALL'] as const;
 export interface PlanViewState { mode: PlanMode; frame: PlanFrame; subjectId: string | null; selectedDate: IsoDate }
 
 const storageKey = 'bejonb.plan.view';
-const currentDate = () => todayIso(undefined, 'Asia/Tehran');
+const currentDate = () => todayIso();
 
 function restore(): PlanViewState {
   const initial: PlanViewState = { mode: 'LIST', frame: 'TODAY', subjectId: null, selectedDate: currentDate() };

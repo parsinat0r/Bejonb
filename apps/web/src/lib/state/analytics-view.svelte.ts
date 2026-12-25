@@ -1,7 +1,7 @@
 import { addDays, todayIso } from '../domain/date/gregorian';
 import type { IsoDate } from '../domain/model';
 
-const currentDate = () => todayIso(undefined, 'Asia/Tehran');
+const currentDate = () => todayIso();
 
 let weekEnd = $state<IsoDate>(currentDate());
 let subjectId = $state<string | null>(null);

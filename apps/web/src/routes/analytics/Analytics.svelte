@@ -12,7 +12,7 @@
   import SubjectProgressList from './SubjectProgressList.svelte';
   import WeeklyReflection from './WeeklyReflection.svelte';
 
-  const ZONE = 'Asia/Tehran';
+  const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const sessions = $derived(app.sessions);
   const items = $derived(app.items);
   const completions = $derived(Object.values(app.completions));

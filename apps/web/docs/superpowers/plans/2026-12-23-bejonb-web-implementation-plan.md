@@ -1307,7 +1307,7 @@ for (const control of await controls.all()) {
 
 ### P0 · Web correctness and recovery
 
-- [ ] **W10 · Local dates across Today, Plan, Calendar and export.** Today uses the device zone. Other routes, some editor launches and export hard-code Tehran. Calendar defines a refresh method without calling it.
+- [x] **W10 · Local dates across Today, Plan, Calendar and export.** Today uses the device zone. Other routes, some editor launches and export hard-code Tehran. Calendar defines a refresh method without calling it.
   - **RED** `kit tests/e2e/calendar.spec.ts tests/e2e/ics-export.spec.ts tests/e2e/today.spec.ts`. Use separate contexts at `2026-12-24T21:00:00Z`. Expect Dec 25 in Tehran, Dec 24 in Los Angeles on all fresh routes. In LA a Dec 24 09:30 event must contain `DTSTART:20261224T173000Z`. Resume across midnight with a manually selected future day.
   - **GREEN** `W/src/App.svelte`, `L/state/{plan-view,calendar-view}.svelte.ts`, `R/calendar/{Calendar,CalendarSyncSheet}.svelte`, `R/today/today-actions.svelte.ts`, `R/settings/SettingsOverlay.svelte`. Resolve the device IANA zone at boot and foreground via `Intl.DateTimeFormat().resolvedOptions().timeZone`, pass to `todayIso` and both export paths. Refresh mounted routes on minute/foreground, advance only selections following today, retain manually browsed month, frozen draft and prior session dates. Test Tehran explicitly in existing deterministic fixtures. Commit `fix(web): align local days and calendar export across tabs`.
 

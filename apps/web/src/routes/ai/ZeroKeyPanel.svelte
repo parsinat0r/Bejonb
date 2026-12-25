@@ -20,7 +20,7 @@
     if (!app.repository) return;
     error = '';
     const snap = app.repository.exportSnapshot();
-    const today = todayIso(undefined, 'Asia/Tehran');
+    const today = todayIso();
     promptOut = buildAutonomousPrompt(requestText, buildCompactContext(snap, today));
     try {
       await navigator.clipboard.writeText(promptOut);
@@ -40,7 +40,7 @@
       return;
     }
     const snap = app.repository.exportSnapshot();
-    const today = todayIso(undefined, 'Asia/Tehran');
+    const today = todayIso();
     plan = validateProposal(parsed.value, snap, today, String(Date.now()));
   }
 

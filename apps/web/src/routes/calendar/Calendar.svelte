@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { monthDays } from '../../lib/domain/date/month-model';
   import { occursOn } from '../../lib/domain/engine/recurrence';
   import type { IsoDate, StudyItem } from '../../lib/domain/model';
@@ -22,6 +23,17 @@
   let sheetTrigger = $state<HTMLElement | null>(null);
   let syncOpen = $state(false);
   let syncTrigger = $state<HTMLElement | null>(null);
+
+  onMount(() => {
+    calendarView.refreshToday();
+    const refresh = () => { if (!document.hidden) calendarView.refreshToday(); };
+    const timer = window.setInterval(() => calendarView.refreshToday(), 60_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  });
 
   const days = $derived(monthDays(calendarView.system, calendarView.year, calendarView.month, calendarView.today));
   const activeItems = $derived(app.items.filter((item) => !item.isArchived && item.deletedAt === null));
