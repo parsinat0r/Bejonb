@@ -3,6 +3,7 @@
   import type { ErrorCard, IsoDate, ReviewRating } from '../../lib/domain/model';
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import { app } from '../../lib/state/app.svelte';
+  import ReviewPhoto from '../../lib/ui/ReviewPhoto.svelte';
 
   let { queue, today, onfinish }: {
     queue: ErrorCard[];
@@ -59,6 +60,7 @@
 
     <div class="card">
       <p class="question">{current.question}</p>
+      <ReviewPhoto name={current.attachmentName} alt={current.question} />
       {#if flipped}
         <hr />
         <p class="answer">{current.note || 'پاسخی ثبت نشده.'}</p>

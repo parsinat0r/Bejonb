@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M6 in progress — Tasks 6.1+W04, 6.2, and **W05** complete. Next is **Task 6.3**. Live M4/M5 preview QA pending; physical iPhone checks deferred to M9 RC.
+- **Current milestone:** M6 local implementation complete (Tasks 6.1+W04, 6.2, W05, 6.3). Next is **M7 Task 7.1**. Live M4–M6 preview QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** W05 complete. Next task is **Task 6.3** (`Store and render review photos without putting blobs in JSON`).
+- **Current task:** Task 6.3 complete. Next task is **Task 7.1**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 6.3 | Added local Blob attachment service (`attachments.ts`: validation, 1600 px / 50 MP / 600 KB–2 MB JPEG ladder, IndexedDB round-trip, unreferenced GC), `ReviewPhoto.svelte` (lazy object URL + revoke + honest missing fallback), and `PhotoField.svelte`. Wired into `ReviewCardEditor` (with orphan cleanup on cancel/error) and `ReviewSession`. Zero schema bump; backup JSON never stores blobs. |
 | 2026-12-25 | W05 | Separated «وظایف مروری» from «کارت‌های مرور» in `ReviewMode.svelte` and added transactional `toggleReviewFlag` + `scheduleReviewFollowUp` in `task-actions.ts` (`+1/3/7/14/30` day `rev-` one-off, `P4`, `10–30` min clamp, single `مرور: ` prefix, unchanged source date, full undo, unpin never deletes). |
 | 2026-12-25 | Task 6.2 | Added `REVIEW` («جعبه مرور») as the 4th Plan mode (`ReviewCountBadge`, `ReviewCardEditor`, `ReviewSession`, `ReviewMode`), `repository.reviewErrorCard` (SM-2 + rollback), and episode-deduplicated `review-notifier.ts` using `showNotification`. Frozen session queue, no answer text in card list, per-card grading guard, and soft delete. Updated `plan.spec.ts` mode count 3→4. |
 | 2026-12-25 | Task 6.1 + W04 | Ported literal `Sm2Scheduler.kt` to `sm2.ts` and `review-selectors.ts` (`reviewCard`, `isDue`, `dueCards`, `reviewCount`) anchoring overdue intervals on `addDays(today, newInterval)` (W04). Pinned `Sm2Scheduler.kt` and `Sm2SchedulerTest.kt` (56 total manifest entries) and added `sm2-cases.json`. |
@@ -76,11 +77,19 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 6.3 — Store and render review photos without putting blobs in JSON** using strict TDD and the ponytail skill. Note: initial shell JS is at `54.65 / 55 kB` gzip — keep all Task 6.3 image/attachment code lazy inside `Plan`/`ReviewMode` chunks!
+Start **Task 7.1** (M7 — Analytics, mock results and the study story) using strict TDD and the ponytail skill. Keep all M7 code strictly inside the lazy `Analytics` chunk (initial shell JS is at `54.66 / 55 kB` gzip!).
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 6.3 verification
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/attachments.test.ts` → exit 1, missing `src/lib/services/attachments`.
+- GREEN `pnpm check && TZ=Asia/Tehran pnpm test` → exit 0, **0 errors/warnings**, **398 passed** across 34 suites (4 new attachment tests).
+- `pnpm build` → exit 0, **37 precache entries (453.50 KiB)**.
+- `pnpm size` → exit 0, initial JS **54.66 kB gzip** / 55 kB, initial CSS **6.87 kB gzip** / 15 kB, first transfer **129.56 KB** / 200.00 KB, lazy `Plan` chunk **14.97 KB** / 20.00 KB.
+- WebKit `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e review-photo.spec.ts review.spec.ts --workers=2 --retries=0` → exit 0, **4 passed** in 9.6 s.
 
 ### W05 verification
 

@@ -1,7 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { newId, type ErrorCard, type IsoDate } from '../../lib/domain/model';
+  import { deleteAttachment } from '../../lib/services/attachments';
   import { app } from '../../lib/state/app.svelte';
+  import PhotoField from '../../lib/ui/PhotoField.svelte';
   import Sheet from '../../lib/ui/Sheet.svelte';
 
   let { open, card, today, returnFocus, onsaved, onclose }: {
@@ -16,6 +18,8 @@
   let question = $state('');
   let note = $state('');
   let subjectId = $state('');
+  let attachmentName = $state<string | null>(null);
+  let pendingNewAttachment = $state<string | null>(null);
   let error = $state('');
   let saving = $state(false);
   const subjects = $derived(app.subjects.filter((s) => !s.isArchived));
@@ -26,9 +30,35 @@
       question = card?.question ?? '';
       note = card?.note ?? '';
       subjectId = card?.subjectId ?? '';
+      attachmentName = card?.attachmentName ?? null;
+      pendingNewAttachment = null;
       error = '';
     });
   });
+
+  function handleClose() {
+    if (pendingNewAttachment && pendingNewAttachment !== card?.attachmentName) {
+      void deleteAttachment(pendingNewAttachment).catch(() => {});
+    }
+    pendingNewAttachment = null;
+    onclose();
+  }
+
+  function pickPhoto(name: string) {
+    if (pendingNewAttachment && pendingNewAttachment !== card?.attachmentName) {
+      void deleteAttachment(pendingNewAttachment).catch(() => {});
+    }
+    pendingNewAttachment = name;
+    attachmentName = name;
+  }
+
+  function removePhoto() {
+    if (pendingNewAttachment && pendingNewAttachment !== card?.attachmentName) {
+      void deleteAttachment(pendingNewAttachment).catch(() => {});
+    }
+    pendingNewAttachment = null;
+    attachmentName = null;
+  }
 
   async function save() {
     const repo = app.repository;
@@ -39,13 +69,13 @@
     try {
       const subjectName = subjects.find((s) => s.id === subjectId)?.name ?? card?.subject ?? 'عمومی';
       const next: ErrorCard = card
-        ? { ...card, question: question.trim(), note: note.trim(), subjectId: subjectId || null, subject: subjectName }
+        ? { ...card, question: question.trim(), note: note.trim(), subjectId: subjectId || null, subject: subjectName, attachmentName }
         : {
             id: newId('rev'),
             subject: subjectName,
             question: question.trim(),
             note: note.trim(),
-            attachmentName: null,
+            attachmentName,
             easeFactor: 2.5,
             intervalDays: 0,
             reps: 0,
@@ -55,9 +85,15 @@
             subjectId: subjectId || null,
           };
       await repo.saveErrorCard(next);
+      pendingNewAttachment = null;
       onsaved();
       onclose();
     } catch {
+      if (pendingNewAttachment && pendingNewAttachment !== card?.attachmentName) {
+        void deleteAttachment(pendingNewAttachment).catch(() => {});
+        pendingNewAttachment = null;
+        attachmentName = card?.attachmentName ?? null;
+      }
       error = 'ذخیره کارت انجام نشد. دوباره تلاش کن.';
     } finally {
       saving = false;
@@ -65,7 +101,7 @@
   }
 </script>
 
-<Sheet {open} title={card ? 'ویرایش کارت' : 'کارت جدید'} {returnFocus} {onclose}>
+<Sheet {open} title={card ? 'ویرایش کارت' : 'کارت جدید'} {returnFocus} onclose={handleClose}>
   <form class="editor" onsubmit={(event) => { event.preventDefault(); void save(); }}>
     <label>سوال
       <textarea bind:value={question} rows="3" placeholder="سوال یا نکته کلیدی…"></textarea>
@@ -81,6 +117,7 @@
         {/each}
       </select>
     </label>
+    <PhotoField name={attachmentName} alt={question.trim() || 'عکس کارت مرور'} onpick={pickPhoto} onremove={removePhoto} />
     {#if error}<p class="err" role="alert">{error}</p>{/if}
     <button type="submit" class="save" disabled={saving}>ذخیره</button>
   </form>
