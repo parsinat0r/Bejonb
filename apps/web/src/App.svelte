@@ -49,6 +49,7 @@
   import Dock from './lib/ui/Dock.svelte';
   import UndoSnackbar from './lib/ui/UndoSnackbar.svelte';
   import { createTodayActions } from './routes/today/today-actions.svelte';
+  import { installTouchChromeGuard } from './lib/ui/touch-chrome';
   import Icon from './lib/ui/Icon.svelte';
   import RouteBoundary from './lib/ui/RouteBoundary.svelte';
   import { clampedScrollIndex, isNearSnap, snapLeftForIndex } from './lib/ui/pager';
@@ -426,6 +427,7 @@
       document.documentElement.style.setProperty('--keyboard-inset', `${inset}px`);
     };
 
+    const removeTouchGuard = installTouchChromeGuard(document);
     window.addEventListener('resize', onResize);
     viewport?.addEventListener('resize', updateKeyboardInset);
     viewport?.addEventListener('scroll', updateKeyboardInset);
@@ -449,6 +451,7 @@
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('pagehide', handlePageHide);
       clearInterval(dateTimer);
+      removeTouchGuard();
       window.removeEventListener('resize', onResize);
       viewport?.removeEventListener('resize', updateKeyboardInset);
       viewport?.removeEventListener('scroll', updateKeyboardInset);

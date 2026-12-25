@@ -115,6 +115,39 @@ select {
   transform: scaleX(-1);
 }
 
+@media (any-pointer: coarse) {
+  button,
+  [role='button'],
+  .dock-chrome a,
+  .calendar-handle,
+  [data-ui-chrome],
+  [data-today-row],
+  button *,
+  [role='button'] *,
+  .dock-chrome a *,
+  [data-ui-chrome] * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .brand-mark,
+  img.decorative {
+    -webkit-user-drag: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable='true'],
+  [contenteditable=''],
+  [data-selectable],
+  [data-selectable] * {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+}
+
 .app-shell {
   position: relative;
   isolation: isolate;
