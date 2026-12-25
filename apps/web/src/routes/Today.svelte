@@ -42,8 +42,11 @@
   const groups = $derived(app.repository ? activeSubjects(app.repository) : []);
   const filter = $derived(groups.some(({ id }) => id === group) ? group : '');
   const filtered = $derived(filter ? items.filter(({ subjectId }) => subjectId === filter) : items);
+  const unfiltered = $derived(filter ? visibleToday(items, completions, date) : null);
   const agenda = $derived(visibleToday(filtered, completions, date));
   const all = $derived([...agenda.pending, ...agenda.completed]);
+  const unfilteredCount = $derived(unfiltered ? unfiltered.pending.length + unfiltered.completed.length : all.length);
+  const filteredEmpty = $derived(Boolean(filter) && unfilteredCount > 0 && all.length === 0);
   const pending = $derived(floorOnly ? agenda.pending.filter(({ item }) => item.priority === 'P1') : agenda.pending);
   const completed = $derived(floorOnly ? agenda.completed.filter(({ item }) => item.priority === 'P1') : agenda.completed);
   const total = $derived(all.reduce((sum, { item }) => sum + item.estimatedMinutes, 0));
@@ -76,26 +79,30 @@
   <TodayHeader {date} {today} {onselect} {onadd} {onfreefocus} {busy} />
   <WeekMonth {date} {today} {onselect} {hasTasks} />
 
-  <section class="hero" aria-label="نمای سریع امروز">
-    <div class="progress-ring" role="progressbar" aria-label="پیشرفت وظایف" aria-valuenow={Math.round(ratio * 100)}>
-      <svg viewBox="0 0 52 52" aria-hidden="true">
-        <circle class="track" cx="26" cy="26" r="22" pathLength="100" />
-        <circle class="value" cx="26" cy="26" r="22" pathLength="100" stroke-dasharray={`${ratio * 100} 100`} />
-      </svg>
-      <span>{toPersianDigits(Math.round(ratio * 100))}٪</span>
-    </div>
-    <div class="hero-copy">
-      <strong>{formatDuration(done)}</strong>
-      <span>از {formatDuration(total)}</span>
-      <span>ضروری‌ها: {toPersianDigits(floorDone)} / {toPersianDigits(floor.length)}</span>
-      {#if date === today && focusGoal > 0}
-        <span>تمرکز امروز · {toPersianDigits(focusDone)} از {toPersianDigits(focusGoal)} دقیقه</span>
-      {/if}
-    </div>
-    <button class="shell-action shield" type="button" aria-pressed={floorOnly}
-      onclick={() => { shield = !floorOnly; }}>فقط ضروری‌ها</button>
-    <button class="shell-action" type="button" onclick={() => openOverlay('story')}>داستان روز</button>
-  </section>
+  {#if all.length > 0 || (date === today && focusGoal > 0)}
+    <section class="hero" aria-label="نمای سریع امروز">
+      <div class="progress-ring" role="progressbar" aria-label="پیشرفت وظایف" aria-valuenow={Math.round(ratio * 100)}>
+        <svg viewBox="0 0 52 52" aria-hidden="true">
+          <circle class="track" cx="26" cy="26" r="22" pathLength="100" />
+          <circle class="value" cx="26" cy="26" r="22" pathLength="100" stroke-dasharray={`${ratio * 100} 100`} />
+        </svg>
+        <span>{toPersianDigits(Math.round(ratio * 100))}٪</span>
+      </div>
+      <div class="hero-copy">
+        <strong>{formatDuration(done)}</strong>
+        <span>از {formatDuration(total)}</span>
+        {#if floor.length > 0}
+          <span>ضروری‌ها: {toPersianDigits(floorDone)} / {toPersianDigits(floor.length)}</span>
+        {/if}
+        {#if date === today && focusGoal > 0}
+          <span>تمرکز امروز · {toPersianDigits(focusDone)} از {toPersianDigits(focusGoal)} دقیقه</span>
+        {/if}
+      </div>
+      <button class="shell-action shield" type="button" aria-pressed={floorOnly}
+        onclick={() => { shield = !floorOnly; }}>فقط ضروری‌ها</button>
+      <button class="shell-action" type="button" onclick={() => openOverlay('story')}>داستان روز</button>
+    </section>
+  {/if}
 
   {#if next}
     <section class="next-card">
@@ -131,7 +138,9 @@
   </div>
 
   <TodayAgenda {pending} {completed} {busy} {ontoggle} {onedit} {onrowaction} {onadd} {onselect}
-    shield={floorOnly} hasItems={all.length > 0} {otherDays} />
+    shield={floorOnly} hasItems={all.length > 0} {filteredEmpty}
+    zeroEssentials={floorOnly && all.length > 0 && floor.length === 0}
+    onclearFilter={() => { group = ''; }} onshowAll={() => { shield = false; }} {otherDays} />
 </div>
 
 <style>
