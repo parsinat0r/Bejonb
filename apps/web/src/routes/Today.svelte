@@ -10,6 +10,7 @@
   import { effectiveAgendaItems } from '../lib/domain/engine/plan-projection';
   import { app } from '../lib/state/app.svelte';
   import { openOverlay } from '../lib/state/navigation.svelte';
+  import Icon from '../lib/ui/Icon.svelte';
   import TodayHeader from './today/TodayHeader.svelte';
   import WeekMonth from './today/WeekMonth.svelte';
   import TodayAgenda from './today/TodayAgenda.svelte';
@@ -59,6 +60,8 @@
   const ranked = $derived(todayRankedItems(pending.map(({ item }) => item), new Date(), date, completions, items));
   let cycleIndex = $state(0);
   const next = $derived(ranked.length ? ranked[cycleIndex % ranked.length] ?? ranked[0] : null);
+  const nextGroup = $derived(next ? groups.find((g) => g.id === next.subjectId)?.name ?? 'عمومی' : '');
+  const floorComplete = $derived(floor.length > 0 && floorDone === floor.length);
   const eligibleKey = $derived(`${date}|${filter}|${floorOnly}|${ranked.map(({ id }) => id).join(',')}`);
   let lastEligibleKey = '';
   $effect(() => {
@@ -80,60 +83,99 @@
   <WeekMonth {date} {today} {onselect} {hasTasks} />
 
   {#if all.length > 0 || (date === today && focusGoal > 0)}
-    <section class="hero" aria-label="نمای سریع امروز">
-      <div class="progress-ring" role="progressbar" aria-label="پیشرفت وظایف" aria-valuenow={Math.round(ratio * 100)}>
-        <svg viewBox="0 0 52 52" aria-hidden="true">
-          <circle class="track" cx="26" cy="26" r="22" pathLength="100" />
-          <circle class="value" cx="26" cy="26" r="22" pathLength="100" stroke-dasharray={`${ratio * 100} 100`} />
-        </svg>
-        <span>{toPersianDigits(Math.round(ratio * 100))}٪</span>
+    <section class={['hero', { complete: floorComplete }]} aria-label="نمای سریع امروز">
+      <div class="hero-top">
+        <div class="hero-copy">
+          <strong>{formatDuration(done)}</strong>
+          <span class="denom">از {formatDuration(total)}</span>
+        </div>
+        <div class="progress-badge" role="progressbar" aria-label="پیشرفت وظایف" aria-valuenow={Math.round(ratio * 100)}>
+          {#if ratio >= 1}
+            <Icon name="check-circle" size={26} />
+          {:else}
+            <svg viewBox="0 0 52 52" aria-hidden="true">
+              <circle class="track" cx="26" cy="26" r="21" pathLength="100" />
+              <circle class="value" cx="26" cy="26" r="21" pathLength="100" stroke-dasharray={`${ratio * 100} 100`} />
+            </svg>
+            <span class="pct">{toPersianDigits(Math.round(ratio * 100))}٪</span>
+          {/if}
+        </div>
       </div>
-      <div class="hero-copy">
-        <strong>{formatDuration(done)}</strong>
-        <span>از {formatDuration(total)}</span>
+
+      <div class="wavy-track" aria-hidden="true">
+        <div class="wavy-fill" style:inline-size={`${Math.round(ratio * 100)}%`}>
+          <svg class="wavy-svg" viewBox="0 0 240 12" preserveAspectRatio="none">
+            <path d="M0 6 Q 10 0, 20 6 T 40 6 T 60 6 T 80 6 T 100 6 T 120 6 T 140 6 T 160 6 T 180 6 T 200 6 T 220 6 T 240 6" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="hero-meta">
         {#if floor.length > 0}
-          <span>ضروری‌ها: {toPersianDigits(floorDone)} / {toPersianDigits(floor.length)}</span>
+          <span class="fact-chip">ضروری‌ها: {toPersianDigits(floorDone)} / {toPersianDigits(floor.length)}</span>
         {/if}
         {#if date === today && focusGoal > 0}
-          <span>تمرکز امروز · {toPersianDigits(focusDone)} از {toPersianDigits(focusGoal)} دقیقه</span>
+          <span class="fact-chip">تمرکز امروز · {toPersianDigits(focusDone)} از {toPersianDigits(focusGoal)} دقیقه</span>
         {/if}
       </div>
-      <button class="shell-action shield" type="button" aria-pressed={floorOnly}
-        onclick={() => { shield = !floorOnly; }}>فقط ضروری‌ها</button>
-      <button class="shell-action" type="button" onclick={() => openOverlay('story')}>داستان روز</button>
+
+      <div class="hero-actions">
+        <button class="hero-chip shield" type="button" aria-pressed={floorOnly}
+          onclick={() => { shield = !floorOnly; }}>
+          <Icon name="shield" size={16} />
+          <span>فقط ضروری‌ها</span>
+        </button>
+        <button class="hero-chip" type="button" onclick={() => openOverlay('story')}>
+          <Icon name="sparkles" size={16} />
+          <span>داستان روز</span>
+        </button>
+      </div>
     </section>
   {/if}
 
   {#if next}
     <section class="next-card">
       <div class="steps" role="img" aria-label="نقش گام‌های حرکت"></div>
-      <div class="next-copy">
-        <h3>قدم بعدی</h3>
-        <p>{bidiIsolate(next.title)}</p>
-      </div>
-      <div class="next-actions">
-        {#if onfocus}
-          <button type="button" class="shell-action" disabled={busy}
-            onclick={(event) => onfocus(next, date, event.currentTarget)}>شروع تمرکز</button>
-        {/if}
-        {#if ranked.length >= 2}
-          <button type="button" class="shell-action" disabled={busy}
-            onclick={() => { cycleIndex = (cycleIndex + 1) % ranked.length; }}>عوض کن</button>
-        {/if}
+      <div class="next-row">
+        <div class="next-copy">
+          <h3>قدم بعدی</h3>
+          <p class="next-title">{bidiIsolate(next.title)}</p>
+          <p class="next-meta">
+            <bdi>{nextGroup}</bdi> · {formatDuration(next.estimatedMinutes)}{#if next.scheduledTime} · {toPersianDigits(next.scheduledTime)}{/if}
+          </p>
+        </div>
+        <div class="next-actions">
+          {#if ranked.length >= 2}
+            <button type="button" class="cycle-btn" aria-label="عوض کن" disabled={busy}
+              onclick={() => { cycleIndex = (cycleIndex + 1) % ranked.length; }}>
+              <Icon name="repeat" size={20} />
+            </button>
+          {/if}
+          {#if onfocus}
+            <button type="button" class="play-btn" aria-label="شروع تمرکز" disabled={busy}
+              onclick={(event) => onfocus(next, date, event.currentTarget)}>
+              <Icon name="play" size={24} />
+            </button>
+          {/if}
+        </div>
       </div>
     </section>
   {/if}
 
   <div class="management">
     <GoalCountdown {today} onopen={ongoals} />
-    <div>
-      <label class="sr-filter">فیلتر گروه
+    <div class="filter-bar">
+      <label class="sr-filter">
+        <span class="filter-label">فیلتر گروه</span>
         <select value={filter} onchange={(event) => { group = event.currentTarget.value; }}>
           <option value="">همه گروه‌ها</option>
           {#each groups as entry (entry.id)}<option value={entry.id}>{entry.name}</option>{/each}
         </select>
       </label>
-      <button class="shell-action" type="button" onclick={(event) => ongroups(event.currentTarget)}>مدیریت گروه‌ها</button>
+      <button class="manage-btn" type="button" onclick={(event) => ongroups(event.currentTarget)}>
+        <Icon name="workspaces" size={16} />
+        <span>مدیریت گروه‌ها</span>
+      </button>
     </div>
   </div>
 
@@ -145,8 +187,6 @@
 
 <style>
   .today-view {
-    position: relative;
-    isolation: isolate;
     display: grid;
     gap: 10px;
   }
@@ -162,48 +202,140 @@
       radial-gradient(circle at 55% 0%, color-mix(in srgb, var(--md-tertiary-container) 20%, transparent) 0%, transparent 65%);
   }
   :global([data-oled='true']) .today-view::before { display: none; }
-  .next-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-  .next-copy { display: grid; gap: 0.1rem; min-inline-size: 0; flex: 1 0 100%; }
-  .management { display:grid; gap:var(--space-2); min-inline-size:0; }
-  .sr-filter { display:inline-flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
-  .sr-filter select { min-block-size:var(--target-min); max-inline-size:100%; }
-  .hero {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3);
-    border-radius: var(--radius-hero);
-    background: radial-gradient(at 15% 0%, var(--md-primary-container), var(--md-surface-container-low) 70%);
+  .management { display: grid; gap: 8px; min-inline-size: 0; }
+  .filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .sr-filter { display: inline-flex; align-items: center; gap: 8px; min-inline-size: 0; }
+  .filter-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sr-filter select {
+    min-block-size: var(--target-min);
+    max-inline-size: 100%;
+    padding-inline: 14px;
+    border-radius: 999px;
+    background: var(--md-surface-container);
+    font: var(--type-label-l);
   }
-  .progress-ring {
+  .manage-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: var(--target-min);
+    padding-inline: 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--md-surface-container);
+    color: var(--md-on-surface-variant);
+    font: var(--type-label-l);
+    cursor: pointer;
+  }
+  .hero {
+    display: grid;
+    gap: 12px;
+    padding: 18px;
+    border-radius: var(--radius-hero);
+    background: linear-gradient(135deg, var(--md-primary-container), color-mix(in srgb, var(--md-primary-container) 70%, var(--md-surface-container-low)));
+    color: var(--md-on-primary-container);
+  }
+  .hero.complete {
+    background: linear-gradient(135deg, var(--md-secondary-container), color-mix(in srgb, var(--md-secondary-container) 75%, var(--md-surface-container-low)));
+    color: var(--md-on-secondary-container);
+  }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .hero-copy { display: grid; gap: 2px; flex: 1; min-inline-size: 0; }
+  .hero-copy strong { font: var(--type-headline-l); line-height: 1.25; }
+  .hero-copy .denom { font: var(--type-body-l); opacity: 0.72; }
+  .progress-badge {
     display: grid;
     place-items: center;
     flex: none;
-    inline-size: 64px;
-    block-size: 64px;
+    inline-size: 60px;
+    block-size: 60px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--md-surface) 38%, transparent);
+    color: var(--md-primary);
   }
-  .progress-ring > * { grid-area: 1 / 1; }
-  .progress-ring svg { inline-size: 100%; rotate: -90deg; }
-  circle { fill: none; stroke-width: 4; }
-  .track { stroke: var(--md-outline-variant); }
+  .progress-badge > * { grid-area: 1 / 1; }
+  .progress-badge svg { inline-size: 52px; block-size: 52px; rotate: -90deg; }
+  .pct { font: var(--type-label-m); font-weight: 700; color: var(--md-on-primary-container); }
+  circle { fill: none; stroke-width: 4.5; }
+  .track { stroke: color-mix(in srgb, var(--md-on-primary-container) 20%, transparent); }
   .value { stroke: var(--md-primary); stroke-linecap: round; }
-  .hero-copy { display: grid; flex: 1; min-inline-size: 0; }
-  .hero-copy span { color: var(--md-on-surface-variant); }
-  .shield[aria-pressed='true'] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  .wavy-track {
+    position: relative;
+    block-size: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--md-on-primary-container) 14%, transparent);
+  }
+  .wavy-fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    overflow: hidden;
+  }
+  .wavy-svg {
+    inline-size: 240px;
+    block-size: 10px;
+    display: block;
+    fill: none;
+    stroke: var(--md-primary);
+    stroke-width: 3;
+    stroke-linecap: round;
+    animation: wave-slide 4s linear infinite;
+  }
+  @keyframes wave-slide {
+    from { transform: translateX(0); }
+    to { transform: translateX(40px); }
+  }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hero-meta:empty { display: none; }
+  .fact-chip {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--md-surface) 36%, transparent);
+    font: var(--type-label-m);
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: var(--target-min);
+    padding-inline: 14px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--md-surface) 45%, transparent);
+    color: var(--md-on-primary-container);
+    font: var(--type-label-l);
+    cursor: pointer;
+  }
+  .shield[aria-pressed='true'] {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+  }
   .next-card {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
+    padding: 16px 14px 14px 18px;
     border-radius: var(--radius-card);
     background: var(--md-surface-container-high);
   }
+  .next-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .next-copy { display: grid; gap: 2px; min-inline-size: 0; flex: 1; }
+  .next-title { font: var(--type-title-l); color: var(--md-on-surface); }
+  .next-meta { font: var(--type-body-m); color: var(--md-on-surface-variant); }
+  .next-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .cycle-btn, .play-btn {
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .cycle-btn { background: var(--md-surface-container); color: var(--md-on-surface-variant); }
+  .play-btn { background: var(--md-primary); color: var(--md-on-primary); box-shadow: 0 2px 6px rgb(0 0 0 / 0.18); }
   .next-card .steps {
     position: absolute;
     z-index: -1;
@@ -213,5 +345,5 @@
     opacity: 0.14;
   }
   h3, p { margin: 0; overflow-wrap: anywhere; }
-  h3 { color: var(--md-primary); font-size: 0.95rem; }
+  h3 { color: var(--md-primary); font: var(--type-label-l); }
 </style>

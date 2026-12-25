@@ -258,4 +258,25 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP08 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/today');
+      await expect(page.locator('.hero .wavy-track')).toBeVisible();
+      await expect(page.locator('.hero .progress-badge')).toBeVisible();
+      await expect(page.locator('.next-card .play-btn')).toBeVisible();
+      await expect(page.locator('.next-card .next-meta')).toContainText('زیست');
+      await captureVpState(page, 'VP08', scheme, 'L1-rich-hero', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

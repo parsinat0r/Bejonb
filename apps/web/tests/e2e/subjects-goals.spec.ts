@@ -45,7 +45,7 @@ test('round-trips two groups, an assigned task and the primary countdown', async
   await editor.getByRole('button', { name: 'ذخیره' }).click();
   await expect(editor).toHaveCount(0);
   await page.reload();
-  const row = page.locator('[data-today-row]').filter({ hasText: 'مرور فصل' });
+  const row = page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'مرور فصل' });
   await expect(row).toContainText('زیست');
   await page.getByRole('combobox', { name: 'فیلتر گروه' }).selectOption({ label: 'فیزیک' });
   await expect(row).toHaveCount(0);
