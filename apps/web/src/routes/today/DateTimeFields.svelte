@@ -42,7 +42,7 @@
         {/each}
       </div>
     {:else}
-      <RecurrenceEditor rule={draft.recurrence} onpick={(value) => onpick({ field: 'recurrence', value })} />
+      <RecurrenceEditor rule={draft.recurrence} startDate={draft.scheduledDate} onpick={(value) => onpick({ field: 'recurrence', value })} />
     {/if}
   {/if}
 </Sheet>

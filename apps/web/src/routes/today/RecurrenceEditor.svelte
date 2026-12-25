@@ -1,14 +1,20 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import type { RecurrenceRule } from '../../lib/domain/model';
+  import { isIsoDate } from '../../lib/domain/date/gregorian';
+  import type { IsoDate, RecurrenceRule } from '../../lib/domain/model';
   import { toAsciiDigits, toPersianDigits } from '../../lib/domain/text/digits';
 
-  let { rule, onpick }: { rule: RecurrenceRule | null; onpick: (value: RecurrenceRule | null) => void } = $props();
+  let { rule, startDate = null, onpick }: {
+    rule: RecurrenceRule | null;
+    startDate?: IsoDate | null;
+    onpick: (value: RecurrenceRule | null) => void;
+  } = $props();
   let type = $state(untrack(() => rule?.type ?? 'NONE'));
   let weekdays = $state(untrack(() => [...(rule?.daysOfWeek ?? [])]));
   let day = $state(untrack(() => rule?.dayOfMonth == null ? '' : toPersianDigits(rule.dayOfMonth)));
   let days = $state(untrack(() => toPersianDigits(rule?.intervalDays ?? 2)));
   let hours = $state(untrack(() => rule?.intervalHours == null ? '' : toPersianDigits(rule.intervalHours)));
+  let endDate = $state(untrack(() => rule?.endDate ?? ''));
 
   const types = [
     ['NONE', 'یک‌بار'], ['DAILY', 'هر روز'], ['WEEKDAYS', 'روزهای کاری'], ['SPECIFIC_DAYS', 'روزهای خاص'],
@@ -22,7 +28,14 @@
     return /^\d+$/.test(ascii) && value >= 1 && value <= max ? value : null;
   }
 
+  const endInvalid = $derived(
+    type !== 'NONE' && endDate.trim() !== '' && (
+      !isIsoDate(endDate.trim()) || (startDate !== null && endDate.trim() < startDate)
+    ),
+  );
+
   const valid = $derived(
+    !endInvalid &&
     (type !== 'SPECIFIC_DAYS' || weekdays.length > 0) &&
     (type !== 'MONTHLY' || !day.trim() || numeric(day, 31) !== null) &&
     (type !== 'DAILY' || !hours.trim() || numeric(hours, 24) !== null) &&
@@ -38,7 +51,7 @@
       intervalDays: type === 'INTERVAL_DAYS' ? numeric(days, 365)! : 1,
       intervalHours: type === 'DAILY' ? numeric(hours, 24) : null,
       dayOfMonth: type === 'MONTHLY' ? numeric(day, 31) : null,
-      endDate: rule?.endDate ?? null,
+      endDate: endDate.trim() ? endDate.trim() : null,
       skippedDates: rule?.skippedDates ?? [],
     });
   }
@@ -69,6 +82,20 @@
     <label>هر چند ساعت (اختیاری)
       <input inputmode="numeric" bind:value={hours} placeholder="۱ تا ۲۴" />
     </label>
+    {#if hours.trim()}
+      <p class="hint" role="note">هر روز یک بار در برنامه می‌بینی. اعلان ساعتی نداری.</p>
+    {/if}
+  {/if}
+  {#if type !== 'NONE'}
+    <label>پایان تکرار (اختیاری)
+      <input type="date" dir="ltr" min={startDate ?? undefined} bind:value={endDate} />
+    </label>
+    {#if endInvalid}
+      <p class="invalid" role="alert">تاریخ پایان نباید قبل از تاریخ شروع باشه.</p>
+    {/if}
+    {#if endDate}
+      <button type="button" class="shell-action" onclick={() => { endDate = ''; }}>بدون پایان</button>
+    {/if}
   {/if}
   <button class="shell-action confirm" type="submit" disabled={!valid}>تایید</button>
 </form>
@@ -80,4 +107,5 @@
     border-radius: var(--radius-control);
     background: var(--md-surface);
   }
+  .hint { margin: 0; font-size: 0.85rem; color: var(--md-on-surface-variant); }
 </style>
