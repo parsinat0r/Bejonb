@@ -4,7 +4,7 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M3 local implementation complete; M3 deployed preview and physical iPhone acceptance are explicitly deferred (2026-12-25). M0 external gates, M1 physical iPhone acceptance, and M2 preview deployment and physical iPhone acceptance are explicitly deferred. M4 Task 4.1 complete.
+- **Current milestone:** M4 Task 4.1 complete. Cloudflare Pages project `bejonb` (`bejonb.pages.dev`) created and preview deployed (`87bebcb`). Live smoke checks and Lighthouse mobile passed (M0 preview + Lighthouse closed). Physical iPhone checks for M0–M3 are deferred to a one-time friend's-iPhone pass at M9 RC.
 - **Current task:** Task 4.1 complete. Next task is Task 4.2.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
@@ -28,6 +28,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Preview deploy + M0 Lighthouse | Created Cloudflare Pages project `bejonb` (`bejonb.pages.dev`; deleted temporary `bejonb-web`), deployed preview `1f88a061` / alias `exp-codex-monorepo.bejonb.pages.dev` (`87bebcb`). Live `curl` (HTTP 200, CSP, `nosniff`, `sw.js` no-cache), live WebKit offline reload (SW active/controlling, 0 errors), and Lighthouse mobile (Perf 95, A11y 100, BP 100, LCP 1.9 s, CLS 0, TBT 80 ms) all passed. Physical iPhone checks remain deferred to M9 RC (friend's iPhone). |
 | 2026-12-25 | Task 4.1 | Ported occasions, Iranian official holidays and the tri-calendar month builder (`monthDays`, `occasionsOn`, `filterOccasions`, `officialHolidayTitle`, `isRedDay`) with compile-time-imported, runtime-validated `occasion-data.json` (221 occasions, 54 holidays) and 3 newly pinned Android sources (46 total manifest entries). M3 preview deployment and physical iPhone acceptance were explicitly deferred on 2026-12-25. |
 | 2026-12-25 | Task 3.3 | Plan previews overdue and over-cap moves that fit existing loads, opens the next projected task, and supports multi-select with atomic moves and one undo per batch. Recurring scopes protect tracked history. Local preview and applied-result captures are documented in the M3 checklist. |
 | 2026-12-25 | Task 3.2 | Plan has list, selected-month calendar and board views with four timeframes, group filters and session-persisted controls. Day caps and undo use the repository. Plan rows reuse the shared task editor and occurrence actions. Burnup shows cumulative planned and completed minutes. |
@@ -182,7 +183,7 @@ Start **Task 4.2 — Build the calendar screen, filters and add-on-a-day flow** 
 
 ## Open questions/blockers
 
-- M3 preview deployment and physical iPhone acceptance are explicitly deferred (2026-12-25). The accessible Cloudflare account returned three Pages projects and no Bejonb project. Checklist remains pending in `docs/qa/M3.md`.
+- M3 preview deployment is complete on `https://exp-codex-monorepo.bejonb.pages.dev` (`87bebcb`). Physical iPhone checks for M0–M3 are deferred to a one-time pass on a friend's iPhone at M9 RC (local Mac has 7.5 GiB free and no Xcode/iOS Simulator).
 - Recovery proposes overdue one-offs and today’s capacity overflow. It keeps tasks that cannot fit within the seven-day window. Batch selection keeps one occurrence per series at a time, and broad recurring scopes are disabled when they would detach tracked work or reanchor to an invalid date.
 - M0 Cloudflare preview, physical iPhone acceptance and Lighthouse remain explicitly deferred. The M1 gate on a deployed preview and physical iPhone is explicitly deferred. M1 has no deployed preview configured and its acceptance is pending. WebKit emulation verified the keyboard inset and text scaling. Device checks still cover physical touch, VoiceOver and the home indicator.
 - M2 preview deployment and physical iPhone acceptance are explicitly deferred. The checklist and deployment details remain pending in `docs/qa/M2.md`.
