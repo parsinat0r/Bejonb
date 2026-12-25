@@ -99,7 +99,7 @@
   };
 
   let pager: HTMLDivElement;
-  let settingsButton: HTMLButtonElement;
+  let settingsButton = $state<HTMLElement>();
   let closeButton = $state<HTMLButtonElement>();
   let opener: HTMLElement | null = null;
   let previousTab: Tab = '/today';
@@ -209,8 +209,8 @@
     }
   }
 
-  function showSettings() {
-    opener = settingsButton;
+  function showSettings(trigger?: HTMLElement) {
+    opener = trigger ?? settingsButton ?? null;
     openOverlay('settings');
   }
 
@@ -461,17 +461,19 @@
 
 <div inert={nav.overlay !== null}>
   <main class="app-shell" lang="fa" dir="rtl">
-    <header class="shell-header">
-      <div class="brand">
-        <img class="brand-mark" src="/icons/logo-128.webp" alt="" width="28" height="28" />
-        <h1 class="brand-name">بجنب</h1>
-      </div>
-      <div class="shell-actions">
-        <button class="shell-icon" type="button" aria-label="تنظیمات" bind:this={settingsButton} onclick={showSettings}>
-          <Icon name="settings" size={22} />
-        </button>
-      </div>
-    </header>
+    {#if nav.tab !== '/today'}
+      <header class="shell-header">
+        <div class="brand">
+          <img class="brand-mark" src="/icons/logo-128.webp" alt="" width="28" height="28" />
+          <h1 class="brand-name">بجنب</h1>
+        </div>
+        <div class="shell-actions">
+          <button class="shell-icon" type="button" aria-label="تنظیمات" bind:this={settingsButton} onclick={() => showSettings()}>
+            <Icon name="settings" size={22} />
+          </button>
+        </div>
+      </header>
+    {/if}
 
     <div class="tab-pager" bind:this={pager}>
       {#each tabs as tab (tab)}
@@ -482,7 +484,7 @@
                 <RouteBoundary>
                   <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
                     onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals}
-                    onfocus={openFocus} onfreefocus={openFreeFocus} />
+                    onfocus={openFocus} onfreefocus={openFreeFocus} onsettings={showSettings} />
                 </RouteBoundary>
               {:else if routeLoads[tab]}
                 {#if tab === '/plan' || tab === '/calendar'}

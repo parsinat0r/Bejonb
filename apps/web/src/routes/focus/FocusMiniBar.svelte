@@ -88,7 +88,7 @@
     gap: 8px;
     flex: 1 1 auto;
     min-inline-size: 0;
-    min-block-size: 40px;
+    min-block-size: 48px;
     padding: 0;
     border: none;
     background: transparent;
@@ -117,8 +117,8 @@
   .mini-title { font: var(--type-label-l); max-inline-size: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mini-time { font: var(--type-label-l); font-weight: 700; flex: none; margin-inline-start: auto; }
   .mini-add {
-    min-inline-size: 36px;
-    min-block-size: 36px;
+    min-inline-size: 48px;
+    min-block-size: 48px;
     padding-inline: 8px;
     border: 1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent);
     border-radius: 999px;
@@ -128,8 +128,8 @@
     font-weight: 700;
   }
   .mini-toggle {
-    inline-size: 36px;
-    block-size: 36px;
+    inline-size: 48px;
+    block-size: 48px;
     display: grid;
     place-items: center;
     flex: none;

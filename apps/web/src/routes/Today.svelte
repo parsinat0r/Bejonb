@@ -17,7 +17,7 @@
   import { todayRankedItems, visibleToday } from './today/today-selectors';
   import type { TodayOccurrence } from './today/today-selectors';
 
-  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongroups, ongoals, onfocus, onfreefocus }: {
+  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongroups, ongoals, onfocus, onfreefocus, onsettings }: {
     date: IsoDate; today: IsoDate; busy: boolean;
     onselect: (date: IsoDate) => void; onadd: (trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
@@ -27,6 +27,7 @@
     ontoggle: (row: TodayOccurrence) => void;
     onfocus?: (item: StudyItem, date: IsoDate, trigger: HTMLElement) => void;
     onfreefocus?: (trigger: HTMLElement) => void;
+    onsettings?: (trigger: HTMLElement) => void;
   } = $props();
 
   let shield = $state<boolean | null>(null);
@@ -79,7 +80,7 @@
 </script>
 
 <div class="today-view">
-  <TodayHeader {date} {today} {onselect} {onadd} {onfreefocus} {busy} />
+  <TodayHeader {date} {today} {onselect} {onadd} {onfreefocus} {onsettings} {busy} />
   <WeekMonth {date} {today} {onselect} {hasTasks} />
 
   {#if all.length > 0 || (date === today && focusGoal > 0)}
@@ -162,27 +163,31 @@
     </section>
   {/if}
 
-  <div class="management">
-    <GoalCountdown {today} onopen={ongoals} />
-    <div class="filter-bar">
-      <label class="sr-filter">
-        <span class="filter-label">فیلتر گروه</span>
-        <select value={filter} onchange={(event) => { group = event.currentTarget.value; }}>
-          <option value="">همه گروه‌ها</option>
-          {#each groups as entry (entry.id)}<option value={entry.id}>{entry.name}</option>{/each}
-        </select>
-      </label>
-      <button class="manage-btn" type="button" onclick={(event) => ongroups(event.currentTarget)}>
-        <Icon name="workspaces" size={16} />
-        <span>مدیریت گروه‌ها</span>
-      </button>
-    </div>
+  <div class="filter-bar">
+    <label class="sr-filter">
+      <span class="filter-label">فیلتر گروه</span>
+      <select value={filter} onchange={(event) => { group = event.currentTarget.value; }}>
+        <option value="">همه گروه‌ها</option>
+        {#each groups as entry (entry.id)}<option value={entry.id}>{entry.name}</option>{/each}
+      </select>
+    </label>
   </div>
 
   <TodayAgenda {pending} {completed} {busy} {ontoggle} {onedit} {onrowaction} {onadd} {onselect}
     shield={floorOnly} hasItems={all.length > 0} {filteredEmpty}
     zeroEssentials={floorOnly && all.length > 0 && floor.length === 0}
     onclearFilter={() => { group = ''; }} onshowAll={() => { shield = false; }} {otherDays} />
+
+  <details class="manage-disclosure">
+    <summary>مدیریت</summary>
+    <div class="manage-body">
+      <GoalCountdown {today} onopen={ongoals} />
+      <button class="manage-btn" type="button" onclick={(event) => ongroups(event.currentTarget)}>
+        <Icon name="workspaces" size={16} />
+        <span>مدیریت گروه‌ها</span>
+      </button>
+    </div>
+  </details>
 </div>
 
 <style>
@@ -202,7 +207,24 @@
       radial-gradient(circle at 55% 0%, color-mix(in srgb, var(--md-tertiary-container) 20%, transparent) 0%, transparent 65%);
   }
   :global([data-oled='true']) .today-view::before { display: none; }
-  .management { display: grid; gap: 8px; min-inline-size: 0; }
+  .manage-disclosure {
+    border-radius: var(--radius-card);
+    background: var(--md-surface-container-low);
+    padding: 4px 12px;
+  }
+  .manage-disclosure summary {
+    min-block-size: var(--target-min);
+    display: flex;
+    align-items: center;
+    font: var(--type-label-l);
+    color: var(--md-on-surface-variant);
+    cursor: pointer;
+  }
+  .manage-body {
+    display: grid;
+    gap: 8px;
+    padding-block: 8px 12px;
+  }
   .filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
   .sr-filter { display: inline-flex; align-items: center; gap: 8px; min-inline-size: 0; }
   .filter-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }

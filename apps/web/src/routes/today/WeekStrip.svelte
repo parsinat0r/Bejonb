@@ -16,7 +16,11 @@
     <button type="button" class="nav-arrow" aria-label="هفته قبل" onclick={() => onselect(addDays(date, -7))}>
       <Icon name="chevron-right" size={20} />
     </button>
-    <span class="week-label">{formatJalali(date, 'short')}</span>
+    {#if date !== today}
+      <button type="button" class="week-label-btn" onclick={() => onselect(today)}>امروز</button>
+    {:else}
+      <span class="week-label">این هفته</span>
+    {/if}
     <button type="button" class="nav-arrow" aria-label="هفته بعد" onclick={() => onselect(addDays(date, 7))}>
       <Icon name="chevron-left" size={20} />
     </button>
@@ -42,7 +46,8 @@
     align-items: center;
     gap: var(--space-2);
   }
-  .week-label { font: var(--type-title-s); color: var(--md-on-surface-variant); }
+  .week-label { font: var(--type-label-l); color: var(--md-on-surface-variant); }
+  .week-label-btn { min-block-size: 36px; padding-inline: 12px; border: 0; border-radius: 999px; background: var(--md-surface-container-high); color: var(--md-primary); font: var(--type-label-l); cursor: pointer; }
   .nav-arrow {
     display: grid;
     place-items: center;
@@ -65,9 +70,9 @@
     justify-items: center;
     align-content: center;
     gap: 3px;
-    margin-inline: 2px;
-    min-block-size: 56px;
-    padding-block: 6px;
+    margin-inline: 0;
+    min-block-size: 52px;
+    padding-block: 4px;
     border: 0;
     border-radius: 18px;
     background: transparent;

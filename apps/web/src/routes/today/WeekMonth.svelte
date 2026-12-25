@@ -97,9 +97,21 @@
   }
 
   function measure() {
-    weekHeight = week.offsetHeight;
-    monthHeight = month.offsetHeight;
+    const nextWeek = week.offsetHeight;
+    const nextMonth = month.offsetHeight;
+    if (nextWeek === weekHeight && nextMonth === monthHeight) return;
+    weekHeight = nextWeek;
+    monthHeight = nextMonth;
     paint(progress);
+  }
+
+  let resizeRaf = 0;
+  function scheduleMeasure() {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      measure();
+    });
   }
 
   function begin(event: PointerEvent) {
@@ -143,7 +155,7 @@
     const idleId = hasIdle
       ? window.requestIdleCallback(() => void loadMonth())
       : globalThis.setTimeout(() => void loadMonth(), 300);
-    const resize = new ResizeObserver(measure);
+    const resize = new ResizeObserver(scheduleMeasure);
     resize.observe(week);
     resize.observe(month);
     const stop = trackDrag(handle, {
@@ -182,6 +194,7 @@
     return () => {
       if (hasIdle) window.cancelIdleCallback(idleId as number);
       else globalThis.clearTimeout(idleId);
+      cancelAnimationFrame(resizeRaf);
       resize.disconnect();
       stop();
       cancelFrames();
