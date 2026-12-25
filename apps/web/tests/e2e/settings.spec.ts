@@ -101,7 +101,7 @@ test('shares occasion category filters between Settings and Calendar (W4)', asyn
   await dialog.getByRole('button', { name: 'بستن' }).click();
 
   await page.getByRole('link', { name: 'تقویم' }).click();
-  await expect(page.getByRole('button', { name: 'مذهبی' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'مذهبی' })).toHaveCount(0);
 
   const db = await stored(page);
   expect(db.preferences?.enabledOccasionCategories).not.toContain('RELIGIOUS');

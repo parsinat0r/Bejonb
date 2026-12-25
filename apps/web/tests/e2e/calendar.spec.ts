@@ -24,19 +24,20 @@ test('switches all three calendar systems, navigates months, filters occasions, 
     await expect(page.getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true');
   }
 
-  // Navigate to Khordad 1405 (from Azar 1405: 6 months back — or directly step back until June 2026 shows).
+  // Today anchor shows local Jalali, Gregorian and Hijri dates above the month grid.
+  const anchor = page.getByLabel('تاریخ امروز');
+  await expect(anchor).toContainText('امروز، ۳ دی ۱۴۰۵');
+  await expect(anchor).toContainText('24 Dec 2026');
+
+  // Navigate months and verify return-to-today jump appears.
   const grid = page.getByRole('grid', { name: 'جدول ماه' });
   await page.getByRole('button', { name: 'ماه قبل' }).click();
-  await page.getByRole('button', { name: 'ماه بعد' }).click();
+  await expect(page.getByRole('button', { name: 'بازگشت به امروز' })).toBeVisible();
+  await page.getByRole('button', { name: 'بازگشت به امروز' }).click();
 
-  // Verify all 4 category filters toggle aria-pressed.
+  // Occasion category controls are owned exclusively by Settings, not Calendar (R09).
   for (const label of ['ملی و ایران باستان', 'مذهبی', 'مناسبت‌های جهانی', 'در این روز (تولد و درگذشت)']) {
-    const chip = page.getByRole('button', { name: label, exact: true });
-    await expect(chip).toHaveAttribute('aria-pressed', 'true');
-    await chip.click();
-    await expect(chip).toHaveAttribute('aria-pressed', 'false');
-    await chip.click();
-    await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: label, exact: true })).toHaveCount(0);
   }
 
   // Navigate to Gregorian June 2026 to reliably hit 2026-06-04 (combined holiday).

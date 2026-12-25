@@ -2,7 +2,7 @@ import { gregorianParts, isIsoDate, todayIso } from '../domain/date/gregorian';
 import { hijriParts } from '../domain/date/hijri';
 import { jalaliParts } from '../domain/date/jalali';
 import type { CalendarSystem } from '../domain/date/month-model';
-import { OCCASION_CATEGORIES, type OccasionCategory } from '../domain/date/occasions';
+import type { OccasionCategory } from '../domain/date/occasions';
 import type { IsoDate } from '../domain/model';
 import { app } from './app.svelte';
 
@@ -94,13 +94,6 @@ export const calendarView = {
   selectDate(selectedDate: IsoDate) {
     if (!isIsoDate(selectedDate)) return;
     save({ ...state, selectedDate });
-  },
-  toggleCategory(category: OccasionCategory) {
-    const set = new Set(app.webPreferences.enabledOccasionCategories);
-    if (set.has(category)) set.delete(category);
-    else set.add(category);
-    const next = OCCASION_CATEGORIES.filter((c) => set.has(c));
-    void app.repository?.updatePreference({ key: 'enabledOccasionCategories', value: next });
   },
   refreshToday() {
     const date = currentDate();
