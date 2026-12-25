@@ -457,12 +457,14 @@
   <main class="app-shell" lang="fa" dir="rtl">
     <header class="shell-header">
       <div class="brand">
-        <img class="brand-mark" src="/icons/logo-128.webp" alt="" width="36" height="36" />
+        <img class="brand-mark" src="/icons/logo-128.webp" alt="" width="28" height="28" />
         <h1 class="brand-name">بجنب</h1>
       </div>
-      <button class="shell-action" type="button" aria-label="تنظیمات" bind:this={settingsButton} onclick={showSettings}>
-        <Icon name="settings" />
-      </button>
+      <div class="shell-actions">
+        <button class="shell-icon" type="button" aria-label="تنظیمات" bind:this={settingsButton} onclick={showSettings}>
+          <Icon name="settings" size={22} />
+        </button>
+      </div>
     </header>
 
     <div class="tab-pager" bind:this={pager}>
@@ -616,8 +618,21 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--space-2);
+    min-block-size: 48px;
   }
+  .shell-actions { display: flex; align-items: center; gap: 4px; }
+  .shell-icon {
+    display: grid;
+    place-items: center;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--md-on-surface-variant);
+  }
+  .shell-icon:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
 
   .tab-pager {
     display: flex;

@@ -173,4 +173,44 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP05 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/today');
+      const dockInfo = await page.evaluate(() => {
+        const nav = document.querySelector('.dock-chrome nav')!;
+        const fab = document.querySelector('.dock-chrome .fab')!;
+        const activeLink = nav.querySelector('a[aria-current="page"]')!;
+        const inactiveSpans = Array.from(nav.querySelectorAll('a:not([aria-current="page"]) span')).map(
+          (el) => el.classList.contains('sr-only'),
+        );
+        const navBox = nav.getBoundingClientRect();
+        const fabBox = fab.getBoundingClientRect();
+        return {
+          navHeight: Math.round(navBox.height),
+          fabSize: Math.round(fabBox.width),
+          backdrop: getComputedStyle(nav).backdropFilter,
+          activeBg: getComputedStyle(activeLink).backgroundColor,
+          allInactiveHidden: inactiveSpans.every(Boolean),
+          fabOnRight: fabBox.left > navBox.left,
+        };
+      });
+      expect(dockInfo.navHeight).toBe(64);
+      expect(dockInfo.fabSize).toBe(58);
+      expect(dockInfo.backdrop).toBe('none');
+      expect(dockInfo.allInactiveHidden).toBe(true);
+      expect(dockInfo.fabOnRight).toBe(true);
+      await captureVpState(page, 'VP05', scheme, 'L1-header-dock', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

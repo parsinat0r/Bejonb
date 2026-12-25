@@ -78,8 +78,8 @@
     {#each destinations as destination (destination.path)}
       <a href={destination.path} aria-current={tab === destination.path ? 'page' : undefined}
         onclick={(event) => select(event, destination.path)}>
-        <Icon name={destination.icon} size={20} />
-        <span>{destination.label}</span>
+        <Icon name={destination.icon} size={22} />
+        <span class={tab === destination.path ? '' : 'sr-only'}>{destination.label}</span>
       </a>
     {/each}
   </nav>
@@ -91,16 +91,16 @@
 
 <style>
   .dock-chrome {
-    --dock-bottom: max(var(--space-3), env(safe-area-inset-bottom), var(--keyboard-inset, 0px));
+    --dock-bottom: max(16px, env(safe-area-inset-bottom), var(--keyboard-inset, 0px));
     position: fixed;
     z-index: 1;
     inset-block-end: var(--dock-bottom);
-    inset-inline: max(var(--space-3), env(safe-area-inset-left), env(safe-area-inset-right));
+    inset-inline: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
     max-inline-size: 34rem;
     margin-inline: auto;
     display: flex;
-    align-items: flex-end;
-    gap: var(--space-2);
+    align-items: center;
+    gap: 10px;
     transform: translateY(var(--dock-shift, 0px));
     transition: transform var(--dur-2) ease;
     pointer-events: none;
@@ -110,58 +110,53 @@
     transform: none;
   }
 
-  @media (max-width: 340px) {
-    nav a:not([aria-current='page']) span {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-
   nav {
     flex: 1;
     display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 2px;
-    padding: var(--space-1);
+    block-size: 64px;
+    padding-inline: 10px;
     min-inline-size: 0;
-    border: 1px solid var(--md-outline-variant);
-    border-radius: 999px;
-    background-color: var(--md-surface-container);
-    box-shadow: 0 3px 12px color-mix(in srgb, var(--md-on-surface) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--md-outline-variant) 35%, transparent);
+    border-radius: 32px;
+    background: var(--md-surface-container-high);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.16);
     pointer-events: auto;
   }
 
-  @supports (backdrop-filter: blur(1px)) {
-    nav {
-      background-color: color-mix(in srgb, var(--md-surface-container) 88%, transparent);
-      backdrop-filter: blur(16px);
-    }
-  }
-
   a {
-    flex: 1 1 0;
-    display: flex;
-    flex-direction: column;
+    flex: 0 1 auto;
+    display: inline-flex;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     min-inline-size: 48px;
     min-block-size: 48px;
-    border-radius: 999px;
-    padding-block: 4px;
+    padding-inline: 11px;
+    border-radius: 24px;
     color: var(--md-on-surface-variant);
-    text-align: center;
-    line-height: 1.25;
-    font-size: 0.75rem;
+    font: var(--type-label-l);
     text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 180ms ease, color 180ms ease, padding 180ms ease;
   }
 
   a[aria-current='page'] {
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
-    font-weight: 700;
+    padding-inline: 14px;
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+  }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   a:focus-visible,
@@ -174,13 +169,19 @@
     display: grid;
     place-items: center;
     flex: none;
-    inline-size: 56px;
-    block-size: 56px;
+    inline-size: 58px;
+    block-size: 58px;
     border: 0;
     border-radius: 50%;
     background: var(--md-primary-container);
     color: var(--md-on-primary-container);
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.2), 0 1px 3px rgb(0 0 0 / 0.14);
     pointer-events: auto;
+    transition: transform 180ms ease, opacity 140ms ease;
+  }
+
+  .fab:active:not(:disabled) {
+    transform: scale(0.94);
   }
 
   .fab:disabled {

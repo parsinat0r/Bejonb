@@ -11,44 +11,72 @@
 </script>
 
 <header class="today-header">
-  <div>
+  <div class="title-col">
     <h2 class="route-heading">{date === today ? 'امروز' : 'در این روز'}</h2>
     <p><time datetime={date}>{formatJalali(date, 'long')}</time>
       <bdi dir="ltr">{formatGregorian(date, 'compact-en')}</bdi></p>
   </div>
   <div class="actions">
     {#if date !== today}
-      <button type="button" class="shell-action" onclick={() => onselect(today)}>امروز</button>
+      <button type="button" class="today-chip" onclick={() => onselect(today)}>
+        <Icon name="today" size={18} />
+        <span>امروز</span>
+      </button>
     {/if}
     {#if onfreefocus}
-      <button type="button" class="shell-action" disabled={busy}
-        onclick={(event) => onfreefocus(event.currentTarget)}>تمرکز آزاد</button>
+      <button type="button" class="icon-chip" aria-label="تمرکز آزاد" disabled={busy}
+        onclick={(event) => onfreefocus(event.currentTarget)}>
+        <Icon name="timer" size={20} />
+      </button>
     {/if}
-    <button type="button" class="shell-action" aria-label="افزودن وظیفه" disabled={busy}
-      onclick={(event) => onadd(event.currentTarget)}><Icon name="plus" size={20} /></button>
   </div>
 </header>
 
 <style>
   .today-header {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-2);
+    min-block-size: 48px;
   }
-  .actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .title-col { min-inline-size: 0; }
+  .actions { display: flex; align-items: center; gap: 4px; flex: none; }
   p {
     display: flex;
     flex-wrap: wrap;
-    column-gap: var(--space-3);
+    column-gap: var(--space-2);
     margin: 0;
     color: var(--md-on-surface-variant);
-    font-size: 0.875rem;
+    font: var(--type-body-m);
   }
   bdi {
     font-family: system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
   }
-
+  .today-chip,
+  .icon-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+    font: var(--type-label-l);
+    padding-inline: 12px;
+  }
+  .icon-chip {
+    padding-inline: 0;
+    background: transparent;
+    color: var(--md-on-surface-variant);
+  }
+  .today-chip:focus-visible,
+  .icon-chip:focus-visible {
+    outline: 2px solid var(--md-primary);
+    outline-offset: 2px;
+  }
 </style>
