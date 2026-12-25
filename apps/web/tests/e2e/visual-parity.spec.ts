@@ -362,4 +362,23 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP13 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/calendar');
+      await page.locator('[role="gridcell"][data-date="2026-12-24"]').click();
+      await expect(page.locator('.day-task-toggle svg.icon use').first()).toBeVisible();
+      await captureVpState(page, 'VP13', scheme, 'L5-day-sheet', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

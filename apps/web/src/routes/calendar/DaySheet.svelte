@@ -7,6 +7,7 @@
   import { filterOccasions } from '../../lib/domain/date/occasions';
   import type { IsoDate, StudyItem } from '../../lib/domain/model';
   import type { CategoryFilter } from '../../lib/state/calendar-view.svelte';
+  import Icon from '../../lib/ui/Icon.svelte';
   import Sheet from '../../lib/ui/Sheet.svelte';
   import type { TodayOccurrence } from '../today/today-selectors';
 
@@ -53,11 +54,14 @@
         {#if occasions.length === 0}
           <p class="day-empty">مناسبتی برای این روز نیست</p>
         {:else}
-          <ul class="day-list">
+          <ul class="occ-timeline">
             {#each occasions as occasion (occasion.id)}
-              <li>
-                <strong>{occasion.title}</strong>
-                {#if occasion.subtitle}<span class="day-sub">{occasion.subtitle}</span>{/if}
+              <li class="occ-item">
+                <span class="occ-dot" aria-hidden="true"></span>
+                <div class="occ-copy">
+                  <strong>{occasion.title}</strong>
+                  {#if occasion.subtitle}<span class="day-sub">{occasion.subtitle}</span>{/if}
+                </div>
               </li>
             {/each}
           </ul>
@@ -69,27 +73,29 @@
           <h3>وظایف</h3>
           <div class="day-actions">
             <button type="button" class="day-export" onclick={(event) => onexport(event.currentTarget)}>
-              خروجی .ics
+              <Icon name="download" size={16} />
+              <span>خروجی .ics</span>
             </button>
             <button type="button" class="day-add" disabled={busy} onclick={(event) => onadd(event.currentTarget, null, day.date)}>
-              افزودن وظیفه
+              <Icon name="plus" size={16} />
+              <span>افزودن وظیفه</span>
             </button>
           </div>
         </div>
         {#if rows.length === 0}
           <p class="day-empty">وظیفه‌ای برای این روز ثبت نشده</p>
         {:else}
-          <ul class="day-list">
+          <ul class="day-list joined-tasks">
             {#each rows as row (row.item.id + ':' + day.date)}
-              <li class="day-task">
+              <li class={['day-task', { 'is-done': row.done }]}>
                 <button type="button" class="day-task-toggle" disabled={busy} aria-label={row.done ? `برگرداندن ${row.item.title}` : `تکمیل وظیفه: ${row.item.title}`} onclick={() => ontoggle(row, day.date)}>
-                  {row.done ? '✓' : '○'}
+                  <Icon name={row.done ? 'check-circle' : 'radio-unchecked'} size={20} />
                 </button>
                 <button type="button" class={['day-task-title', { done: row.done }]} onclick={(event) => onedit(event.currentTarget, row.item, day.date)}>
                   {row.item.title}
                 </button>
                 <button type="button" class="day-task-del" disabled={busy} aria-label={`حذف ${row.item.title}`} onclick={(event) => onrowaction('delete', row, event.currentTarget, day.date)}>
-                  حذف
+                  <Icon name="trash" size={18} />
                 </button>
               </li>
             {/each}
@@ -101,23 +107,70 @@
 </Sheet>
 
 <style>
-  .day-body { display: grid; gap: var(--space-4); padding-block-end: var(--space-4); }
-  .day-meta { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); color: var(--md-on-surface-variant); font-size: 0.9rem; }
-  .day-holiday, .day-error { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--md-error-container); color: var(--md-on-error-container); font-size: 0.88rem; }
-  .day-section { display: grid; gap: var(--space-2); }
-  .day-section h3 { margin: 0; font-size: 0.95rem; }
-  .day-tasks-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-  .day-empty { margin: 0; color: var(--md-on-surface-variant); font-size: 0.88rem; }
-  .day-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-  .day-list li { display: grid; gap: 0.15rem; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--md-surface-container-low); }
-  .day-sub { font-size: 0.8rem; color: var(--md-on-surface-variant); }
-  .day-task { grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); }
+  .day-body { display: grid; gap: 16px; padding-block-end: 16px; }
+  .day-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; color: var(--md-on-surface-variant); font: var(--type-body-m); }
+  .day-holiday, .day-error { margin: 0; padding: 10px 14px; border-radius: var(--radius-control); background: var(--md-error-container); color: var(--md-on-error-container); font: var(--type-body-m); }
+  .day-section { display: grid; gap: 8px; }
+  .day-section h3 { margin: 0; font: var(--type-title-s); color: var(--md-primary); }
+  .day-tasks-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .day-empty { margin: 0; color: var(--md-on-surface-variant); font: var(--type-body-m); }
+  .occ-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .occ-item {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding-block: 8px;
+  }
+  .occ-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 4px;
+    inset-block-start: 20px;
+    inset-block-end: -8px;
+    inline-size: 2px;
+    background: color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+  }
+  .occ-dot {
+    inline-size: 10px;
+    block-size: 10px;
+    margin-block-start: 5px;
+    border-radius: 50%;
+    background: var(--md-secondary);
+    flex: none;
+  }
+  .occ-copy { display: grid; gap: 2px; min-inline-size: 0; }
+  .occ-copy strong { font: var(--type-title-s); color: var(--md-on-surface); }
+  .day-sub { font: var(--type-body-s); color: var(--md-on-surface-variant); }
+  .day-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .day-task {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: var(--radius-join-inner);
+    background: var(--md-surface-container);
+  }
+  .day-task:first-child { border-start-start-radius: 18px; border-start-end-radius: 18px; }
+  .day-task:last-child { border-end-start-radius: 18px; border-end-end-radius: 18px; }
+  .day-task.is-done { background: var(--md-surface-container-low); }
   .day-add, .day-task-del, .day-task-toggle, .day-task-title { font: inherit; background: transparent; border: none; color: inherit; cursor: pointer; }
-  .day-actions { display: flex; gap: var(--space-2); align-items: center; }
-  .day-export { font: inherit; font-size: 0.82rem; min-block-size: var(--target-min); padding-inline: var(--space-3); border-radius: 999px; border: 1px solid var(--md-outline-variant); background: transparent; color: var(--md-on-surface); cursor: pointer; }
-  .day-add { min-block-size: var(--target-min); padding-inline: var(--space-3); border-radius: 999px; background: var(--md-primary-container); color: var(--md-on-primary-container); font-size: 0.85rem; }
-  .day-task-toggle { min-inline-size: var(--target-min); min-block-size: var(--target-min); }
-  .day-task-title { text-align: start; min-block-size: var(--target-min); }
+  .day-actions { display: flex; gap: 6px; align-items: center; }
+  .day-export, .day-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-block-size: var(--target-min);
+    padding-inline: 12px;
+    border-radius: 999px;
+    font: var(--type-label-l);
+    cursor: pointer;
+  }
+  .day-export { border: 1px solid var(--md-outline-variant); background: transparent; color: var(--md-on-surface); }
+  .day-add { border: 0; background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .day-task-toggle { display: grid; place-items: center; min-inline-size: var(--target-min); min-block-size: var(--target-min); color: var(--md-on-surface-variant); }
+  .day-task.is-done .day-task-toggle { color: var(--md-primary); }
+  .day-task-title { text-align: start; font: var(--type-title-m); min-block-size: var(--target-min); }
   .day-task-title.done { text-decoration: line-through; color: var(--md-on-surface-variant); }
-  .day-task-del { color: var(--md-error); font-size: 0.82rem; min-block-size: var(--target-min); padding-inline: var(--space-2); }
+  .day-task-del { display: grid; place-items: center; color: var(--md-error); min-inline-size: var(--target-min); min-block-size: var(--target-min); }
 </style>

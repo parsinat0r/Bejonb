@@ -174,7 +174,7 @@ The deltas below are **allocation ceilings in gzip kB**, never forecasts or a bu
 
 ### VP13 · Day details and export
 
-- [ ] **Edit** `routes/calendar/{DaySheet,CalendarSyncSheet}.svelte`. **Refs** F calendar/CalendarScreen.kt:222–319,361–427, F settings/CalendarSyncSheet.kt, R `05_calendar_real` for underlying month only. W `routes/calendar/DaySheet.svelte:34–105`.
+- [x] **Edit** `routes/calendar/{DaySheet,CalendarSyncSheet}.svelte`. **Refs** F calendar/CalendarScreen.kt:222–319,361–427, F settings/CalendarSyncSheet.kt, R `05_calendar_real` for underlying month only. W `routes/calendar/DaySheet.svelte:34–105`.
 - Use VP10 panel. Three dates and holiday banner first, 13/18 primary sections. Occasion timeline 12 rail, 10 dot, 2 connector, 14 gap, titleSmall, 7×2 category badge in category ink at .14 background and bodySmall subtext. Holiday title uses error. Task stack low 18/6, 12×8 padding, 20 state glyph, Add and Download in heading. Keep explicit delete, labeled completion and calendar export scope note.
 - **Pass** 4 Jun 2026 shows both holidays with categories on. Hiding categories keeps official holiday status. 24 Dec shows the three tasks and returns focus to the selected cell. Undo survives closing. .ics remains one file per request. **Budget** I 0, L +0.45 Calendar. **Check** `vpcheck VP13 calendar.spec.ts ics-export.spec.ts w11-day-sheet-undo.spec.ts` · L5 both sheets and Back.
 
