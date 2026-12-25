@@ -56,3 +56,11 @@ ascending day contributes a `1` when the task occurs or a `0` otherwise.
 The interval covers Gregorian February 29 and the Jalali leap Esfand ending.
 
 Task 2.5 pins `SubjectTokenColors.kt` for the group color roles and stored icon keys. The web uses its existing sprite glyphs for those keys and the pinned Today fallback «عمومی».
+
+Task 3.1 pins the three Android plan, next-action and backlog engine sources
+and their JUnit tests, the legacy date resolver, and the recovery sheet's
+choice definitions. The derived `plan-engine-cases.json` captures the pinned
+Kotlin engines' output for the planless and phased inputs mirrored by the
+three web test files. The phased Kotlin case receives the resolved legacy
+move as input, after calling the pinned date resolver. The source-to-branch
+map records the additional web rules and the universal backlog path.

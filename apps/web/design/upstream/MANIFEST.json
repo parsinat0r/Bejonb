@@ -239,6 +239,62 @@
       "commit": "2b6c62a",
       "blob": "bc93910ffebf680da809ebb21071723f05e6bd4f",
       "sha256": "568b275b171f42358e237b880245f11affcc1491facb873e180156493f59734b"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UniversalPlanEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/engine/UniversalPlanEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "e3a1fa0a803a6cd53091200e2eb8d63f0993fdda",
+      "sha256": "406a8463f4e03d78e7d853344d4e5b2bdc57e328210f2e7de31aedcac12d5e64"
+    },
+    {
+      "dest": "tests/fixtures/android/source/NextActionSelector.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/engine/NextActionSelector.kt",
+      "commit": "2b6c62a",
+      "blob": "8b3e559dc5f376a9c2291d76955959c27ae24610",
+      "sha256": "ee0a5ea94b1d76dd57ea59460d0ea882a7a74c90c60f32293eaf4cb651785100"
+    },
+    {
+      "dest": "tests/fixtures/android/source/SmartBacklogPlanner.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/engine/SmartBacklogPlanner.kt",
+      "commit": "2b6c62a",
+      "blob": "4cf84cbc476c7c243254e1b8dd77178af5ce06ca",
+      "sha256": "c1cfa6e4adfc08d49b65b41681ccd4beac90ab80dfb474ca3e9ccbb707940426"
+    },
+    {
+      "dest": "tests/fixtures/android/source/DailyPlanEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/engine/DailyPlanEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "289afec4d313374b674aa691a3e02468764ccd33",
+      "sha256": "5dcc47c91d52526635f0f9ad419288cc667bb4843e3f2f1b095e3b9a471923b6"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UniversalPlanEngineTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/engine/UniversalPlanEngineTest.kt",
+      "commit": "2b6c62a",
+      "blob": "a5bcd428fbc3906aca5f5fedaa5c128d73590293",
+      "sha256": "496c498d1fb6b0ada03e5c46e8f85538354f526c9af9084e861312d1578091fc"
+    },
+    {
+      "dest": "tests/fixtures/android/source/NextActionSelectorTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/engine/NextActionSelectorTest.kt",
+      "commit": "2b6c62a",
+      "blob": "da27836f199310bf0f04dcbb0809470049f92cfa",
+      "sha256": "14b64252be8c9258371fde7cd547d56395c4886fdc90ef20f610aacf0dfa8905"
+    },
+    {
+      "dest": "tests/fixtures/android/source/SmartBacklogPlannerTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/engine/SmartBacklogPlannerTest.kt",
+      "commit": "2b6c62a",
+      "blob": "d09fd9f81f6608d8d956157a85cc87df6c88cf30",
+      "sha256": "62068c1faf4bd1d7a4a5ecaf6e5913c2b6975cb33ffffb3a7a43147bc44a6bc6"
+    },
+    {
+      "dest": "tests/fixtures/android/source/BacklogRecoverySheet.kt",
+      "source": "app/src/main/kotlin/com/pulse/feature/today/BacklogRecoverySheet.kt",
+      "commit": "2b6c62a",
+      "blob": "94487655227674e4ee988022a85bf0eed566942f",
+      "sha256": "8b9277984494feab0c320a108174834bb829ec7cf42bee4b4011940ba5867821"
     }
   ]
 }

@@ -41,6 +41,10 @@ function parseIsoDate(iso: IsoDate): Date | null {
   return utc;
 }
 
+export function isIsoDate(value: unknown): value is IsoDate {
+  return typeof value === 'string' && parseIsoDate(value) !== null;
+}
+
 function requireIsoDate(iso: IsoDate): Date {
   const utc = parseIsoDate(iso);
   if (!utc) throw new RangeError(`Invalid Gregorian date: ${iso}`);

@@ -4,8 +4,8 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M2 — local implementation complete. Deployed-preview and physical-iPhone acceptance remain pending. The physical iPhone M1 gate is explicitly deferred and M1 acceptance remains pending.
-- **Current task:** Task 2.5 local implementation complete. M2 acceptance is the next gate.
+- **Current milestone:** M3 local implementation underway. M0 external gates, M1 physical iPhone acceptance, and M2 preview deployment and physical iPhone acceptance are explicitly deferred.
+- **Current task:** Task 3.1 local implementation complete. Task 3.2 is next.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -28,6 +28,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 3.1 | Ported the pure plan, next-action and backlog projections and pinned eight Android sources. Today delegates ranking and uses the full task list for prerequisite lookup. M2 preview deployment and physical iPhone acceptance were explicitly deferred by the product owner. |
 | 2026-12-25 | Task 2.5 | Today supports group management, assignment and filtering, and a primary goal countdown. Group edits preserve IDs, and deleted groups display «عمومی» on existing tasks. Goal changes and aborted saves preserve the primary-countdown invariant. M2 deployment and device checks are tracked in `docs/qa/M2.md`. |
 | 2026-12-25 | Task 2.4 | Scoped recurring edits, deletes, completion and next-day snooze use serialized repository writes with captured inverses. Today has recurrence controls, a scope chooser, directional swipes and an accessible action tray. A shared six-second undo queue handles dismissal, expiry, overflow and safe coalescing. |
 | 2026-12-25 | Task 2.3 | Added inclusive recurrence dates, skip and unskip, and pure scoped edits and deletes. The engine retains the existing ID for in-place saves and starts a new series at a cutoff after the anchor. The pinned Kotlin matrix covers 2,758 date/type pairs. Transactional writes and the scope UI belong to Task 2.4. |
@@ -48,11 +49,21 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Complete the [M2 acceptance checklist](../qa/M2.md) on a configured Cloudflare Pages preview and physical iPhone. The workspace has no preview project, URL or deployment credentials. After M2 acceptance or an explicit deferral, resume **Task 3.1 — Port the plan, next-action and backlog projections**.
+Start **Task 3.2 — Build Plan modes, timeframes, filters and burnup** by writing the failing `tests/e2e/plan.spec.ts` flow for modes, frames, filters, cap editing and reload. Build the baseline and run `pnpm test:e2e plan.spec.ts` before editing the Plan route.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/{universal-plan,next-action,backlog}.test.ts` → exit 1, all 13 new checks failed before the projection exports existed. A follow-up test filtered by `legacy completed` failed when an earlier completed prerequisite was absent from the agenda.
+- Kotlin 2.4.20 / JUnit 4.13.2 on the pinned sources → all 7 Android tests passed. Web comparisons passed for the captured day, burnup, next-action and backlog results.
+- GREEN `TZ=Asia/Tehran pnpm test tests/unit/{universal-plan,next-action,backlog,today-selectors,recurrence}.test.ts` → exit 0, all 59 tests passed across 5 suites, including the 14 new checks.
+- `pnpm check` → exit 0, 0 errors and 0 warnings. `TZ=Asia/Tehran pnpm test` → exit 0, all 325 tests passed across 25 suites.
+- `pnpm build` → exit 0, 27 PWA precache entries / 303.40 KiB. `pnpm size` → exit 0, first transfer 123.58 KB / 200 KB, initial JS 43.56 kB Brotli, initial CSS 5.53 kB Brotli and lazy JS 17.13 kB Brotli combined.
+- `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e today.spec.ts quick-add.spec.ts repeat-task.spec.ts --workers=1 --retries=1` → exit 0, all 15 passed without retries in 47.1 s.
+- Fixture integrity → all 42 manifest entries matched pinned source bytes, Git blobs and SHA-256 hashes.
+
+### Task 2.5 verification
 
 - RED `TZ=Asia/Tehran pnpm test tests/unit/goals.test.ts` → exit 1, all 4 feature checks failed before the selectors existed. GREEN all 4 passed. A fifth aborted-write regression went red then green after preserving the old primary goal and group map on failure.
 - RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e subjects-goals.spec.ts --workers=1 --retries=0 --timeout=10000` → exit 1, the group-management entry was missing. The end-to-end workflow then passed, including 200% title truncation, reload, orphaned group fallback and the countdown on its target date.
@@ -137,4 +148,5 @@ Complete the [M2 acceptance checklist](../qa/M2.md) on a configured Cloudflare P
 ## Open questions/blockers
 
 - M0 Cloudflare preview, physical iPhone acceptance and Lighthouse remain explicitly deferred. The M1 gate on a deployed preview and physical iPhone is explicitly deferred. M1 has no deployed preview configured and its acceptance is pending. WebKit emulation verified the keyboard inset and text scaling. Device checks still cover physical touch, VoiceOver and the home indicator.
+- M2 preview deployment and physical iPhone acceptance are explicitly deferred. The checklist and deployment details remain pending in `docs/qa/M2.md`.
 - The design spec has no §5.3 text table. Task 1.6 used the pinned Android Today copy and scope decisions recorded in the plan.

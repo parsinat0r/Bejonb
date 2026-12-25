@@ -1,4 +1,4 @@
-import { addDays, daysBetween, gregorianParts, weekdayIso } from '../date/gregorian';
+import { addDays, daysBetween, isIsoDate, weekdayIso } from '../date/gregorian';
 import { jalaliParts, monthLength } from '../date/jalali';
 import { ONCE } from '../model';
 import type { IsoDate, RecurrenceRule, StudyItem } from '../model';
@@ -13,22 +13,13 @@ export function occurrenceKey(item: StudyItem, date: IsoDate): string {
   return isRecurring(item) ? date : ONCE;
 }
 
-function validDate(value: IsoDate): boolean {
-  try {
-    gregorianParts(value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 // Eligibility follows the pinned Android RecurrenceEngine.
 export function occursOn(item: StudyItem, date: IsoDate): boolean {
   if (item.deletedAt != null || item.isArchived) return false;
   const { scheduledDate: anchor, recurrence: rule } = item;
   if (!rule || rule.type === 'NONE') return anchor === date;
-  if (!anchor || date < anchor || !validDate(anchor)) return false;
-  if (rule.endDate && date > rule.endDate && validDate(rule.endDate)) return false;
+  if (!anchor || date < anchor || !isIsoDate(anchor)) return false;
+  if (rule.endDate && date > rule.endDate && isIsoDate(rule.endDate)) return false;
   if (rule.skippedDates.includes(date)) return false;
 
   switch (rule.type) {
@@ -50,12 +41,12 @@ export function occursOn(item: StudyItem, date: IsoDate): boolean {
 
 export function occurrenceDates(item: StudyItem, from: IsoDate, to: IsoDate): IsoDate[] {
   const anchor = item.scheduledDate;
-  if (!anchor || !validDate(anchor) || item.deletedAt != null || item.isArchived || from > to) return [];
+  if (!anchor || !isIsoDate(anchor) || item.deletedAt != null || item.isArchived || from > to) return [];
   if (!isRecurring(item)) return anchor >= from && anchor <= to ? [anchor] : [];
 
   const start = anchor > from ? anchor : from;
   const endDate = item.recurrence?.endDate;
-  const end = endDate && endDate < to && validDate(endDate) ? endDate : to;
+  const end = endDate && endDate < to && isIsoDate(endDate) ? endDate : to;
   const dates: IsoDate[] = [];
   for (let date = start; date <= end; date = addDays(date, 1)) {
     if (occursOn(item, date)) dates.push(date);
@@ -78,7 +69,7 @@ export function unskipOccurrence(item: StudyItem, date: IsoDate): StudyItem {
 
 function isAfterAnchor(item: StudyItem, date: IsoDate): boolean {
   const anchor = item.scheduledDate;
-  return anchor !== null && validDate(anchor) && date > anchor;
+  return anchor !== null && isIsoDate(anchor) && date > anchor;
 }
 
 function endBefore(item: StudyItem, rule: RecurrenceRule, cutoff: IsoDate, nowMs: number): StudyItem {

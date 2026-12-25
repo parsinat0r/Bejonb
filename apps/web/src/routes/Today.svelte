@@ -40,7 +40,7 @@
   const ratio = $derived(total > 0 ? Math.min(1, done / total) : 0);
   const floor = $derived(all.filter(({ item }) => item.priority === 'P1'));
   const floorDone = $derived(floor.filter(({ done }) => done).length);
-  const next = $derived(todayNextItem(pending.map(({ item }) => item), new Date(), date, completions));
+  const next = $derived(todayNextItem(pending.map(({ item }) => item), new Date(), date, completions, items));
   const otherDays = $derived(weekDates(date).filter((day) => day !== date && hasTasks(day)));
 
   function hasTasks(day: IsoDate): boolean {
