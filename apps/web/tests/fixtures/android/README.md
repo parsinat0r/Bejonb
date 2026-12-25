@@ -69,3 +69,10 @@ Task 3.2 pins `PlanScreen.kt` for toolbar and frame labels (lines 214–267 and
 479–503), board status labels (578–600) and the add-to-day action (711–720).
 The selected-month list and the cap and burnup controls follow the web plan.
 The WebKit tests use date and task fixtures built from the web backup model.
+
+Task 4.1 pins `CalendarOccasions.kt`, `IranianHolidays.kt` and
+`StudyRhythmAndHolidayTest.kt` and reuses the pinned `CalendarOccasionsTest.kt`.
+`src/lib/domain/date/occasion-data.json` is mechanically extracted from those
+pinned sources with matching SHA-256 provenance and exact counts (221 occasions,
+54 official holidays). `occasion-cases.json` records the representative holiday,
+red-day, category, leap-year and day-256 verification cases.

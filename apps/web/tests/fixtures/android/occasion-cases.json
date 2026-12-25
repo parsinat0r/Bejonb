@@ -1,0 +1,101 @@
+{
+  "source": {
+    "commit": "2b6c62a",
+    "files": [
+      "core/domain/src/main/kotlin/com/pulse/domain/date/CalendarOccasions.kt",
+      "core/domain/src/main/kotlin/com/pulse/domain/date/IranianHolidays.kt",
+      "core/domain/src/test/kotlin/com/pulse/domain/date/CalendarOccasionsTest.kt",
+      "core/domain/src/test/kotlin/com/pulse/domain/engine/StudyRhythmAndHolidayTest.kt"
+    ]
+  },
+  "cases": [
+    {
+      "name": "nowruz_1405_national_holiday",
+      "date": "2026-03-21",
+      "expectOfficialHoliday": "نوروز و عید فطر",
+      "expectRedDay": true,
+      "expectCategories": ["IRAN_NATIONAL_ANCIENT", "WORLD_FAMOUS"],
+      "expectTitleSubstrings": ["جشن نوروز", "روز جهانی شعر"]
+    },
+    {
+      "name": "tasua_1448_religious_holiday",
+      "date": "2026-06-25",
+      "expectOfficialHoliday": "عاشورای حسینی",
+      "expectRedDay": true,
+      "expectCategories": ["RELIGIOUS"],
+      "expectTitleSubstrings": ["تاسوعای حسینی"]
+    },
+    {
+      "name": "pi_day_world_and_bio",
+      "date": "2026-03-14",
+      "expectOfficialHoliday": null,
+      "expectRedDay": false,
+      "expectCategories": ["WORLD_FAMOUS", "ON_THIS_DAY_BIO"],
+      "expectTitleSubstrings": ["روز جهانی عدد پی (π) و ریاضیات", "زادروز آلبرت اینشتین (1879)", "درگذشت استیون هاوکینگ (2018)"]
+    },
+    {
+      "name": "mirzakhani_jalali_bio",
+      "date": "2026-05-03",
+      "expectOfficialHoliday": null,
+      "expectRedDay": false,
+      "expectCategories": ["ON_THIS_DAY_BIO"],
+      "expectTitleSubstrings": ["زادروز مریم میرزاخانی (۱۳۵۶)"]
+    },
+    {
+      "name": "combined_holiday_reasons_1405_03_14",
+      "date": "2026-06-04",
+      "expectOfficialHoliday": "عید سعید غدیر خم و رحلت امام خمینی (ره)",
+      "expectRedDay": true,
+      "expectCategories": ["IRAN_NATIONAL_ANCIENT"],
+      "expectTitleSubstrings": ["رحلت امام خمینی"]
+    },
+    {
+      "name": "plain_day_no_occasion",
+      "date": "2026-12-14",
+      "expectOfficialHoliday": null,
+      "expectRedDay": false,
+      "expectCategories": [],
+      "expectTitleSubstrings": []
+    },
+    {
+      "name": "friday_without_official_holiday",
+      "date": "2026-12-18",
+      "expectOfficialHoliday": null,
+      "expectRedDay": true,
+      "expectCategories": [],
+      "expectTitleSubstrings": []
+    },
+    {
+      "name": "bahman_22_1405_non_friday_red_day",
+      "date": "2027-02-11",
+      "expectOfficialHoliday": "پیروزی انقلاب اسلامی",
+      "expectRedDay": true,
+      "expectCategories": ["IRAN_NATIONAL_ANCIENT", "WORLD_FAMOUS", "ON_THIS_DAY_BIO"],
+      "expectTitleSubstrings": ["پیروزی انقلاب اسلامی"]
+    },
+    {
+      "name": "esfand_leap_day_1403",
+      "date": "2025-03-20",
+      "expectOfficialHoliday": null,
+      "expectRedDay": false,
+      "expectCategories": ["WORLD_FAMOUS", "ON_THIS_DAY_BIO"],
+      "expectTitleSubstrings": ["روز جهانی شادی"]
+    },
+    {
+      "name": "day_256_leap_year_2024",
+      "date": "2024-09-12",
+      "expectOfficialHoliday": null,
+      "expectRedDay": false,
+      "expectCategories": ["WORLD_FAMOUS"],
+      "expectTitleSubstrings": ["روز جهانی برنامه‌نویس"]
+    },
+    {
+      "name": "day_256_common_year_2026",
+      "date": "2026-09-13",
+      "expectOfficialHoliday": null,
+      "expectRedDay": false,
+      "expectCategories": ["WORLD_FAMOUS"],
+      "expectTitleSubstrings": ["روز جهانی برنامه‌نویس"]
+    }
+  ]
+}

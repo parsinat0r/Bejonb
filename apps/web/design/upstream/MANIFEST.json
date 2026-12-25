@@ -302,6 +302,27 @@
       "commit": "2b6c62a",
       "blob": "6bf5eba8fe57330cf92a4069d0fc4fe866a936a4",
       "sha256": "a8945496f8cacf89481d683a285e006915b0bc25a7154a4233258f8f0f9edb63"
+    },
+    {
+      "dest": "tests/fixtures/android/source/CalendarOccasions.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/date/CalendarOccasions.kt",
+      "commit": "2b6c62a",
+      "blob": "a12b89618e46ef867e14f3a1c69214f716a07a75",
+      "sha256": "96640f0a60a28aff46bd421ef449253f589cab90beee9f155331da99a9f4a502"
+    },
+    {
+      "dest": "tests/fixtures/android/source/IranianHolidays.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/date/IranianHolidays.kt",
+      "commit": "2b6c62a",
+      "blob": "43bfae6319e1b6397f2055fdd39b0656a711a314",
+      "sha256": "1c21c2cefd0f31a4c6483ab38c6cfdb054864fe8511e8ab265d51af11e04b16e"
+    },
+    {
+      "dest": "tests/fixtures/android/source/StudyRhythmAndHolidayTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/engine/StudyRhythmAndHolidayTest.kt",
+      "commit": "2b6c62a",
+      "blob": "ebc1a98f0c6a2ff433dfcb8d7001c7f617c8923b",
+      "sha256": "c3b301f79a1d9ad5f82c01b7abb911f0341db372ba656630d16aae81333b7eaf"
     }
   ]
 }

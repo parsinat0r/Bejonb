@@ -1,0 +1,1846 @@
+{
+  "provenance": {
+    "commit": "2b6c62a",
+    "occasions": {
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/date/CalendarOccasions.kt",
+      "sha256": "96640f0a60a28aff46bd421ef449253f589cab90beee9f155331da99a9f4a502",
+      "recordCount": 221,
+      "countsByMap": {
+        "iranSolar": 87,
+        "hijriReligious": 18,
+        "worldGregorian": 88,
+        "onThisDayJalali": 5,
+        "onThisDayGregorian": 23
+      }
+    },
+    "holidays": {
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/date/IranianHolidays.kt",
+      "sha256": "1c21c2cefd0f31a4c6483ab38c6cfdb054864fe8511e8ab265d51af11e04b16e",
+      "recordCount": 54
+    }
+  },
+  "iranSolar": {
+    "1-1": [
+      {
+        "title": "جشن نوروز",
+        "subtitle": "آغاز سال نو و بهار",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": true
+      }
+    ],
+    "1-2": [
+      {
+        "title": "عید نوروز",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": true
+      }
+    ],
+    "1-3": [
+      {
+        "title": "عید نوروز",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": true
+      }
+    ],
+    "1-4": [
+      {
+        "title": "عید نوروز",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": true
+      }
+    ],
+    "1-6": [
+      {
+        "title": "روز امید و شادباش‌نویسی",
+        "subtitle": "زایش زرتشت (ایران باستان)",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "1-10": [
+      {
+        "title": "جشن آبانگاه",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "1-12": [
+      {
+        "title": "روز جمهوری اسلامی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": true
+      }
+    ],
+    "1-13": [
+      {
+        "title": "جشن سیزده‌بدر (روز طبیعت)",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": true
+      }
+    ],
+    "1-17": [
+      {
+        "title": "جشن سروشگان",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "1-19": [
+      {
+        "title": "جشن فروردینگان",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "1-20": [
+      {
+        "title": "روز ملی فناوری هسته‌ای",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "1-25": [
+      {
+        "title": "روز بزرگداشت عطار نیشابوری",
+        "subtitle": "ادبیات پارسی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "1-29": [
+      {
+        "title": "روز ارتش جمهوری اسلامی ایران",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "1-30": [
+      {
+        "title": "روز علوم آزمایشگاهی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-1": [
+      {
+        "title": "روز بزرگداشت سعدی",
+        "subtitle": "ادبیات پارسی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-2": [
+      {
+        "title": "جشن گیاه‌آوری",
+        "subtitle": "روز زمین پاک در ایران",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-3": [
+      {
+        "title": "جشن اردیبهشتگان",
+        "subtitle": "روز بزرگداشت شیخ بهایی و معماری",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-9": [
+      {
+        "title": "روز ملی روان‌شناس و مشاور",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-10": [
+      {
+        "title": "روز ملی خلیج فارس",
+        "subtitle": "جشن چهلم نوروز",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-12": [
+      {
+        "title": "روز معلم",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-15": [
+      {
+        "title": "روز شیراز",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-25": [
+      {
+        "title": "روز بزرگداشت فردوسی",
+        "subtitle": "پاسداشت زبان فارسی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-27": [
+      {
+        "title": "روز ارتباطات و روابط عمومی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-28": [
+      {
+        "title": "روز بزرگداشت حکیم عمر خیام",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "2-31": [
+      {
+        "title": "روز ملی جمعیت",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "3-1": [
+      {
+        "title": "روز بزرگداشت ملاصدرا",
+        "subtitle": "روز بهره‌وری و صرفه‌جویی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "3-3": [
+      {
+        "title": "فتح خرمشهر",
+        "subtitle": "روز مقاومت، ایثار و پیروزی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "3-4": [
+      {
+        "title": "روز دزفول",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "3-6": [
+      {
+        "title": "جشن خردادگان",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "3-14": [
+      {
+        "title": "رحلت امام خمینی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": true
+      }
+    ],
+    "3-15": [
+      {
+        "title": "قیام ۱۵ خرداد",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": true
+      }
+    ],
+    "3-27": [
+      {
+        "title": "روز جهاد کشاورزی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "4-1": [
+      {
+        "title": "جشن آب‌پاشونک",
+        "subtitle": "آغاز تابستان و روز ملی اصناف",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "4-7": [
+      {
+        "title": "روز قوه قضاییه",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "4-10": [
+      {
+        "title": "روز صنعت و معدن",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "4-13": [
+      {
+        "title": "جشن تیرگان",
+        "subtitle": "جشن آب و بزرگداشت آرش کمانگیر",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "4-14": [
+      {
+        "title": "روز قلم",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "4-18": [
+      {
+        "title": "روز ادبیات کودکان و نوجوانان",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "4-22": [
+      {
+        "title": "روز ملی فناوری اطلاعات",
+        "subtitle": "زادروز خوارزمی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "4-25": [
+      {
+        "title": "روز بهزیستی و تأمین اجتماعی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "5-7": [
+      {
+        "title": "جشن امردادگان",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "5-8": [
+      {
+        "title": "روز بزرگداشت شیخ شهاب‌الدین سهروردی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "5-10": [
+      {
+        "title": "جشن چله تابستان",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "5-14": [
+      {
+        "title": "سالروز صدور فرمان مشروطیت",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "5-17": [
+      {
+        "title": "روز خبرنگار",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "6-1": [
+      {
+        "title": "روز پزشک",
+        "subtitle": "بزرگداشت ابوعلی‌سینا",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "6-4": [
+      {
+        "title": "جشن شهریورگان",
+        "subtitle": "روز کارمند",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "6-5": [
+      {
+        "title": "روز داروسازی",
+        "subtitle": "بزرگداشت محمد زکریای رازی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "6-11": [
+      {
+        "title": "روز ملی صنعت چاپ",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "6-13": [
+      {
+        "title": "روز بزرگداشت ابوریحان بیرونی",
+        "subtitle": "روز تعاون",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "6-21": [
+      {
+        "title": "روز ملی سینما",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "6-27": [
+      {
+        "title": "روز شعر و ادب فارسی",
+        "subtitle": "بزرگداشت استاد شهریار",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "7-1": [
+      {
+        "title": "آغاز پاییز و سال تحصیلی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "7-7": [
+      {
+        "title": "روز آتش‌نشانی و ایمنی",
+        "subtitle": "بزرگداشت شمس تبریزی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "7-8": [
+      {
+        "title": "روز بزرگداشت مولوی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "7-13": [
+      {
+        "title": "روز نیروی انتظامی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "7-14": [
+      {
+        "title": "روز دامپزشکی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "7-16": [
+      {
+        "title": "جشن مهرگان",
+        "subtitle": "جشن پاییزی ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "7-20": [
+      {
+        "title": "روز بزرگداشت حافظ",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "7-26": [
+      {
+        "title": "روز تربیت بدنی و ورزش",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "8-1": [
+      {
+        "title": "روز آمار و برنامه‌ریزی",
+        "subtitle": "بزرگداشت بیهقی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "8-7": [
+      {
+        "title": "روز بزرگداشت کوروش بزرگ",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "8-8": [
+      {
+        "title": "روز نوجوان",
+        "subtitle": "روز پدافند غیرعامل",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "8-10": [
+      {
+        "title": "جشن آبانگان",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "8-13": [
+      {
+        "title": "روز دانش‌آموز",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "8-14": [
+      {
+        "title": "روز فرهنگ عمومی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "8-18": [
+      {
+        "title": "روز ملی کیفیت",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "8-24": [
+      {
+        "title": "روز کتاب، کتاب‌خوانی و کتابدار",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "8-25": [
+      {
+        "title": "روز اصفهان",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "8-30": [
+      {
+        "title": "روز حکمت و فلسفه",
+        "subtitle": "بزرگداشت ابونصر فارابی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "9-9": [
+      {
+        "title": "جشن آذرگان",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "9-13": [
+      {
+        "title": "روز بیمه",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "9-15": [
+      {
+        "title": "روز حسابدار",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "9-16": [
+      {
+        "title": "روز دانشجو",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "9-25": [
+      {
+        "title": "روز پژوهش",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "9-26": [
+      {
+        "title": "روز حمل‌ونقل و رانندگان",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "9-30": [
+      {
+        "title": "شب یلدا (چله)",
+        "subtitle": "بلندترین شب سال در فرهنگ ایران",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "10-3": [
+      {
+        "title": "جشن دیگان",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "10-5": [
+      {
+        "title": "روز ملی ایمنی در برابر زلزله",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "11-2": [
+      {
+        "title": "جشن بهمنگان",
+        "subtitle": "ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "11-10": [
+      {
+        "title": "جشن سده",
+        "subtitle": "جشن آتش و روشنایی ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "11-19": [
+      {
+        "title": "روز نیروی هوایی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "11-22": [
+      {
+        "title": "پیروزی انقلاب اسلامی",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": true
+      }
+    ],
+    "11-29": [
+      {
+        "title": "جشن سپندارمذگان",
+        "subtitle": "روز عشق و بزرگداشت زمین در ایران باستان",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "12-5": [
+      {
+        "title": "روز مهندس",
+        "subtitle": "بزرگداشت خواجه نصیرالدین طوسی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "12-15": [
+      {
+        "title": "روز درختکاری",
+        "subtitle": "آغاز هفته منابع طبیعی",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": false
+      }
+    ],
+    "12-29": [
+      {
+        "title": "ملی شدن صنعت نفت",
+        "subtitle": "",
+        "category": "IRAN_NATIONAL_ANCIENT",
+        "isHoliday": true
+      }
+    ]
+  },
+  "hijriReligious": {
+    "1-1": [
+      {
+        "title": "آغاز سال نو هجری قمری",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": false
+      }
+    ],
+    "1-9": [
+      {
+        "title": "تاسوعای حسینی",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "1-10": [
+      {
+        "title": "عاشورای حسینی",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "2-20": [
+      {
+        "title": "اربعین حسینی",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "2-28": [
+      {
+        "title": "رحلت پیامبر اکرم و شهادت امام حسن",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "3-17": [
+      {
+        "title": "ولادت پیامبر اکرم و امام صادق",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "6-3": [
+      {
+        "title": "شهادت حضرت فاطمه زهرا",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "7-13": [
+      {
+        "title": "ولادت امام علی (روز پدر)",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "7-27": [
+      {
+        "title": "مبعث پیامبر اکرم",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "8-15": [
+      {
+        "title": "نیمه شعبان",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "9-1": [
+      {
+        "title": "آغاز ماه رمضان",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": false
+      }
+    ],
+    "9-19": [
+      {
+        "title": "شب قدر و ضربت خوردن امام علی",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": false
+      }
+    ],
+    "9-21": [
+      {
+        "title": "شهادت امام علی",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "9-23": [
+      {
+        "title": "شب قدر",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": false
+      }
+    ],
+    "10-1": [
+      {
+        "title": "عید سعید فطر",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "10-25": [
+      {
+        "title": "شهادت امام جعفر صادق",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "12-10": [
+      {
+        "title": "عید سعید قربان",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ],
+    "12-18": [
+      {
+        "title": "عید سعید غدیر خم",
+        "subtitle": "",
+        "category": "RELIGIOUS",
+        "isHoliday": true
+      }
+    ]
+  },
+  "worldGregorian": {
+    "1-1": [
+      {
+        "title": "آغاز سال نو میلادی",
+        "subtitle": "New Year's Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "1-4": [
+      {
+        "title": "روز جهانی خط بریل",
+        "subtitle": "World Braille Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      },
+      {
+        "title": "روز جهانی اسپاگتی",
+        "subtitle": "مناسبت بامزه",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "1-11": [
+      {
+        "title": "روز مرتب کردن میز کار",
+        "subtitle": "Clean Your Desk Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "1-21": [
+      {
+        "title": "روز جهانی در آغوش گرفتن",
+        "subtitle": "Hugging Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "1-24": [
+      {
+        "title": "روز جهانی آموزش",
+        "subtitle": "International Day of Education",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      },
+      {
+        "title": "روز خندیدن از ته دل",
+        "subtitle": "Belly Laugh Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "1-26": [
+      {
+        "title": "روز جهانی انرژی پاک",
+        "subtitle": "International Day of Clean Energy",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "1-29": [
+      {
+        "title": "روز گفتگو در آسانسور",
+        "subtitle": "مناسبت بامزه",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "2-2": [
+      {
+        "title": "روز جهانی تالاب‌ها",
+        "subtitle": "World Wetlands Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "2-4": [
+      {
+        "title": "روز جهانی مبارزه با سرطان",
+        "subtitle": "World Cancer Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "2-5": [
+      {
+        "title": "روز جهانی نوتلا",
+        "subtitle": "World Nutella Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "2-10": [
+      {
+        "title": "روز جهانی حبوبات",
+        "subtitle": "World Pulses Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "2-11": [
+      {
+        "title": "روز جهانی زنان و دختران در علم",
+        "subtitle": "",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "2-13": [
+      {
+        "title": "روز جهانی رادیو",
+        "subtitle": "World Radio Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "2-14": [
+      {
+        "title": "روز جهانی عشق (ولنتاین)",
+        "subtitle": "Valentine's Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "2-17": [
+      {
+        "title": "روز مهربانی تصادفی",
+        "subtitle": "Random Acts of Kindness Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "2-20": [
+      {
+        "title": "روز جهانی عدالت اجتماعی",
+        "subtitle": "World Day of Social Justice",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "2-27": [
+      {
+        "title": "روز جهانی خرس قطبی",
+        "subtitle": "Polar Bear Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "3-3": [
+      {
+        "title": "روز جهانی حیات وحش",
+        "subtitle": "World Wildlife Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "3-5": [
+      {
+        "title": "روز سم‌زدایی دیجیتال",
+        "subtitle": "Digital Detox Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "3-8": [
+      {
+        "title": "روز جهانی زن",
+        "subtitle": "International Women's Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "3-14": [
+      {
+        "title": "روز جهانی عدد پی (π) و ریاضیات",
+        "subtitle": "Pi Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      },
+      {
+        "title": "روز جهانی چرت زدن",
+        "subtitle": "National Napping Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "3-20": [
+      {
+        "title": "روز جهانی شادی",
+        "subtitle": "International Day of Happiness",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "3-21": [
+      {
+        "title": "روز جهانی شعر",
+        "subtitle": "World Poetry Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      },
+      {
+        "title": "روز جهانی جنگل‌ها",
+        "subtitle": "International Day of Forests",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "3-22": [
+      {
+        "title": "روز جهانی آب",
+        "subtitle": "World Water Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "3-23": [
+      {
+        "title": "روز جهانی هواشناسی",
+        "subtitle": "World Meteorological Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "3-27": [
+      {
+        "title": "روز جهانی تئاتر",
+        "subtitle": "World Theatre Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "4-1": [
+      {
+        "title": "دروغ آوریل",
+        "subtitle": "April Fools' Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "4-4": [
+      {
+        "title": "روز جهانی هویج",
+        "subtitle": "International Carrot Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "4-6": [
+      {
+        "title": "روز جهانی ورزش برای صلح",
+        "subtitle": "",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "4-7": [
+      {
+        "title": "روز جهانی بهداشت",
+        "subtitle": "World Health Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "4-12": [
+      {
+        "title": "روز جهانی پرواز انسان به فضا",
+        "subtitle": "سفر یوری گاگارین",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "4-15": [
+      {
+        "title": "روز جهانی هنر",
+        "subtitle": "World Art Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "4-22": [
+      {
+        "title": "روز جهانی زمین",
+        "subtitle": "Earth Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "4-23": [
+      {
+        "title": "روز جهانی کتاب و حق نشر",
+        "subtitle": "World Book Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "4-27": [
+      {
+        "title": "روز جهانی طراحی و گرافیک",
+        "subtitle": "World Design Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "4-30": [
+      {
+        "title": "روز جهانی جاز",
+        "subtitle": "International Jazz Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "5-1": [
+      {
+        "title": "روز جهانی کارگر",
+        "subtitle": "International Workers' Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "5-4": [
+      {
+        "title": "روز جنگ ستارگان",
+        "subtitle": "May the 4th Be With You",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "5-6": [
+      {
+        "title": "روز جهانی بدون رژیم غذایی",
+        "subtitle": "No Diet Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "5-8": [
+      {
+        "title": "روز جهانی صلیب سرخ و هلال احمر",
+        "subtitle": "",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "5-12": [
+      {
+        "title": "روز جهانی زنان در ریاضیات",
+        "subtitle": "به افتخار مریم میرزاخانی",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "5-15": [
+      {
+        "title": "روز جهانی خانواده",
+        "subtitle": "International Day of Families",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "5-17": [
+      {
+        "title": "روز جهانی مخابرات و جامعه اطلاعاتی",
+        "subtitle": "",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "5-20": [
+      {
+        "title": "روز جهانی زنبور عسل",
+        "subtitle": "World Bee Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "5-21": [
+      {
+        "title": "روز جهانی چای",
+        "subtitle": "International Tea Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "5-25": [
+      {
+        "title": "روز حوله و فرهنگ گیک",
+        "subtitle": "Towel Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "6-3": [
+      {
+        "title": "روز جهانی دوچرخه",
+        "subtitle": "World Bicycle Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "6-5": [
+      {
+        "title": "روز جهانی محیط زیست",
+        "subtitle": "World Environment Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "6-8": [
+      {
+        "title": "روز جهانی اقیانوس‌ها",
+        "subtitle": "World Oceans Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "6-10": [
+      {
+        "title": "روز جهانی صنایع دستی",
+        "subtitle": "World Crafts Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "6-21": [
+      {
+        "title": "روز جهانی موسیقی و یوگا",
+        "subtitle": "انقلاب تابستانی",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "7-7": [
+      {
+        "title": "روز جهانی شکلات",
+        "subtitle": "World Chocolate Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "7-17": [
+      {
+        "title": "روز جهانی ایموجی",
+        "subtitle": "World Emoji Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "7-18": [
+      {
+        "title": "روز جهانی نلسون ماندلا",
+        "subtitle": "",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "7-20": [
+      {
+        "title": "روز جهانی ماه",
+        "subtitle": "سالگرد فرود آپولو ۱۱ روی ماه",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "7-30": [
+      {
+        "title": "روز جهانی دوستی",
+        "subtitle": "International Day of Friendship",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "8-8": [
+      {
+        "title": "روز جهانی گربه",
+        "subtitle": "International Cat Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "8-12": [
+      {
+        "title": "روز جهانی جوانان",
+        "subtitle": "International Youth Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "8-13": [
+      {
+        "title": "روز جهانی چپ‌دست‌ها",
+        "subtitle": "Left-Handers Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "8-19": [
+      {
+        "title": "روز جهانی عکاسی",
+        "subtitle": "World Photography Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "9-5": [
+      {
+        "title": "روز جهانی خیریه",
+        "subtitle": "International Day of Charity",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "9-19": [
+      {
+        "title": "روز حرف زدن مثل دزدان دریایی",
+        "subtitle": "مناسبت بامزه",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "9-21": [
+      {
+        "title": "روز جهانی صلح",
+        "subtitle": "International Day of Peace",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "9-27": [
+      {
+        "title": "روز جهانی گردشگری",
+        "subtitle": "World Tourism Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "9-30": [
+      {
+        "title": "روز جهانی ترجمه",
+        "subtitle": "International Translation Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "10-1": [
+      {
+        "title": "روز جهانی قهوه",
+        "subtitle": "International Coffee Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "10-4": [
+      {
+        "title": "آغاز هفته جهانی فضا",
+        "subtitle": "روز جهانی حیوانات",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "10-5": [
+      {
+        "title": "روز جهانی معلم",
+        "subtitle": "World Teachers' Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "10-10": [
+      {
+        "title": "روز جهانی سلامت روان",
+        "subtitle": "World Mental Health Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "10-16": [
+      {
+        "title": "روز جهانی غذا",
+        "subtitle": "World Food Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "10-24": [
+      {
+        "title": "روز سازمان ملل متحد",
+        "subtitle": "United Nations Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "10-31": [
+      {
+        "title": "روز جهانی شهرها",
+        "subtitle": "و هالووین",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "11-3": [
+      {
+        "title": "روز جهانی عروس دریایی",
+        "subtitle": "World Jellyfish Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "11-10": [
+      {
+        "title": "روز جهانی علم در خدمت صلح و توسعه",
+        "subtitle": "",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "11-13": [
+      {
+        "title": "روز جهانی مهربانی",
+        "subtitle": "World Kindness Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "11-19": [
+      {
+        "title": "روز جهانی مردان",
+        "subtitle": "و روز جهانی توالت (بهداشت)",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "11-21": [
+      {
+        "title": "روز جهانی سلام",
+        "subtitle": "World Hello Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "11-25": [
+      {
+        "title": "روز جهانی منع خشونت علیه زنان",
+        "subtitle": "",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "12-3": [
+      {
+        "title": "روز جهانی افراد دارای معلولیت",
+        "subtitle": "",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "12-5": [
+      {
+        "title": "روز جهانی خاک",
+        "subtitle": "و روز جهانی داوطلبان",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "12-10": [
+      {
+        "title": "روز جهانی حقوق بشر",
+        "subtitle": "و اعطای جوایز نوبل",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "12-11": [
+      {
+        "title": "روز جهانی کوهستان",
+        "subtitle": "International Mountain Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "12-21": [
+      {
+        "title": "انقلاب زمستانی",
+        "subtitle": "کوتاه‌ترین روز نیم‌کره شمالی",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ],
+    "12-25": [
+      {
+        "title": "کریسمس",
+        "subtitle": "Christmas Day",
+        "category": "WORLD_FAMOUS",
+        "isHoliday": false
+      }
+    ]
+  },
+  "onThisDayJalali": {
+    "2-13": [
+      {
+        "title": "زادروز مریم میرزاخانی (۱۳۵۶)",
+        "subtitle": "ریاضی‌دان و برنده مدال فیلدز",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "4-23": [
+      {
+        "title": "درگذشت مریم میرزاخانی (۱۳۹۶)",
+        "subtitle": "نابغه ریاضیات جهان",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "7-15": [
+      {
+        "title": "زادروز سهراب سپهری (۱۳۰۷)",
+        "subtitle": "شاعر و نقاش معاصر",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "11-24": [
+      {
+        "title": "درگذشت فروغ فرخزاد (۱۳۴۵)",
+        "subtitle": "شاعر معاصر ایران",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "10-8": [
+      {
+        "title": "زادروز فروغ فرخزاد (۱۳۱۳)",
+        "subtitle": "شاعر معاصر",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ]
+  },
+  "onThisDayGregorian": {
+    "1-4": [
+      {
+        "title": "زادروز آیزاک نیوتن (1643)",
+        "subtitle": "فیزیک‌دان و ریاضی‌دان انگلیسی",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "1-7": [
+      {
+        "title": "درگذشت نیکولا تسلا (1943)",
+        "subtitle": "مخترع و مهندس برق",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "1-8": [
+      {
+        "title": "زادروز استیون هاوکینگ (1942)",
+        "subtitle": "فیزیک‌دان نظری و کیهان‌شناس",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "1-27": [
+      {
+        "title": "زادروز ولفگانگ آمادئوس موتزارت (1756)",
+        "subtitle": "آهنگساز اتریشی",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "2-11": [
+      {
+        "title": "زادروز توماس ادیسون (1847)",
+        "subtitle": "مخترع آمریکایی",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "2-12": [
+      {
+        "title": "زادروز چارلز داروین (1809)",
+        "subtitle": "زیست‌شناس و بنیان‌گذار نظریه تکامل",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "2-15": [
+      {
+        "title": "زادروز گالیلئو گالیله (1564)",
+        "subtitle": "اخترشناس و فیزیک‌دان ایتالیایی",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "2-24": [
+      {
+        "title": "زادروز استیو جابز (1955)",
+        "subtitle": "هم‌بنیان‌گذار اپل",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "3-14": [
+      {
+        "title": "زادروز آلبرت اینشتین (1879)",
+        "subtitle": "فیزیک‌دان نظری و برنده نوبل",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      },
+      {
+        "title": "درگذشت استیون هاوکینگ (2018)",
+        "subtitle": "کیهان‌شناس بریتانیایی",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "3-20": [
+      {
+        "title": "درگذشت آیزاک نیوتن (1727)",
+        "subtitle": "نویسنده کتاب اصول ریاضی فلسفه طبیعی",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "4-15": [
+      {
+        "title": "زادروز لئوناردو داوینچی (1452)",
+        "subtitle": "هنرمند و دانشمند رنسانس",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "4-18": [
+      {
+        "title": "درگذشت آلبرت اینشتین (1955)",
+        "subtitle": "بنیان‌گذار نظریه نسبیت",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "4-23": [
+      {
+        "title": "زادروز و درگذشت ویلیام شکسپیر",
+        "subtitle": "نمایشنامه‌نویس انگلیسی (1564–1616)",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "5-2": [
+      {
+        "title": "درگذشت لئوناردو داوینچی (1519)",
+        "subtitle": "نقاش و مخترع ایتالیایی",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "6-7": [
+      {
+        "title": "درگذشت آلن تورینگ (1954)",
+        "subtitle": "پدر علوم کامپیوتر و هوش مصنوعی",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "6-23": [
+      {
+        "title": "زادروز آلن تورینگ (1912)",
+        "subtitle": "ریاضی‌دان و رمزگشای انگلیسی",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "7-4": [
+      {
+        "title": "درگذشت ماری کوری (1934)",
+        "subtitle": "فیزیک‌دان و برنده دو جایزه نوبل",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "7-10": [
+      {
+        "title": "زادروز نیکولا تسلا (1856)",
+        "subtitle": "پیشگام جریان متناوب",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "10-5": [
+      {
+        "title": "درگذشت استیو جابز (2011)",
+        "subtitle": "مبتکر فناوری‌های مدرن",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "11-7": [
+      {
+        "title": "زادروز ماری کوری (1867)",
+        "subtitle": "کاشف رادیوم و پلونیوم",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "12-10": [
+      {
+        "title": "درگذشت آلفرد نوبل (1896)",
+        "subtitle": "بنیان‌گذار جوایز نوبل",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ],
+    "12-16": [
+      {
+        "title": "زادروز لودویگ فان بتهوون (1770)",
+        "subtitle": "آهنگساز کلاسیک آلمانی",
+        "category": "ON_THIS_DAY_BIO",
+        "isHoliday": false
+      }
+    ]
+  },
+  "officialHolidays": {
+    "1404/01/01": "نوروز — آغاز سال نو",
+    "1404/01/02": "عید نوروز",
+    "1404/01/03": "عید نوروز",
+    "1404/01/04": "عید نوروز",
+    "1404/01/11": "عید سعید فطر",
+    "1404/01/12": "روز جمهوری اسلامی ایران",
+    "1404/01/13": "روز طبیعت (سیزده‌بدر)",
+    "1404/02/04": "شهادت امام جعفر صادق (ع)",
+    "1404/02/14": "رحلت حضرت امام خمینی (ره)",
+    "1404/02/15": "قیام ۱۵ خرداد",
+    "1404/03/16": "عید سعید قربان",
+    "1404/03/24": "عید سعید غدیر خم",
+    "1404/04/14": "تاسوعای حسینی",
+    "1404/04/15": "عاشورای حسینی",
+    "1404/05/23": "اربعین حسینی",
+    "1404/05/31": "رحلت پیامبر اکرم (ص) و شهادت امام حسن مجتبی (ع)",
+    "1404/06/02": "شهادت امام رضا (ع)",
+    "1404/06/10": "شهادت امام حسن عسکری (ع)",
+    "1404/06/19": "میلاد پیامبر اکرم (ص) و امام جعفر صادق (ع)",
+    "1404/09/03": "شهادت حضرت فاطمه زهرا (س)",
+    "1404/10/13": "ولادت حضرت علی (ع)",
+    "1404/10/27": "مبعث حضرت رسول اکرم (ص)",
+    "1404/11/15": "نیمه شعبان",
+    "1404/11/22": "پیروزی انقلاب اسلامی",
+    "1404/12/20": "شهادت حضرت علی (ع)",
+    "1404/12/29": "ملی شدن صنعت نفت",
+    "1405/01/01": "نوروز و عید فطر",
+    "1405/01/02": "عید نوروز",
+    "1405/01/03": "عید نوروز",
+    "1405/01/04": "عید نوروز",
+    "1405/01/12": "روز جمهوری اسلامی ایران",
+    "1405/01/13": "روز طبیعت (سیزده‌بدر)",
+    "1405/01/25": "شهادت امام جعفر صادق (ع)",
+    "1405/02/14": "رحلت حضرت امام خمینی (ره)",
+    "1405/02/15": "قیام ۱۵ خرداد",
+    "1405/03/06": "عید سعید قربان",
+    "1405/03/14": "عید سعید غدیر خم و رحلت امام خمینی (ره)",
+    "1405/03/15": "قیام ۱۵ خرداد",
+    "1405/04/03": "تاسوعای حسینی",
+    "1405/04/04": "عاشورای حسینی",
+    "1405/05/13": "اربعین حسینی",
+    "1405/05/21": "رحلت پیامبر اکرم (ص) و شهادت امام حسن مجتبی (ع)",
+    "1405/05/22": "شهادت امام رضا (ع)",
+    "1405/05/30": "شهادت امام حسن عسکری (ع)",
+    "1405/06/08": "میلاد پیامبر اکرم (ص) و امام جعفر صادق (ع)",
+    "1405/08/22": "شهادت حضرت فاطمه زهرا (س)",
+    "1405/10/02": "ولادت حضرت علی (ع)",
+    "1405/10/16": "مبعث حضرت رسول اکرم (ص)",
+    "1405/11/04": "ولادت حضرت قائم (عج) و نیمه شعبان",
+    "1405/11/22": "پیروزی انقلاب اسلامی",
+    "1405/12/09": "شهادت حضرت علی (ع)",
+    "1405/12/20": "عید سعید فطر",
+    "1405/12/21": "تعطیل عید سعید فطر",
+    "1405/12/29": "ملی شدن صنعت نفت"
+  }
+}

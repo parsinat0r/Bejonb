@@ -4,8 +4,8 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M3 local implementation complete. Deployed preview and physical iPhone acceptance remain pending. M0 external gates, M1 physical iPhone acceptance, and M2 preview deployment and physical iPhone acceptance are explicitly deferred.
-- **Current task:** Task 3.3 local implementation complete. M3 acceptance is the next gate.
+- **Current milestone:** M3 local implementation complete; M3 deployed preview and physical iPhone acceptance are explicitly deferred (2026-12-25). M0 external gates, M1 physical iPhone acceptance, and M2 preview deployment and physical iPhone acceptance are explicitly deferred. M4 Task 4.1 complete.
+- **Current task:** Task 4.1 complete. Next task is Task 4.2.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -28,6 +28,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 4.1 | Ported occasions, Iranian official holidays and the tri-calendar month builder (`monthDays`, `occasionsOn`, `filterOccasions`, `officialHolidayTitle`, `isRedDay`) with compile-time-imported, runtime-validated `occasion-data.json` (221 occasions, 54 holidays) and 3 newly pinned Android sources (46 total manifest entries). M3 preview deployment and physical iPhone acceptance were explicitly deferred on 2026-12-25. |
 | 2026-12-25 | Task 3.3 | Plan previews overdue and over-cap moves that fit existing loads, opens the next projected task, and supports multi-select with atomic moves and one undo per batch. Recurring scopes protect tracked history. Local preview and applied-result captures are documented in the M3 checklist. |
 | 2026-12-25 | Task 3.2 | Plan has list, selected-month calendar and board views with four timeframes, group filters and session-persisted controls. Day caps and undo use the repository. Plan rows reuse the shared task editor and occurrence actions. Burnup shows cumulative planned and completed minutes. |
 | 2026-12-25 | Task 3.1 | Ported the pure plan, next-action and backlog projections and pinned eight Android sources. Today delegates ranking and uses the full task list for prerequisite lookup. M2 preview deployment and physical iPhone acceptance were explicitly deferred by the product owner. |
@@ -51,11 +52,23 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Complete the [M3 acceptance checklist](../qa/M3.md) when a Bejonb Cloudflare Pages preview and physical iPhone are available. The read-only Pages project lookup succeeded and found no Bejonb project. After acceptance or an explicit M3 deferral, the next coding task is **Task 4.1 — Port occasions, holidays and the tri-calendar month builder**.
+Start **Task 4.2 — Build the calendar screen, filters and add-on-a-day flow** using strict TDD and the ponytail skill. M3 preview deployment and physical iPhone acceptance are explicitly deferred in [docs/qa/M3.md](../qa/M3.md) (2026-12-25).
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
+
+### Task 4.1 verification
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/tri-calendar.test.ts` → exit 1, missing modules (`holidays`, `occasions`, `month-model`).
+- First GREEN run → exit 1, 52 passed and 1 fixture expectation failed on `2026-06-25` (`IranianHolidays.kt` lists `1405/04/04` as «عاشورای حسینی», matching Android's official holiday table, while tabular Hijri yields `1448/01/09` / «تاسوعای حسینی»). After updating `occasion-cases.json` to match `IranianHolidays.kt`, `TZ=Asia/Tehran pnpm test tests/unit/tri-calendar.test.ts tests/unit/date.test.ts` → exit 0, 53 passed across 2 suites.
+- `pnpm check` → exit 0, 0 errors and 0 warnings.
+- `TZ=Asia/Tehran pnpm test` → exit 0, 356 passed across 28 suites.
+- `pnpm build` → exit 0, 28 PWA precache entries / 339.07 KiB.
+- `pnpm size` → exit 0, initial JS 51.14 kB gzip / 55 kB, initial CSS 6.83 kB gzip / 15 kB, first transfer 126.00 KB / 200.00 KB, largest lazy JS 10.96 KB / 20.00 KB.
+- Fixture integrity → all 46 manifest entries matched pinned source bytes, Git blobs and SHA-256 hashes.
+
+### Task 3.3 verification
 
 - RED `TZ=Asia/Tehran pnpm test tests/unit/overdue-triage.test.ts` → exit 1, missing projection and batch module. GREEN the same command → exit 0, all 10 passed. A separate undo-queue regression failed before consecutive reviewed batches got independent inverses. The two focused unit files then passed all 16 tests.
 - RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e backlog-batch.spec.ts --workers=2 --retries=0 --timeout=10000` → exit 1, all 4 failed because the recovery and selection controls were absent. A gesture follow-up now waits for the date sheet to finish closing before the next hold. Separate WebKit regressions reproduced the transparent undo snackbar and unreadable text. The final run checks both the background and text colors.
@@ -169,7 +182,7 @@ Complete the [M3 acceptance checklist](../qa/M3.md) when a Bejonb Cloudflare Pag
 
 ## Open questions/blockers
 
-- M3 acceptance needs a Bejonb preview and physical iPhone. The accessible Cloudflare account returned three Pages projects and no Bejonb project.
+- M3 preview deployment and physical iPhone acceptance are explicitly deferred (2026-12-25). The accessible Cloudflare account returned three Pages projects and no Bejonb project. Checklist remains pending in `docs/qa/M3.md`.
 - Recovery proposes overdue one-offs and today’s capacity overflow. It keeps tasks that cannot fit within the seven-day window. Batch selection keeps one occurrence per series at a time, and broad recurring scopes are disabled when they would detach tracked work or reanchor to an invalid date.
 - M0 Cloudflare preview, physical iPhone acceptance and Lighthouse remain explicitly deferred. The M1 gate on a deployed preview and physical iPhone is explicitly deferred. M1 has no deployed preview configured and its acceptance is pending. WebKit emulation verified the keyboard inset and text scaling. Device checks still cover physical touch, VoiceOver and the home indicator.
 - M2 preview deployment and physical iPhone acceptance are explicitly deferred. The checklist and deployment details remain pending in `docs/qa/M2.md`.
