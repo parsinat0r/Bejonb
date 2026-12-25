@@ -73,6 +73,10 @@ export function joinPlan(input: PlanProjectionInput): { item: StudyItem; effecti
   });
 }
 
+export function effectiveAgendaItems(input: PlanProjectionInput): StudyItem[] {
+  return joinPlan(input).map(({ effective }) => effective);
+}
+
 export function capForDate(input: PlanProjectionInput, date: IsoDate): number {
   return Math.max(0, overridesByDay(input).get(date)?.customCapMinutes ?? activePlan(input)?.dailyCapMinutes ?? 240);
 }

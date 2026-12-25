@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { monthDays } from '../../lib/domain/date/month-model';
+  import { effectiveAgendaItems } from '../../lib/domain/engine/plan-projection';
   import { occursOn } from '../../lib/domain/engine/recurrence';
   import type { IsoDate, StudyItem } from '../../lib/domain/model';
   import { app } from '../../lib/state/app.svelte';
@@ -37,7 +38,13 @@
   });
 
   const days = $derived(monthDays(calendarView.system, calendarView.year, calendarView.month, calendarView.today));
-  const activeItems = $derived(app.items.filter((item) => !item.isArchived && item.deletedAt === null));
+  const activeItems = $derived(effectiveAgendaItems({
+    plan: app.activePlan,
+    items: app.items,
+    completions: app.completions,
+    overrides: Object.values(app.dayOverrides),
+    today: calendarView.today,
+  }));
 
   const taskCounts = $derived.by(() => {
     const counts = new Map<IsoDate, number>();

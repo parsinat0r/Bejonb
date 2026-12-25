@@ -7,6 +7,7 @@
   import GoalCountdown from './today/GoalCountdown.svelte';
   import { activeSubjects } from '../lib/domain/engine/goal-selectors';
   import { loggedFocusMinutes } from '../lib/domain/engine/focus-goal';
+  import { effectiveAgendaItems } from '../lib/domain/engine/plan-projection';
   import { app } from '../lib/state/app.svelte';
   import { openOverlay } from '../lib/state/navigation.svelte';
   import TodayHeader from './today/TodayHeader.svelte';
@@ -29,7 +30,13 @@
 
   let shield = $state<boolean | null>(null);
   const floorOnly = $derived(shield ?? app.preferences.floorShieldDefault);
-  const items = $derived(app.items);
+  const items = $derived(effectiveAgendaItems({
+    plan: app.activePlan,
+    items: app.items,
+    completions: app.completions,
+    overrides: Object.values(app.dayOverrides),
+    today,
+  }));
   const completions = $derived(app.completions);
   let group = $state('');
   const groups = $derived(app.repository ? activeSubjects(app.repository) : []);

@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M8 complete on local Mac checks (Tasks 8.1 W1–W6, 8.2, 8.3, 8.4 + W08, 8.5 + W09, 8.6, 8.7 W7). Live M4–M8 preview redeploy & QA pending; physical iPhone checks deferred to M9 RC.
+- **Current milestone:** All Web **P0** audit tasks (`W01–W16`) complete! Next phase is Web **P1** audit tasks (`W17–W27`) in plan order before **M9**. Live M4–M8 preview redeploy & QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** W15 complete. Next Web P0 audit task is **W16 — Restored plans across tabs**.
+- **Current task:** W16 complete (all Web P0s W01–W16 done). Next task is **W17 — Shell and dock** (P1).
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | W16 | Exported `effectiveAgendaItems` from `plan-projection.ts` (wrapping `joinPlan`) and wired it into `Today.svelte` and `Calendar.svelte` so unbound, active-plan, inactive-plan, and `DayOverride`-moved legacy tasks match across Today, Calendar dots, DaySheet, Plan, and `.ics` export. Added W16 unit test in `today-selectors.test.ts` (16/16). `pnpm check` 0/0, 449/449 unit, `pnpm build && pnpm size` green, WebKit `calendar.spec.ts` + `ics-export.spec.ts` + `plan.spec.ts` + `today.spec.ts` 15/16 (pre-existing `today.spec.ts:93` horizontal-scroll-to-Analytics timing failure logged). Completes all Web P0 audit tasks W01–W16. |
 | 2026-12-25 | W15 | Bound undefined `--md-error`, `--md-error-container`, `--md-on-error-container` in `src/app.css` to `--md-tertiary*`. Added unit assertion in `theme-tokens.test.ts` (5/5) and `tests/e2e/polish-contrast.spec.ts` verifying ≥4.5:1 computed contrast across all 8 presets × light/dark. `pnpm check` 0/0, 448/448 unit, initial JS `54.44 kB gzip` / 55 kB, CSS `6.47 kB`, WebKit `polish-contrast.spec.ts` 1/1 (6.2 s). |
 | 2026-12-25 | W14 | Added shared `loadError` snippet (`تلاش دوباره` + `بستن` + focus restore) to all lazy sheets in `App.svelte` (`editor`, `scopeDialog`, `groupSheet`, `goalSheet`, `focusLauncher`, `focusOverlay`, `storyOverlay`, `settingsOverlay`) and slow-boot RTL status (>250 ms) in `main.ts`. Added `tests/e2e/w14-lazy-failure.spec.ts`. `pnpm check` 0/0, 447/447 unit, WebKit `offline.spec.ts` + `subjects-goals.spec.ts` 3/3, `w14-lazy-failure.spec.ts` 1/1 (5.4 s). |
 | 2026-12-25 | W13 | Fixed `applyTaskCommand` (`task-actions.ts`) to preserve explicit destination dates on split saves (without overriding unchanged series anchors) and transfer active `THIS_ONLY` occurrence completion minutes to the new `ONCE` key while tombstoning the old recurring key atomically. Lazy-loaded `applyTaskCommand` in `today-actions.svelte.ts` (initial JS `54.18 kB gzip` / 55 kB, `task-actions` 1.18 KB). Added W13 test in `task-actions.test.ts` (10/10). `pnpm check` 0/0, 447/447 unit, WebKit `repeat-task.spec.ts` 4/4 (11.4 s). |
@@ -98,7 +99,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **W16 · Restored plans across tabs** (last Web P0 audit task!) from the Full-App Audit & Polish Plan.
+Start **W17 · Shell and dock** (first Web P1 audit task) from the Full-App Audit & Polish Plan.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 

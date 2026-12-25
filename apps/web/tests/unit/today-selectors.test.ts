@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createStudyItem } from '../../src/lib/domain/model';
+import { effectiveAgendaItems } from '../../src/lib/domain/engine/plan-projection';
+import { createStudyItem, type DayOverride, type StudyPlan } from '../../src/lib/domain/model';
 import type { ItemCompletion, RecurrenceRule } from '../../src/lib/domain/model';
 
 import { todayNextItem, visibleToday } from '../../src/routes/today/today-selectors';
@@ -83,5 +84,31 @@ describe('Today projection', () => {
   ] as const)('evaluates a restored series: %s', (_, anchor, recurrence, selected, expected) => {
     expect(visibleToday([item('series', { scheduledDate: anchor, recurrence })], {}, selected)
       .pending.some(({ item }) => item.id === 'series')).toBe(expected);
+  });
+
+  it('uses shared joinPlan effective dates and active-plan filtering across agendas (W16)', () => {
+    const plan: StudyPlan = {
+      id: 'active-plan', title: 'برنامه فعال', version: 1,
+      startDate: '2026-12-20', endDate: '2026-12-30', dailyCapMinutes: 240,
+      phases: [], isActive: true, createdAt: 1, updatedAt: 1, deletedAt: null,
+    };
+    const unbound = item('unbound', { scheduledDate: date, planId: null });
+    const active = item('active', { scheduledDate: date, planId: 'active-plan' });
+    const inactive = item('inactive', { scheduledDate: date, planId: 'old-plan' });
+    const moved = item('moved', { scheduledDate: date, legacyTaskId: 101, planId: null });
+    const override: DayOverride = {
+      localDate: date, customCapMinutes: null, movedTasks: { '101': '2026-12-26' }, updatedAt: 1, deletedAt: null,
+    };
+
+    const effective = effectiveAgendaItems({
+      plan,
+      items: [unbound, active, inactive, moved],
+      completions: {},
+      overrides: [override],
+      today: date,
+    });
+
+    expect(visibleToday(effective, {}, date).pending.map((r) => r.item.id).sort()).toEqual(['active', 'unbound']);
+    expect(visibleToday(effective, {}, '2026-12-26').pending.map((r) => r.item.id)).toEqual(['moved']);
   });
 });
