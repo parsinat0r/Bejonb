@@ -43,4 +43,12 @@ async function start() {
   registerServiceWorker(() => {});
 }
 
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  (window as unknown as { __bejonbInstallEvent?: Event }).__bejonbInstallEvent = e;
+});
+window.addEventListener('appinstalled', () => {
+  (window as unknown as { __bejonbInstallEvent?: Event | null }).__bejonbInstallEvent = null;
+});
+
 void start();

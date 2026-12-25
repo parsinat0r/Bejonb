@@ -1,7 +1,10 @@
 <script lang="ts">
-  import { clearTourState, readTourState, writeTourState, type TourSection } from '../../lib/data/guidance';
+  import { todayIso } from '../../lib/domain/date/gregorian';
+  import { clearTourState, readInstallState, readTourState, writeTourState, type TourSection } from '../../lib/data/guidance';
+  import { isEligibleForInstallGuide, isStandaloneWindow } from '../../lib/services/install-prompt';
   import { app } from '../../lib/state/app.svelte';
   import Spotlight from '../../lib/ui/Spotlight.svelte';
+  import InstallHint from './InstallHint.svelte';
   import { TOUR_STEPS } from './tour-steps';
 
   let { activeTab, overlayOpen }: {
@@ -13,6 +16,24 @@
   let stepIndex = $state(0);
   let targetEl = $state<HTMLElement | null>(null);
   let resolvedCopy = $state('');
+  let installOpen = $state(false);
+  let installChecked = false;
+
+  async function maybeShowInstall() {
+    if (installChecked || activeSection || overlayOpen || document.hidden || document.querySelector('dialog[open]')) return;
+    if (app.repository?.isDemoMode()) return;
+    installChecked = true;
+    const state = await readInstallState();
+    const device = await app.repository?.device().catch(() => null);
+    if (isEligibleForInstallGuide({
+      standalone: isStandaloneWindow(),
+      state,
+      legacySeen: Boolean(device?.installHintSeen),
+      today: todayIso(),
+    })) {
+      installOpen = true;
+    }
+  }
 
   const sectionForTab = (tab: string): TourSection | null => {
     if (tab === '/today') return 'today';
@@ -42,7 +63,10 @@
     if (app.repository?.isDemoMode()) return;
     if (overlayOpen || document.hidden || document.querySelector('dialog[open]')) return;
     const saved = await readTourState(section);
-    if (saved && (saved.status === 'completed' || saved.status === 'skipped')) return;
+    if (saved && (saved.status === 'completed' || saved.status === 'skipped')) {
+      if (section === 'today') void maybeShowInstall();
+      return;
+    }
     const steps = TOUR_STEPS[section];
     const startIdx = saved?.stepId ? Math.max(0, steps.findIndex((s) => s.id === saved.stepId)) : 0;
     const hit = resolveStep(section, startIdx);
@@ -113,3 +137,4 @@
     onskip={() => void skip()}
   />
 {/if}
+<InstallHint open={installOpen} onclose={() => { installOpen = false; }} />
