@@ -13,6 +13,7 @@
   let focusLauncher = $state<Promise<typeof import('./routes/focus/PomodoroLauncher.svelte')>>();
   let storyOverlay = $state<Promise<typeof import('./routes/today/StudyStoryOverlay.svelte')>>();
   let settingsOverlay = $state<Promise<typeof import('./routes/settings/SettingsOverlay.svelte')>>();
+  let guidanceHost = $state<Promise<typeof import('./routes/onboarding/GuidanceHost.svelte')>>();
   let aiHost = $state<Promise<typeof import('./routes/ai/AssistantHost.svelte')>>();
   let aiOpen = $state(false);
   let aiTrigger = $state<HTMLElement | null>(null);
@@ -444,6 +445,9 @@
     };
 
     const removeTouchGuard = installTouchChromeGuard(document);
+    const guidanceTimer = window.setTimeout(() => {
+      guidanceHost ??= import('./routes/onboarding/GuidanceHost.svelte');
+    }, 900);
     window.addEventListener('resize', onResize);
     viewport?.addEventListener('resize', updateKeyboardInset);
     viewport?.addEventListener('scroll', updateKeyboardInset);
@@ -468,6 +472,7 @@
       window.removeEventListener('pagehide', handlePageHide);
       clearInterval(dateTimer);
       removeTouchGuard();
+      window.clearTimeout(guidanceTimer);
       window.removeEventListener('resize', onResize);
       viewport?.removeEventListener('resize', updateKeyboardInset);
       viewport?.removeEventListener('scroll', updateKeyboardInset);
@@ -644,6 +649,12 @@
 {#if aiHost && aiOpen}
   {#await aiHost then { default: Host }}
     <Host open={aiOpen} returnFocus={aiTrigger} onclose={closeAi} />
+  {/await}
+{/if}
+
+{#if guidanceHost}
+  {#await guidanceHost then { default: Guidance }}
+    <Guidance activeTab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null || aiOpen} />
   {/await}
 {/if}
 
