@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M7 in progress — Task 7.2 + W06 complete. M6 local implementation complete (`5a0292a`). Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
+- **Current milestone:** M7 local implementation complete — Task 7.3 + W07 complete. Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 7.2 + W06 complete. Next task is **Task 7.3 + W07**.
+- **Current task:** Task 7.3 + W07 complete. Next task is **M8 — Task 8.1 Settings redesign (W1–W6)**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 7.3 + W07 | Built lazy 1080×1440 study story card (`story-data.ts`, `story-render.ts`, `StudyStoryOverlay.svelte`) with honest `تمرکز ثبت‌شده` vs `زمان وظایف انجام‌شده` labeling, `بدون برنامه` empty state, 3 palettes, wrapping, and Web Share / PNG download fallback. Lazy-loaded `ScopeDialog` in `App.svelte` (dropped `Sheet` from initial shell), reducing initial JS from `55.38 kB` to **`52.52 kB gzip`** / 55 kB. |
 | 2026-12-25 | Task 7.2 + W06 | Built lazy `/analytics` (`Analytics`, `FocusRhythm`, `ActivityHeatmap`, `WeeklyReflection`, `SubjectProgressList`, `MockResults`, `MockResultEditor`, `analytics-view.svelte.ts`) with empty states, heat detail, Persian-decimal manual mock results, and strict repository `saveMockResult` validation (`0..100` finite, non-blank title). Initial JS 54.97 kB gzip / 55 kB; lazy `Analytics` 6.07 KB / 20.00 KB. |
 | 2026-12-25 | Task 7.1 | Ported `WeeklyInsightEngine.kt` (`weekly-insight.ts`), `StudyRhythmEngine.kt` (`study-rhythm.ts`), and web-only projections (`analytics.ts`: `subjectProgress`, `mockResultsSummary`) using explicit IANA timezones, exact upstream thresholds, and 8×7 Saturday-first heatmap. Pinned 3 Android sources (59 total manifest entries). |
 | 2026-12-25 | Task 6.3 | Added local Blob attachment service (`attachments.ts`: validation, 1600 px / 50 MP / 600 KB–2 MB JPEG ladder, IndexedDB round-trip, unreferenced GC), `ReviewPhoto.svelte` (lazy object URL + revoke + honest missing fallback), and `PhotoField.svelte`. Wired into `ReviewCardEditor` (with orphan cleanup on cancel/error) and `ReviewSession`. Zero schema bump; backup JSON never stores blobs. |
@@ -79,11 +80,20 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 7.3 + W07 — Generate, save and share the study story card** using strict TDD and the ponytail skill. Keep all Story UI strictly lazy-loaded (initial shell JS is `54.97 / 55 kB` gzip — only 30 B headroom).
+Start **M8 — Task 8.1 Settings redesign (W1–W6)** using strict TDD and the ponytail skill. Initial shell JS now has **2.48 kB** headroom (`52.52 / 55 kB` gzip) after lazy-loading `ScopeDialog.svelte`.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 7.3 + W07 verification
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/story.test.ts` → exit 1, missing `story-data` module.
+- GREEN `pnpm check && TZ=Asia/Tehran pnpm test` → exit 0, **0 errors/warnings**, **418 passed** across 36 suites.
+- `pnpm build` → exit 0, **44 precache entries (486.29 KiB)**.
+- `pnpm size` → exit 0, initial JS **52.52 kB gzip** / 55 kB (lazy-loading `ScopeDialog.svelte` removed `Sheet.svelte` from the initial shell), initial CSS **6.42 kB gzip** / 15 kB, first transfer **126.98 KB** / 200.00 KB, lazy `StudyStoryOverlay` **4.14 KB** / 20.00 KB.
+- WebKit `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e story.spec.ts --workers=2 --retries=0` → exit 0, **1 passed** in 5.8 s.
+- WebKit `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e repeat-task.spec.ts --workers=2 --retries=0` → exit 0, **4 passed** in 11.3 s (confirms lazy `ScopeDialog.svelte`).
 
 ### Task 7.2 + W06 verification
 

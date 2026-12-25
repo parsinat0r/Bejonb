@@ -7,6 +7,7 @@
   import GoalCountdown from './today/GoalCountdown.svelte';
   import { activeSubjects } from '../lib/domain/engine/goal-selectors';
   import { app } from '../lib/state/app.svelte';
+  import { openOverlay } from '../lib/state/navigation.svelte';
   import TodayHeader from './today/TodayHeader.svelte';
   import WeekMonth from './today/WeekMonth.svelte';
   import TodayAgenda from './today/TodayAgenda.svelte';
@@ -80,6 +81,7 @@
     </div>
     <button class="shell-action shield" type="button" aria-pressed={floorOnly}
       onclick={() => { shield = !floorOnly; }}>فقط ضروری‌ها</button>
+    <button class="shell-action" type="button" onclick={() => openOverlay('story')}>داستان روز</button>
   </section>
 
   {#if next}

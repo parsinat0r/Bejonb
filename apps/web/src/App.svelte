@@ -11,6 +11,17 @@
   let focusMini = $state<Promise<typeof import('./routes/focus/FocusMiniBar.svelte')>>();
   let focusOverlay = $state<Promise<typeof import('./routes/focus/FocusOverlay.svelte')>>();
   let focusLauncher = $state<Promise<typeof import('./routes/focus/PomodoroLauncher.svelte')>>();
+  let storyOverlay = $state<Promise<typeof import('./routes/today/StudyStoryOverlay.svelte')>>();
+
+  function loadFocusUI() {
+    focusLauncher ??= import('./routes/focus/PomodoroLauncher.svelte');
+    focusOverlay ??= import('./routes/focus/FocusOverlay.svelte');
+    focusMini ??= import('./routes/focus/FocusMiniBar.svelte');
+  }
+
+  $effect(() => {
+    if (nav.overlay === 'story') storyOverlay ??= import('./routes/today/StudyStoryOverlay.svelte');
+  });
 
   async function ensureFocus() {
     focusModule ??= await import('./lib/state/focus-view.svelte');
@@ -19,22 +30,17 @@
 
   async function openFocus(item: StudyItem, date: string, trigger: HTMLElement) {
     const view = await ensureFocus();
-    focusLauncher ??= import('./routes/focus/PomodoroLauncher.svelte');
-    focusOverlay ??= import('./routes/focus/FocusOverlay.svelte');
-    focusMini ??= import('./routes/focus/FocusMiniBar.svelte');
+    loadFocusUI();
     view.openFor(item, date, trigger);
     focusOpen = view.launcherOpen;
   }
 
   async function openFreeFocus(trigger: HTMLElement) {
     const view = await ensureFocus();
-    focusLauncher ??= import('./routes/focus/PomodoroLauncher.svelte');
-    focusOverlay ??= import('./routes/focus/FocusOverlay.svelte');
-    focusMini ??= import('./routes/focus/FocusMiniBar.svelte');
+    loadFocusUI();
     view.openFree(trigger);
     focusOpen = view.launcherOpen;
   }
-  import ScopeDialog from './routes/today/ScopeDialog.svelte';
   import type { TodayOccurrence } from './routes/today/today-selectors';
   import type { StudyItem } from './lib/domain/model';
   import type { Overlay, Tab } from './lib/state/navigation.svelte';
@@ -99,6 +105,7 @@
   }
 
   let rowScopeOpen = $state(false);
+  let scopeDialog = $state<Promise<typeof import('./routes/today/ScopeDialog.svelte')>>();
   let rowAction = $state.raw<{
     kind: 'delete' | 'snooze'; row: TodayOccurrence; date: string; trigger: HTMLElement;
   }>();
@@ -109,7 +116,10 @@
     rowAction = { kind, row, trigger, date };
     rowError = '';
     if (kind === 'snooze' && !isRecurring(row.item)) void applyRowAction('ALL');
-    else rowScopeOpen = true;
+    else {
+      scopeDialog ??= import('./routes/today/ScopeDialog.svelte');
+      rowScopeOpen = true;
+    }
   }
 
   async function applyRowAction(scope: EditScope) {
@@ -308,10 +318,12 @@
   {/await}
 {/if}
 
-{#if rowAction}
-  <ScopeDialog open={rowScopeOpen} kind={rowAction.kind} recurring={isRecurring(rowAction.row.item)}
-    busy={todayActions.busy} error={rowError} returnFocus={rowAction.trigger}
-    onselect={applyRowAction} onclose={() => { rowScopeOpen = false; rowError = ''; }} />
+{#if rowAction && scopeDialog}
+  {#await scopeDialog then { default: Scope }}
+    <Scope open={rowScopeOpen} kind={rowAction.kind} recurring={isRecurring(rowAction.row.item)}
+      busy={todayActions.busy} error={rowError} returnFocus={rowAction.trigger}
+      onselect={applyRowAction} onclose={() => { rowScopeOpen = false; rowError = ''; }} />
+  {/await}
 {/if}
 
 {#if groupSheet}
@@ -334,6 +346,10 @@
 {#if nav.overlay === 'focus' && focusOverlay}
   {#await focusOverlay then { default: Overlay }}
     <Overlay />
+  {/await}
+{:else if nav.overlay === 'story' && storyOverlay}
+  {#await storyOverlay then { default: Story }}
+    <Story date={todayActions.selectedDate} today={todayActions.today} onclose={closeOverlay} />
   {/await}
 {:else if nav.overlay}
   <div class="shell-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
