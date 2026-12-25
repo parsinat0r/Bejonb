@@ -6,6 +6,34 @@
   import { todayIso } from './lib/domain/date/gregorian';
   import type { EditScope } from './lib/domain/engine/task-actions';
   import { undoQueue } from './lib/state/undo.svelte';
+  let focusModule = $state.raw<typeof import('./lib/state/focus-view.svelte')>();
+  let focusOpen = $state(false);
+  let focusMini = $state<Promise<typeof import('./routes/focus/FocusMiniBar.svelte')>>();
+  let focusOverlay = $state<Promise<typeof import('./routes/focus/FocusOverlay.svelte')>>();
+  let focusLauncher = $state<Promise<typeof import('./routes/focus/PomodoroLauncher.svelte')>>();
+
+  async function ensureFocus() {
+    focusModule ??= await import('./lib/state/focus-view.svelte');
+    return focusModule.focusView;
+  }
+
+  async function openFocus(item: StudyItem, date: string, trigger: HTMLElement) {
+    const view = await ensureFocus();
+    focusLauncher ??= import('./routes/focus/PomodoroLauncher.svelte');
+    focusOverlay ??= import('./routes/focus/FocusOverlay.svelte');
+    focusMini ??= import('./routes/focus/FocusMiniBar.svelte');
+    view.openFor(item, date, trigger);
+    focusOpen = view.launcherOpen;
+  }
+
+  async function openFreeFocus(trigger: HTMLElement) {
+    const view = await ensureFocus();
+    focusLauncher ??= import('./routes/focus/PomodoroLauncher.svelte');
+    focusOverlay ??= import('./routes/focus/FocusOverlay.svelte');
+    focusMini ??= import('./routes/focus/FocusMiniBar.svelte');
+    view.openFree(trigger);
+    focusOpen = view.launcherOpen;
+  }
   import ScopeDialog from './routes/today/ScopeDialog.svelte';
   import type { TodayOccurrence } from './routes/today/today-selectors';
   import type { StudyItem } from './lib/domain/model';
@@ -134,6 +162,13 @@
 
   onMount(() => {
     todayActions.restoreDate();
+    void ensureFocus().then((view) => {
+      if (view.record || app.repository?.activeFocus()) {
+        focusOverlay ??= import('./routes/focus/FocusOverlay.svelte');
+        focusMini ??= import('./routes/focus/FocusMiniBar.svelte');
+      }
+      return view.recover();
+    });
     const stop = installNavigation((tab, overlay, change) => {
       if (!fromPager && (change === 'initial' || tab !== previousTab)) {
         // WebKit can cancel the scroll when the active panel changes the pager's layout.
@@ -167,7 +202,12 @@
     const clearPagerTarget = () => { pagerTarget = null; };
     pager.addEventListener('pointerdown', clearPagerTarget, { passive: true });
     pager.addEventListener('wheel', clearPagerTarget, { passive: true });
-    const handleVisibility = () => { if (!document.hidden) todayActions.refreshToday(); };
+    const handleVisibility = () => {
+      if (!document.hidden) {
+        todayActions.refreshToday();
+        focusModule?.focusView.handleVisibilityChange();
+      }
+    };
     document.addEventListener('visibilitychange', handleVisibility);
     const dateTimer = window.setInterval(() => todayActions.refreshToday(), 60_000);
 
@@ -225,7 +265,8 @@
             {#if tab === '/today'}
               <RouteBoundary>
                 <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
-                  onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals} />
+                  onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals}
+                  onfocus={openFocus} onfreefocus={openFreeFocus} />
               </RouteBoundary>
             {:else if tab === '/plan' || tab === '/calendar'}
               <RouteBoundary load={loaders[tab]} props={{
@@ -244,7 +285,12 @@
   {#if rowError && !rowScopeOpen}<p class="today-error" role="alert">{rowError}</p>{/if}
   <UndoSnackbar action={editorOpen || rowScopeOpen ? undefined : undoQueue.current} busy={todayActions.busy}
     onundo={todayActions.runUndo} />
-  <Dock tab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null} fabOnRight={app.preferences.fabOnRight}
+  {#if focusMini}
+    {#await focusMini then { default: MiniBar }}
+      <MiniBar />
+    {/await}
+  {/if}
+  <Dock tab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null || (focusOpen && Boolean(focusModule?.focusView.launcherOpen))} fabOnRight={app.preferences.fabOnRight}
     onSelect={pushTab} onAdd={todayActions.busy ? undefined : addFromDock} />
 </div>
 
@@ -279,7 +325,17 @@
   {/await}
 {/if}
 
-{#if nav.overlay}
+{#if focusLauncher}
+  {#await focusLauncher then { default: Launcher }}
+    <Launcher />
+  {/await}
+{/if}
+
+{#if nav.overlay === 'focus' && focusOverlay}
+  {#await focusOverlay then { default: Overlay }}
+    <Overlay />
+  {/await}
+{:else if nav.overlay}
   <div class="shell-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
     <header class="shell-header">
       <h2 id="overlay-title" class="route-heading">{overlayTitles[nav.overlay]}</h2>

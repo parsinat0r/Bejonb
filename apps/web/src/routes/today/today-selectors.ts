@@ -1,4 +1,4 @@
-import { selectTodayAction } from '../../lib/domain/engine/next-action';
+import { rankTodayActions, selectTodayAction } from '../../lib/domain/engine/next-action';
 import { todayIso } from '../../lib/domain/date/gregorian';
 import { occurrenceKey, occursOn } from '../../lib/domain/engine/recurrence';
 import type { CompletionMap, IsoDate, ItemCompletion, StudyItem } from '../../lib/domain/model';
@@ -41,4 +41,10 @@ export function todayNextItem(
   items: StudyItem[], now: Date, date = todayIso(now), completions: CompletionMap = {}, allItems = items,
 ): StudyItem | null {
   return selectTodayAction(items, completions, date, now, allItems)?.item ?? null;
+}
+
+export function todayRankedItems(
+  items: StudyItem[], now: Date, date = todayIso(now), completions: CompletionMap = {}, allItems = items,
+): StudyItem[] {
+  return rankTodayActions(items, completions, date, now, allItems).map(({ item }) => item);
 }

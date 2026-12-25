@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M5 started — Task 5.1 + W01 complete. M4 local implementation complete at `15e5cdd` (live M4 QA pending).
+- **Current milestone:** M5 in progress — Tasks 5.1 + W01 and 5.2 + W02 complete. M4 local implementation complete at `15e5cdd` (live M4 QA pending).
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 5.1 + W01 complete. Next task is Task 5.2 + W02.
+- **Current task:** Task 5.2 + W02 complete. Next task is Task 5.3 + W03.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 5.2 + W02 | Built lazy-loaded `focus-view.svelte.ts`, `FocusRing`, `PomodoroLauncher` (explicit labels, 4 classic rounds = ۱۰۰ دقیقه تمرکز), `FocusCompleteDialog`, `FocusMiniBar` (persistent above Dock across tabs), and `FocusOverlay` (pause/resume, +1/+5, skip break, early-finish/cancel confirmations). Wired executable next-action (`شروع تمرکز`, conditional `عوض کن` via `rankTodayActions`) and free start (`تمرکز آزاد`) on Today. Initial JS stays at 53.99 kB gzip / 55 kB. |
 | 2026-12-25 | Task 5.1 + W01 | Added pure deadline-anchored focus machine (`focus-timer.ts`), recovery store (`focus-store.ts`), and sibling-key atomic IndexedDB focus persistence (`db.ts`, `repository.ts`) preserving bare snapshots and backup v3. Supports all-or-none W01 unlinked free Pomodoro across midnight, deterministic log IDs, 60s early-finish guard, phase advance with long-break `sessionId` rotation, atomic rollback/retry, and invalid-record cleanup. Pinned `FocusSessionRecovery.kt` (47 manifest entries). |
 | 2026-12-25 | Full-app audit | Reviewed source at `d4a31f1` and 21 Android + 9 WebKit frames. Only plan, spec and STATE changed. Checked task IDs, screenshot coverage, internal links, Bash syntax and `git diff --check`. Public Android raw-color check clean. `./gradlew :core:domain:test :app:testPublicDebugUnitTest :app:lintPublicDebug --no-configuration-cache` succeeded with up-to-date test tasks. No new Web run or device QA. |
 | 2026-12-25 | Settings planning | Audited public Settings and preference consumers at `ce7da8b`. Updated only the plan, spec and STATE. Python checked 25 DataStore keys, 15 existing backup fields, 70 local links/anchors and 20 unique M8 commit messages. `bash -n` checked gate syntax. No app builds or runtime QA. |
@@ -71,11 +72,22 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 5.2 + W02 — Build the full-screen focus UI, controls, completion flow, executable next action and mini bar** using strict TDD and the ponytail skill. Include W02's failing E2E cases in `tests/e2e/focus.spec.ts` and `tests/e2e/today.spec.ts` before implementation.
+Start **Task 5.3 + W03 — Add ambient audio, chimes, wake lock, MediaSession and live notifications** using strict TDD and the ponytail skill. Pin the seven `.m4a` assets from `apps/android/app/src/main/res/raw/` into `apps/web/public/audio/`, add `apps/web/public/focus-media.json`, and write failing tests in `tests/unit/focus-media.test.ts` and `tests/e2e/focus-media.spec.ts` first.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 5.2 + W02 verification
+
+- RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e focus.spec.ts --workers=2 --retries=0 --timeout=10000` → exit 1, 3 failed (missing `عوض کن`, `شروع تمرکز`, `تمرکز آزاد`).
+- GREEN `focus.spec.ts` → exit 0, **3 passed** in 9.5 s (W02 cycle/mini-bar/tab-switch/cancel, pause/resume deadline log, free Pomodoro launcher).
+- Caught two real regressions in the full suite: `repeat-task.spec.ts` clicked row center behind the floating Dock (scrolled row to center in `drag()` + tightened `.today-view` gap); `bidi-preview.spec.ts` wrapped mixed title beside `.next-actions` (made `.next-copy` `flex: 1 0 100%`).
+- `pnpm check` → exit 0, **0 errors, 0 warnings**.
+- `TZ=Asia/Tehran pnpm test` → exit 0, **376 passed** across 30 suites.
+- `pnpm build` → exit 0, **35 precache entries (425.50 KiB)**.
+- `pnpm size` → exit 0, initial JS **53.99 kB gzip** / 55 kB, initial CSS **6.87 kB gzip** / 15 kB, first transfer **128.89 KB** / 200.00 KB; lazy Focus chunks: `FocusMiniBar` 0.81 KB, `PomodoroLauncher` 1.36 KB, `focus-view.svelte` 1.93 KB, `FocusOverlay` 2.47 KB (budget 20.00 KB each).
+- Full WebKit suite → **53/54 passed** with zero retries (only `bidi-preview.spec.ts` failed by 4 px before the `.next-copy` fix); focused rerun of `bidi-preview.spec.ts repeat-task.spec.ts focus.spec.ts` → exit 0, **8 passed** in 16.1 s.
 
 ### Task 5.1 + W01 verification
 

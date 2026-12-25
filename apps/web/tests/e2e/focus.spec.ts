@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test';
+import { createStudyItem, emptyBackup } from '../../src/lib/domain/model';
+import { seed, stored, today } from './fixtures/plan-snapshot';
+
+test.use({ timezoneId: 'Asia/Tehran', viewport: { width: 390, height: 844 } });
+
+test('starts next-action focus, cycles only eligible tasks, and minimizes to the mini bar (W02)', async ({ page }) => {
+  const snapshot = emptyBackup(1);
+  const a = createStudyItem({ id: 't-a', title: 'درس اول', scheduledDate: today, scheduledTime: '08:00', estimatedMinutes: 10, priority: 'P1' });
+  const b = createStudyItem({ id: 't-b', title: 'درس دوم', scheduledDate: today, scheduledTime: '09:00', estimatedMinutes: 15, priority: 'P2' });
+  const blocked = createStudyItem({ id: 't-blk', title: 'قفل‌شده', scheduledDate: today, scheduledTime: '07:00', estimatedMinutes: 10, deps: ['missing'] });
+  const future = createStudyItem({ id: 't-fut', title: 'آینده', scheduledDate: today, scheduledTime: '10:00', estimatedMinutes: 10 });
+  for (const item of [a, b, blocked, future]) snapshot.studyItems[item.id] = item;
+
+  await seed(page, snapshot, '/today');
+  const nextCard = page.locator('.next-card');
+  await expect(nextCard).toContainText('درس اول');
+
+  // Cycle only through eligible tasks (never blocked or future).
+  await nextCard.getByRole('button', { name: 'عوض کن' }).click();
+  await expect(nextCard).toContainText('درس دوم');
+  await nextCard.getByRole('button', { name: 'عوض کن' }).click();
+  await expect(nextCard).toContainText('درس اول');
+
+  // Start focus on the shown task, minimize, switch tab, reopen, and cancel without logging.
+  await nextCard.getByRole('button', { name: 'شروع تمرکز' }).click();
+  const launcher = page.getByRole('dialog', { name: 'شروع تمرکز' });
+  await expect(launcher).toContainText('درس اول');
+  await launcher.getByRole('button', { name: 'تمرکز تکی' }).click();
+  await launcher.getByRole('button', { name: 'شروع' }).click();
+
+  const overlay = page.getByRole('dialog', { name: 'تمرکز', exact: true });
+  await expect(launcher).toHaveCount(0);
+  await expect(overlay).toBeVisible();
+  await overlay.getByRole('button', { name: 'کوچک کردن' }).click();
+
+  const mini = page.getByRole('region', { name: 'نوار تمرکز فعال' });
+  await expect(mini).toBeVisible();
+  await mini.getByRole('button', { name: 'توقف موقت' }).click();
+  await expect(mini.getByRole('button', { name: 'ادامه' })).toBeVisible();
+
+  // Switch tab and confirm mini bar persists.
+  await page.getByRole('link', { name: 'تقویم' }).click();
+  await expect(mini).toBeVisible();
+  await mini.getByRole('button', { name: 'باز کردن تمرکز' }).click();
+  await expect(overlay).toBeVisible();
+  await overlay.getByRole('button', { name: 'ادامه' }).click();
+
+  // Cancel requires confirmation and writes zero studySessions.
+  await overlay.getByRole('button', { name: 'انصراف' }).click();
+  await page.getByRole('button', { name: 'لغو تمرکز' }).click();
+  await expect(overlay).toHaveCount(0);
+  expect(Object.keys((await stored(page)).studySessions)).toHaveLength(0);
+});
+
+test('completes a focus session across pause/resume and logs one session on deadline', async ({ page }) => {
+  const snapshot = emptyBackup(1);
+  const item = createStudyItem({ id: 't-1m', title: 'تمرین کوتاه', scheduledDate: today, scheduledTime: '09:00', estimatedMinutes: 1 });
+  snapshot.studyItems[item.id] = item;
+  await seed(page, snapshot, '/today');
+
+  await page.locator('.next-card').getByRole('button', { name: 'شروع تمرکز' }).click();
+  const launcher = page.getByRole('dialog', { name: 'شروع تمرکز' });
+  await launcher.getByRole('button', { name: 'تمرکز تکی' }).click();
+  await launcher.getByRole('button', { name: 'شروع' }).click();
+
+  const overlay = page.getByRole('dialog', { name: 'تمرکز', exact: true });
+  await expect(launcher).toHaveCount(0);
+  await expect(overlay).toBeVisible();
+
+  // Pause for 20s, resume, advance past end.
+  const t0 = Date.parse('2026-12-24T09:30:00+03:30');
+  await page.clock.setFixedTime(new Date(t0 + 15_000));
+  await overlay.getByRole('button', { name: 'توقف موقت' }).click();
+  await expect(overlay.getByRole('button', { name: 'ادامه' })).toBeVisible();
+  await page.clock.setFixedTime(new Date(t0 + 35_000));
+  await overlay.getByRole('button', { name: 'ادامه' }).click();
+  await expect(overlay.getByRole('button', { name: 'توقف موقت' })).toBeVisible();
+  await page.clock.setFixedTime(new Date(t0 + 85_000));
+  await page.clock.runFor(1_500);
+
+  const doneDialog = page.getByRole('dialog', { name: 'جلسه تمرکز تمام شد' });
+  await expect(doneDialog).toBeVisible();
+  await doneDialog.locator('.done-close').click();
+
+  const db = await stored(page);
+  expect(Object.values(db.studySessions)).toHaveLength(1);
+  expect(Object.values(db.studySessions)[0]).toMatchObject({ itemId: 't-1m', durationMinutes: 1 });
+  expect(db.itemCompletions['t-1m|ONCE']?.actualMinutes).toBe(1);
+});
+
+test('opens unlinked free Pomodoro launcher from Today header with explicit labels', async ({ page }) => {
+  await seed(page, emptyBackup(1), '/today');
+  await page.getByRole('button', { name: 'تمرکز آزاد' }).click();
+  const launcher = page.getByRole('dialog', { name: 'شروع تمرکز' });
+  await expect(launcher).toContainText('مطالعه آزاد پومودورو');
+  await expect(launcher).toContainText('۱۰۰ دقیقه تمرکز');
+  await launcher.getByRole('button', { name: 'شروع' }).click();
+  await expect(launcher).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'تمرکز', exact: true })).toBeVisible();
+});

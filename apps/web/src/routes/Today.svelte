@@ -10,10 +10,10 @@
   import TodayHeader from './today/TodayHeader.svelte';
   import WeekMonth from './today/WeekMonth.svelte';
   import TodayAgenda from './today/TodayAgenda.svelte';
-  import { todayNextItem, visibleToday } from './today/today-selectors';
+  import { todayRankedItems, visibleToday } from './today/today-selectors';
   import type { TodayOccurrence } from './today/today-selectors';
 
-  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongroups, ongoals }: {
+  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongroups, ongoals, onfocus, onfreefocus }: {
     date: IsoDate; today: IsoDate; busy: boolean;
     onselect: (date: IsoDate) => void; onadd: (trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
@@ -21,6 +21,8 @@
     ongroups: (trigger: HTMLElement) => void;
     ongoals: (trigger: HTMLElement) => void;
     ontoggle: (row: TodayOccurrence) => void;
+    onfocus?: (item: StudyItem, date: IsoDate, trigger: HTMLElement) => void;
+    onfreefocus?: (trigger: HTMLElement) => void;
   } = $props();
 
   let shield = $state<boolean | null>(null);
@@ -40,7 +42,17 @@
   const ratio = $derived(total > 0 ? Math.min(1, done / total) : 0);
   const floor = $derived(all.filter(({ item }) => item.priority === 'P1'));
   const floorDone = $derived(floor.filter(({ done }) => done).length);
-  const next = $derived(todayNextItem(pending.map(({ item }) => item), new Date(), date, completions, items));
+  const ranked = $derived(todayRankedItems(pending.map(({ item }) => item), new Date(), date, completions, items));
+  let cycleIndex = $state(0);
+  const next = $derived(ranked.length ? ranked[cycleIndex % ranked.length] ?? ranked[0] : null);
+  const eligibleKey = $derived(`${date}|${filter}|${floorOnly}|${ranked.map(({ id }) => id).join(',')}`);
+  let lastEligibleKey = '';
+  $effect(() => {
+    if (eligibleKey !== lastEligibleKey) {
+      lastEligibleKey = eligibleKey;
+      cycleIndex = 0;
+    }
+  });
   const otherDays = $derived(weekDates(date).filter((day) => day !== date && hasTasks(day)));
 
   function hasTasks(day: IsoDate): boolean {
@@ -50,7 +62,7 @@
 </script>
 
 <div class="today-view">
-  <TodayHeader {date} {today} {onselect} {onadd} {busy} />
+  <TodayHeader {date} {today} {onselect} {onadd} {onfreefocus} {busy} />
   <WeekMonth {date} {today} {onselect} {hasTasks} />
 
   <section class="hero" aria-label="نمای سریع امروز">
@@ -73,8 +85,20 @@
   {#if next}
     <section class="next-card">
       <div class="steps" role="img" aria-label="نقش گام‌های حرکت"></div>
-      <h3>قدم بعدی</h3>
-      <p>{bidiIsolate(next.title)}</p>
+      <div class="next-copy">
+        <h3>قدم بعدی</h3>
+        <p>{bidiIsolate(next.title)}</p>
+      </div>
+      <div class="next-actions">
+        {#if onfocus}
+          <button type="button" class="shell-action" disabled={busy}
+            onclick={(event) => onfocus(next, date, event.currentTarget)}>شروع تمرکز</button>
+        {/if}
+        {#if ranked.length >= 2}
+          <button type="button" class="shell-action" disabled={busy}
+            onclick={() => { cycleIndex = (cycleIndex + 1) % ranked.length; }}>عوض کن</button>
+        {/if}
+      </div>
     </section>
   {/if}
 
@@ -96,7 +120,9 @@
 </div>
 
 <style>
-  .today-view { display: grid; gap: var(--space-4); }
+  .today-view { display: grid; gap: var(--space-3); }
+  .next-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .next-copy { display: grid; gap: 0.1rem; min-inline-size: 0; flex: 1 0 100%; }
   .management { display:grid; gap:var(--space-2); min-inline-size:0; }
   .sr-filter { display:inline-flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
   .sr-filter select { min-block-size:var(--target-min); max-inline-size:100%; }
@@ -128,9 +154,12 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-card);
     background: var(--md-surface-container-high);
   }

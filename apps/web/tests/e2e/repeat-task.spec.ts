@@ -45,6 +45,7 @@ function snapshot(page: Page): Promise<UniversalBackupSnapshot> {
 }
 
 async function drag(page: Page, row: Locator, x: number, y: number, slow = false) {
+  await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await expect(row).toBeInViewport();
   const rect = (await row.boundingBox())!;
   const fromX = rect.x + rect.width / 2;
