@@ -81,9 +81,9 @@ Use direct interactive targets after settlement, before any action that auto-scr
 
 **Files** — `src/App.svelte`, R/Today, R/analytics/Analytics, R/today/StudyStoryOverlay, L/state/analytics-view.svelte.ts, L/story/story-data.ts. E/story, analytics, w10-local-dates.
 
-- [ ] Select a historical Today date, open Analytics, move to a different past week, then open Story. Assert the visible date and exported data match that week's end. Close and tap the Analytics FAB. Its draft must use the current local day. App currently passes `todayActions.selectedDate` to Story and falls through to the same default in Add.
-- [ ] Offer a labelled day choice from Analytics. Default to `analyticsView.weekEnd > analyticsView.today ? analyticsView.today : analyticsView.weekEnd` for local ISO dates. Today supplies its selected date. Capture chosen date and trigger before opening the lazy overlay. Keep them through retry and restore the trigger on exit. Give Analytics its own Add branch using local today. Preserve Calendar and Plan selections.
-- [ ] Compare both Story entry points on one date with a moved occurrence, shield enabled, 95 logged and 30 completed estimate minutes. Use the effective unfiltered day projection. Verify separate labels, zero plan, midnight while open and cancel without sharing. Never infer scope from the previously active tab.
+- [x] Select a historical Today date, open Analytics, move to a different past week, then open Story. Assert the visible date and exported data match that week's end. Close and tap the Analytics FAB. Its draft must use the current local day. App currently passes `todayActions.selectedDate` to Story and falls through to the same default in Add.
+- [x] Offer a labelled day choice from Analytics. Default to `analyticsView.weekEnd > analyticsView.today ? analyticsView.today : analyticsView.weekEnd` for local ISO dates. Today supplies its selected date. Capture chosen date and trigger before opening the lazy overlay. Keep them through retry and restore the trigger on exit. Give Analytics its own Add branch using local today. Preserve Calendar and Plan selections.
+- [x] Compare both Story entry points on one date with a moved occurrence, shield enabled, 95 logged and 30 completed estimate minutes. Use the effective unfiltered day projection. Verify separate labels, zero plan, midnight while open and cancel without sharing. Never infer scope from the previously active tab.
 
 ### U03 · P0 · Keep task actions reachable above persistent controls (02–03, 07–09, 13, 19, 24, 28, R04–05)
 

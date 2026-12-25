@@ -6,13 +6,20 @@
   import { analyzeWeek } from '../../lib/domain/engine/weekly-insight';
   import { app } from '../../lib/state/app.svelte';
   import { analyticsView } from '../../lib/state/analytics-view.svelte';
-  import { pushTab, openOverlay } from '../../lib/state/navigation.svelte';
+  import { pushTab } from '../../lib/state/navigation.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
   import ActivityHeatmap from './ActivityHeatmap.svelte';
   import FocusRhythm from './FocusRhythm.svelte';
   import MockResults from './MockResults.svelte';
   import SubjectProgressList from './SubjectProgressList.svelte';
   import WeeklyReflection from './WeeklyReflection.svelte';
+
+  let { onstory }: { onstory: (date: string, trigger: HTMLElement, weekEnd: string) => void } = $props();
+
+  function openWeekStory(trigger: HTMLElement) {
+    const { weekEnd, today } = analyticsView;
+    onstory(weekEnd > today ? today : weekEnd, trigger, weekEnd);
+  }
 
   const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const sessions = $derived(app.sessions);
@@ -81,7 +88,7 @@
         <span class="hero-kicker">همه وظایف گروه‌ها</span>
         <strong class="hero-count tabular-time">{toPersianDigits(completedCount)} از {toPersianDigits(totalCount)} وظیفه</strong>
       </div>
-      <button type="button" class="story-btn" onclick={() => openOverlay('story')}>
+      <button type="button" class="story-btn" onclick={(event) => openWeekStory(event.currentTarget)}>
         <Icon name="sparkles" size={16} />
         <span>داستان روز</span>
       </button>

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import { addDays } from '../../lib/domain/date/gregorian';
+  import { formatJalali } from '../../lib/domain/date/jalali';
   import { effectiveAgendaItems } from '../../lib/domain/engine/plan-projection';
   import { buildStoryData, STUDY_STORY_STYLES, type StudyStoryStyle } from '../../lib/story/story-data';
   import { renderStory } from '../../lib/story/story-render';
@@ -6,9 +9,16 @@
   import type { IsoDate } from '../../lib/domain/model';
   import Icon from '../../lib/ui/Icon.svelte';
 
-  let { date, today, onclose }: {
-    date: IsoDate; today: IsoDate; onclose: () => void;
+  let { initialDate, weekEnd, today, onclose }: {
+    initialDate: IsoDate; weekEnd?: IsoDate; today: IsoDate; onclose: () => void;
   } = $props();
+
+  let date = $state(untrack(() => initialDate));
+  let closeButton: HTMLButtonElement;
+  onMount(() => closeButton.focus({ preventScroll: true }));
+  const storyDays = $derived(weekEnd
+    ? Array.from({ length: 7 }, (_, index) => addDays(weekEnd, index - 6)).filter((day) => day <= initialDate)
+    : []);
 
   let style = $state<StudyStoryStyle>('SOFT_PASTEL');
   let canvas = $state<HTMLCanvasElement>();
@@ -43,7 +53,11 @@
     const gen = ++renderGen;
     rendering = true;
     error = '';
-    void renderStory(target, currentData, currentStyle)
+    status = '';
+    void document.fonts.load('700 48px Estedad')
+      .then(() => {
+        if (gen === renderGen) return renderStory(target, currentData, currentStyle, { skipFontLoad: true });
+      })
       .then(() => { if (gen === renderGen) rendering = false; })
       .catch(() => {
         if (gen === renderGen) {
@@ -51,10 +65,12 @@
           error = 'ساخت کارت ناموفق بود. دوباره تلاش کن.';
         }
       });
+    return () => { renderGen++; };
   });
 
   async function shareOrSave() {
     if (!canvas || rendering || sharing) return;
+    const filename = `bejonb-story-${date}.png`;
     sharing = true;
     status = '';
     error = '';
@@ -62,7 +78,6 @@
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas!.toBlob((b) => (b ? resolve(b) : reject(new Error('empty-blob'))), 'image/png');
       });
-      const filename = `bejonb-story-${date}.png`;
       const file = new File([blob], filename, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
         try {
@@ -88,6 +103,7 @@
   }
   async function downloadPng() {
     if (!canvas || rendering || sharing) return;
+    const filename = `bejonb-story-${date}.png`;
     sharing = true;
     status = '';
     error = '';
@@ -95,7 +111,6 @@
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas!.toBlob((b) => (b ? resolve(b) : reject(new Error('empty-blob'))), 'image/png');
       });
-      const filename = `bejonb-story-${date}.png`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -119,10 +134,23 @@
         <span class="spark-badge" aria-hidden="true"><Icon name="sparkles" size={20} /></span>
         <h2>داستان مطالعه</h2>
       </div>
-      <button type="button" class="close-btn" aria-label="بستن" onclick={onclose}>
+      <button type="button" class="close-btn" bind:this={closeButton} aria-label="بستن" onclick={onclose}>
         <Icon name="close" size={20} />
       </button>
     </header>
+
+    {#if weekEnd}
+      <label class="story-date">تاریخ داستان
+        <select bind:value={date} disabled={sharing}>
+          {#each storyDays as day (day)}
+            <option value={day}>{formatJalali(day, 'long')}</option>
+          {/each}
+          {#if !storyDays.includes(initialDate)}
+            <option value={initialDate}>{formatJalali(initialDate, 'long')}</option>
+          {/if}
+        </select>
+      </label>
+    {/if}
 
     <div class="canvas-wrap">
       <canvas bind:this={canvas} aria-label={data.accessibleDescription}></canvas>
@@ -193,6 +221,17 @@
   h2, p { margin: 0; }
   h2 { font: var(--type-title-m); }
   .close-btn { inline-size: 40px; block-size: 40px; display: grid; place-items: center; border: none; border-radius: 50%; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+  .story-date { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .story-date select {
+    min-block-size: var(--target-min);
+    max-inline-size: 100%;
+    padding-inline: var(--space-3);
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+    border: 1px solid var(--md-outline);
+    border-radius: var(--radius-chip);
+    font: inherit;
+  }
   .canvas-wrap { display: grid; justify-items: center; }
   canvas { inline-size: min(100%, 280px); block-size: auto; border-radius: var(--radius-card); box-shadow: 0 4px 20px rgb(0 0 0 / 0.16); }
   .story-caption { font: var(--type-body-s); color: var(--md-on-surface-variant); text-align: center; }

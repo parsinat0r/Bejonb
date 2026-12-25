@@ -9,7 +9,6 @@
   import { loggedFocusMinutes } from '../lib/domain/engine/focus-goal';
   import { effectiveAgendaItems } from '../lib/domain/engine/plan-projection';
   import { app } from '../lib/state/app.svelte';
-  import { openOverlay } from '../lib/state/navigation.svelte';
   import Icon from '../lib/ui/Icon.svelte';
   import TodayHeader from './today/TodayHeader.svelte';
   import WeekMonth from './today/WeekMonth.svelte';
@@ -17,7 +16,7 @@
   import { todayRankedItems, visibleToday } from './today/today-selectors';
   import type { TodayOccurrence } from './today/today-selectors';
 
-  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongroups, ongoals, onfocus, onfreefocus, onsettings, onai }: {
+  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongroups, ongoals, onfocus, onfreefocus, onsettings, onai, onstory }: {
     date: IsoDate; today: IsoDate; busy: boolean;
     onselect: (date: IsoDate) => void; onadd: (trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
@@ -28,6 +27,7 @@
     onfocus?: (item: StudyItem, date: IsoDate, trigger: HTMLElement) => void;
     onfreefocus?: (trigger: HTMLElement) => void;
     onsettings?: (trigger: HTMLElement) => void;
+    onstory?: (date: IsoDate, trigger: HTMLElement) => void;
     onai?: (trigger: HTMLElement) => void;
   } = $props();
 
@@ -145,7 +145,7 @@
           <Icon name="shield" size={16} />
           <span>فقط ضروری‌ها</span>
         </button>
-        <button class="hero-chip" type="button" onclick={() => openOverlay('story')}>
+        <button class="hero-chip" type="button" onclick={(event) => onstory?.(date, event.currentTarget)}>
           <Icon name="sparkles" size={16} />
           <span>داستان روز</span>
         </button>

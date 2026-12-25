@@ -114,6 +114,11 @@ export function buildStoryData(input: StudyStoryInput): StudyStoryData {
   const accessibleDescription = [
     `کارت داستان مطالعه بجنب برای ${jalaliDateText}.`,
     `${measureLabel}: ${formatDuration(displayedStudyMinutes)}.`,
+    ...(completedMinutes > 0 && focusMinutesToday > 0
+      ? [measureLabel === 'تمرکز ثبت‌شده'
+        ? `زمان وظایف انجام‌شده: ${formatDuration(completedMinutes)}.`
+        : `تمرکز ثبت‌شده: ${formatDuration(focusMinutesToday)}.`]
+      : []),
     plannedMinutes > 0
       ? `پیشرفت روز: ${toPersianDigits(completedTasks)} از ${toPersianDigits(totalTasks)} وظیفه (${toPersianDigits(overallProgressPercent)}٪).`
       : 'بدون برنامه ثبت‌شده برای این روز.',

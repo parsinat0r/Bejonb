@@ -117,6 +117,15 @@
   let settingsButton = $state<HTMLElement>();
   let closeButton = $state<HTMLButtonElement>();
   let opener: HTMLElement | null = null;
+  let storyDate = $state('');
+  let storyWeekEnd = $state<string>();
+  function openStory(date: string, trigger: HTMLElement, weekEnd?: string) {
+    storyDate = date;
+    storyWeekEnd = weekEnd;
+    opener = trigger;
+    openOverlay('story');
+  }
+
   let previousTab: Tab = '/today';
   let previousOverlay: Overlay = null;
   let pagerTarget: Tab | null = null;
@@ -151,7 +160,7 @@
       if (nav.tab === '/calendar') openEditor(trigger, null, calendarView.selectedDate);
       return;
     }
-    openEditor(trigger);
+    openEditor(trigger, null, nav.tab === '/analytics' ? todayActions.today : todayActions.selectedDate);
   }
 
   let rowScopeOpen = $state(false);
@@ -506,7 +515,7 @@
                 <RouteBoundary>
                   <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
                     onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals}
-                    onfocus={openFocus} onfreefocus={openFreeFocus} onsettings={showSettings} onai={openAi} />
+                    onfocus={openFocus} onfreefocus={openFreeFocus} onstory={openStory} onsettings={showSettings} onai={openAi} />
                 </RouteBoundary>
               {:else if routeLoads[tab]}
                 {#if tab === '/plan' || tab === '/calendar'}
@@ -514,7 +523,7 @@
                     busy: todayActions.busy, active: nav.tab === tab, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error,
                   }} />
                 {:else}
-                  <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} />
+                  <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} props={{ onstory: openStory }} />
                 {/if}
               {/if}
             {/if}
@@ -615,7 +624,7 @@
   {/await}
 {:else if nav.overlay === 'story' && storyOverlay}
   {#await storyOverlay then { default: Story }}
-    <Story date={todayActions.selectedDate} today={todayActions.today} onclose={closeOverlay} />
+    <Story initialDate={storyDate} weekEnd={storyWeekEnd} today={todayActions.today} onclose={closeOverlay} />
   {:catch}
     {@render loadError(
       () => { storyOverlay = import('./routes/today/StudyStoryOverlay.svelte'); },
