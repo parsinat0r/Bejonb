@@ -132,3 +132,12 @@ test('persists ambient noise, sound effects toggle, finish bell style, and notif
     finishBellStyle: 'bell',
   });
 });
+
+test('shows read-only update status when no worker is waiting (W6)', async ({ page }) => {
+  await seed(page, emptyBackup(1), '/today');
+
+  await page.getByRole('button', { name: 'تنظیمات' }).click();
+  const dialog = page.getByRole('dialog', { name: 'تنظیمات' });
+  await dialog.getByRole('button', { name: /راهنما و درباره بجنب/ }).click();
+  await expect(dialog).toContainText('به‌روزرسانی آماده‌ای نیست');
+});

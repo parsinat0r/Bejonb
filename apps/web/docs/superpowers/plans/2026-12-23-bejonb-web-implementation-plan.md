@@ -1067,7 +1067,7 @@ Use the configured WebKit cache from STATE when available. Run focused WebKit te
   - **GREEN** · modify `W/src/routes/{settings/SettingsOverlay,focus/FocusOverlay,focus/PomodoroLauncher}.svelte` and `W/src/lib/services/{focus-media,notifications}.ts`. Use Task 5.3’s injected `FocusMedia` and the shared notification adapter. Unlock on user gesture only, never on a preference effect. Save the choice through W1. A preview failure says «پخش نمونه ممکن نشد.» and never ends a timer. Apply ambience to active unpaused work only. On Web keep the effects label specific to the finish chime until task/start effects exist. Expose `notificationStatus(): NotificationPermission | 'unsupported'`. Request once per explicit action from default state and refresh on foreground. Settings and Review share this status. Keep daily banner wiring in 8.4.
   - Commit `feat(web): connect focus audio and notification controls`.
 
-- [ ] **W6 · Waiting update.**
+- [x] **W6 · Waiting update.**
   - **RED** · extend `W/tests/unit/pwa-service.test.ts` and `W/tests/e2e/settings.spec.ts` for no waiting worker, prompt, defer, retry, duplicate tap, failed flush, offline reopen and one activation.
   - **GREEN** · modify `W/src/{App.svelte,lib/services/pwa.ts,routes/settings/SettingsOverlay.svelte}`. Consume `updateReady` once, gate `activateUpdate()` on explicit consent after `repository.flush()`, disable while busy and retain retry on failure. “Later” hides the prompt for this session without discarding the waiting worker. Keep the Settings action available.
   - Commit `feat(web): expose safe service worker updates in settings`.

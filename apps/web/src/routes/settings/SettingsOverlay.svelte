@@ -1,5 +1,6 @@
 <script lang="ts">
   import { notificationStatus, requestNotificationPermission } from '../../lib/services/notifications';
+  import { activateUpdate, updateReady } from '../../lib/services/pwa';
   import { presetLabels } from '../../lib/theme/tokens';
   import { app } from '../../lib/state/app.svelte';
   import { toAsciiDigits, toPersianDigits } from '../../lib/domain/text/digits';
@@ -21,6 +22,21 @@
   let error = $state('');
   let goalDraft = $state('');
   let notifState = $state<NotificationPermission | 'unsupported'>(notificationStatus());
+  let updating = $state(false);
+  let updateDeferred = $state(false);
+
+  async function applyUpdate() {
+    if (updating || !$updateReady) return;
+    updating = true;
+    error = '';
+    try {
+      await app.repository?.flush();
+      await activateUpdate();
+    } catch {
+      error = 'ذخیره نشد. دوباره امتحان کن.';
+      updating = false;
+    }
+  }
 
   const ambientModes = [
     ['off', 'خاموش'],
@@ -352,6 +368,36 @@
             onchange={(e) => save({ key: 'calmMotion', value: e.currentTarget.checked })}
           />
         </label>
+      </div>
+    {/if}
+  </section>
+
+  <section class="group">
+    <button
+      type="button"
+      class="group-head"
+      aria-expanded={open === 'about'}
+      onclick={() => toggle('about')}
+    >
+      <span class="title">راهنما و درباره بجنب</span>
+      <span class="sub">راه‌اندازی، داده‌های نمونه و به‌روزرسانی</span>
+    </button>
+    {#if open === 'about'}
+      <div class="group-panel">
+        <div class="notif-row">
+          <span>
+            <span class="title">به‌روزرسانی بجنب</span>
+            <span class="sub">{$updateReady ? 'نسخه جدید آماده‌ست' : 'به‌روزرسانی آماده‌ای نیست'}</span>
+          </span>
+          {#if $updateReady && !updateDeferred}
+            <div class="goal-controls">
+              <button type="button" class="seg-opt" disabled={updating} onclick={applyUpdate}>
+                {updating ? 'در حال ذخیره‌سازی…' : 'تازه‌سازی'}
+              </button>
+              <button type="button" class="seg-opt" disabled={updating} onclick={() => { updateDeferred = true; }}>بعداً</button>
+            </div>
+          {/if}
+        </div>
       </div>
     {/if}
   </section>
