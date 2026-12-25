@@ -72,7 +72,7 @@
               خروجی .ics
             </button>
             <button type="button" class="day-add" disabled={busy} onclick={(event) => onadd(event.currentTarget, null, day.date)}>
-              افزودن کار
+              افزودن وظیفه
             </button>
           </div>
         </div>

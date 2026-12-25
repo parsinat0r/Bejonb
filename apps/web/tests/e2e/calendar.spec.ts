@@ -57,7 +57,7 @@ test('switches all three calendar systems, navigates months, filters occasions, 
   await expect(daySheet).toContainText('مرور زیست');
 
   // Add a task through the shared editor and verify it persists after reload.
-  await daySheet.getByRole('button', { name: 'افزودن کار' }).click();
+  await daySheet.getByRole('button', { name: 'افزودن وظیفه' }).click();
   const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
   await editor.getByRole('textbox', { name: 'عنوان وظیفه' }).fill('تمرین شیمی');
   await editor.getByRole('button', { name: 'ذخیره' }).click();

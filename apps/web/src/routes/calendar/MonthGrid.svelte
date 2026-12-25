@@ -119,6 +119,10 @@
     </div>
   {/each}
 </div>
+<p class="cal-key" aria-hidden="true">
+  <span><i class="dot occ"></i> مناسبت</span>
+  <span><i class="dot task"></i> وظیفه</span>
+</p>
 
 <style>
   .cal-grid { display: grid; gap: var(--space-1); }
@@ -145,7 +149,9 @@
   .cal-num { font-size: 0.95rem; line-height: 1.1; }
   .cal-hol { font-size: 0.58rem; line-height: 1; }
   .cal-dots { display: flex; gap: 0.2rem; min-block-size: 0.35rem; }
-  .dot { inline-size: 0.32rem; block-size: 0.32rem; border-radius: 999px; }
-  .dot.occ { background: var(--md-secondary); }
-  .dot.task { background: var(--md-primary); }
+  .dot { display: inline-block; inline-size: 0.34rem; block-size: 0.34rem; }
+  .dot.occ { border-radius: 999px; background: var(--md-secondary); }
+  .dot.task { border-radius: 1px; background: var(--md-primary); }
+  .cal-key { margin: var(--space-1) 0 0; display: flex; gap: var(--space-4); justify-content: center; font-size: 0.78rem; color: var(--md-on-surface-variant); }
+  .cal-key span { display: inline-flex; align-items: center; gap: var(--space-1); }
 </style>

@@ -16,6 +16,7 @@
 
   let status = $state('');
   let failed = $state(false);
+  let exporting = $state(false);
   const exportable = $derived(validIcsEvents(events, timeZone));
   const filename = $derived(`bejonb-${date}.ics`);
 
@@ -23,11 +24,13 @@
     if (open) {
       status = '';
       failed = false;
+      exporting = false;
     }
   });
 
   async function runExport() {
-    if (exportable.length === 0) return;
+    if (exportable.length === 0 || exporting) return;
+    exporting = true;
     failed = false;
     try {
       const text = buildDayIcs(exportable, 'بجنب', new Date(), timeZone);
@@ -38,6 +41,8 @@
     } catch {
       failed = true;
       status = 'خروجی فایل تقویم ساخته نشد. دوباره تلاش کن.';
+    } finally {
+      exporting = false;
     }
   }
 </script>
@@ -45,7 +50,7 @@
 <Sheet {open} title="خروجی تقویم (.ics)" {returnFocus} {onclose}>
   <div class="sync-body">
     <p class="sync-note">
-      در نسخه وب به‌جای همگام‌سازی دوطرفه با تقویم دستگاه، می‌توانی وظایف {formatJalali(date, 'long')} را به صورت فایل <code>.ics</code> خروجی بگیری.
+      این فایل فقط وظایف همین روز رو داره. (<bdi>{formatJalali(date, 'long')}</bdi> · <code dir="ltr">.ics</code>)
     </p>
 
     {#if exportable.length === 0}
@@ -54,7 +59,7 @@
       <p class="sync-count">{toPersianDigits(exportable.length)} وظیفه آماده خروجی (<span dir="ltr">{filename}</span>)</p>
     {/if}
 
-    <button type="button" class="sync-action" disabled={exportable.length === 0} onclick={runExport}>
+    <button type="button" class="sync-action" disabled={exportable.length === 0 || exporting} onclick={runExport}>
       دریافت فایل .ics
     </button>
 
