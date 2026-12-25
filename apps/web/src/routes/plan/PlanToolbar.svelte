@@ -48,8 +48,25 @@
 </div>
 
 <style>
-  .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
-  label { flex: 1 1 6rem; min-inline-size: 0; display: grid; gap: var(--space-1); }
-  select { inline-size: 100%; font: inherit; }
-  .date { display: flex; align-items: center; justify-content: center; gap: var(--space-2); flex: 1 1 auto; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px;
+    padding: 12px;
+    border-radius: var(--radius-card);
+    background: var(--md-surface-container-low);
+  }
+  label { flex: 1 1 6.5rem; min-inline-size: 0; display: grid; gap: 4px; font: var(--type-label-m); color: var(--md-on-surface-variant); }
+  select { inline-size: 100%; font: var(--type-label-l); color: var(--md-on-surface); border-radius: var(--radius-chip); background: var(--md-surface-container); }
+  .date {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    border-radius: 999px;
+    background: var(--md-surface-container-high);
+    font: var(--type-label-l);
+  }
 </style>

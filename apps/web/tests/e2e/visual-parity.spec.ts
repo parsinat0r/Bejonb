@@ -381,4 +381,26 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP14-VP17 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/plan');
+      await expect(page.locator('.triage-tiles')).toBeVisible();
+      await expect(page.locator('.cap-meter').first()).toBeVisible();
+      await captureVpState(page, 'VP14-VP15', scheme, 'L6-plan-list', entryHash);
+      await page.getByRole('combobox', { name: 'نمای برنامه' }).selectOption('KANBAN');
+      await expect(page.locator('.lane').first()).toBeVisible();
+      await captureVpState(page, 'VP16', scheme, 'L6-plan-board', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

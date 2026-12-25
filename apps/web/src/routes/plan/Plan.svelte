@@ -20,9 +20,14 @@
   import PlanCalendar from './PlanCalendar.svelte';
   import PlanList from './PlanList.svelte';
   import PlanToolbar from './PlanToolbar.svelte';
-  import ReviewMode from './ReviewMode.svelte';
   import BacklogSheet from './BacklogSheet.svelte';
   import BatchBar from './BatchBar.svelte';
+  import Icon from '../../lib/ui/Icon.svelte';
+
+  let reviewMod = $state<Promise<typeof import('./ReviewMode.svelte')>>();
+  $effect(() => {
+    if (planView.mode === 'REVIEW') reviewMod ??= import('./ReviewMode.svelte');
+  });
 
   let { busy, active = true, openEditor, toggle, rowAction }: {
     busy: boolean;
@@ -215,17 +220,32 @@
   <PlanToolbar subjects={query.subjects} subjectId={query.subjectId}
     ondate={(trigger) => { dateTrigger = trigger; dateOpen = true; }} />
   {#if planView.mode === 'REVIEW'}
-    <ReviewMode today={planView.today} />
+    {#if reviewMod}
+      {#await reviewMod}
+        <p role="status">در حال بارگیری جعبه مرور…</p>
+      {:then { default: Review }}
+        <Review today={planView.today} />
+      {:catch}
+        <div role="alert">
+          <p>جعبه مرور باز نشد.</p>
+          <button type="button" class="shell-action" onclick={() => { reviewMod = import('./ReviewMode.svelte'); }}>تلاش دوباره</button>
+        </div>
+      {/await}
+    {/if}
   {:else}
     {#if !selected.length && (next || suggestions.length)}
-      <div class="plan-actions">
+      <div class="triage-tiles">
         {#if next}
-          <button type="button" class="shell-action" disabled={busy} aria-label={`قدم بعدی: ${next.item.title}`}
-            onclick={(event) => next && openEditor(event.currentTarget, next.item, next.occurrenceDate)}>قدم بعدی</button>
+          <button type="button" class="triage-tile next" disabled={busy} aria-label={`قدم بعدی: ${next.item.title}`}
+            onclick={(event) => next && openEditor(event.currentTarget, next.item, next.occurrenceDate)}>
+            <span class="triage-icon"><Icon name="flag" size={18} /></span>
+            <span class="triage-copy"><strong>قدم بعدی</strong><small>{next.item.title}</small></span>
+          </button>
         {/if}
         {#if suggestions.length}
-          <button type="button" class="shell-action" disabled={busy} onclick={(event) => showRecovery(event.currentTarget)}>
-            ساماندهی وظایف
+          <button type="button" class="triage-tile warn" disabled={busy} onclick={(event) => showRecovery(event.currentTarget)}>
+            <span class="triage-icon"><Icon name="warning" size={18} /></span>
+            <span class="triage-copy"><strong>ساماندهی وظایف</strong><small>{suggestions.length} پیشنهاد</small></span>
           </button>
         {/if}
       </div>
@@ -276,7 +296,31 @@
 
 <style>
   .plan-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .plan { display: grid; gap: var(--space-3); min-inline-size: 0; }
+  .plan { display: grid; gap: 12px; min-inline-size: 0; }
+  .triage-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .triage-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 68px;
+    padding: 12px;
+    border: 0;
+    border-radius: var(--radius-control);
+    text-align: start;
+    cursor: pointer;
+  }
+  .triage-tile.next {
+    background: color-mix(in srgb, var(--md-primary-container) 75%, transparent);
+    color: var(--md-on-primary-container);
+  }
+  .triage-tile.warn {
+    background: color-mix(in srgb, var(--md-error-container) 72%, transparent);
+    color: var(--md-on-error-container);
+  }
+  .triage-icon { display: grid; place-items: center; flex: none; }
+  .triage-copy { display: grid; gap: 2px; min-inline-size: 0; }
+  .triage-copy strong { font: var(--type-label-l); }
+  .triage-copy small { font: var(--type-body-s); opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   p { margin: 0; color: var(--md-on-surface-variant); }
   input[type='range'] { inline-size: 100%; margin: 0; accent-color: var(--md-primary); min-block-size: var(--target-min); }
 </style>

@@ -48,14 +48,15 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
     for (const period of ['TODAY', 'WEEK', 'MONTH', 'ALL']) {
       await frame.selectOption(period);
       if (view === 'CALENDAR') await expect(page.getByRole('region', { name: 'تقویم برنامه' }).locator('[data-plan-day]')).toHaveCount(30);
-      await expect(page.getByText('تمرین فیزیک', { exact: false })).toHaveCount(1);
-      await expect(page.getByText('جزوه زیست', { exact: false })).toHaveCount(period === 'TODAY' ? 0 : 1);
+      const active = page.locator('.tab-panel[data-active="true"]');
+      await expect(active.locator('[data-today-row]').filter({ hasText: 'تمرین فیزیک' })).toHaveCount(1);
+      await expect(active.locator('[data-today-row]').filter({ hasText: 'جزوه زیست' })).toHaveCount(period === 'TODAY' ? 0 : 1);
     }
   }
   await expect(page.getByRole('region', { name: 'برای انجام' })).not.toContainText('تمرین فیزیک');
   await expect(page.getByRole('region', { name: 'انجام‌شده' })).toContainText('تمرین فیزیک');
   await filter.selectOption('bio');
-  await expect(page.getByText('تمرین فیزیک', { exact: false })).toHaveCount(0);
+  await expect(page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'تمرین فیزیک' })).toHaveCount(0);
 
   await mode.selectOption('LIST');
   await frame.selectOption('TODAY');
@@ -156,8 +157,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
     snapshot.studyItems.bio = createStudyItem({ id: 'bio', title: 'زیست', scheduledDate: today, status: 'DONE' });
     await seed(page, snapshot);
     await page.addStyleTag({ content: ':root { font-size: 200%; }' });
+    await expect(page.locator('.tab-panel[data-tab="/plan"]')).toHaveAttribute('data-active', 'true');
     const mode = page.getByRole('combobox', { name: 'نمای برنامه' });
+    await expect(mode).toBeVisible();
     await mode.focus();
+    await expect(mode).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('combobox', { name: 'بازه زمانی' })).toBeFocused();
     await expect(page.getByText(/انجام‌شده: .* از .* دقیقه/)).toBeVisible();

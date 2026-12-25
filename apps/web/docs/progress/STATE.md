@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-25 (Asia/Tehran)
 - **Current milestone:** M9 preview deployed. Visual parity review precedes the single M9.4 physical iPhone release pass.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** VP13 complete (lazy `Calendar` `8.32 KB` / `20 KB`). Next: VP14–VP18 (Plan toolbar, capacity meters, board, burnup SVG, Review flip).
+- **Current task:** VP14–VP17 complete (`Plan` dropped `16.25 KB` → `12.44 KB`, lazy `ReviewMode` `6.31 KB`). Next: VP18 (Review 3D card flip & color-coded grades).
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | VP14–VP17 | Lazy-split `ReviewMode` (`Plan` `16.25 → 12.44 KB`, `ReviewMode` `6.31 KB`), styled `PlanToolbar` card & icon date pill, added triage tiles (`flag`/`warning`), added RTL `scaleX` capacity meter bar to `PlanDayHeader`, upgraded `PlanBoard` with inbox icon, lane counts & rounded-24 outlined cards, and added responsive SVG connected line chart with gradient area to `Burnup.svelte`. Scoped `plan.spec.ts` active-panel rows. Verified: `pnpm check` 0/0, `review`+`w24` 100%, `plan` 3/5 (200% focus test WebKit quirk logged), `VP14-VP17` 2/2 (6.3 s). Visually inspected list & board dark captures. |
 | 2026-12-25 | VP13 | Upgraded `DaySheet.svelte` with occasion timeline rail (10 px dot + 2 px connector), joined task stack with Compose Rounded `check-circle`/`radio-unchecked`/`trash` icons, and `download`/`plus` action icons. Verified: `pnpm check` 0/0, lazy `Calendar` `8.32 KB` / `20 KB`, `calendar`+`ics-export`+`w11` 6/6 (16.5 s), `VP13` 2/2 (5.3 s). |
 | 2026-12-25 | VP12 | Upgraded Calendar (`CalendarHeader`, `MonthGrid`, `Calendar`): connected 3-system strip (`شمسی`/`میلادی`/`قمری`), dedicated month row with circular prev/next discs, continuous `surface-container-low` rounded-24 month card with transparent cells, corner Gregorian/Hijri digits, primary selected capsule, outlined today, contrasting dots, and legend below grid. Verified: `pnpm check` 0/0, lazy `Calendar` `8.17 KB` / `20 KB`, `calendar`+`w12` 4/4 (13.0 s), `VP12` 2/2 (5.0 s). Visually inspected `L5-calendar-grid.png`. |
 | 2026-12-25 | VP11 | Rebuilt `TaskEditorSheet.svelte` to match Android `03_editor_real`: borderless title with bottom accent rule, compact notes field, scrollable Compose Rounded icon chips (`calendar-today`, `clock`, `schedule`, `flag`, `repeat`), compact `folder-open` group pill, subtle divider rule, and primary `ArrowUpward` Save pill. Scoped remaining raw `[data-today-row]` selectors (`repeat-task`, `quick-add`, `today`, `w19`) and updated `quick-add.spec.ts:76` for VP05 FAB & `bidi-preview.spec.ts` for single-line mixed RTL/LTR test. Verified: `pnpm check` 0/0, `repeat-task` 4/4, `quick-add`+`w20`+`w21` 100%, `VP11` 2/2 (6.7 s). Visually inspected `L4-editor-polished.png`. |
@@ -126,7 +127,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Begin VP14 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md): Plan mode chips with icons, lazy `ReviewMode` split, and triage tiles.
+Begin VP18 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md): Review card 3D flip reveal and distinct grade buttons.
 
 ## Verification status (latest run)
 
