@@ -76,3 +76,7 @@ Task 4.1 pins `CalendarOccasions.kt`, `IranianHolidays.kt` and
 pinned sources with matching SHA-256 provenance and exact counts (221 occasions,
 54 official holidays). `occasion-cases.json` records the representative holiday,
 red-day, category, leap-year and day-256 verification cases.
+
+Task 5.1 pins `FocusSessionRecovery.kt` from `2b6c62a` for deterministic log IDs
+and recovery invariants. `focus-cases.json` records the Pomodoro defaults, log ID
+matrix and 59 s / 60 s early-finish boundary.

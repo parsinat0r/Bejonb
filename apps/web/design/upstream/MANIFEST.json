@@ -323,6 +323,13 @@
       "commit": "2b6c62a",
       "blob": "ebc1a98f0c6a2ff433dfcb8d7001c7f617c8923b",
       "sha256": "c3b301f79a1d9ad5f82c01b7abb911f0341db372ba656630d16aae81333b7eaf"
+    },
+    {
+      "dest": "tests/fixtures/android/source/FocusSessionRecovery.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/engine/FocusSessionRecovery.kt",
+      "commit": "2b6c62a",
+      "blob": "388e05d66b6720b983467f9511b6049b1735dff5",
+      "sha256": "7b2aeaf0f081112ab5bcd313514709bd26d6d41650881a8f97b60f201693d6ce"
     }
   ]
 }

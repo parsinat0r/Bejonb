@@ -4,6 +4,7 @@ import type {
   StudyPlan, StudySession, Subject, UniversalBackupSnapshot,
 } from '../domain/model';
 import { gregorianParts } from '../domain/date/gregorian';
+import { recordedMinutes, sessionIdFor, type FocusRecord } from '../domain/engine/focus-timer';
 import { requestPersistentStorage } from '../services/persist-request';
 import { openDatabase, readActiveSnapshot, writeSnapshot } from './db';
 import type { SnapshotKey } from './db';
@@ -19,8 +20,17 @@ interface TaskChanges {
   itemCompletions?: RecordChanges<ItemCompletion>;
 }
 
+export interface FocusCommitOptions {
+  nextFocus: FocusRecord | null;
+  logWork: boolean;
+  subject?: string;
+}
+
 export interface Repository {
   transaction(update: (records: Readonly<TaskRecords>) => TaskChanges): Promise<() => Promise<void>>;
+  activeFocus(): unknown;
+  setActiveFocus(record: FocusRecord | null): Promise<void>;
+  commitFocus(settled: FocusRecord, options: FocusCommitOptions): Promise<boolean>;
   subjects(): Subject[];
   items(): StudyItem[];
   completions(): CompletionMap;
@@ -74,6 +84,7 @@ export function createPersistence(
   key: SnapshotKey,
   read: () => UniversalBackupSnapshot,
   onError?: (error: unknown) => void,
+  readFocus?: () => unknown,
 ): SnapshotPersistence {
   let dirty = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -92,10 +103,12 @@ export function createPersistence(
     waiting = undefined;
 
     let snapshot: UniversalBackupSnapshot;
+    let activeFocus: unknown;
     let commit: () => Promise<void>;
     try {
       snapshot = structuredClone(read());
-      commit = () => writeSnapshot(db, key, snapshot);
+      activeFocus = readFocus ? structuredClone(readFocus()) : undefined;
+      commit = () => writeSnapshot(db, key, snapshot, activeFocus);
     } catch (error) {
       commit = () => Promise.reject(error);
     }
@@ -200,7 +213,7 @@ export async function openRepository({
     const active = await readActiveSnapshot(db);
     const initial = active.snapshot ?? emptyBackup(now());
     const state = createState({ ...initial, preferences: initial.preferences ?? firstRunPreferences() });
-    return createRepository(db, active.key, state, now, onError);
+    return createRepository(db, active.key, state, now, onError, active.activeFocus);
   } catch (error) {
     db.close();
     throw error;
@@ -213,8 +226,10 @@ function createRepository(
   state: SnapshotState,
   now: () => number,
   onError?: (error: unknown) => void,
+  initialFocus: unknown = null,
 ): Repository {
-  const persistence = createPersistence(db, key, () => state.snapshot, onError);
+  let focusRecord: unknown = initialFocus ?? null;
+  const persistence = createPersistence(db, key, () => state.snapshot, onError, () => focusRecord);
   let closing: Promise<void> | undefined;
 
   let taskTail = Promise.resolve();
@@ -321,6 +336,83 @@ function createRepository(
 
   return {
     transaction,
+    activeFocus: () => structuredClone(focusRecord),
+    async setActiveFocus(record) {
+      const previous = focusRecord;
+      focusRecord = record === null ? null : structuredClone(record);
+      try {
+        const pending = persistence.markDirty();
+        void persistence.flush().catch(() => {});
+        await pending;
+      } catch (error) {
+        focusRecord = previous;
+        throw error;
+      }
+    },
+    async commitFocus(settled, options) {
+      if (closing) throw new Error('Repository is disposed');
+      const prevFocus = focusRecord;
+      const prevSnapshot = state.snapshot;
+      let logged = false;
+
+      let nextSnapshot = prevSnapshot;
+      if (options.logWork && settled.phase === 'WORK') {
+        const logId = sessionIdFor(settled);
+        if (!ownRecord(prevSnapshot.studySessions, logId)) {
+          logged = true;
+          const updatedAt = now();
+          const minutes = recordedMinutes(settled);
+          const session: StudySession = {
+            id: logId,
+            taskId: null,
+            subject: options.subject ?? 'عمومی',
+            localDate: settled.localDate,
+            durationMinutes: minutes,
+            startedAt: settled.startedAt,
+            endedAt: settled.finishedAt ?? updatedAt,
+            updatedAt,
+            deletedAt: null,
+            itemId: settled.itemId,
+          };
+          let itemCompletions = prevSnapshot.itemCompletions;
+          if (settled.itemId !== null && settled.occurrenceKey !== null) {
+            const compKey = `${settled.itemId}|${settled.occurrenceKey}`;
+            const previousComp = ownRecord(itemCompletions, compKey);
+            const nextMinutes = (previousComp?.actualMinutes ?? 0) + minutes;
+            itemCompletions = {
+              ...itemCompletions,
+              [compKey]: {
+                itemId: settled.itemId,
+                occurrenceDate: settled.occurrenceKey,
+                done: previousComp?.done ?? false,
+                actualMinutes: nextMinutes,
+                completedAt: previousComp?.completedAt ?? null,
+                updatedAt,
+                deletedAt: null,
+              },
+            };
+          }
+          nextSnapshot = {
+            ...prevSnapshot,
+            studySessions: { ...prevSnapshot.studySessions, [logId]: session },
+            itemCompletions,
+          };
+        }
+      }
+
+      focusRecord = options.nextFocus === null ? null : structuredClone(options.nextFocus);
+      state.snapshot = nextSnapshot;
+      try {
+        const pending = persistence.markDirty();
+        void persistence.flush().catch(() => {});
+        await pending;
+        return logged;
+      } catch (error) {
+        focusRecord = prevFocus;
+        state.snapshot = prevSnapshot;
+        throw error;
+      }
+    },
     subjects: () => liveValues(state.snapshot.subjects).sort(studyOrder),
     items: () => liveValues(state.snapshot.studyItems).sort(studyOrder),
     completions: () => structuredClone(Object.fromEntries(liveEntries(state.snapshot.itemCompletions))),

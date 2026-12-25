@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M4 local implementation complete at `15e5cdd` (Tasks 4.1–4.3). [M4 live QA](../qa/M4.md) is pending.
+- **Current milestone:** M5 started — Task 5.1 + W01 complete. M4 local implementation complete at `15e5cdd` (live M4 QA pending).
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 4.3 complete. Next task is Task 5.1.
+- **Current task:** Task 5.1 + W01 complete. Next task is Task 5.2 + W02.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 5.1 + W01 | Added pure deadline-anchored focus machine (`focus-timer.ts`), recovery store (`focus-store.ts`), and sibling-key atomic IndexedDB focus persistence (`db.ts`, `repository.ts`) preserving bare snapshots and backup v3. Supports all-or-none W01 unlinked free Pomodoro across midnight, deterministic log IDs, 60s early-finish guard, phase advance with long-break `sessionId` rotation, atomic rollback/retry, and invalid-record cleanup. Pinned `FocusSessionRecovery.kt` (47 manifest entries). |
 | 2026-12-25 | Full-app audit | Reviewed source at `d4a31f1` and 21 Android + 9 WebKit frames. Only plan, spec and STATE changed. Checked task IDs, screenshot coverage, internal links, Bash syntax and `git diff --check`. Public Android raw-color check clean. `./gradlew :core:domain:test :app:testPublicDebugUnitTest :app:lintPublicDebug --no-configuration-cache` succeeded with up-to-date test tasks. No new Web run or device QA. |
 | 2026-12-25 | Settings planning | Audited public Settings and preference consumers at `ce7da8b`. Updated only the plan, spec and STATE. Python checked 25 DataStore keys, 15 existing backup fields, 70 local links/anchors and 20 unique M8 commit messages. `bash -n` checked gate syntax. No app builds or runtime QA. |
 | 2026-12-25 | QA policy | Updated the plan, spec and M0–M9 checklists. Docs only. Python checked 84 local links and anchors, 14 pending device rows and unchanged Task 5.1. `zsh -n` verified the QA command syntax. No new milestone or device results. |
@@ -70,11 +71,20 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-**Task 5.1 — Add the deadline-anchored focus machine and recovery rules** remains the next coding task (unstarted). Use strict TDD and the ponytail skill. Include W01’s free Pomodoro and linked midnight cases in the first failing tests. From `apps/web/` run `TZ=Asia/Tehran pnpm test tests/unit/focus-timer.test.ts tests/unit/repository.test.ts`.
+Start **Task 5.2 + W02 — Build the full-screen focus UI, controls, completion flow, executable next action and mini bar** using strict TDD and the ponytail skill. Include W02's failing E2E cases in `tests/e2e/focus.spec.ts` and `tests/e2e/today.spec.ts` before implementation.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 5.1 + W01 verification
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/focus-timer.test.ts tests/unit/repository.test.ts` → exit 1, missing `focus-timer` module.
+- GREEN `pnpm check && TZ=Asia/Tehran pnpm test tests/unit/focus-timer.test.ts tests/unit/repository.test.ts` → exit 0, **0 errors/warnings**, **32 passed** (11 focus-timer + 21 repository).
+- Full `TZ=Asia/Tehran pnpm test` → exit 0, **376 passed** across 30 suites.
+- `pnpm build` → exit 0, **28 precache entries (398.37 KiB)**.
+- `pnpm size` → exit 0, initial JS **52.13 kB gzip** / 55 kB, initial CSS **6.83 kB gzip** / 15 kB, first transfer **126.99 KB** / 200.00 KB.
+- Note: persisted `activeFocus` uses a sibling IndexedDB key (`${key}:focus`) written in the same `readwrite` transaction as the snapshot, keeping legacy bare snapshots and backup v3 wire DTO untouched.
 
 ### Task 4.3 verification
 

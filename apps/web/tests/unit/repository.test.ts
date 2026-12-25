@@ -2,9 +2,12 @@ import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createStudyItem, emptyBackup } from '../../src/lib/domain/model';
 import type { GoalEvent, UniversalBackupSnapshot } from '../../src/lib/domain/model';
+import { openDatabase } from '../../src/lib/data/db';
 import { openRepository } from '../../src/lib/data/repository';
 import type { Repository } from '../../src/lib/data/repository';
 import { createAppState } from '../../src/lib/state/app.svelte';
+import { settleFocus, startFocus } from '../../src/lib/domain/engine/focus-timer';
+import { recoverFocus } from '../../src/lib/services/focus-store';
 
 let indexedDB: IDBFactory;
 let now: number;
@@ -412,5 +415,98 @@ describe('snapshot repository', () => {
     const saving = repo.saveItem(item('item-a'));
     expect(app.items.map(({ id }) => id)).toEqual(['item-a']);
     await saving;
+  });
+
+  it('reads legacy bare snapshots and commits unlinked Pomodoro across midnight without completions (W01)', async () => {
+    const db = await openDatabase(indexedDB);
+    const bare = emptyBackup(now);
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(bare, 'state');
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+
+    const repo = await openRepo();
+    expect(repo.activeFocus()).toBeNull();
+
+    const startedAt = Date.parse('2026-12-25T20:25:00Z'); // 23:55 Asia/Tehran
+    const record = startFocus({
+      sessionId: 'free-night',
+      itemId: null,
+      occurrenceDate: null,
+      occurrenceKey: null,
+      localDate: '2026-12-25',
+      title: 'مطالعه آزاد پومودورو',
+      config: { mode: 'POMODORO', workMinutes: 25, shortBreakMinutes: 5, longBreakMinutes: 15, totalRounds: 4 },
+      plannedMinutes: 25,
+      now: startedAt,
+    });
+    await repo.setActiveFocus(record);
+    await repo.dispose();
+    openRepos.delete(repo);
+
+    // Reload across midnight and recover settled work.
+    const reloaded = await openRepo();
+    const recovery = await recoverFocus(reloaded, startedAt + 25 * 60_000 + 10_000);
+    expect(recovery.kind).toBe('settled');
+    expect(reloaded.sessions()).toHaveLength(1);
+    expect(reloaded.sessions()[0]).toMatchObject({
+      id: 'focus_free-night_r1_WORK',
+      itemId: null,
+      localDate: '2026-12-25',
+      durationMinutes: 25,
+    });
+    expect(Object.keys((await storedSnapshot())!.itemCompletions)).toHaveLength(0);
+
+    // Replaying settlement does not duplicate session log.
+    const replay = await recoverFocus(reloaded, startedAt + 30 * 60_000);
+    expect(replay.kind).toBe('already-settled');
+    expect(reloaded.sessions()).toHaveLength(1);
+  });
+
+  it('atomically commits linked focus log and actualMinutes, rolls back on abort, and retries once', async () => {
+    const repo = await openRepo();
+    await repo.saveItem(item('item-a'));
+    const record = startFocus({
+      sessionId: 'linked-1',
+      itemId: 'item-a',
+      occurrenceDate: '2026-12-24',
+      occurrenceKey: 'ONCE',
+      localDate: '2026-12-25',
+      title: 'زیست',
+      config: { mode: 'SINGLE' },
+      plannedMinutes: 25,
+      now: Date.parse('2026-12-25T20:25:00Z'),
+    });
+    const settled = settleFocus(record, Date.parse('2026-12-25T20:50:00Z')).record;
+    const realPut = IDBObjectStore.prototype.put;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementationOnce(function (this: IDBObjectStore, value, key) {
+      const request = realPut.call(this, value, key);
+      request.addEventListener('success', () => this.transaction.abort());
+      return request;
+    });
+    await expect(repo.commitFocus(settled, { nextFocus: settled, logWork: true, subject: 'عمومی' }))
+      .rejects.toMatchObject({ name: 'AbortError' });
+    expect(repo.sessions()).toHaveLength(0);
+    expect(repo.completions()['item-a|ONCE']?.actualMinutes ?? null).toBeNull();
+
+    // Retry succeeds once and a duplicate call does not double-increment actualMinutes.
+    await repo.commitFocus(settled, { nextFocus: settled, logWork: true, subject: 'عمومی' });
+    await repo.commitFocus(settled, { nextFocus: settled, logWork: true, subject: 'عمومی' });
+    expect(repo.sessions()).toHaveLength(1);
+    expect(repo.completions()['item-a|ONCE']?.actualMinutes).toBe(25);
+    expect(repo.completions()['item-a|ONCE']?.done).toBe(false);
+  });
+
+  it('clears only an invalid activeFocus record on recovery without touching snapshot data', async () => {
+    const repo = await openRepo();
+    await repo.saveItem(item('keep-me'));
+    await repo.setActiveFocus({ sessionId: 'bad', itemId: 'only-one' } as never);
+    const outcome = await recoverFocus(repo, now);
+    expect(outcome.kind).toBe('invalid');
+    expect(repo.activeFocus()).toBeNull();
+    expect(repo.items().map(({ id }) => id)).toEqual(['keep-me']);
   });
 });
