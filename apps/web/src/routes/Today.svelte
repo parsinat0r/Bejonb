@@ -64,6 +64,19 @@
   const next = $derived(ranked.length ? ranked[cycleIndex % ranked.length] ?? ranked[0] : null);
   const nextGroup = $derived(next ? groups.find((g) => g.id === next.subjectId)?.name ?? 'عمومی' : '');
   const floorComplete = $derived(floor.length > 0 && floorDone === floor.length);
+  let heroExpanded = $state(false);
+  let heroDetailsMod = $state<Promise<typeof import('./today/HeroDetails.svelte')>>();
+  let lastHeroDate = '';
+  $effect(() => {
+    if (date !== lastHeroDate) {
+      lastHeroDate = date;
+      heroExpanded = false;
+    }
+  });
+  function toggleHeroDetails() {
+    if (!heroExpanded) heroDetailsMod ??= import('./today/HeroDetails.svelte');
+    heroExpanded = !heroExpanded;
+  }
   const eligibleKey = $derived(`${date}|${filter}|${floorOnly}|${ranked.map(({ id }) => id).join(',')}`);
   let lastEligibleKey = '';
   $effect(() => {
@@ -105,11 +118,16 @@
       </div>
 
       <div class="wavy-track" aria-hidden="true">
-        <div class="wavy-fill" style:inline-size={`${Math.round(ratio * 100)}%`}>
-          <svg class="wavy-svg" viewBox="0 0 240 12" preserveAspectRatio="none">
-            <path d="M0 6 Q 10 0, 20 6 T 40 6 T 60 6 T 80 6 T 100 6 T 120 6 T 140 6 T 160 6 T 180 6 T 200 6 T 220 6 T 240 6" />
-          </svg>
-        </div>
+        {#if ratio > 0}
+          <div class="wavy-fill" style:inline-size={`${ratio * 100}%`}>
+            <svg class={ratio >= 1 ? 'wavy-svg is-done' : 'wavy-svg'} viewBox="0 0 400 12" preserveAspectRatio="xMinYMid slice">
+              <path d="M0 6 Q 10 1, 20 6 T 40 6 T 60 6 T 80 6 T 100 6 T 120 6 T 140 6 T 160 6 T 180 6 T 200 6 T 220 6 T 240 6 T 260 6 T 280 6 T 300 6 T 320 6 T 340 6 T 360 6 T 380 6 T 400 6" />
+            </svg>
+          </div>
+        {/if}
+        {#if ratio < 1}
+          <span class="wavy-remainder" style:inset-inline-start={ratio > 0 ? `calc(${ratio * 100}% + 4px)` : '0'}></span>
+        {/if}
       </div>
 
       <div class="hero-meta">
@@ -131,7 +149,23 @@
           <Icon name="sparkles" size={16} />
           <span>داستان روز</span>
         </button>
+        <button class="hero-chip details-toggle" type="button" aria-expanded={heroExpanded} aria-controls="hero-details-region"
+          onclick={toggleHeroDetails}>
+          <span>جزئیات روز</span>
+          <Icon name={heroExpanded ? 'expand-less' : 'expand-more'} size={16} />
+        </button>
       </div>
+
+      {#if heroExpanded && heroDetailsMod}
+        {#await heroDetailsMod then { default: HeroDetails }}
+          <HeroDetails rows={all} subjects={groups} />
+        {:catch}
+          <p class="details-err" role="alert">
+            جزئیات باز نشد.
+            <button type="button" onclick={() => { heroDetailsMod = import('./today/HeroDetails.svelte'); }}>تلاش دوباره</button>
+          </p>
+        {/await}
+      {/if}
     </section>
   {/if}
 
@@ -305,10 +339,8 @@
   .value { stroke: var(--md-primary); stroke-linecap: round; }
   .wavy-track {
     position: relative;
-    block-size: 10px;
-    border-radius: 999px;
-    overflow: hidden;
-    background: color-mix(in srgb, var(--md-on-primary-container) 14%, transparent);
+    block-size: 12px;
+    background: transparent;
   }
   .wavy-fill {
     position: absolute;
@@ -316,9 +348,17 @@
     inset-inline-start: 0;
     overflow: hidden;
   }
+  .wavy-remainder {
+    position: absolute;
+    inset-block-start: 5px;
+    inset-inline-end: 0;
+    block-size: 2px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--md-on-primary-container) 24%, transparent);
+  }
   .wavy-svg {
-    inline-size: 240px;
-    block-size: 10px;
+    inline-size: 400px;
+    block-size: 12px;
     display: block;
     fill: none;
     stroke: var(--md-primary);
@@ -326,10 +366,14 @@
     stroke-linecap: round;
     animation: wave-slide 4s linear infinite;
   }
+  .wavy-svg.is-done { animation: none; }
+  :global([data-calm-motion='true']) .wavy-svg { animation: none; }
   @keyframes wave-slide {
     from { transform: translateX(0); }
     to { transform: translateX(40px); }
   }
+  .details-err { margin: 0; font: var(--type-body-s); display: flex; align-items: center; gap: 8px; }
+  .details-err button { min-block-size: 36px; padding-inline: 12px; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; }
   .hero-meta { display: flex; flex-wrap: wrap; gap: 6px; }
   .hero-meta:empty { display: none; }
   .fact-chip {
