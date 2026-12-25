@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M8 in progress — Task 8.1 Settings Redesign (W1–W6) complete. M7 local implementation complete (`05f067c`). Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
+- **Current milestone:** M8 in progress — Task 8.2 complete. Task 8.1 Settings Redesign (W1–W6) complete (`408e5cc`). Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 8.1 W1–W6 complete. Next task is **Task 8.2 — Backup codec & export**.
+- **Current task:** Task 8.2 complete. Next task is **Task 8.3 — Preview, export and atomically import the backup**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 8.2 | Added pure backup codec (`schema.ts`, `migrations.ts`, `validate.ts`, `merge.ts`) with exact 16 MiB UTF-8 byte guard, v1–v3 Kotlin defaults & priority aliases, unknown-key tolerance, LWW tie-keeps-local merge & tombstones, and idempotent `resolveIncomingPreferences`. Added `backup-v{1,2,3}.json` fixtures and `backup-codec.test.ts` (6 tests). |
 | 2026-12-25 | Task 8.1 W6 | Added section 7 (`راهنما و درباره بجنب`) → `به‌روزرسانی بجنب` in `SettingsOverlay.svelte`, consuming `updateReady` (`به‌روزرسانی آماده‌ای نیست` read-only until waiting, then `نسخه جدید آماده‌ست` with `تازه‌سازی` flushing repository before `activateUpdate()` and `بعداً` deferring for the session). Completes Task 8.1 W1–W6. |
 | 2026-12-25 | Task 8.1 W5 | Exposed `notificationStatus` and `requestNotificationPermission` in `notifications.ts`, added section 2 sound controls (`صدای پس‌زمینه`, `جلوه‌های صوتی`, conditional `زنگ پایان تمرکز`) and section 4 (`یادآوری و اعلان‌ها` status + explicit `اجازه دادن`) in `SettingsOverlay.svelte`. No audio fetch/play on render; `audio-budget.test.ts` green. |
 | 2026-12-25 | Task 8.1 W4 | Added `OccasionCategories.svelte` under section 3 (`تقویم و مناسبت‌ها`) with live count summary, removed `categories` from `bejonb.calendar.view` session storage, and made `calendarView.categories`/`toggleCategory` read/write `app.webPreferences.enabledOccasionCategories` via `Repository.updatePreference`. Vite split `occasions` into a shared 7.11 KB lazy chunk. |
@@ -86,11 +87,16 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 8.2 — Backup codec & export** using strict TDD and the ponytail skill. Initial shell JS is `54.46 / 55 kB` gzip.
+Start **Task 8.3 — Preview, export and atomically import the backup** using strict TDD and the ponytail skill. Initial shell JS is `54.46 / 55 kB` gzip. Keep all backup UI inside lazy `SettingsOverlay` / dedicated chunks.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 8.2 verification
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/backup-codec.test.ts` → exit 1, missing `src/lib/backup/schema`.
+- GREEN `pnpm check && TZ=Asia/Tehran pnpm test` → exit 0, **0 errors/warnings**, **430 passed** across 39 suites (6 new backup-codec tests).
 
 ### Task 8.1 W6 verification
 

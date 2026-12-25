@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "studyItems": {
+    "item-v2": {
+      "id": "item-v2",
+      "title": "تمرین v2",
+      "priority": "HIGH",
+      "estimatedMinutes": 20,
+      "updatedAt": 150
+    }
+  },
+  "preferences": {
+    "darkMode": "light"
+  }
+}

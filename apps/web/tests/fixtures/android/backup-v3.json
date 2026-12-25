@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 3,
+  "exportedAt": 1766563200000,
+  "subjects": {
+    "sub-1": {
+      "id": "sub-1",
+      "name": "زیست",
+      "colorTokenIndex": 1,
+      "iconKey": "book",
+      "dailyTargetMinutes": 60,
+      "weeklyTargetMinutes": null,
+      "sortOrder": 0,
+      "isArchived": false,
+      "createdAt": 100,
+      "updatedAt": 200,
+      "deletedAt": null
+    }
+  },
+  "studyPlans": {},
+  "studyItems": {
+    "item-1": {
+      "id": "item-1",
+      "legacyTaskId": null,
+      "planId": null,
+      "phaseId": null,
+      "subjectId": "sub-1",
+      "title": "مرور فصل اول",
+      "notes": "",
+      "estimatedMinutes": 30,
+      "priority": "P1",
+      "difficulty": 2,
+      "scheduledDate": "2026-12-24",
+      "originalDate": "2026-12-24",
+      "recurrence": null,
+      "deps": [],
+      "tags": [],
+      "sourceNote": "",
+      "status": "TODO",
+      "sortOrder": 0,
+      "isArchived": false,
+      "createdAt": 100,
+      "updatedAt": 200,
+      "deletedAt": null,
+      "scheduledTime": null,
+      "isReviewItem": false
+    }
+  },
+  "itemCompletions": {},
+  "goalEvents": {},
+  "dayOverrides": {},
+  "studySessions": {
+    "sess-1": {
+      "id": "sess-1",
+      "taskId": null,
+      "subject": "زیست",
+      "localDate": "2026-12-24",
+      "durationMinutes": 25,
+      "startedAt": 1766560000000,
+      "endedAt": 1766561500000,
+      "updatedAt": 200,
+      "deletedAt": null,
+      "itemId": "item-1"
+    }
+  },
+  "errorCards": {},
+  "mockResults": {},
+  "preferences": {
+    "darkMode": "dark",
+    "oledBlack": false,
+    "dynamicColor": true,
+    "calmMotion": false,
+    "accentPreset": "pulse",
+    "soundEffectsEnabled": true,
+    "ambientNoiseMode": "rain",
+    "finishBellStyle": "chime",
+    "floorShieldDefault": false,
+    "reminderEnabled": false,
+    "reminderHour": 21,
+    "reminderMinute": 0,
+    "enabledOccasionCategories": ["IRAN_NATIONAL_ANCIENT", "RELIGIOUS"],
+    "reviewBoxEnabled": true,
+    "fabOnRight": true,
+    "dailyFocusGoalMinutes": 90
+  }
+}
