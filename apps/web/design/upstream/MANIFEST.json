@@ -330,6 +330,55 @@
       "commit": "2b6c62a",
       "blob": "388e05d66b6720b983467f9511b6049b1735dff5",
       "sha256": "7b2aeaf0f081112ab5bcd313514709bd26d6d41650881a8f97b60f201693d6ce"
+    },
+    {
+      "dest": "public/audio/amb_brown.m4a",
+      "source": "app/src/main/res/raw/amb_brown.m4a",
+      "commit": "2b6c62a",
+      "blob": "a7e1a5cd4ae008ea165fb38a6b5c4323377df742",
+      "sha256": "4b49d309cc6b7981f6d137d72736cfc77b7ca3d0e243a3db9175462312a74b25"
+    },
+    {
+      "dest": "public/audio/amb_rain.m4a",
+      "source": "app/src/main/res/raw/amb_rain.m4a",
+      "commit": "2b6c62a",
+      "blob": "1e72277e4f897af1e2b02103b438a3e8054affc9",
+      "sha256": "5c8eceb4bb5fec69265a3d7424ad4c4c3e48ef9d29568f9da58ed2e982a867d5"
+    },
+    {
+      "dest": "public/audio/amb_white.m4a",
+      "source": "app/src/main/res/raw/amb_white.m4a",
+      "commit": "2b6c62a",
+      "blob": "d38f126670495695ce687eb8426f5d7b79c2d8cb",
+      "sha256": "a894b16bfeda8be58a1c70580289bb399daca78782a10bf36399e044acc7541c"
+    },
+    {
+      "dest": "public/audio/amb_wind.m4a",
+      "source": "app/src/main/res/raw/amb_wind.m4a",
+      "commit": "2b6c62a",
+      "blob": "07e3624760f100a3e0db3139c57781ce23c65088",
+      "sha256": "853d26aad683f2deee31944765331a5036609cd31eab5b0078e61eb7fa412aa7"
+    },
+    {
+      "dest": "public/audio/sfx_finish_bell.m4a",
+      "source": "app/src/main/res/raw/sfx_finish_bell.m4a",
+      "commit": "2b6c62a",
+      "blob": "524ed8fa3c85956d4051c583f07b1f4f910ea4d0",
+      "sha256": "27ca0fc81106228325566db464d4e0d5dd9c1b4a56bd74222941691e49d37aff"
+    },
+    {
+      "dest": "public/audio/sfx_finish_chime.m4a",
+      "source": "app/src/main/res/raw/sfx_finish_chime.m4a",
+      "commit": "2b6c62a",
+      "blob": "1838f89668a8ac9f2d1d81bf7d45fe4b77e015bf",
+      "sha256": "b0e9fa9af163e986cbb8168600571d229eac4ed2f75bc5600a88cad32832956f"
+    },
+    {
+      "dest": "public/audio/sfx_finish_ping.m4a",
+      "source": "app/src/main/res/raw/sfx_finish_ping.m4a",
+      "commit": "2b6c62a",
+      "blob": "3e1d524a318d34050e09d6fa6a56bd5237922936",
+      "sha256": "bef67109fa63acdb4cf9d9eb500d1ac0c4fc8b10a0e2776f9515c280d2ea5734"
     }
   ]
 }

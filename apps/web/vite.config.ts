@@ -11,6 +11,7 @@ export default defineConfig({
       // The app registers the worker itself after first paint (src/lib/services/pwa.ts),
       // so no script is injected into index.html and registration never races the shell.
       injectRegister: false,
+      includeAssets: ['focus-media.json'],
       manifest: pwaManifest,
       workbox: {
         // Manifest icons and manifest.webmanifest are added by VitePWA itself

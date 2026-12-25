@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M5 in progress — Tasks 5.1 + W01 and 5.2 + W02 complete. M4 local implementation complete at `15e5cdd` (live M4 QA pending).
+- **Current milestone:** M5 local implementation complete (Tasks 5.1+W01, 5.2+W02, 5.3+W03). Live M4/M5 preview QA pending. Physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 5.2 + W02 complete. Next task is Task 5.3 + W03.
+- **Current task:** Task 5.3 + W03 complete. Next task is Task 6.1 + W04.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 5.3 + W03 | Pinned 7 Android `.m4a` assets under `public/audio/` (54 total manifest entries), added precached `public/focus-media.json` (audio stays runtime-only), and built injectable `audio-player.ts`, `wake-lock.ts`, `notifications.ts`, `focus-notification.ts`, and `focus-media.ts`. Wired lazy ambient & explicit-permission controls in `PomodoroLauncher` and wake lock / MediaSession / chime / live notify in `FocusOverlay`. `audio-budget.test.ts` and `sw.js` no-`.m4a` checks passed. |
 | 2026-12-25 | Task 5.2 + W02 | Built lazy-loaded `focus-view.svelte.ts`, `FocusRing`, `PomodoroLauncher` (explicit labels, 4 classic rounds = ۱۰۰ دقیقه تمرکز), `FocusCompleteDialog`, `FocusMiniBar` (persistent above Dock across tabs), and `FocusOverlay` (pause/resume, +1/+5, skip break, early-finish/cancel confirmations). Wired executable next-action (`شروع تمرکز`, conditional `عوض کن` via `rankTodayActions`) and free start (`تمرکز آزاد`) on Today. Initial JS stays at 53.99 kB gzip / 55 kB. |
 | 2026-12-25 | Task 5.1 + W01 | Added pure deadline-anchored focus machine (`focus-timer.ts`), recovery store (`focus-store.ts`), and sibling-key atomic IndexedDB focus persistence (`db.ts`, `repository.ts`) preserving bare snapshots and backup v3. Supports all-or-none W01 unlinked free Pomodoro across midnight, deterministic log IDs, 60s early-finish guard, phase advance with long-break `sessionId` rotation, atomic rollback/retry, and invalid-record cleanup. Pinned `FocusSessionRecovery.kt` (47 manifest entries). |
 | 2026-12-25 | Full-app audit | Reviewed source at `d4a31f1` and 21 Android + 9 WebKit frames. Only plan, spec and STATE changed. Checked task IDs, screenshot coverage, internal links, Bash syntax and `git diff --check`. Public Android raw-color check clean. `./gradlew :core:domain:test :app:testPublicDebugUnitTest :app:lintPublicDebug --no-configuration-cache` succeeded with up-to-date test tasks. No new Web run or device QA. |
@@ -72,11 +73,21 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 5.3 + W03 — Add ambient audio, chimes, wake lock, MediaSession and live notifications** using strict TDD and the ponytail skill. Pin the seven `.m4a` assets from `apps/android/app/src/main/res/raw/` into `apps/web/public/audio/`, add `apps/web/public/focus-media.json`, and write failing tests in `tests/unit/focus-media.test.ts` and `tests/e2e/focus-media.spec.ts` first.
+Start **Task 6.1 + W04 — Port the SM-2 scheduler and review selectors** using strict TDD and the ponytail skill. Include W04's overdue interval regression (`due Dec 1`, graded `GOOD` on `Dec 24` → `2026-12-25`, `AGAIN` → `2026-12-25` with reps reset, second `GOOD` with 1 prior rep → `2026-12-30`) in `tests/unit/sm2.test.ts` first.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 5.3 + W03 verification
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/focus-media.test.ts` → exit 1, missing `focus-media` module.
+- GREEN `TZ=Asia/Tehran pnpm test tests/unit/focus-media.test.ts` → exit 0, **5 passed** (5 ms).
+- `pnpm check` → exit 0, **0 errors, 0 warnings**.
+- `pnpm build` → exit 0, **37 precache entries (431.30 KiB)**. `! rg -n "\.m4a" dist/sw.js` → exit 0 (audio stays runtime-only).
+- `pnpm size` → exit 0, initial JS **54.01 kB gzip** / 55 kB, initial CSS **6.87 kB gzip** / 15 kB; lazy chunks: `focus-media` 1.46 KB, `PomodoroLauncher` 1.96 KB, `FocusOverlay` 2.76 KB (budget 20.00 KB each).
+- Full `TZ=Asia/Tehran pnpm test` → exit 0, **381 passed** across 31 suites (including `audio-budget.test.ts`).
+- WebKit `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e focus-media.spec.ts focus.spec.ts --workers=2 --retries=0` → exit 0, **4 passed** in 13.6 s.
 
 ### Task 5.2 + W02 verification
 

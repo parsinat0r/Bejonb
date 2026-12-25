@@ -80,3 +80,8 @@ red-day, category, leap-year and day-256 verification cases.
 Task 5.1 pins `FocusSessionRecovery.kt` from `2b6c62a` for deterministic log IDs
 and recovery invariants. `focus-cases.json` records the Pomodoro defaults, log ID
 matrix and 59 s / 60 s early-finish boundary.
+
+Task 5.3 + W03 pins `amb_brown.m4a`, `amb_rain.m4a`, `amb_white.m4a`,
+`amb_wind.m4a`, `sfx_finish_bell.m4a`, `sfx_finish_chime.m4a` and
+`sfx_finish_ping.m4a` from `app/src/main/res/raw/` into `public/audio/` with
+runtime-only caching via `public/focus-media.json`.

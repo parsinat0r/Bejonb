@@ -3,8 +3,23 @@
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import Sheet from '../../lib/ui/Sheet.svelte';
   import { focusView } from '../../lib/state/focus-view.svelte';
+  import { createFocusMedia, type AmbientMode } from '../../lib/services/focus-media';
+  import { app } from '../../lib/state/app.svelte';
 
   let mode = $state<'POMODORO' | 'SINGLE'>('POMODORO');
+  let ambient = $state<AmbientMode>(app.preferences.ambientNoiseMode);
+  let notifNote = $state('');
+  const media = createFocusMedia({ soundEnabled: () => app.preferences.soundEffectsEnabled });
+  const canNotify = typeof Notification !== 'undefined';
+  const ambientLabels: Record<AmbientMode, string> = { off: 'خاموش', rain: 'باران', brown: 'قهوه‌ای', white: 'سفید', wind: 'باد' };
+  async function pickAmbient(next: AmbientMode) {
+    ambient = next;
+    await media.setAmbient(next);
+  }
+  async function askNotify() {
+    const res = await media.requestNotificationPermission();
+    notifNote = res === 'granted' ? 'اعلان فقط وقتی بجنب بازه نمایش داده می‌شود.' : 'بدون اعلان ادامه می‌دهی.';
+  }
   const workMinutes = 25;
   const shortBreakMinutes = 5;
   const longBreakMinutes = 15;
@@ -45,6 +60,23 @@
       <p class="details-note">یک بلوک {toPersianDigits(singleMinutes)} دقیقه‌ای بدون استراحت خودکار.</p>
     {/if}
 
+    <div class="ambient" role="group" aria-label="صدای محیطی">
+      {#each (['off', 'rain', 'brown', 'white', 'wind'] as const) as item (item)}
+        <button type="button" class="pill small" aria-pressed={ambient === item} onclick={() => pickAmbient(item)}>
+          {ambientLabels[item]}
+        </button>
+      {/each}
+    </div>
+
+    {#if canNotify}
+      <div class="notify-row">
+        <button type="button" class="pill small" onclick={askNotify}>اجازه اعلان</button>
+        <button type="button" class="pill small" onclick={() => { notifNote = 'بدون اعلان ادامه می‌دهی.'; }}>بدون اعلان</button>
+      </div>
+      {#if notifNote}<p class="details-note" role="status">{notifNote}</p>{/if}
+      <p class="details-note">اعلان‌ها فقط وقتی بجنب بازه نمایش داده می‌شوند.</p>
+    {/if}
+
     <p class="log-note">
       {focusView.target.item ? 'زمان کار فقط روی همین وظیفه ثبت می‌شود.' : 'مطالعه آزاد در گزارش تمرکز بدون تغییر وظیفه‌ها ثبت می‌شود.'}
     </p>
@@ -59,6 +91,8 @@
   .launcher { display: grid; gap: var(--space-3); padding-block-end: var(--space-4); }
   .target { margin: 0; font-weight: 700; font-size: 1.05rem; }
   .modes { display: flex; gap: var(--space-2); }
+  .ambient, .notify-row { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .pill.small { flex: 0 1 auto; padding-inline: var(--space-3); font-size: 0.82rem; }
   .pill {
     flex: 1;
     min-block-size: var(--target-min);
