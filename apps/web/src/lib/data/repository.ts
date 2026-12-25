@@ -45,6 +45,8 @@ export interface Repository {
   mocks(): MockResult[];
   preferences(): BackupPreferences;
   updatePreference(change: PreferenceChange): Promise<void>;
+  exportSnapshot(): UniversalBackupSnapshot;
+  replaceSnapshot(snapshot: UniversalBackupSnapshot): Promise<void>;
   saveItem(item: StudyItem, options?: TaskWriteOptions): Promise<void>;
   deleteItem(id: string, options?: TaskWriteOptions): Promise<void>;
   toggleCompletion(itemId: string, occurrenceKey: string, completed: boolean, addedMinutes?: number, options?: TaskWriteOptions): Promise<void>;
@@ -431,6 +433,20 @@ function createRepository(
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || b.updatedAt - a.updatedAt),
     mocks: () => liveValues(state.snapshot.mockResults).sort((a, b) => a.localDate.localeCompare(b.localDate)),
     preferences: () => structuredClone(state.snapshot.preferences ?? firstRunPreferences()),
+    exportSnapshot: () => structuredClone(state.snapshot),
+    async replaceSnapshot(snapshot) {
+      if (closing) throw new Error('Repository is disposed');
+      const previous = state.snapshot;
+      state.snapshot = structuredClone(snapshot);
+      try {
+        const pending = persistence.markDirty();
+        void persistence.flush().catch(() => {});
+        await pending;
+      } catch (error) {
+        state.snapshot = previous;
+        throw error;
+      }
+    },
     async updatePreference(change) {
       if (closing) throw new Error('Repository is disposed');
       const current = state.snapshot.preferences ?? firstRunPreferences();

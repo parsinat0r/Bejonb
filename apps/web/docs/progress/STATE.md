@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M8 in progress — Task 8.2 complete. Task 8.1 Settings Redesign (W1–W6) complete (`408e5cc`). Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
+- **Current milestone:** M8 in progress — Task 8.3 complete. Task 8.1 W1–W6 (`408e5cc`) and Task 8.2 (`1d5b967`) complete. Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 8.2 complete. Next task is **Task 8.3 — Preview, export and atomically import the backup**.
+- **Current task:** Task 8.3 complete. Next task is **Task 8.4 + W08 — Add in-app reminders, skippable onboarding and demo mode**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 8.3 | Built `download.ts`, `service.ts` (`exportSnapshot`, `prepareImport`), `Repository.exportSnapshot`/`replaceSnapshot` (atomic single snapshot write with rollback), `BackupPreviewSheet.svelte` (4 live counts, preference & empty-category notices, no destructive default), and `BackupPanel.svelte` under Settings section 6 (`داده‌ها و حریم خصوصی`). |
 | 2026-12-25 | Task 8.2 | Added pure backup codec (`schema.ts`, `migrations.ts`, `validate.ts`, `merge.ts`) with exact 16 MiB UTF-8 byte guard, v1–v3 Kotlin defaults & priority aliases, unknown-key tolerance, LWW tie-keeps-local merge & tombstones, and idempotent `resolveIncomingPreferences`. Added `backup-v{1,2,3}.json` fixtures and `backup-codec.test.ts` (6 tests). |
 | 2026-12-25 | Task 8.1 W6 | Added section 7 (`راهنما و درباره بجنب`) → `به‌روزرسانی بجنب` in `SettingsOverlay.svelte`, consuming `updateReady` (`به‌روزرسانی آماده‌ای نیست` read-only until waiting, then `نسخه جدید آماده‌ست` with `تازه‌سازی` flushing repository before `activateUpdate()` and `بعداً` deferring for the session). Completes Task 8.1 W1–W6. |
 | 2026-12-25 | Task 8.1 W5 | Exposed `notificationStatus` and `requestNotificationPermission` in `notifications.ts`, added section 2 sound controls (`صدای پس‌زمینه`, `جلوه‌های صوتی`, conditional `زنگ پایان تمرکز`) and section 4 (`یادآوری و اعلان‌ها` status + explicit `اجازه دادن`) in `SettingsOverlay.svelte`. No audio fetch/play on render; `audio-budget.test.ts` green. |
@@ -87,11 +88,18 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 8.3 — Preview, export and atomically import the backup** using strict TDD and the ponytail skill. Initial shell JS is `54.46 / 55 kB` gzip. Keep all backup UI inside lazy `SettingsOverlay` / dedicated chunks.
+Start **Task 8.4 + W08 — Add in-app reminders, skippable onboarding and demo mode** using strict TDD and the ponytail skill. Initial shell JS is `54.61 / 55 kB` gzip. Keep onboarding/reminder UI lazy-loaded.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 8.3 verification
+
+- RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e backup.spec.ts --workers=2 --retries=0 --timeout=10000` → exit 1, missing `داده‌ها و حریم خصوصی`.
+- GREEN `pnpm check && TZ=Asia/Tehran pnpm test` → exit 0, **0 errors/warnings**, **430 passed** across 39 suites.
+- `pnpm build` & `pnpm size` → exit 0, initial JS **54.61 kB gzip** / 55 kB, lazy `SettingsOverlay` **12.78 KB** / 20.00 KB.
+- WebKit `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e settings.spec.ts --workers=2 --retries=0` → **5 passed**; `backup.spec.ts` → **1 passed** in 6.5 s (updated disabled-confirm selector to exact label `یک روش انتخاب کن`).
 
 ### Task 8.2 verification
 

@@ -8,6 +8,7 @@
   import { effectiveScheme } from '../../lib/settings/theme-runtime.svelte';
   import { OCCASION_CATEGORIES, type OccasionCategory } from '../../lib/domain/date/occasions';
   import AccentChoice from './AccentChoice.svelte';
+  import BackupPanel from './BackupPanel.svelte';
   import OccasionCategories from './OccasionCategories.svelte';
   import ThemeChoice from './ThemeChoice.svelte';
 
@@ -368,6 +369,23 @@
             onchange={(e) => save({ key: 'calmMotion', value: e.currentTarget.checked })}
           />
         </label>
+      </div>
+    {/if}
+  </section>
+
+  <section class="group">
+    <button
+      type="button"
+      class="group-head"
+      aria-expanded={open === 'data'}
+      onclick={() => toggle('data')}
+    >
+      <span class="title">داده‌ها و حریم خصوصی</span>
+      <span class="sub">پشتیبان، بازیابی و دستیار هوش مصنوعی</span>
+    </button>
+    {#if open === 'data'}
+      <div class="group-panel">
+        <BackupPanel />
       </div>
     {/if}
   </section>
