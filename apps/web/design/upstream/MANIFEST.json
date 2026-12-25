@@ -379,6 +379,20 @@
       "commit": "2b6c62a",
       "blob": "3e1d524a318d34050e09d6fa6a56bd5237922936",
       "sha256": "bef67109fa63acdb4cf9d9eb500d1ac0c4fc8b10a0e2776f9515c280d2ea5734"
+    },
+    {
+      "dest": "tests/fixtures/android/source/Sm2Scheduler.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/engine/Sm2Scheduler.kt",
+      "commit": "2b6c62a",
+      "blob": "80d31b8420d78315d79dbf16a3474cc5f709e70a",
+      "sha256": "9e53fb6e1ff5925a94759c7d4bf740a0636272ca4709547c87a76ee06f34a4dd"
+    },
+    {
+      "dest": "tests/fixtures/android/source/Sm2SchedulerTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/engine/Sm2SchedulerTest.kt",
+      "commit": "2b6c62a",
+      "blob": "f74a7114c9685d6587b407993450137631014446",
+      "sha256": "c848f38895864e7cb6a0b3934114f9bbd9a2e669c467357b7f84f7d034058544"
     }
   ]
 }

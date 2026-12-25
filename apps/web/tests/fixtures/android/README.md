@@ -85,3 +85,7 @@ Task 5.3 + W03 pins `amb_brown.m4a`, `amb_rain.m4a`, `amb_white.m4a`,
 `amb_wind.m4a`, `sfx_finish_bell.m4a`, `sfx_finish_chime.m4a` and
 `sfx_finish_ping.m4a` from `app/src/main/res/raw/` into `public/audio/` with
 runtime-only caching via `public/focus-media.json`.
+
+Task 6.1 + W04 pins `Sm2Scheduler.kt` and `Sm2SchedulerTest.kt` from `2b6c62a`
+and records the hand-verified AGAIN/HARD/GOOD/EASY and leap-day cases in
+`sm2-cases.json`.

@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M5 local implementation complete (Tasks 5.1+W01, 5.2+W02, 5.3+W03). Live M4/M5 preview QA pending. Physical iPhone checks deferred to M9 RC.
+- **Current milestone:** M6 started — Task 6.1 + W04 complete. M5 local implementation complete (`78778af`). Live M4/M5 preview QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 5.3 + W03 complete. Next task is Task 6.1 + W04.
+- **Current task:** Task 6.1 + W04 complete. Next task is Task 6.2.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 6.1 + W04 | Ported literal `Sm2Scheduler.kt` to `sm2.ts` and `review-selectors.ts` (`reviewCard`, `isDue`, `dueCards`, `reviewCount`) anchoring overdue intervals on `addDays(today, newInterval)` (W04). Pinned `Sm2Scheduler.kt` and `Sm2SchedulerTest.kt` (56 total manifest entries) and added `sm2-cases.json`. |
 | 2026-12-25 | Task 5.3 + W03 | Pinned 7 Android `.m4a` assets under `public/audio/` (54 total manifest entries), added precached `public/focus-media.json` (audio stays runtime-only), and built injectable `audio-player.ts`, `wake-lock.ts`, `notifications.ts`, `focus-notification.ts`, and `focus-media.ts`. Wired lazy ambient & explicit-permission controls in `PomodoroLauncher` and wake lock / MediaSession / chime / live notify in `FocusOverlay`. `audio-budget.test.ts` and `sw.js` no-`.m4a` checks passed. |
 | 2026-12-25 | Task 5.2 + W02 | Built lazy-loaded `focus-view.svelte.ts`, `FocusRing`, `PomodoroLauncher` (explicit labels, 4 classic rounds = ۱۰۰ دقیقه تمرکز), `FocusCompleteDialog`, `FocusMiniBar` (persistent above Dock across tabs), and `FocusOverlay` (pause/resume, +1/+5, skip break, early-finish/cancel confirmations). Wired executable next-action (`شروع تمرکز`, conditional `عوض کن` via `rankTodayActions`) and free start (`تمرکز آزاد`) on Today. Initial JS stays at 53.99 kB gzip / 55 kB. |
 | 2026-12-25 | Task 5.1 + W01 | Added pure deadline-anchored focus machine (`focus-timer.ts`), recovery store (`focus-store.ts`), and sibling-key atomic IndexedDB focus persistence (`db.ts`, `repository.ts`) preserving bare snapshots and backup v3. Supports all-or-none W01 unlinked free Pomodoro across midnight, deterministic log IDs, 60s early-finish guard, phase advance with long-break `sessionId` rotation, atomic rollback/retry, and invalid-record cleanup. Pinned `FocusSessionRecovery.kt` (47 manifest entries). |
@@ -73,11 +74,16 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 6.1 + W04 — Port the SM-2 scheduler and review selectors** using strict TDD and the ponytail skill. Include W04's overdue interval regression (`due Dec 1`, graded `GOOD` on `Dec 24` → `2026-12-25`, `AGAIN` → `2026-12-25` with reps reset, second `GOOD` with 1 prior rep → `2026-12-30`) in `tests/unit/sm2.test.ts` first.
+Start **Task 6.2 — Add the review box and mount it as Plan REVIEW mode** using strict TDD and the ponytail skill (followed immediately by **W05** — review tasks versus cards).
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 6.1 + W04 verification
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/sm2.test.ts` → exit 1, missing `src/lib/domain/engine/sm2`.
+- GREEN `pnpm check && TZ=Asia/Tehran pnpm test` → exit 0, **0 errors/warnings**, **391 passed** across 32 suites (10 new SM-2 + W04 tests).
 
 ### Task 5.3 + W03 verification
 
