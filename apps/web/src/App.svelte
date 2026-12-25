@@ -4,6 +4,7 @@
   import { closeOverlay, installNavigation, nav, openOverlay, pushTab, tabs } from './lib/state/navigation.svelte';
   import { isRecurring } from './lib/domain/engine/recurrence';
   import { todayIso } from './lib/domain/date/gregorian';
+  import { reducedMotion } from './lib/motion/motion-tokens';
   import type { EditScope } from './lib/domain/engine/task-actions';
   import { undoQueue } from './lib/state/undo.svelte';
   let focusModule = $state.raw<typeof import('./lib/state/focus-view.svelte')>();
@@ -12,6 +13,7 @@
   let focusOverlay = $state<Promise<typeof import('./routes/focus/FocusOverlay.svelte')>>();
   let focusLauncher = $state<Promise<typeof import('./routes/focus/PomodoroLauncher.svelte')>>();
   let storyOverlay = $state<Promise<typeof import('./routes/today/StudyStoryOverlay.svelte')>>();
+  let settingsOverlay = $state<Promise<typeof import('./routes/settings/SettingsOverlay.svelte')>>();
 
   function loadFocusUI() {
     focusLauncher ??= import('./routes/focus/PomodoroLauncher.svelte');
@@ -21,6 +23,7 @@
 
   $effect(() => {
     if (nav.overlay === 'story') storyOverlay ??= import('./routes/today/StudyStoryOverlay.svelte');
+    if (nav.overlay === 'settings') settingsOverlay ??= import('./routes/settings/SettingsOverlay.svelte');
   });
 
   async function ensureFocus() {
@@ -154,7 +157,7 @@
     pagerTarget = tab;
     pager.scrollTo({
       left: -tabs.indexOf(tab) * pager.clientWidth,
-      behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
+      behavior: smooth && !reducedMotion() ? 'smooth' : 'instant',
     });
   }
 
@@ -359,8 +362,10 @@
         <Icon name="close" />
       </button>
     </header>
-    {#if nav.overlay === 'settings'}
-      <button class="shell-action" type="button" onclick={(event) => openGroups(event.currentTarget)}>مدیریت گروه‌ها</button>
+    {#if nav.overlay === 'settings' && settingsOverlay}
+      {#await settingsOverlay then { default: Settings }}
+        <Settings ongroups={openGroups} />
+      {/await}
     {/if}
   </div>
 {/if}

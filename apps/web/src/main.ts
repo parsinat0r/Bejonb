@@ -2,6 +2,7 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import './app.css';
 import { registerServiceWorker } from './lib/services/pwa';
+import { applyPreferences, watchPreferences } from './lib/settings/theme-runtime.svelte';
 import { app } from './lib/state/app.svelte';
 
 const target = document.getElementById('app')!;
@@ -24,6 +25,8 @@ async function start() {
     return;
   }
 
+  applyPreferences(app.webPreferences);
+  watchPreferences(() => app.webPreferences);
   target.replaceChildren();
   mount(App, { target });
 

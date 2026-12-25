@@ -439,7 +439,9 @@ function createRepository(
       const previousValue = structuredClone(current[change.key]);
       state.snapshot = { ...state.snapshot, preferences: nextPrefs };
       try {
-        await persistence.markDirty();
+        const pending = persistence.markDirty();
+        void persistence.flush().catch(() => {});
+        await pending;
       } catch (error) {
         const latest = state.snapshot.preferences ?? firstRunPreferences();
         state.snapshot = {

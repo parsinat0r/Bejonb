@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M8 in progress — Task 8.1 W1 complete. M7 local implementation complete (`05f067c`). Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
+- **Current milestone:** M8 in progress — Task 8.1 W2 complete. M7 local implementation complete (`05f067c`). Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 8.1 W1 complete. Next task is **Task 8.1 W2 — Settings shell and live appearance**.
+- **Current task:** Task 8.1 W2 complete. Next task is **Task 8.1 W3 — Planner and focus target**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 8.1 W2 | Extracted `applyTheme` (`src/lib/theme/apply-theme.ts`), added `theme-runtime.svelte.ts` (`applyPreferences`, `watchPreferences`), applied preferences before mount in `main.ts`, wired `reducedMotion()` in `App.svelte` pager, and built lazy `SettingsOverlay` / `ThemeChoice` / `AccentChoice` (4.60 KB gzip). Flushed `updatePreference` immediately to IndexedDB. |
 | 2026-12-25 | Task 8.1 W1 | Added additive `dailyFocusGoalMinutes` (`null` wire default, `0` first-run), `UniversalPreferences` alias, strict runtime validator `src/lib/settings/preferences.ts` (`toWebPreferences`, `mergeStoredPreferences`, preserving native-only Android fields and unknown categories), `Repository.updatePreference` with per-field abort rollback, and `app.webPreferences`. |
 | 2026-12-25 | Task 7.3 + W07 | Built lazy 1080×1440 study story card (`story-data.ts`, `story-render.ts`, `StudyStoryOverlay.svelte`) with honest `تمرکز ثبت‌شده` vs `زمان وظایف انجام‌شده` labeling, `بدون برنامه` empty state, 3 palettes, wrapping, and Web Share / PNG download fallback. Lazy-loaded `ScopeDialog` in `App.svelte` (dropped `Sheet` from initial shell), reducing initial JS from `55.38 kB` to **`52.52 kB gzip`** / 55 kB. |
 | 2026-12-25 | Task 7.2 + W06 | Built lazy `/analytics` (`Analytics`, `FocusRhythm`, `ActivityHeatmap`, `WeeklyReflection`, `SubjectProgressList`, `MockResults`, `MockResultEditor`, `analytics-view.svelte.ts`) with empty states, heat detail, Persian-decimal manual mock results, and strict repository `saveMockResult` validation (`0..100` finite, non-blank title). Initial JS 54.97 kB gzip / 55 kB; lazy `Analytics` 6.07 KB / 20.00 KB. |
@@ -81,11 +82,19 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 8.1 W2 — Settings shell and live appearance** using strict TDD and the ponytail skill. Initial shell JS is `53.42 / 55 kB` gzip. Extract minimal `applyTheme` helper into `src/lib/theme/apply-theme.ts` so generated JSON stays out of initial JS.
+Start **Task 8.1 W3 — Planner and focus target** using strict TDD and the ponytail skill. Initial shell JS is `54.03 / 55 kB` gzip.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 8.1 W2 verification
+
+- RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e settings.spec.ts --workers=2 --retries=0 --timeout=10000` → exit 1, missing `ظاهر و حرکت` button.
+- GREEN `pnpm check && TZ=Asia/Tehran pnpm test` → exit 0, **0 errors/warnings**, **423 passed** across 37 suites.
+- `pnpm build` → exit 0, **46 precache entries (510.22 KiB)**.
+- `pnpm size` → exit 0, initial JS **54.03 kB gzip** / 55 kB, initial CSS **6.42 kB gzip** / 15 kB, first transfer **128.49 KB** / 200.00 KB, lazy `SettingsOverlay` **4.60 KB** / 20.00 KB.
+- WebKit `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e settings.spec.ts navigation.spec.ts --workers=2 --retries=0` → exit 0, **8 passed** in 8.0 s.
 
 ### Task 8.1 W1 verification
 
