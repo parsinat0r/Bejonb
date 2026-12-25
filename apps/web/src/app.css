@@ -20,6 +20,9 @@
 }
 
 :root {
+  --md-error: var(--md-tertiary);
+  --md-error-container: var(--md-tertiary-container);
+  --md-on-error-container: var(--md-on-tertiary-container);
   font-family: Estedad, Vazirmatn, Tahoma, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { accentIds, applyTheme, themes, presetLabels } from '../../src/lib/theme/tokens';
 
@@ -62,5 +63,12 @@ describe('theme tokens', () => {
     applyTheme(root as unknown as HTMLElement, { accent: 'pulse', scheme: 'dark', oledBlack: true });
     applyTheme(root as unknown as HTMLElement, { accent: 'pulse', scheme: 'dark', oledBlack: false });
     expect(root.properties.size).toBe(0);
+  });
+
+  it('defines semantic error roles in app.css (W15)', () => {
+    const css = readFileSync(new URL('../../src/app.css', import.meta.url), 'utf8');
+    expect(css).toContain('--md-error: var(--md-tertiary);');
+    expect(css).toContain('--md-error-container: var(--md-tertiary-container);');
+    expect(css).toContain('--md-on-error-container: var(--md-on-tertiary-container);');
   });
 });
