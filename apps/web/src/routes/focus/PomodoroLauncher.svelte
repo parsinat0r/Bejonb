@@ -192,12 +192,14 @@
     </p>
 
     {#if focusView.error}<p class="error" role="alert">{focusView.error}</p>{/if}
+  </div>
 
+  {#snippet footer()}
     <button type="button" class="start" disabled={focusView.busy} onclick={launch}>
       <Icon name="play" size={20} />
       شروع
     </button>
-  </div>
+  {/snippet}
 </Sheet>
 
 <style>
@@ -211,7 +213,7 @@
   .target-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--radius-chip); background: var(--md-surface-container); color: var(--md-on-surface); font: var(--type-label-l); justify-self: start; max-inline-size: 100%; overflow-wrap: anywhere; }
 
   .modes { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--md-surface-container); }
-  .seg-btn { flex: 1; min-block-size: 44px; border: none; border-radius: 999px; background: transparent; color: var(--md-on-surface-variant); font: var(--type-label-l); transition: background-color 200ms, color 200ms; }
+  .seg-btn { flex: 1; min-block-size: 48px; border: none; border-radius: 999px; background: transparent; color: var(--md-on-surface-variant); font: var(--type-label-l); transition: background-color 200ms, color 200ms; }
   .seg-btn[aria-pressed='true'] { background: var(--md-primary-container); color: var(--md-on-primary-container); font-weight: 700; }
 
   .preset-tray { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: var(--radius-control); background: var(--md-surface-container); }
@@ -220,12 +222,12 @@
   .preset-tile[aria-pressed='true'] { background: var(--md-primary-container); color: var(--md-on-primary-container); border-color: color-mix(in srgb, var(--md-primary) 50%, transparent); }
   .preset-tile[aria-pressed='true'] small { color: var(--md-on-primary-container); opacity: 0.85; }
 
-  .tune-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 40px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: transparent; color: var(--md-on-surface-variant); font: var(--type-label-m); }
+  .tune-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 48px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: transparent; color: var(--md-on-surface-variant); font: var(--type-label-m); }
   .stepper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .stepper { display: grid; gap: 6px; padding: 10px; border-radius: var(--radius-chip); background: var(--md-surface-container); }
   .step-label { font: var(--type-label-m); color: var(--md-on-surface-variant); text-align: center; }
   .step-ctrl { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .step-ctrl button { inline-size: 36px; block-size: 36px; display: grid; place-items: center; border: none; border-radius: 50%; background: var(--md-surface-container-highest); color: var(--md-on-surface); }
+  .step-ctrl button { inline-size: 48px; block-size: 48px; display: grid; place-items: center; border: none; border-radius: 50%; background: var(--md-surface-container-highest); color: var(--md-on-surface); }
   .step-ctrl strong { font: var(--type-title-m); }
 
   .structure-panel { display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--radius-control); background: var(--md-surface-container); }
@@ -236,12 +238,13 @@
   .structure-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font: var(--type-label-s); color: var(--md-on-surface-variant); }
 
   .ambient, .notify-row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip-btn { display: inline-flex; align-items: center; gap: 4px; min-block-size: 40px; padding-inline: 12px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: var(--md-surface-container); color: var(--md-on-surface); font: var(--type-label-m); }
+  .chip-btn { display: inline-flex; align-items: center; gap: 4px; min-block-size: 48px; padding-inline: 12px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: var(--md-surface-container); color: var(--md-on-surface); font: var(--type-label-m); }
   .chip-btn[aria-pressed='true'] { background: var(--md-primary-container); color: var(--md-on-primary-container); border-color: var(--md-primary); }
 
   .details-note, .log-note { margin: 0; font: var(--type-body-s); color: var(--md-on-surface-variant); }
   .error { margin: 0; color: var(--md-error); font: var(--type-body-s); }
   .start {
+    inline-size: 100%;
     display: inline-flex;
     align-items: center;
     justify-content: center;

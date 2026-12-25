@@ -6,7 +6,7 @@
   import { analyzeWeek } from '../../lib/domain/engine/weekly-insight';
   import { app } from '../../lib/state/app.svelte';
   import { analyticsView } from '../../lib/state/analytics-view.svelte';
-  import { pushTab } from '../../lib/state/navigation.svelte';
+  import { pushTab, openOverlay } from '../../lib/state/navigation.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
   import ActivityHeatmap from './ActivityHeatmap.svelte';
   import FocusRhythm from './FocusRhythm.svelte';
@@ -78,9 +78,13 @@
         <span class="tabular-time">{totalCount > 0 ? `${toPersianDigits(Math.round(completionRatio * 100))}٪` : '—'}</span>
       </div>
       <div class="hero-copy">
-        <span class="hero-kicker">پیشرفت گروه‌ها</span>
+        <span class="hero-kicker">همه وظایف گروه‌ها</span>
         <strong class="hero-count tabular-time">{toPersianDigits(completedCount)} از {toPersianDigits(totalCount)} وظیفه</strong>
       </div>
+      <button type="button" class="story-btn" onclick={() => openOverlay('story')}>
+        <Icon name="sparkles" size={16} />
+        <span>داستان روز</span>
+      </button>
     </div>
 
     <FocusRhythm bars={rhythm.last7DaysFocus} totalMinutes={rhythm.weekFocusTotalMinutes} />
@@ -127,9 +131,25 @@
   .hr-track { stroke: color-mix(in srgb, var(--md-on-primary-container) 18%, transparent); }
   .hr-fill { stroke: var(--md-primary); stroke-linecap: round; }
   .hero-ring span { font: var(--type-label-m); font-weight: 700; }
-  .hero-copy { position: relative; display: grid; gap: 2px; min-inline-size: 0; }
+  .hero-copy { position: relative; display: grid; gap: 2px; min-inline-size: 0; flex: 1; }
   .hero-kicker { font: var(--type-label-m); opacity: 0.85; }
   .hero-count { font: var(--type-title-l); font-weight: 700; }
+  .story-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-block-size: 48px;
+    padding-inline: 12px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--md-surface) 45%, transparent);
+    color: var(--md-on-primary-container);
+    font: var(--type-label-m);
+    font-weight: 600;
+    cursor: pointer;
+    flex: none;
+  }
 
   .pill { min-block-size: var(--target-min); padding-inline: 18px; border-radius: 999px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); font: var(--type-label-l); }
   .pill.primary { background: var(--md-primary); color: var(--md-on-primary); border-color: transparent; font-weight: 700; }

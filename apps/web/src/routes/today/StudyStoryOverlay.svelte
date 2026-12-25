@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { effectiveAgendaItems } from '../../lib/domain/engine/plan-projection';
   import { buildStoryData, STUDY_STORY_STYLES, type StudyStoryStyle } from '../../lib/story/story-data';
   import { renderStory } from '../../lib/story/story-render';
   import { app } from '../../lib/state/app.svelte';
@@ -17,10 +18,18 @@
   let error = $state('');
   let renderGen = 0;
 
+  const effectiveItems = $derived(effectiveAgendaItems({
+    plan: app.activePlan,
+    items: app.items,
+    completions: app.completions,
+    overrides: Object.values(app.dayOverrides),
+    today,
+  }));
+
   const data = $derived(buildStoryData({
     date,
     today,
-    items: app.items,
+    items: effectiveItems,
     completions: Object.values(app.completions),
     sessions: app.sessions,
     subjects: app.subjects,
