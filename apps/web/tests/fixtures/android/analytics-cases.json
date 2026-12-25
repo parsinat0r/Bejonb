@@ -1,0 +1,22 @@
+{
+  "source": {
+    "commit": "2b6c62a",
+    "files": [
+      "core/domain/src/main/kotlin/com/pulse/domain/engine/WeeklyInsightEngine.kt",
+      "core/domain/src/test/kotlin/com/pulse/domain/engine/WeeklyInsightEngineTest.kt",
+      "core/domain/src/main/kotlin/com/pulse/domain/engine/StudyRhythmEngine.kt"
+    ]
+  },
+  "timeZone": "Asia/Tehran",
+  "weekStart": "2026-12-12",
+  "weekEnd": "2026-12-18",
+  "heatThresholds": [
+    { "score": 0, "expectedLevel": 0 },
+    { "score": 44, "expectedLevel": 1 },
+    { "score": 45, "expectedLevel": 2 },
+    { "score": 119, "expectedLevel": 2 },
+    { "score": 120, "expectedLevel": 3 },
+    { "score": 209, "expectedLevel": 3 },
+    { "score": 210, "expectedLevel": 4 }
+  ]
+}

@@ -393,6 +393,27 @@
       "commit": "2b6c62a",
       "blob": "f74a7114c9685d6587b407993450137631014446",
       "sha256": "c848f38895864e7cb6a0b3934114f9bbd9a2e669c467357b7f84f7d034058544"
+    },
+    {
+      "dest": "tests/fixtures/android/source/StudyRhythmEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/engine/StudyRhythmEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "d9e72e02941878089214b13fe967b6c615a1b05a",
+      "sha256": "5782b6523556b0dcc5c38b90d4025f27bdac0ed8ac94e6b0e758083efebd8983"
+    },
+    {
+      "dest": "tests/fixtures/android/source/WeeklyInsightEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/pulse/domain/engine/WeeklyInsightEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "e6c1af773240b0eb97aafe3637bfda4bf57bde1a",
+      "sha256": "8e07d328845f016ac6931176716eab9631a4bb0bcae501025e764f0fced69177"
+    },
+    {
+      "dest": "tests/fixtures/android/source/WeeklyInsightEngineTest.kt",
+      "source": "core/domain/src/test/kotlin/com/pulse/domain/engine/WeeklyInsightEngineTest.kt",
+      "commit": "2b6c62a",
+      "blob": "ffed7b1d4fe054a1ba0b63ddab940a52857d84ab",
+      "sha256": "0077a696da64013c5b9d835cb5c81a1d518efbf4d9cb0e4e7a600ddc7edc37e5"
     }
   ]
 }

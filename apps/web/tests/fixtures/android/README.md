@@ -89,3 +89,7 @@ runtime-only caching via `public/focus-media.json`.
 Task 6.1 + W04 pins `Sm2Scheduler.kt` and `Sm2SchedulerTest.kt` from `2b6c62a`
 and records the hand-verified AGAIN/HARD/GOOD/EASY and leap-day cases in
 `sm2-cases.json`.
+
+Task 7.1 pins `StudyRhythmEngine.kt`, `WeeklyInsightEngine.kt` and
+`WeeklyInsightEngineTest.kt` from `2b6c62a` and records the Tehran window and
+stepped heat boundaries in `analytics-cases.json`.
