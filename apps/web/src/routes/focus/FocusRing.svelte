@@ -43,7 +43,8 @@
     z-index: 1;
     display: grid;
     place-items: center;
-    inline-size: min(78vw, 300px);
+    inline-size: 100%;
+    block-size: 100%;
     aspect-ratio: 1;
     margin-inline: auto;
   }

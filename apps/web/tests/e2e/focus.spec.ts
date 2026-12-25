@@ -47,8 +47,8 @@ test('starts next-action focus, cycles only eligible tasks, and minimizes to the
   await overlay.getByRole('button', { name: 'ادامه' }).click();
 
   // Cancel requires confirmation and writes zero studySessions.
-  await overlay.getByRole('button', { name: 'انصراف' }).click();
-  await page.getByRole('button', { name: 'لغو تمرکز' }).click();
+  await overlay.getByRole('button', { name: 'لغو' }).click();
+  await page.getByRole('button', { name: 'لغو بدون ثبت' }).click();
   await expect(overlay).toHaveCount(0);
   expect(Object.keys((await stored(page)).studySessions)).toHaveLength(0);
 });
@@ -71,11 +71,11 @@ test('completes a focus session across pause/resume and logs one session on dead
   // Pause for 20s, resume, advance past end.
   const t0 = Date.parse('2026-12-24T09:30:00+03:30');
   await page.clock.setFixedTime(new Date(t0 + 15_000));
-  await overlay.getByRole('button', { name: 'توقف موقت' }).click();
+  await overlay.getByRole('button', { name: 'مکث' }).click();
   await expect(overlay.getByRole('button', { name: 'ادامه' })).toBeVisible();
   await page.clock.setFixedTime(new Date(t0 + 35_000));
   await overlay.getByRole('button', { name: 'ادامه' }).click();
-  await expect(overlay.getByRole('button', { name: 'توقف موقت' })).toBeVisible();
+  await expect(overlay.getByRole('button', { name: 'مکث' })).toBeVisible();
   await page.clock.setFixedTime(new Date(t0 + 85_000));
   await page.clock.runFor(1_500);
 
@@ -134,4 +134,42 @@ test('browser Back from active Focus yields silent mini-bar and stops ambient au
   const events = await page.evaluate(() => (window as unknown as { __audioEvents: Array<{ type: string; src: string }> }).__audioEvents);
   const pauses = events.filter((e) => e.type === 'pause');
   expect(pauses.length).toBeGreaterThanOrEqual(1);
+});
+
+test('centers Focus aura blob with ring (<=1px), keeps Check visible/disabled below 60s, and offers in-session sound picker (R04)', async ({ page }) => {
+  await seed(page, emptyBackup(1), '/today');
+  await page.getByRole('button', { name: 'تمرکز آزاد' }).click();
+  const launcher = page.getByRole('dialog', { name: 'شروع تمرکز' });
+  await launcher.getByRole('button', { name: 'شروع' }).click();
+
+  const overlay = page.getByRole('dialog', { name: 'تمرکز', exact: true });
+  await expect(overlay).toBeVisible();
+
+  // Blob and ring must share exact center (<= 1px on both axes).
+  const centers = await overlay.evaluate(() => {
+    const ring = document.querySelector('.timer-stage .ring')?.getBoundingClientRect();
+    const blob = document.querySelector('.timer-stage .blob')?.getBoundingClientRect();
+    if (!ring || !blob) return null;
+    return {
+      dx: Math.abs((ring.left + ring.width / 2) - (blob.left + blob.width / 2)),
+      dy: Math.abs((ring.top + ring.height / 2) - (blob.top + blob.height / 2)),
+    };
+  });
+  expect(centers).not.toBeNull();
+  expect(centers!.dx).toBeLessThanOrEqual(1);
+  expect(centers!.dy).toBeLessThanOrEqual(1);
+
+  // Check button exists and is disabled below 60 seconds with reason.
+  const finishBtn = overlay.getByRole('button', { name: 'پایان و ثبت' });
+  await expect(finishBtn).toBeVisible();
+  await expect(finishBtn).toBeDisabled();
+  await expect(overlay).toContainText('بعد از یک دقیقه می‌تونی ثبت کنی');
+
+  // In-session sound chip opens the 5-option picker.
+  await overlay.getByRole('button', { name: /صدای پس‌زمینه/ }).click();
+  const picker = page.getByRole('dialog', { name: 'صدای تمرکز' });
+  await expect(picker).toBeVisible();
+  for (const label of ['خاموش', 'باران', 'قهوه‌ای', 'سفید', 'باد']) {
+    await expect(picker.getByRole('button', { name: label })).toBeVisible();
+  }
 });

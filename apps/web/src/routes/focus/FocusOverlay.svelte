@@ -6,6 +6,15 @@
   import FocusAura from './FocusAura.svelte';
   import FocusCompleteDialog from './FocusCompleteDialog.svelte';
   import FocusRing from './FocusRing.svelte';
+  import FocusSoundPicker from './FocusSoundPicker.svelte';
+
+  const ambientLabels: Record<string, string> = {
+    off: 'خاموش',
+    rain: 'باران',
+    brown: 'قهوه‌ای',
+    white: 'سفید',
+    wind: 'باد',
+  };
 
   onMount(() => {
     focusView.acquireWakeLock();
@@ -21,6 +30,8 @@
   });
 
   let confirmMode = $state<'finish' | 'cancel' | null>(null);
+  let soundOpen = $state(false);
+  let soundTrigger = $state<HTMLElement | null>(null);
   const record = $derived(focusView.record);
   const isPaused = $derived(record?.anchor.kind === 'paused');
   const isBreak = $derived(record != null && record.phase !== 'WORK');
@@ -36,6 +47,11 @@
         ? 'استراحت بلند'
         : 'تمرکز',
   );
+  const soundLabel = $derived(ambientLabels[focusView.ambient] ?? 'خاموش');
+
+  $effect(() => {
+    if (focusView.needsAck && confirmMode) confirmMode = null;
+  });
 
   async function confirmCancel() {
     confirmMode = null;
@@ -48,9 +64,16 @@
   }
 </script>
 
+<svelte:window onkeydown={(event) => {
+  if (confirmMode && event.key === 'Escape') {
+    event.preventDefault();
+    confirmMode = null;
+  }
+}} />
+
 {#if record}
   <div class="focus-overlay" role="dialog" aria-modal="true" aria-label="تمرکز">
-    <FocusAura {isBreak} paused={isPaused} />
+    <FocusAura {isBreak} paused={isPaused} layer="wash" />
 
     <header class="focus-head">
       <button type="button" class="icon-btn" aria-label="کوچک کردن" onclick={() => focusView.minimize()}>
@@ -77,76 +100,114 @@
         {/if}
       </div>
 
-      <FocusRing remainingMs={focusView.remainingMs} {totalMs} label={`${phaseLabel} ${record.title}`} {isBreak} paused={isPaused} />
+      <div class="timer-stage">
+        <FocusAura {isBreak} paused={isPaused} layer="blob" />
+        <FocusRing remainingMs={focusView.remainingMs} {totalMs} label={`${phaseLabel} ${record.title}`} {isBreak} paused={isPaused} />
+      </div>
+
+      <div class="sound-controls">
+        <button
+          type="button"
+          class="sound-chip"
+          aria-label={`صدای پس‌زمینه: ${soundLabel}`}
+          onclick={(event) => { soundTrigger = event.currentTarget; soundOpen = true; }}
+        >
+          <Icon name={focusView.ambient === 'off' ? 'volume-off' : 'graphic-eq'} size={18} />
+          <span>{soundLabel}</span>
+        </button>
+        <button
+          type="button"
+          class="sound-chip"
+          aria-pressed={focusView.soundMuted}
+          onclick={() => void focusView.toggleMute()}
+        >
+          <Icon name={focusView.soundMuted ? 'volume-off' : 'volume-up'} size={18} />
+          <span>{focusView.soundMuted ? 'پخش صدا' : 'بی‌صدا'}</span>
+        </button>
+      </div>
+      {#if focusView.soundError}<p class="focus-error" role="alert">{focusView.soundError}</p>{/if}
 
       {#if focusView.error}<p class="focus-error" role="alert">{focusView.error}</p>{/if}
 
       <div class="focus-controls">
         <div class="transport-row">
-          <button
-            type="button"
-            class="ctrl-side cancel-btn"
-            aria-label="انصراف"
-            disabled={focusView.busy}
-            onclick={() => { confirmMode = 'cancel'; }}
-          >
-            <Icon name="close" size={22} />
-          </button>
-
-          <button
-            type="button"
-            class={isPaused ? 'morph-btn is-paused' : 'morph-btn'}
-            aria-label={isPaused ? 'ادامه' : 'توقف موقت'}
-            disabled={focusView.busy || focusView.needsAck}
-            onclick={() => (isPaused ? focusView.resume() : focusView.pause())}
-          >
-            <Icon name={isPaused ? 'play' : 'pause'} size={36} />
-          </button>
-
-          {#if record.phase !== 'WORK'}
+          <div class="ctrl-col">
             <button
               type="button"
-              class="ctrl-side"
-              aria-label="رد کردن استراحت"
+              class="ctrl-side cancel-btn"
+              aria-label="لغو"
               disabled={focusView.busy}
-              onclick={() => focusView.skip()}
+              onclick={() => { confirmMode = 'cancel'; }}
             >
-              <Icon name="skip-next" size={22} />
+              <Icon name="close" size={22} />
             </button>
-          {:else if canFinishEarly}
+            <span class="ctrl-caption">لغو</span>
+          </div>
+
+          <div class="ctrl-col">
             <button
               type="button"
-              class="ctrl-side finish-btn"
-              aria-label="پایان"
+              class={isPaused ? 'morph-btn is-paused' : 'morph-btn'}
+              aria-label={isPaused ? 'ادامه' : 'مکث'}
               disabled={focusView.busy || focusView.needsAck}
-              onclick={() => { confirmMode = 'finish'; }}
+              onclick={() => (isPaused ? focusView.resume() : focusView.pause())}
             >
-              <Icon name="check" size={22} />
+              <Icon name={isPaused ? 'play' : 'pause'} size={36} />
             </button>
-          {:else}
-            <span class="ctrl-placeholder" aria-hidden="true"></span>
-          {/if}
+            <span class="ctrl-caption">{isPaused ? 'ادامه' : 'مکث'}</span>
+          </div>
+
+          <div class="ctrl-col">
+            {#if record.phase !== 'WORK'}
+              <button
+                type="button"
+                class="ctrl-side"
+                aria-label="رد کردن استراحت"
+                disabled={focusView.busy}
+                onclick={() => focusView.skip()}
+              >
+                <Icon name="skip-next" size={22} />
+              </button>
+              <span class="ctrl-caption">رد کردن</span>
+            {:else}
+              <button
+                type="button"
+                class="ctrl-side finish-btn"
+                aria-label="پایان و ثبت"
+                aria-describedby={!canFinishEarly ? 'early-finish-hint' : undefined}
+                disabled={focusView.busy || focusView.needsAck || !canFinishEarly}
+                onclick={() => { confirmMode = 'finish'; }}
+              >
+                <Icon name="check" size={22} />
+              </button>
+              <span class="ctrl-caption">پایان و ثبت</span>
+            {/if}
+          </div>
         </div>
 
+        {#if record.phase === 'WORK' && !canFinishEarly}
+          <p id="early-finish-hint" class="hint-note">بعد از یک دقیقه می‌تونی ثبت کنی</p>
+        {/if}
+
         <div class="secondary-row">
-          <button type="button" class="add-pill tabular-time" disabled={focusView.busy || focusView.needsAck} onclick={() => focusView.add(1)}>+۱</button>
-          <button type="button" class="add-pill tabular-time" disabled={focusView.busy || focusView.needsAck} onclick={() => focusView.add(5)}>+۵</button>
+          <button type="button" class="add-pill tabular-time" aria-label="افزودن یک دقیقه" disabled={focusView.busy || focusView.needsAck} onclick={() => focusView.add(1)}>+۱</button>
+          <button type="button" class="add-pill tabular-time" aria-label="افزودن پنج دقیقه" disabled={focusView.busy || focusView.needsAck} onclick={() => focusView.add(5)}>+۵</button>
         </div>
       </div>
     </main>
 
     {#if confirmMode}
-      <div class="confirm-scrim" role="dialog" aria-modal="true" aria-label={confirmMode === 'cancel' ? 'تأیید انصراف' : 'تأیید پایان'}>
+      <div class="confirm-scrim" role="dialog" aria-modal="true" aria-label={confirmMode === 'cancel' ? 'تأیید لغو' : 'تأیید پایان'}>
         <div class="confirm-card">
           <p>
             {confirmMode === 'cancel'
-              ? 'این جلسه بدون ثبت زمان لغو شود؟'
-              : 'جلسه الان پایان یابد و زمان طی‌شده ثبت شود؟'}
+              ? 'جلسه رو بدون ثبت زمان لغو می‌کنی؟'
+              : 'جلسه رو تموم می‌کنی و زمان گذشته رو ثبت می‌کنی؟'}
           </p>
           <div class="confirm-actions">
             <button type="button" class="focus-btn" onclick={() => { confirmMode = null; }}>ادامه تمرکز</button>
             {#if confirmMode === 'cancel'}
-              <button type="button" class="focus-btn danger" disabled={focusView.busy} onclick={confirmCancel}>لغو تمرکز</button>
+              <button type="button" class="focus-btn danger" disabled={focusView.busy} onclick={confirmCancel}>لغو بدون ثبت</button>
             {:else}
               <button type="button" class="primary-btn" disabled={focusView.busy} onclick={confirmFinish}>ثبت و پایان</button>
             {/if}
@@ -164,6 +225,8 @@
         onclose={() => focusView.acknowledge()}
       />
     {/if}
+
+    <FocusSoundPicker open={soundOpen} returnFocus={soundTrigger} onclose={() => { soundOpen = false; }} />
   </div>
 {/if}
 
@@ -174,7 +237,7 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow-y: auto;
     padding-block-start: max(16px, env(safe-area-inset-top));
     padding-block-end: max(24px, env(safe-area-inset-bottom));
     padding-inline: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
@@ -189,7 +252,7 @@
   .phase-chip.is-break { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
   .round-label { font: var(--type-label-s); color: var(--md-on-surface-variant); }
 
-  .focus-body { position: relative; z-index: 1; flex: 1; display: grid; align-content: center; gap: 28px; text-align: center; }
+  .focus-body { position: relative; z-index: 1; flex: 1; display: grid; align-content: center; justify-items: center; gap: 18px; text-align: center; padding-block: 12px; }
   .title-block { display: grid; justify-items: center; gap: 10px; }
   .focus-title { margin: 0; font: var(--type-title-l); overflow-wrap: anywhere; }
   .round-dots { display: flex; align-items: center; gap: 6px; }
@@ -197,8 +260,41 @@
   .r-dot.done { background: color-mix(in srgb, var(--md-primary) 55%, transparent); }
   .r-dot.current { inline-size: 28px; background: var(--md-primary); }
 
-  .focus-controls { display: grid; gap: 14px; justify-items: center; }
-  .transport-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .timer-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: clamp(160px, min(78vw, calc(100dvh - 380px)), 300px);
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+  .timer-stage > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  .sound-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  .sound-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 48px;
+    padding-inline: 14px;
+    border: 1px solid var(--md-outline-variant);
+    border-radius: 999px;
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+    font: var(--type-label-m);
+  }
+  .sound-chip[aria-pressed='true'] {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    border-color: transparent;
+  }
+
+  .focus-controls { display: grid; gap: 12px; justify-items: center; }
+  .transport-row { display: flex; align-items: flex-start; justify-content: center; gap: 18px; }
+  .ctrl-col { display: grid; justify-items: center; gap: 4px; min-inline-size: 64px; }
+  .ctrl-caption { font: var(--type-label-s); color: var(--md-on-surface-variant); }
   .morph-btn {
     inline-size: 72px;
     block-size: 72px;
@@ -214,6 +310,7 @@
   .ctrl-side {
     inline-size: 48px;
     block-size: 48px;
+    margin-block-start: 12px;
     display: grid;
     place-items: center;
     border: none;
@@ -221,12 +318,13 @@
     background: var(--md-surface-container-high);
     color: var(--md-on-surface);
   }
+  .ctrl-side:disabled { opacity: 0.45; }
   .ctrl-side.cancel-btn { background: color-mix(in srgb, var(--md-error-container) 85%, transparent); color: var(--md-on-error-container); }
   .ctrl-side.finish-btn { background: var(--md-primary-container); color: var(--md-on-primary-container); }
-  .ctrl-placeholder { inline-size: 48px; block-size: 48px; }
 
+  .hint-note { margin: 0; font: var(--type-label-s); color: var(--md-on-surface-variant); }
   .secondary-row { display: flex; justify-content: center; gap: 10px; }
-  .add-pill { min-block-size: 44px; min-inline-size: 64px; padding-inline: 16px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: var(--md-surface-container-high); color: var(--md-on-surface); font: var(--type-label-l); font-weight: 700; }
+  .add-pill { min-block-size: 48px; min-inline-size: 64px; padding-inline: 16px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: var(--md-surface-container-high); color: var(--md-on-surface); font: var(--type-label-l); font-weight: 700; }
 
   .primary-btn, .focus-btn {
     min-block-size: var(--target-min);

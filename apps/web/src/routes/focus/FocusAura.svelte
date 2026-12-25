@@ -1,14 +1,24 @@
 <script lang="ts">
-  let { isBreak = false, paused = false }: { isBreak?: boolean; paused?: boolean } = $props();
+  let { isBreak = false, paused = false, layer = 'both' }: {
+    isBreak?: boolean;
+    paused?: boolean;
+    layer?: 'wash' | 'blob' | 'both';
+  } = $props();
 </script>
 
-<div class={isBreak ? 'aura-root is-break' : 'aura-root'} aria-hidden="true">
-  <div class="wash wash-work"></div>
-  <div class="wash wash-break"></div>
+{#if layer === 'wash' || layer === 'both'}
+  <div class={isBreak ? 'aura-wash is-break' : 'aura-wash'} aria-hidden="true">
+    <div class="wash wash-work"></div>
+    <div class="wash wash-break"></div>
+  </div>
+{/if}
+
+{#if layer === 'blob' || layer === 'both'}
   <svg
-    class={paused ? 'blob is-paused' : 'blob'}
+    class={paused ? (isBreak ? 'blob is-break is-paused' : 'blob is-paused') : (isBreak ? 'blob is-break' : 'blob')}
     viewBox="0 0 200 200"
     preserveAspectRatio="xMidYMid meet"
+    aria-hidden="true"
   >
     <defs>
       <radialGradient id="aura-work-g" cx="50%" cy="50%" r="50%">
@@ -31,16 +41,14 @@
       d="M100 22 C118 22 128 36 144 46 C160 56 178 66 178 86 C178 106 168 122 158 138 C148 154 138 176 118 178 C98 180 82 168 64 158 C46 148 24 138 22 118 C20 98 32 82 42 64 C52 46 82 22 100 22 Z"
     />
   </svg>
-</div>
+{/if}
 
 <style>
-  .aura-root {
+  .aura-wash {
     position: absolute;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    display: grid;
-    place-items: center;
     z-index: 0;
   }
   .wash {
@@ -60,8 +68,11 @@
   .is-break .wash-break { opacity: 1; }
 
   .blob {
-    inline-size: min(260px, 68vw);
-    aspect-ratio: 1;
+    inline-size: 84%;
+    block-size: 84%;
+    place-self: center;
+    pointer-events: none;
+    transform-origin: 50% 50%;
     transform: rotate(18deg);
     animation: aura-spin 45s linear infinite;
   }
@@ -69,8 +80,8 @@
   .blob-path { transition: opacity 420ms ease; }
   .blob-work { opacity: 1; }
   .blob-break { opacity: 0; }
-  .is-break .blob-work { opacity: 0; }
-  .is-break .blob-break { opacity: 1; }
+  .blob.is-break .blob-work { opacity: 0; }
+  .blob.is-break .blob-break { opacity: 1; }
 
   @keyframes aura-spin {
     from { transform: rotate(18deg); }
