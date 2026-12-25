@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { todayIso } from '../../lib/domain/date/gregorian';
   import { notificationStatus, requestNotificationPermission } from '../../lib/services/notifications';
   import { activateUpdate, updateReady } from '../../lib/services/pwa';
   import { presetLabels } from '../../lib/theme/tokens';
@@ -7,6 +8,8 @@
   import type { PreferenceChange } from '../../lib/settings/preferences';
   import { effectiveScheme } from '../../lib/settings/theme-runtime.svelte';
   import { OCCASION_CATEGORIES, type OccasionCategory } from '../../lib/domain/date/occasions';
+  import InstallHint from '../onboarding/InstallHint.svelte';
+  import Onboarding from '../onboarding/Onboarding.svelte';
   import AccentChoice from './AccentChoice.svelte';
   import BackupPanel from './BackupPanel.svelte';
   import OccasionCategories from './OccasionCategories.svelte';
@@ -25,6 +28,24 @@
   let notifState = $state<NotificationPermission | 'unsupported'>(notificationStatus());
   let updating = $state(false);
   let updateDeferred = $state(false);
+  let onboardingOpen = $state(false);
+  let installOpen = $state(false);
+  let demoBusy = $state(false);
+  let demoActive = $state(app.repository?.isDemoMode() ?? false);
+
+  async function toggleDemo(enabled: boolean) {
+    if (!app.repository || demoBusy) return;
+    demoBusy = true;
+    error = '';
+    try {
+      await app.repository.setDemoMode(enabled, todayIso(undefined, 'Asia/Tehran'));
+      demoActive = app.repository.isDemoMode();
+    } catch {
+      error = 'تغییر فضای نمونه ناموفق بود.';
+    } finally {
+      demoBusy = false;
+    }
+  }
 
   async function applyUpdate() {
     if (updating || !$updateReady) return;
@@ -278,6 +299,19 @@
     </button>
     {#if open === 'reminders'}
       <div class="group-panel">
+        <label class="switch-row">
+          <span>
+            <span class="title">یادآور وظایف امروز</span>
+            <span class="sub">وقتی بجنب بازه، وظایف باقی‌مونده رو نشون بده.</span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={prefs.reminderEnabled}
+            disabled={busy}
+            onchange={(e) => save({ key: 'reminderEnabled', value: e.currentTarget.checked })}
+          />
+        </label>
         <div class="notif-row">
           <span>
             <span class="title">اعلان‌ها</span>
@@ -402,6 +436,30 @@
     </button>
     {#if open === 'about'}
       <div class="group-panel">
+        <button type="button" class="row-action" onclick={() => { onboardingOpen = true; }}>
+          <span class="title">راهنمای استفاده</span>
+          <span class="sub">راه‌اندازی بجنب رو دوباره ببین.</span>
+        </button>
+
+        <label class="switch-row">
+          <span>
+            <span class="title">حالت دمو (داده‌های نمونه)</span>
+            <span class="sub">{demoActive ? 'فضای نمونه فعاله — تغییراتت در فضای نمونه می‌مونن.' : 'تغییراتت در فضای نمونه می‌مونن.'}</span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={demoActive}
+            disabled={demoBusy}
+            onchange={(e) => toggleDemo(e.currentTarget.checked)}
+          />
+        </label>
+
+        <button type="button" class="row-action" onclick={() => { installOpen = true; }}>
+          <span class="title">افزودن به صفحه اصلی</span>
+          <span class="sub">راه نصب بجنب رو ببین.</span>
+        </button>
+
         <div class="notif-row">
           <span>
             <span class="title">به‌روزرسانی بجنب</span>
@@ -420,6 +478,14 @@
     {/if}
   </section>
 </div>
+
+<Onboarding
+  open={onboardingOpen}
+  oncreate={() => { onboardingOpen = false; }}
+  ondemo={() => { onboardingOpen = false; void toggleDemo(true); }}
+  onskip={() => { onboardingOpen = false; }}
+/>
+<InstallHint open={installOpen} onclose={() => { installOpen = false; }} />
 
 <style>
   .settings-body { display: grid; gap: var(--space-2); padding-block: var(--space-3); }

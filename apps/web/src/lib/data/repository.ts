@@ -9,8 +9,8 @@ import { reviewCard } from '../domain/engine/sm2';
 import type { ReviewRating } from '../domain/model';
 import { mergeStoredPreferences, type PreferenceChange } from '../settings/preferences';
 import { requestPersistentStorage } from '../services/persist-request';
-import { openDatabase, readActiveSnapshot, writeSnapshot } from './db';
-import type { SnapshotKey } from './db';
+import { openDatabase, readActiveSnapshot, readDeviceRecord, writeDeviceRecord, writeSnapshot } from './db';
+import type { DeviceRecord, SnapshotKey } from './db';
 
 export type { DeviceRecord, SnapshotKey } from './db';
 
@@ -47,6 +47,10 @@ export interface Repository {
   updatePreference(change: PreferenceChange): Promise<void>;
   exportSnapshot(): UniversalBackupSnapshot;
   replaceSnapshot(snapshot: UniversalBackupSnapshot): Promise<void>;
+  isDemoMode(): boolean;
+  setDemoMode(enabled: boolean, today: string): Promise<void>;
+  device(): Promise<DeviceRecord>;
+  updateDevice(patch: Partial<DeviceRecord>): Promise<DeviceRecord>;
   saveItem(item: StudyItem, options?: TaskWriteOptions): Promise<void>;
   deleteItem(id: string, options?: TaskWriteOptions): Promise<void>;
   toggleCompletion(itemId: string, occurrenceKey: string, completed: boolean, addedMinutes?: number, options?: TaskWriteOptions): Promise<void>;
@@ -446,6 +450,26 @@ function createRepository(
         state.snapshot = previous;
         throw error;
       }
+    },
+    isDemoMode: () => key === 'demo_state',
+    async device() {
+      return readDeviceRecord(db);
+    },
+    async updateDevice(patch) {
+      const current = await readDeviceRecord(db);
+      const next = { ...current, ...patch };
+      await writeDeviceRecord(db, next);
+      return next;
+    },
+    async setDemoMode(enabled, today) {
+      if (closing) throw new Error('Repository is disposed');
+      const targetKey: SnapshotKey = enabled ? 'demo_state' : 'state';
+      if (targetKey === key) return;
+      await persistence.flush();
+      const { switchDemoSnapshot } = await import('../demo/seed');
+      const targetSnapshot = await switchDemoSnapshot(db, targetKey, today, now());
+      key = targetKey;
+      state.snapshot = { ...targetSnapshot, preferences: targetSnapshot.preferences ?? firstRunPreferences() };
     },
     async updatePreference(change) {
       if (closing) throw new Error('Repository is disposed');

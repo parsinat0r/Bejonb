@@ -70,3 +70,28 @@ export function writeSnapshot(
     }
   });
 }
+
+export const DEFAULT_DEVICE_RECORD: DeviceRecord = {
+  activeSnapshot: 'state',
+  onboardingDone: false,
+  installHintSeen: false,
+  dismissedReminderDate: null,
+};
+
+export function readDeviceRecord(db: IDBDatabase): Promise<DeviceRecord> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('kv', 'readonly');
+    const req = tx.objectStore('kv').get('device');
+    tx.onabort = () => reject(tx.error ?? new DOMException('Device read aborted', 'AbortError'));
+    req.onsuccess = () => resolve({ ...DEFAULT_DEVICE_RECORD, ...(req.result as Partial<DeviceRecord> | undefined) });
+  });
+}
+
+export function writeDeviceRecord(db: IDBDatabase, record: DeviceRecord): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(record, 'device');
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error ?? new DOMException('Device write aborted', 'AbortError'));
+  });
+}

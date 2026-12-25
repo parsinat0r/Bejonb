@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M8 in progress — Task 8.3 complete. Task 8.1 W1–W6 (`408e5cc`) and Task 8.2 (`1d5b967`) complete. Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
+- **Current milestone:** M8 in progress — Task 8.4 + W08 complete. Tasks 8.1 W1–W6 (`408e5cc`), 8.2 (`1d5b967`), 8.3 (`86fbddb`) complete. Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 8.3 complete. Next task is **Task 8.4 + W08 — Add in-app reminders, skippable onboarding and demo mode**.
+- **Current task:** Task 8.4 + W08 complete. Next task is **Task 8.5 + W09 — Port AI proposal composition, parsing and the zero-key path**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 8.4 + W08 | Added `reminderDue`/`createReminderNotifier` (`reminder.ts`), lazy `buildDemoSnapshot`/`switchDemoSnapshot` (`demo/seed.ts`), `readDeviceRecord`/`writeDeviceRecord` (`db.ts`), `ReminderBanner.svelte`, 4-step skippable `Onboarding.svelte`, and `InstallHint.svelte`. Wired reminder switch, onboarding replay, install hint, and isolated demo mode in `SettingsOverlay.svelte`. Fixed non-reactive `demoActive` state. |
 | 2026-12-25 | Task 8.3 | Built `download.ts`, `service.ts` (`exportSnapshot`, `prepareImport`), `Repository.exportSnapshot`/`replaceSnapshot` (atomic single snapshot write with rollback), `BackupPreviewSheet.svelte` (4 live counts, preference & empty-category notices, no destructive default), and `BackupPanel.svelte` under Settings section 6 (`داده‌ها و حریم خصوصی`). |
 | 2026-12-25 | Task 8.2 | Added pure backup codec (`schema.ts`, `migrations.ts`, `validate.ts`, `merge.ts`) with exact 16 MiB UTF-8 byte guard, v1–v3 Kotlin defaults & priority aliases, unknown-key tolerance, LWW tie-keeps-local merge & tombstones, and idempotent `resolveIncomingPreferences`. Added `backup-v{1,2,3}.json` fixtures and `backup-codec.test.ts` (6 tests). |
 | 2026-12-25 | Task 8.1 W6 | Added section 7 (`راهنما و درباره بجنب`) → `به‌روزرسانی بجنب` in `SettingsOverlay.svelte`, consuming `updateReady` (`به‌روزرسانی آماده‌ای نیست` read-only until waiting, then `نسخه جدید آماده‌ست` with `تازه‌سازی` flushing repository before `activateUpdate()` and `بعداً` deferring for the session). Completes Task 8.1 W1–W6. |
@@ -88,11 +89,18 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 8.4 + W08 — Add in-app reminders, skippable onboarding and demo mode** using strict TDD and the ponytail skill. Initial shell JS is `54.61 / 55 kB` gzip. Keep onboarding/reminder UI lazy-loaded.
+Start **Task 8.5 + W09 — Port AI proposal composition, parsing and the zero-key path** using strict TDD and the ponytail skill. Initial shell JS is **`54.90 / 55 kB` gzip** (~100 B headroom) — keep all AI code 100% lazy-loaded!
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 8.4 + W08 verification
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/reminder.test.ts` → exit 1, missing `src/lib/reminders/reminder`.
+- GREEN `pnpm check && TZ=Asia/Tehran pnpm test` → exit 0, **0 errors/warnings**, **433 passed** across 40 suites.
+- `pnpm build` & `pnpm size` → exit 0, **49 precache entries (553.01 KiB)**, initial JS **54.90 kB gzip** / 55 kB (moved `switchDemoSnapshot` into lazy `seed.ts` chunk at 0.86 KB), lazy `SettingsOverlay` **14.27 KB** / 20.00 KB.
+- WebKit `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e onboarding-reminder.spec.ts --workers=2 --retries=0` → exit 0, **1 passed** in 7.3 s (fixed `demoActive` reactivity in `SettingsOverlay.svelte`).
 
 ### Task 8.3 verification
 
