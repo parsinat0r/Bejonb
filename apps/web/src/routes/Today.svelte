@@ -16,7 +16,7 @@
   import { todayRankedItems, visibleToday } from './today/today-selectors';
   import type { TodayOccurrence } from './today/today-selectors';
 
-  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongroups, ongoals, onfocus, onfreefocus, onsettings, onai, onstory }: {
+  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongroups, ongoals, onfocus, onfreefocus, onsettings, onai, onstory, focusMinimized = false }: {
     date: IsoDate; today: IsoDate; busy: boolean;
     onselect: (date: IsoDate) => void; onadd: (trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
@@ -27,6 +27,7 @@
     onfocus?: (item: StudyItem, date: IsoDate, trigger: HTMLElement) => void;
     onfreefocus?: (trigger: HTMLElement) => void;
     onsettings?: (trigger: HTMLElement) => void;
+    focusMinimized?: boolean;
     onstory?: (date: IsoDate, trigger: HTMLElement) => void;
     onai?: (trigger: HTMLElement) => void;
   } = $props();
@@ -169,7 +170,7 @@
     </section>
   {/if}
 
-  {#if next}
+  {#if next && !focusMinimized}
     <section class="next-card">
       <div class="steps" role="img" aria-label="نقش گام‌های حرکت"></div>
       <div class="next-row">

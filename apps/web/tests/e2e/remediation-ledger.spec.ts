@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { visibleTarget } from './fixtures/visible-target';
 import { stored } from './fixtures/plan-snapshot';
 import { buildRichSnapshot, captureVpState, seedVpPage, VP_FIXED_MS } from './fixtures/visual-parity';
 
@@ -113,6 +114,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await capture('18-focus');
       await overlay.getByRole('button', { name: 'کوچک کردن' }).click();
       await expect(mini).toBeVisible();
+      const completion19 = page.locator('[data-today-row] .completion').first();
+      await visibleTarget(completion19);
+      await expect.poll(async () => {
+        const row = await page.locator('[data-today-row]').first().boundingBox();
+        const bar = await mini.boundingBox();
+        return row && bar ? bar.y - row.y - row.height : -Infinity;
+      }).toBeGreaterThanOrEqual(8);
       await capture('19-mini');
       await mini.getByRole('button', { name: 'باز کردن تمرکز' }).click();
       await page.clock.setFixedTime(new Date(VP_FIXED_MS + 65_000));
@@ -131,6 +139,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.goBack();
       await expect(overlay).toHaveCount(0);
       await expect(mini).toBeVisible();
+      const completion24 = page.locator('[data-today-row] .completion').first();
+      await visibleTarget(completion24);
+      await expect.poll(async () => {
+        const row = await page.locator('[data-today-row]').first().boundingBox();
+        const bar = await mini.boundingBox();
+        return row && bar ? bar.y - row.y - row.height : -Infinity;
+      }).toBeGreaterThanOrEqual(8);
       await capture('24-back');
       await mini.getByRole('button', { name: 'باز کردن تمرکز' }).click();
       await cancel();

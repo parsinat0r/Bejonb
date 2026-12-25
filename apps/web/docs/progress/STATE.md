@@ -15,7 +15,9 @@
 
 U01 passed on `5e45a06`: `pnpm check`, 468 Tehran unit tests, build, size and 4 WebKit ledger cases. [Archived captures and metadata](/Users/parsosa/.codex/visualizations/2026/12/25/01a2af36-d26d-7942-a290-f016ef7898a4/ui-review-u01/README.md) include 28 screenshots in each theme. The target helper lands with its first consumer in U03.
 
-U02 reproduced Analytics Story using the wrong Today date and verified the explicit date fix. Type check, 468 Tehran unit tests, build, size and 9 targeted WebKit checks passed, followed by 2/2 expanded Story checks on the final build. Export filename, effective moved task and local-day task persistence are covered. Next is U03 in the [ordered review plan](../superpowers/plans/2026-12-26-bejonb-web-ui-ux-review.md). Add the visible-target assertion before case 19 in `tests/e2e/remediation-ledger.spec.ts` and run the light Focus ledger case. R18 remains tracked above.
+U02 reproduced Analytics Story using the wrong Today date and verified the explicit date fix. Type check, 468 Tehran unit tests, build, size and 9 targeted WebKit checks passed, followed by 2/2 expanded Story checks on the final build. Export filename, effective moved task and local-day task persistence are covered.
+
+U03 passed geometry in both themes and the three-bar coexistence test. Type check, 468 Tehran unit tests, build, size (57.94 kB initial JS), and all 24 focused WebKit cases passed. Per-tab load state keeps active Plan controls mounted during background tab loads. Next is U04. Add the ledger assertion for the proposal-to-footer gap in case 29 and run the light Today/Plan capture case. R18 remains tracked above.
 
 ## Locked decisions
 

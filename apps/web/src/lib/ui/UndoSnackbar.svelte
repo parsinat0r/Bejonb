@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { measureBottomBar } from './bottom-bar';
   import { onDestroy } from 'svelte';
   import { undoQueue, type UndoEntry } from '../state/undo.svelte';
   import Icon from './Icon.svelte';
@@ -16,7 +17,7 @@
 </script>
 
 {#if action}
-  <div class="snackbar" onfocusin={() => { hasFocus = true; }}
+  <div {@attach measureBottomBar('undo')} class="snackbar" onfocusin={() => { hasFocus = true; }}
     onfocusout={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) hasFocus = false; }}>
     <span role="status">{action.label}</span>
     <div class="snackbar-actions">
@@ -31,7 +32,7 @@
   .snackbar {
     position: fixed;
     z-index: 2;
-    inset-block-end: calc(88px + max(16px, env(safe-area-inset-bottom), var(--keyboard-inset, 0px)));
+    inset-block-end: var(--bottom-undo-start);
     inset-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
     max-inline-size: 34rem;
     margin-inline: auto;

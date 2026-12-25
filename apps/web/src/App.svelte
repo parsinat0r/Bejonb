@@ -79,7 +79,7 @@
     '/plan': () => import('./routes/Plan.svelte'),
     '/analytics': () => import('./routes/Analytics.svelte'),
   };
-  let routeLoads = $state.raw<Partial<Record<LazyTab, Promise<AnyRouteModule>>>>({});
+  const routeLoads = $state<Partial<Record<LazyTab, Promise<AnyRouteModule>>>>({});
   let mountedTabs = $state<Record<Tab, boolean>>({
     '/today': true,
     '/calendar': false,
@@ -93,15 +93,13 @@
       promise = loaders[tab]() as Promise<AnyRouteModule>;
       // The boundary owns the error even if its tab has not rendered yet.
       void promise.catch(() => {});
-      routeLoads = { ...routeLoads, [tab]: promise };
+      routeLoads[tab] = promise;
     }
     return promise;
   }
 
   function retryTab(tab: LazyTab) {
-    const next = { ...routeLoads };
-    delete next[tab];
-    routeLoads = next;
+    delete routeLoads[tab];
     void loadTab(tab);
   }
 
@@ -266,34 +264,18 @@
     const prewarmOrder: LazyTab[] = tabs
       .filter((t): t is LazyTab => t !== '/today' && t !== nav.tab)
       .sort((a, b) => Math.abs(tabs.indexOf(a) - activeIdx) - Math.abs(tabs.indexOf(b) - activeIdx));
-    const scheduleIdle = (fn: () => void) => {
-      if (typeof window.requestIdleCallback === 'function') {
-        const id = window.requestIdleCallback(fn);
-        return () => window.cancelIdleCallback(id);
-      }
-      const id = globalThis.setTimeout(fn, 250);
-      return () => globalThis.clearTimeout(id);
-    };
     let cancelPrewarm = () => {};
-    const warmNext = (i: number) => {
-      if (cancelled || i >= prewarmOrder.length) return;
-      cancelPrewarm = scheduleIdle(() => {
+    const prewarmTimer = window.setTimeout(() => {
+      void import('./lib/ui/prewarm-tabs').then(({ prewarmTabs }) => {
         if (cancelled) return;
-        // Defer non-urgent tab prewarming while the user is actively gesturing.
-        if (pointerDown || lockedHeight > 0) {
-          warmNext(i);
-          return;
-        }
-        const t = prewarmOrder[i]!;
-        void loadTab(t)
-          .then(() => {
-            if (!cancelled) mountedTabs[t] = true;
-          })
-          .catch(() => {})
-          .finally(() => warmNext(i + 1));
-      });
-    };
-    warmNext(0);
+        cancelPrewarm = prewarmTabs(prewarmOrder, async (tab) => {
+          try {
+            await loadTab(tab);
+            if (!cancelled) mountedTabs[tab] = true;
+          } catch { /* The route boundary owns retry. */ }
+        }, () => pointerDown || lockedHeight > 0);
+      }).catch(() => {});
+    }, 250);
 
     function lockHeight() {
       if (lockedHeight > 0 || !pager) return;
@@ -461,6 +443,7 @@
     updateKeyboardInset();
     return () => {
       cancelled = true;
+      window.clearTimeout(prewarmTimer);
       cancelPrewarm();
       window.clearTimeout(settleTimer);
       cancelAnimationFrame(settleRaf);
@@ -515,7 +498,7 @@
                 <RouteBoundary>
                   <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
                     onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals}
-                    onfocus={openFocus} onfreefocus={openFreeFocus} onstory={openStory} onsettings={showSettings} onai={openAi} />
+                    onfocus={openFocus} onfreefocus={openFreeFocus} focusMinimized={focusModule?.focusView.minimized} onstory={openStory} onsettings={showSettings} onai={openAi} />
                 </RouteBoundary>
               {:else if routeLoads[tab]}
                 {#if tab === '/plan' || tab === '/calendar'}

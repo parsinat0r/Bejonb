@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { measureBottomBar } from '../../lib/ui/bottom-bar';
   import { formatJalali } from '../../lib/domain/date/jalali';
   import { availableMoveScopes, batchScopes, type BatchMove } from '../../lib/domain/engine/overdue-triage';
   import type { PlannedOccurrence } from '../../lib/domain/engine/plan-projection';
@@ -65,7 +66,7 @@
 </script>
 
 {#if selected.length}
-  <section class="bar" aria-label="انتخاب گروهی">
+  <section {@attach measureBottomBar('batch')} class="bar" aria-label="انتخاب گروهی">
     <strong role="status">{toPersianDigits(selected.length)} وظیفه</strong>
     <button type="button" class="shell-action" disabled={blocked || saving} onclick={(event) => show(event.currentTarget)}>انتقال گروهی</button>
     <button type="button" class="shell-action" disabled={saving} onclick={onclear}>لغو انتخاب</button>
@@ -107,7 +108,7 @@
   .bar {
     display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
     position: fixed; z-index: 2;
-    inset-block-end: calc(88px + max(16px, env(safe-area-inset-bottom), var(--keyboard-inset, 0px)));
+    inset-block-end: var(--bottom-batch-start);
     inset-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
     max-inline-size: 34rem; margin-inline: auto; padding: var(--space-2);
     background: var(--md-surface-container-high); color: var(--md-on-surface);

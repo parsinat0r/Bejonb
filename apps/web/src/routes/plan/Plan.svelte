@@ -263,8 +263,8 @@
       <p role="status">در حال بارگیری جعبه مرور…</p>
     {/if}
   {:else}
-    {#if !selected.length && (next || suggestions.length)}
-      <div class="triage-tiles">
+    {#if next || suggestions.length}
+      <div class="triage-tiles" inert={selected.length > 0}>
         {#if next}
           <button type="button" class="triage-tile next" disabled={busy} aria-label={`ویرایش قدم بعدی: ${next.item.title}`}
             onclick={(event) => next && openEditor(event.currentTarget, next.item, next.occurrenceDate)}>
@@ -300,7 +300,7 @@
   {/if}
 </div>
 
-<BatchBar {selected} today={planView.today} blocked={busy} completions={query.input.completions}
+<BatchBar selected={active ? selected : []} today={planView.today} blocked={busy} completions={query.input.completions}
   onclear={clearSelection} onapply={applyMoves} />
 <BacklogSheet open={recoveryOpen} rows={recoveryRows} trigger={recoveryTrigger}
   onclose={() => { recoveryOpen = false; }} onapply={(moves) => applyMoves(moves, true)} />

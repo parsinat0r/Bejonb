@@ -91,7 +91,6 @@
 
 <style>
   .dock-chrome {
-    --dock-bottom: max(16px, env(safe-area-inset-bottom), var(--keyboard-inset, 0px));
     position: fixed;
     z-index: 1;
     inset-block-end: var(--dock-bottom);
@@ -116,7 +115,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 2px;
-    block-size: 64px;
+    block-size: var(--dock-height);
     padding-inline: 10px;
     min-inline-size: 0;
     border: 1px solid color-mix(in srgb, var(--md-outline-variant) 35%, transparent);

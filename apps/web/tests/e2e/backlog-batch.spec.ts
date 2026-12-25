@@ -197,3 +197,28 @@ test('uses the shared recurring scope and disables a conflicting broad move', as
   expect(after.studyItems.b?.scheduledDate).toBe('2026-12-26');
   expect(after.itemCompletions['a|' + target]?.actualMinutes).toBe(15);
 });
+
+test('keeps task selection, undo and the minimized timer independently reachable', async ({ page }) => {
+  await seed(page, tasks(), '/today');
+  await page.getByRole('button', { name: 'تمرکز آزاد', exact: true }).click();
+  await page.getByRole('dialog', { name: 'شروع تمرکز' }).getByRole('button', { name: 'شروع', exact: true }).click();
+  await page.getByRole('button', { name: 'کوچک کردن' }).click();
+  const mini = page.getByRole('region', { name: 'نوار تمرکز فعال' });
+
+  await page.getByRole('link', { name: 'برنامه‌ریز', exact: true }).click();
+  const active = page.locator('.tab-panel[data-active="true"]');
+  await active.locator('[data-today-row]').filter({ hasText: 'تمرین فیزیک' }).locator('.completion').click();
+  await press(page, active.locator('[data-today-row]').getByText('جزوه زیست'));
+  const snackbar = page.locator('.snackbar');
+  await expect(snackbar.getByRole('button', { name: 'بازگردانی' })).toBeVisible();
+  await expect.poll(async () => {
+    const [undo, selection, timer] = await Promise.all([snackbar.boundingBox(), bar(page).boundingBox(), mini.boundingBox()]);
+    return undo && selection && timer
+      ? Math.min(selection.y - undo.y - undo.height, timer.y - selection.y - selection.height)
+      : -Infinity;
+  }).toBeGreaterThanOrEqual(7.5);
+  await snackbar.getByRole('button', { name: 'بازگردانی' }).click();
+  await expect(snackbar).toHaveCount(0);
+  await expect(bar(page)).toBeVisible();
+  await expect(mini).toBeVisible();
+});

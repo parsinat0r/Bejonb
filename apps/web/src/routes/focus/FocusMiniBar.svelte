@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { measureBottomBar } from '../../lib/ui/bottom-bar';
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import { focusView } from '../../lib/state/focus-view.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
@@ -23,7 +24,7 @@
 </script>
 
 {#if record && focusView.minimized}
-  <section class={isBreak ? 'mini-bar is-break' : 'mini-bar'} aria-label="نوار تمرکز فعال">
+  <section {@attach measureBottomBar('mini')} class={isBreak ? 'mini-bar is-break' : 'mini-bar'} aria-label="نوار تمرکز فعال">
     <button type="button" class="mini-open" aria-label="باز کردن تمرکز" onclick={(event) => focusView.restore(event.currentTarget)}>
       <span class="mini-ring" aria-hidden="true">
         <svg viewBox="0 0 36 36">
@@ -65,8 +66,10 @@
   .mini-bar {
     position: fixed;
     z-index: 2;
-    inset-block-end: calc(64px + 24px + env(safe-area-inset-bottom));
-    inset-inline: 16px;
+    inset-block-end: var(--bottom-mini-start);
+    inset-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    max-inline-size: 34rem;
+    margin-inline: auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
