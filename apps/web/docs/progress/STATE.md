@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M9 Release in progress — **M9.1** (`79556a8`) and **M9.3 preview deploy** (`cdb24d33` / `exp-codex-monorepo.bejonb.pages.dev`) complete! Next is **M9.4** (your single physical iPhone RC pass in `docs/qa/M9.md`).
+- **Current milestone:** M9 preview deployed. Visual parity review precedes the single M9.4 physical iPhone release pass.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Preview deployed to `https://exp-codex-monorepo.bejonb.pages.dev` (`79556a8`). Ready for **M9.4** final physical iPhone RC pass (`docs/qa/M9.md`).
+- **Current task:** The [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md) is ready. VP01–VP24 are unimplemented. Preview code remains `79556a8`.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Visual parity audit | Inspected the live preview in WebKit at 390×844, light and dark, plus Chrome touch swipes. WebKit reproduced a Calendar push followed by Today 16 ms later. Compared Redmi references and Compose at `2b6c62a`. `TZ=Asia/Tehran pnpm test` passed 449/449. `pnpm size` on matching dist passed at 54.99 kB initial JS, 6.63 kB CSS and 129.66 KB first transfer. [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md) added. No app changes or deployment. |
 | 2026-12-25 | M9.3 (preview) | Deployed `apps/web/dist` (`79556a8`) via Wrangler 4.177.0 to Cloudflare Pages `bejonb` (`https://cdb24d33.bejonb.pages.dev`, alias `https://exp-codex-monorepo.bejonb.pages.dev`). Live `curl -sSI` verified HTTP/2 200, HSTS, self-only CSP (`connect-src 'self' https:`), COOP, `nosniff`, `DENY`, `no-referrer`, and `sw.js` `cache-control: no-cache`. Ready for final physical iPhone RC pass. |
 | 2026-12-25 | M9.1 | Ran full check (`0/0`), unit suite in BOTH `Asia/Tehran` (449/449) and `UTC` (449/449), `pnpm build` (52 precache, 607.00 KiB), `pnpm size` (initial JS `54.99 kB gzip` / 55 kB, CSS `6.63 kB`, first transfer `129.66 KB` / 200.00 KB), and full 80-test WebKit E2E suite (76/80 initial → fixed stale selectors in `smoke.spec.ts:11` and `offline.spec.ts:29`, fixed initial `pagerTarget` lock in `App.svelte:185`; rerun `smoke` + `offline` + `backlog-batch` 7/7; 1 remaining `today.spec.ts:93` WebKit scroll-snap flake). |
 | 2026-12-25 | W27 | Added cumulative summary line (`انجام‌شده: X از Y دقیقه`) above collapsible `<details>` (`جزئیات پیشرفت`) in `Burnup.svelte` keeping sticky headers and both series. Updated `plan.spec.ts` to assert summary before expanding. `pnpm check` 0/0, 449/449 unit, WebKit `plan.spec.ts` burnup light/dark 200% 2/2 (7.6 s). Completes all 27/27 Web audit tasks (`W01–W27`). |
@@ -112,9 +113,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Open `https://exp-codex-monorepo.bejonb.pages.dev` on a physical iPhone (iOS Safari 17.4+) and complete the single release-candidate checklist in [docs/qa/M9.md](../qa/M9.md). Once accepted, promote to production.
-
-For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
+Begin VP01 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md). From `apps/web/` run `git status --short --branch && TZ=Asia/Tehran pnpm test && pnpm size` for the baseline, then create the isolated light/dark WebKit comparison cases. Keep [M9.4](../qa/M9.md) pending until the revised preview passes visual review.
 
 ## Verification status (latest run)
 
