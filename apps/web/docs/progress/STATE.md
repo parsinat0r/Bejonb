@@ -6,8 +6,8 @@
 - **Updated:** 2026-12-26 (Asia/Tehran)
 - **Current milestone:** Remediation Phase A, R18 exit gate. The existing Cloudflare branch preview still contains VP24.
 - **Resume point:** Antigravity's last commit was `8740281` (R17). The PWA config test for early install event capture was left in the worktree. History contains R01–R17 implementation commits. Their presence does not establish full plan acceptance.
-- **Current task:** Verify the local R18 candidate and resolve any remaining local check failures. See [R18 local evidence](../qa/M9.md#remediation-r18-local-evidence).
-- **Next action:** From `apps/web`, run `pnpm check && TZ=Asia/Tehran pnpm test && TZ=UTC pnpm test && pnpm build && pnpm size && PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --project=webkit-iphone --workers=1 --retries=0` on the checkpointed Web source. Preview sign-off requires a separately authorized deployment of the accepted candidate. Keep Android Phase B paused until Web acceptance.
+- **Current task:** R18 automated WebKit verification passed at `d5eb4b1`. The candidate passed 119/119 cases without retries, retaining all 108 baseline case names. Both unit runs passed 468/468, type checking passed, and the build and size gates passed. See [R18 local evidence](../qa/M9.md#remediation-r18-local-evidence).
+- **Next action:** Profile cold Today on the checkpointed source. The local simulated slow-4G LCP was 1.96 s against 1.5 s, and the 57.97 kB initial JS passes the 58 kB gate while exceeding the 57.95 kB engineering allocation. After resolving the performance gap, rerun `pnpm check && TZ=Asia/Tehran pnpm test && TZ=UTC pnpm test && pnpm build && pnpm size && PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --project=webkit-iphone --workers=1 --retries=0` from `apps/web`. A separately authorized matching preview, Safari interaction traces and the physical iPhone pass are still required. Keep Android Phase B paused until Web acceptance.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -451,6 +451,9 @@ Begin VP18 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2
 - Web project root: `apps/web/` from the monorepo root.
 
 ## Open questions/blockers
+
+- R16 currently starts tours for the four dock tabs. Modal-owner entry points and Settings replay still need implementation and fresh-profile coverage. R17 still needs installed-related-web-app detection. The WebKit and Chromium checks recorded in M9 cover the install paths exercised locally.
+- R18 release sign-off requires performance work, a separately authorized matching preview, Safari interaction traces and the physical iPhone pass.
 
 - M9 accessibility requires an axe runner. `@axe-core/playwright` is absent from `package.json`. Use an externally provisioned runner without changing project dependencies. Keep the gate pending until verified. This does not block Task 5.1.
 

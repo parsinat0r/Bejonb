@@ -1,8 +1,10 @@
 # Bejonb (بجنب) · Web polish and Android follow-up
 
-**26 December 2026 · Execution plan only · All remediation tasks open**
+**26 December 2026 · Execution plan · R18 verification in progress**
 
 Start with R01, then fix the blank Review card and orphaned Focus audio before changing layout. Complete and verify Phase A before touching Android. This audit used `exp/codex-monorepo` at `4d51753` and the [VP24 branch preview](https://exp-codex-monorepo-s4vs.bejonb.pages.dev). The entry script was `/assets/index-CqGlKy6V.js`, also present in local `dist`. The [progress log](../../progress/STATE.md) identifies deployment `9ae33f0d` from `7f5c227`. HEAD records that deployment. No deployment is part of this plan.
+
+The implementation history reaches R17 at `8740281`. Continue from the [current checkpoint](../../progress/STATE.md) and [R18 verification evidence](../../qa/M9.md#remediation-r18-local-evidence).
 
 ## Evidence from the live preview
 

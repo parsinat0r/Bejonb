@@ -37,6 +37,11 @@ describe('parseBackup (Task 8.2)', () => {
       expect(v1.value.studyItems['item-v1']?.priority).toBe('P1');
       expect(v1.value.preferences).toBeNull();
     }
+
+    for (const parsed of [v1, v2, v3]) {
+      if (!parsed.ok) throw new Error('Expected a valid pinned backup fixture');
+      expect(parseBackup(JSON.stringify(parsed.value))).toEqual(parsed);
+    }
   });
 
   it('rejects empty text, unsupported versions, malformed JSON, arrays, and >16 MiB payloads', () => {
