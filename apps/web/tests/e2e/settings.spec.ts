@@ -87,3 +87,22 @@ test('connects planner defaults, FAB side, daily focus goal, and review box gati
     dailyFocusGoalMinutes: 60,
   });
 });
+
+test('shares occasion category filters between Settings and Calendar (W4)', async ({ page }) => {
+  await seed(page, emptyBackup(1), '/today');
+
+  await page.getByRole('button', { name: 'تنظیمات' }).click();
+  const dialog = page.getByRole('dialog', { name: 'تنظیمات' });
+  await dialog.getByRole('button', { name: /تقویم و مناسبت‌ها/ }).click();
+  const religious = dialog.getByRole('checkbox', { name: 'مذهبی' });
+  await expect(religious).toBeChecked();
+  await religious.click();
+  await expect(religious).not.toBeChecked();
+  await dialog.getByRole('button', { name: 'بستن' }).click();
+
+  await page.getByRole('link', { name: 'تقویم' }).click();
+  await expect(page.getByRole('button', { name: 'مذهبی' })).toHaveAttribute('aria-pressed', 'false');
+
+  const db = await stored(page);
+  expect(db.preferences?.enabledOccasionCategories).not.toContain('RELIGIOUS');
+});

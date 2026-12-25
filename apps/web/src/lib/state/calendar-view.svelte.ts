@@ -4,6 +4,7 @@ import { jalaliParts } from '../domain/date/jalali';
 import type { CalendarSystem } from '../domain/date/month-model';
 import { OCCASION_CATEGORIES, type OccasionCategory } from '../domain/date/occasions';
 import type { IsoDate } from '../domain/model';
+import { app } from './app.svelte';
 
 export type CategoryFilter = ReadonlySet<OccasionCategory>;
 
@@ -14,7 +15,6 @@ interface StoredCalendarView {
   year: number;
   month: number;
   selectedDate: IsoDate;
-  categories: OccasionCategory[];
 }
 
 const storageKey = 'bejonb.calendar.view';
@@ -34,7 +34,6 @@ function initialView(): StoredCalendarView {
     year,
     month,
     selectedDate: date,
-    categories: [...OCCASION_CATEGORIES],
   };
 }
 
@@ -48,15 +47,11 @@ function restore(): StoredCalendarView {
     const validMonth = Number.isInteger(raw.year) && (raw.year ?? 0) >= 1 &&
       Number.isInteger(raw.month) && (raw.month ?? 0) >= 1 && (raw.month ?? 0) <= 12;
     const derived = partsFor(system, selectedDate);
-    const categories = Array.isArray(raw.categories)
-      ? raw.categories.filter((c): c is OccasionCategory => OCCASION_CATEGORIES.includes(c))
-      : fallback.categories;
     return {
       system,
       year: validMonth ? raw.year! : derived.year,
       month: validMonth ? raw.month! : derived.month,
       selectedDate,
-      categories,
     };
   } catch {
     return fallback;
@@ -77,7 +72,7 @@ export const calendarView = {
   get month() { return state.month; },
   get selectedDate() { return state.selectedDate; },
   get today() { return today; },
-  get categories(): CategoryFilter { return new Set(state.categories); },
+  get categories(): CategoryFilter { return new Set(app.webPreferences.enabledOccasionCategories); },
   setSystem(system: CalendarSystem) {
     if (system === state.system) return;
     const { year, month } = partsFor(system, state.selectedDate);
@@ -101,10 +96,11 @@ export const calendarView = {
     save({ ...state, selectedDate });
   },
   toggleCategory(category: OccasionCategory) {
-    const set = new Set(state.categories);
+    const set = new Set(app.webPreferences.enabledOccasionCategories);
     if (set.has(category)) set.delete(category);
     else set.add(category);
-    save({ ...state, categories: OCCASION_CATEGORIES.filter((c) => set.has(c)) });
+    const next = OCCASION_CATEGORIES.filter((c) => set.has(c));
+    void app.repository?.updatePreference({ key: 'enabledOccasionCategories', value: next });
   },
   refreshToday() {
     const date = currentDate();

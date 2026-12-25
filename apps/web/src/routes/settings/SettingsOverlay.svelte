@@ -4,7 +4,9 @@
   import { toAsciiDigits, toPersianDigits } from '../../lib/domain/text/digits';
   import type { PreferenceChange } from '../../lib/settings/preferences';
   import { effectiveScheme } from '../../lib/settings/theme-runtime.svelte';
+  import { OCCASION_CATEGORIES, type OccasionCategory } from '../../lib/domain/date/occasions';
   import AccentChoice from './AccentChoice.svelte';
+  import OccasionCategories from './OccasionCategories.svelte';
   import ThemeChoice from './ThemeChoice.svelte';
 
   type Section = 'today' | 'focus' | 'calendar' | 'reminders' | 'appearance' | 'data' | 'about';
@@ -46,6 +48,13 @@
       return;
     }
     await save({ key: 'dailyFocusGoalMinutes', value: n });
+  }
+
+  async function toggleOccasion(category: OccasionCategory) {
+    const set = new Set(prefs.enabledOccasionCategories);
+    if (set.has(category)) set.delete(category);
+    else set.add(category);
+    await save({ key: 'enabledOccasionCategories', value: OCCASION_CATEGORIES.filter((c) => set.has(c)) });
   }
 
   async function save(change: PreferenceChange) {
@@ -157,6 +166,27 @@
             {/if}
           </div>
         </div>
+      </div>
+    {/if}
+  </section>
+
+  <section class="group">
+    <button
+      type="button"
+      class="group-head"
+      aria-expanded={open === 'calendar'}
+      onclick={() => toggle('calendar')}
+    >
+      <span class="title">تقویم و مناسبت‌ها</span>
+      <span class="sub">{toPersianDigits(prefs.enabledOccasionCategories.length)} از ۴ دسته · تعطیلی‌ها همیشه مشخصن.</span>
+    </button>
+    {#if open === 'calendar'}
+      <div class="group-panel">
+        <OccasionCategories
+          selected={prefs.enabledOccasionCategories}
+          disabled={busy}
+          ontoggle={toggleOccasion}
+        />
       </div>
     {/if}
   </section>
