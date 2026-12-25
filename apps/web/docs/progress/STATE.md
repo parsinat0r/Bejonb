@@ -25,10 +25,17 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 7. **Dependencies:** M1 owns minimal creation and undo. Plan projection accepts a missing plan. Review gets live notices through the shared `showNotification` adapter.
 8. **Scope and verification:** Exclude unused legacy manifest types, defer web-only mock edits/deletes, pin fixtures and reuse the per-task verification checklist.
 
+## Settings redesign (planned only)
+
+- [M8 Task 8.1](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#task-81--android--web-settings-redesign) owns the source audit, seven Persian sections, row copy, defaults, key map and test-first steps. [Spec §4.1](../superpowers/specs/2026-12-23-bejonb-web-design.md#41-shared-settings-redesign) mirrors the contract. No implementation steps completed.
+- Web order after M7 is W1–W6 → Tasks 8.2–8.6 → W7 (8.7). Skip A1–A8 on web runs. Those are independent public Android tasks for a future Android-scoped run. Keep the pinned fixtures at `2b6c62a`.
+- Android’s current daily goal intent only emits a message. The plan adds an optional logged-focus target (`dailyFocusGoalMinutes`, off by default) alongside the existing 15 backup fields. Older readers can drop it. Missing/null keeps the local goal. Preserve Android-only values on Web. Android demo currently points backup at real data, so A6 guards those actions.
+
 ## Progress log (newest first)
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Settings planning | Audited public Settings and preference consumers at `ce7da8b`. Updated only the plan, spec and STATE. Python checked 25 DataStore keys, 15 existing backup fields, 70 local links/anchors and 20 unique M8 commit messages. `bash -n` checked gate syntax. No app builds or runtime QA. |
 | 2026-12-25 | QA policy | Updated the plan, spec and M0–M9 checklists. Docs only. Python checked 84 local links and anchors, 14 pending device rows and unchanged Task 5.1. `zsh -n` verified the QA command syntax. No new milestone or device results. |
 | 2026-12-25 | Task 4.3 | Added RFC 5545 `.ics` export (`buildDayIcs`, `validIcsEvents`, `shareOrDownloadIcs`) with CRLF, escape-before-fold, UTF-8 code-point-safe 75-octet folding, explicit IANA timezone conversion, Web Share cancel/fallback, and `CalendarSyncSheet` wired from `CalendarHeader` and `DaySheet`. Lazy `Calendar` chunk is 14.19 KB gzip / 20.00 KB. |
 | 2026-12-25 | Task 4.2 | Built the Calendar screen (`CalendarHeader`, `OccasionLegend`, `MonthGrid`, `DaySheet`, `Calendar`, `calendar-view.svelte.ts`) with all three calendar systems, Saturday-first roving keyboard grid, category filters, holiday text marks, day details reusing `visibleToday`, and direct add via the shared `TaskEditorSheet`. Lazy `Calendar` chunk is 12.32 KB gzip / 20.00 KB. |

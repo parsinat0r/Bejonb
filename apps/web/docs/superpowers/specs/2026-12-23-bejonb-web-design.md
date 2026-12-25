@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-23
 - **Source of truth:** `/Users/parsosa/Documents/PulseAndroidAlpha` @ `main` / `2b6c62a` (`v1.0.0-rc.2`, public flavor)
-- **Status:** decisions confirmed 2026-12-23 — no code has been written yet
+- **Status:** decisions confirmed 2026-12-23, shared Settings redesign planned 2026-12-25
 
 ---
 
@@ -10,7 +10,7 @@
 
 Port **Bejonb (بجنب)** — the Persian-first daily planner, focus timer, tri-calendar and review-box Android app — to an installable **PWA that feels native on iPhone Safari**: every screen, gesture and transition from the Android app, running at display refresh rate, loading fast over a phone network, and working offline from the first visit.
 
-"One by one" is the delivery rule: the port ships in milestones, each one independently usable and tested. It is a 1:1 port of behavior and look, not a redesign.
+"One by one" is the delivery rule: the port ships in milestones, each one independently usable and tested. Preserve the 1:1 port outside the shared Settings redesign in §4.1.
 
 ### Success criteria (release gates)
 
@@ -37,7 +37,7 @@ Port **Bejonb (بجنب)** — the Persian-first daily planner, focus timer, tri
 
 | Decision | Choice | Why |
 |---|---|---|
-| Repo | Monorepo `theParsosa/Bejonb` (existing repository). This web app's project root is `bejonb-web/`; `bejonb-desktop/` is reserved for the future Windows/macOS shell. All paths in this spec and plan are relative to `bejonb-web/`. | One repo holds Android, web and the future desktop apps so the shared web build and domain rules have a single home; Android's modules and Gradle workflow stay at the repo root untouched. |
+| Repo | Monorepo `theParsosa/Bejonb` (existing repository). Use `apps/web/` for web paths, `apps/android/` for Android and `apps/desktop/` for the future desktop shell. Settings task prefixes resolve from the monorepo root. | One repo holds Android, web and the future desktop apps so the shared web build and domain rules have a single home; Android changes have a separate implementation track. |
 | Framework | **Svelte 5 (runes) + Vite 7 + TypeScript strict** | compiled DOM ops, ~10 KB runtime, no VDOM re-render cost; zero animation dependencies; closest achievable fidelity to Android's Compose look, Persian copy and motion within the iPhone weight budget (Android `Theme.kt` tokens, domain rules and fixtures are ported 1:1) |
 | Desktop (future) | **Tauri 2** shell in `bejonb-desktop/` for Windows/macOS, reusing the production `bejonb-web/dist` build and the pure TypeScript domain | small native app around the OS webview; same UI, tokens and behavior without forking; native integrations can be added later. Not part of v1 deliverables. |
 | Router | tiny hand-written History-API router + lazy route imports | 4 routes; no router library payload |
@@ -75,9 +75,10 @@ Legend: **Port** = same behavior as Android · **Web eq.** = same outcome, diffe
 | Mock results / Medofast score | manual mock entry stays; Medofast was personal-edition only | manual Port · Medofast dropped |
 | Story generator + share sheet | same generator; canvas → PNG → `navigator.share({files})`, download fallback | **Web eq.** |
 | Backup export/import JSON schema v3, preview → confirm, merge LWW | identical schema, same engine | Port |
-| Set daily goal, demo mode, onboarding (skippable), theme presets (8), OLED black, calm motion, 2-color schemes, accent picker | same; `dynamicColor` (Material You) dropped | Port · dynamic color dropped |
+| Settings, demo mode, skippable onboarding, eight paired palettes, OLED, calm motion, essential filter, Review and FAB position | Shared categories and live controls (§4.1), no wallpaper control on Web | Port · dynamic color dropped |
+| Daily focus target (planned on both platforms) | Logged minutes for today, off by default. Separate from group targets and plan capacity. | Shared redesign |
 | Daily reminder via AlarmManager | **in-app** reminder banner + optional Notification when open | **Web eq.** — no scheduled notification without a push server |
-| Device calendar read + write | **.ics export** of the selected day; no device-calendar read | **Web eq.** (export only) |
+| Selected device calendar display (read-only public UI) | **.ics export** of the selected day; no device-calendar read | **Web eq.** (export only) |
 | Glance widgets (small, medium) | — | **Dropped** — no iOS home-screen widget API for PWAs. Manifest shortcuts + app icon only. |
 | Quick Settings tile | — | **Dropped** |
 | In-app GitHub update check | service-worker update prompt ("نسخه جدید آماده‌ست") | **Web eq.** |
@@ -106,6 +107,22 @@ Legend: **Port** = same behavior as Android · **Web eq.** = same outcome, diffe
 - Safe-area aware: `viewport-fit=cover`, `env(safe-area-inset-*)` padding on dock, sheets, headers.
 - Keyboard: sheets use `visualViewport` for inset; content scrolls; inputs never hidden behind the keyboard.
 - Session state (selected tab, selected date) persists in `sessionStorage`; data in IndexedDB.
+
+### 4.1 Shared Settings redesign
+
+The [M8 Settings plan](../plans/2026-12-23-bejonb-web-implementation-plan.md#task-81--android--web-settings-redesign) defines exact Persian copy, row order, controls, platform exceptions and test cases. The new design applies to public Android and Web. Preserve the pinned behavior elsewhere. Use one RTL overlay with seven compact sections, one expanded at a time, and the existing shared pickers and sheets. Back closes the top surface first. Return focus to the opener and keep the previous tab and scroll position. Save immediate choices through a single writer, revert on failure, and confirm destructive actions.
+
+| Order | Section | Outcome |
+|---|---|---|
+| 1 | امروز و برنامه‌ریزی | P1 default, physical FAB side, optional Review and groups. Hiding Review preserves cards. |
+| 2 | تمرکز و صدا | Optional daily focus target, independent ambience, effects and bell. Show real logged progress on Today. |
+| 3 | تقویم و مناسبت‌ها | Shared persistent category selection. Android reads explicitly chosen calendars. Web exports the selected day as an ICS file. |
+| 4 | یادآوری و اعلان‌ها | Android local alarm and OS controls. Web due-today banner and permission-aware notices while open. |
+| 5 | ظاهر و حرکت | System/light/dark, eight preset pairs, dark-only OLED, reduced motion and Android 12+ wallpaper colour. |
+| 6 | داده‌ها و حریم خصوصی | Export, reviewed restore, zero-key/BYOK setup and Android usage-access status. |
+| 7 | راهنما و درباره بجنب | Replay, demo, Web install guidance and platform-specific update actions. |
+
+Only expose working controls. No cloud hero, inactive rows, standalone accent override, background-delivery promise or two-way calendar claim. Android demo shares device preferences and blocks real-database backup actions. Web demo has its own snapshot and operates on that snapshot only. Never transfer OS grants, AI config, credentials or calendar account IDs. Pending hardware checks remain in [M9 RC](../../qa/M9.md).
 
 ---
 
@@ -213,7 +230,7 @@ Measured with: Lighthouse CI against the Cloudflare preview on mobile emulation;
 ### 7.1 Storage shape
 
 - Database **`bejonb`** (IndexedDB, v1).
-  - `kv` store: one record key `state` holding a doc shaped like Android's **`UniversalBackupSnapshot`** (schema v3): `subjects`, `studyPlans`, `studyItems`, `itemCompletions`, `goalEvents`, `dayOverrides`, `studySessions`, `errorCards`, `mockResults`, `preferences`. Keys are the same map keys Android uses (`"itemId|occurrenceDate"` for completions).
+  - `kv` store: active snapshot under `state` or `demo_state`, with separate device-only `device` and `ai_config` records. The portable document follows Android’s **`UniversalBackupSnapshot`** (schema v3): `subjects`, `studyPlans`, `studyItems`, `itemCompletions`, `goalEvents`, `dayOverrides`, `studySessions`, `errorCards`, `mockResults`, `preferences`. Keys are the same map keys Android uses (`"itemId|occurrenceDate"` for completions).
   - `attachments` store: `{name, blob}` for review photos (separate, not in JSON export — same as Android backup v3).
 - **Why one document:** the data volume is small (hundreds of tasks, thousands of sessions, < 1 MB for years of use), one atomic put per mutation, backup = serialize the doc, no schema tooling. *Shortcut: single snapshot; split into per-entity stores when the doc exceeds 2 MB or a write takes > 20 ms (expected not before many tens of thousands of sessions).*
 - Writes: repository mutators update the in-memory state synchronously, mark dirty, and flush to IndexedDB debounced (150 ms) through a serialized promise chain; force-flush on `visibilitychange → hidden` and `pagehide`.
@@ -255,7 +272,9 @@ interface Repository {
   goalEvents(): GoalEvent[]; activePlan(): StudyPlan | null;
   dayOverrides(): Record<string, DayOverride>; sessions(): StudySession[];
   errorCards(): ErrorCard[]; mocks(): MockResult[];
-  // mutations (async: mutate + persist + flush; all bump updatedAt)
+  preferences(): BackupPreferences;
+  updatePreference(change: PreferenceChange): Promise<void>; // §4.1, active snapshot only
+  // record mutations (async: mutate + persist + flush; bump updatedAt)
   saveItem(i: StudyItem): Promise<void>; deleteItem(id: string): Promise<void>;
   toggleCompletion(itemId: string, occurrenceKey: string, completed: boolean, addedMinutes?: number): Promise<void>;
   moveItem(id: string, targetDate: string | null): Promise<void>;
@@ -273,11 +292,13 @@ Port legs mirror `PulseRepository.kt` one-to-one (upsert sets `createdAt/updated
 
 ### 7.4 Backup compatibility (important)
 
-Export/import uses exactly the Kotlin serialization JSON shape, so a JSON exported by the Android app (Settings → تهیه نسخه پشتیبان) imports here and vice versa. Rules:
+Export/import uses exactly the Kotlin serialization JSON shape, so a JSON exported by the Android app (تنظیمات → داده‌ها و حریم خصوصی → تهیه نسخه پشتیبان) imports here and vice versa. Rules:
 
 - `TaskPriority` serializes as `"P1"…"P4"`; `StudyItem.recurrence` is `RecurrenceRule | null`; `itemCompletions` keys are `"<itemId>|<occurrenceDate>"`; `itemCompletions[].occurrenceDate` is `"ONCE"` for one-off items.
-- Import: accept `schemaVersion` 1–3, `ignoreUnknownKeys`, 16 MB guard, same error messages as Android (`"فایل پشتیبان خالیه."`, `"نسخه فایل پشتیبان (n) پشتیبانی نمی‌شه."`).
-- `preferences` maps to the web settings subset (darkMode, oledBlack, calmMotion, accentPreset, soundEffectsEnabled, ambientNoiseMode, finishBellStyle, floorShieldDefault, reminderEnabled, enabledOccasionCategories, reviewBoxEnabled, fabOnRight); `dynamicColor`, `reminderHour/Minute` are ignored/skipped on web (reminders are in-app only).
+- Import: accept `schemaVersion` 1–3, `ignoreUnknownKeys`, inclusive 16 MiB UTF-8 guard, same error messages as Android (`"فایل پشتیبان خالیه."`, `"نسخه فایل پشتیبان (n) پشتیبانی نمی‌شه."`).
+- `preferences` maps to the web settings subset (darkMode, oledBlack, calmMotion, accentPreset, soundEffectsEnabled, ambientNoiseMode, finishBellStyle, floorShieldDefault, reminderEnabled, enabledOccasionCategories, reviewBoxEnabled, fabOnRight, dailyFocusGoalMinutes). Preserve `dynamicColor`, `reminderHour` and `reminderMinute` through edits and re-export without Web controls or scheduling. `UniversalPreferences` aliases `BackupPreferences`. See the [complete key map](../plans/2026-12-23-bejonb-web-implementation-plan.md#preference-and-backup-contract).
+- Keep v3. A null/absent preferences block preserves local values in merge and replace. A present block uses Kotlin wire defaults (lavender and empty categories) for omitted legacy fields. Empty incoming categories retain local choices. First run uses pulse and all four. New `dailyFocusGoalMinutes` is a nullable optional wire integer. Absent/null keeps local, 0 clears, 1–720 sets the daily target. Export an integer. Older readers can drop it. Sum live positive session minutes once per ID on today’s stored local date.
+- Web restore atomically commits records and effective preferences. Android applies DataStore preferences after Room and reports partial failure. Android public UI offers merge only. Web requires explicit merge or replace confirmation.
 - Preview + confirm shows counts exactly like `SettingsScreen` (tasks, groups, focus sessions, review cards).
 - Legacy v1/v2 snapshots load with defaults for missing fields.
 
@@ -327,7 +348,7 @@ Export/import uses exactly the Kotlin serialization JSON shape, so a JSON export
 ## 11. Decisions (confirmed 2026-12-23)
 
 1. **Stack:** Svelte 5 + Vite 7 + TypeScript strict static PWA with the custom motion kernel — chosen over React/Next and Compose Multiplatform (comparison in §2). Future desktop shell: Tauri 2.
-2. **Repo/host:** one existing repo `theParsosa/Bejonb` (Android at root, web project in `bejonb-web/`, future desktop shell in `bejonb-desktop/`); hosted on Cloudflare Pages (`bejonb.pages.dev`), free tier with per-branch preview deployments.
+2. **Repo/host:** one existing repo `theParsosa/Bejonb` (Android in `apps/android/`, web in `apps/web/`, future desktop in `apps/desktop/`); hosted on Cloudflare Pages (`bejonb.pages.dev`), free tier with per-branch preview deployments.
 3. **Drop list** in §3 is accepted — especially widgets, quick tile, usage-stats distraction, device-calendar read, background reminders, cloud sync/Medofast, dynamic colour.
 4. **iOS baseline 17.4+** installed PWA; launcher name **`Bejonb`** (in-app brand «بجنب» unchanged).
 5. Web app stays **local-only** (no backend/accounts) for v1. Future features the learner wants later — profiles, racing and work-together collaboration — are explicitly out of scope for v1 and must not dictate v1 architecture beyond keeping the domain/state boundaries clean.
