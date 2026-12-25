@@ -146,9 +146,15 @@ test('keeps focus and save reachable with keyboard inset and 200% text', async (
     const focused = await editor.evaluate((dialog) => {
       const active = document.activeElement;
       const rect = active?.getBoundingClientRect();
-      return !!rect && dialog.contains(active) && rect.top >= -1 && rect.bottom <= innerHeight - 169;
+      return {
+        label: active?.textContent?.trim().slice(0, 60),
+        near: rect?.top,
+        far: rect?.bottom,
+        limit: innerHeight - 169,
+        inside: !!rect && dialog.contains(active) && rect.top >= -1 && rect.bottom <= innerHeight - 169,
+      };
     });
-    expect(focused).toBe(true);
+    expect(focused.inside, JSON.stringify(focused)).toBe(true);
     if (await save.evaluate((node) => node === document.activeElement)) { reachedSave = true; break; }
   }
   expect(reachedSave).toBe(true);
@@ -193,6 +199,7 @@ test('selects hours and minutes by dragging the clock dial and saves without a d
   await clock.getByRole('button', { name: 'تایید' }).click();
   await expect(clock).toHaveCount(0);
   await editor.getByRole('button', { name: 'حذف تاریخ پیشنهادی' }).click();
+  await editor.locator('summary').filter({ hasText: 'جزئیات' }).click();
   await editor.getByRole('button', { name: 'اولویت: عادی' }).click();
   const priority = page.getByRole('dialog', { name: 'اولویت' });
   await priority.getByRole('button', { name: 'بالا', exact: true }).click();
@@ -206,4 +213,21 @@ test('selects hours and minutes by dragging the clock dial and saves without a d
   expect(Object.values(await savedTasks(page))[0]).toMatchObject({
     scheduledDate: null, scheduledTime: '03:01', priority: 'P2',
   });
+});
+
+test('keeps task fields discoverable without a horizontal rail', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const editor = await open(page);
+  const fields = editor.locator('.fields');
+  const wrapping = (element: Element) => element.scrollWidth - element.clientWidth;
+  await expect.poll(() => fields.evaluate(wrapping)).toBeLessThanOrEqual(1);
+  const details = editor.locator('summary').filter({ hasText: 'جزئیات' });
+  await expect(details).toContainText('اولویت عادی');
+  await details.click();
+  await expect(editor.getByRole('button', { name: 'اولویت: عادی' })).toBeVisible();
+  await expect(editor.getByRole('button', { name: 'تکرار: یک‌بار' })).toBeVisible();
+  const title = editor.getByRole('textbox', { name: 'عنوان وظیفه' });
+  await title.fill('مرور فردا ساعت ۷ صبح به مدت ۴۵ دقیقه');
+  await expect.poll(() => editor.locator('.chips').evaluate(wrapping)).toBeLessThanOrEqual(1);
+  await expect(editor.getByRole('button', { name: 'ذخیره' })).toBeInViewport({ ratio: 1 });
 });

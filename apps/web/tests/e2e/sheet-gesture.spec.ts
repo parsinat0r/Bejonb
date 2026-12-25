@@ -132,6 +132,7 @@ test('snaps to half height and then dismisses from the handle without leaving in
   const handle = dialog.getByRole('button', { name: 'تغییر ارتفاع برگه' });
   await expect(handle).toHaveCSS('touch-action', 'none');
   await expect(dialog.locator('.sheet-body')).toHaveCSS('touch-action', 'pan-y');
+  await expect.poll(() => panel.evaluate((element) => element.getAnimations().length)).toBe(0);
   const box = (await handle.boundingBox())!;
   const height = (await panel.boundingBox())!.height;
   const x = box.x + box.width / 2;

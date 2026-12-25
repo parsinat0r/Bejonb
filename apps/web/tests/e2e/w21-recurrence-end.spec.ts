@@ -9,6 +9,7 @@ test('validates recurrence end date and explains hourly repeat expectation (W21)
   await page.getByRole('button', { name: 'افزودن وظیفه' }).first().click();
   const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
   await editor.getByLabel('عنوان وظیفه').fill('آب خوردن');
+  await editor.locator('summary').filter({ hasText: 'جزئیات' }).click();
   await editor.getByRole('button', { name: /تکرار/ }).click();
 
   const rec = page.getByRole('dialog', { name: 'تکرار' });

@@ -63,6 +63,7 @@
   let saveButton = $state<HTMLElement | null>(null);
   let picker = $state<DraftField>('date');
   let pickerOpen = $state(false);
+  let showDetails = $state(false);
   let pickerTrigger = $state<HTMLElement>();
 
   const names = { date: 'تاریخ', time: 'ساعت', duration: 'مدت', priority: 'اولویت', recurrence: 'تکرار' };
@@ -93,6 +94,7 @@
     if (!open) return;
     untrack(() => {
       pickerOpen = false;
+      showDetails = false;
       choosingScope = false;
       closeAfterScope = false;
       subject = item?.subjectId ?? '';
@@ -225,7 +227,7 @@
   {/snippet}
   <form id={formId} onsubmit={submit}>
     <label class="bare-field">
-      <span class="sr-label">عنوان وظیفه</span>
+      <span class="field-label">عنوان وظیفه</span>
       <input class="title-input" bind:this={titleInput} value={draft?.text ?? ''} required enterkeyhint="done" disabled={saving}
         placeholder="مثلاً: مرور فصل اول زیست..."
         oninput={(event) => changeText(event.currentTarget.value)} />
@@ -255,8 +257,8 @@
       {/if}
       <p class="visually-hidden" aria-live="polite" aria-atomic="true">{summary}</p>
     {/if}
-    <div class="fields">
-      {#each fields.filter((field) => !visibleSuggestions.includes(field)) as field (field)}
+    {#snippet fieldButtons(options: DraftField[])}
+      {#each options.filter((field) => !visibleSuggestions.includes(field)) as field (field)}
         <button type="button" class="field-chip" aria-label={`${names[field]}: ${labels[field]}`}
           disabled={saving} onclick={(event) => showPicker(field, event.currentTarget)}>
           <Icon name={field === 'date' ? 'calendar-today' : field === 'time' ? 'clock' : field === 'duration' ? 'schedule' : field === 'priority' ? 'flag' : 'repeat'} size={15} />
@@ -264,7 +266,21 @@
           {#if names[field] !== labels[field]}<bdi>{labels[field]}</bdi>{/if}
         </button>
       {/each}
+    {/snippet}
+    <div class="fields">
+      {@render fieldButtons(['date', 'time', 'duration'])}
     </div>
+    <details bind:open={showDetails}>
+      <summary>
+        جزئیات <span>· اولویت {labels.priority} · {labels.recurrence}</span>
+      </summary>
+      <div class="detail-fields">
+        {@render fieldButtons(['priority', 'recurrence'])}
+        {#if visibleSuggestions.includes('priority') && visibleSuggestions.includes('recurrence')}
+          <p>اولویت و تکرار رو از پیشنهادها تغییر بده.</p>
+        {/if}
+      </div>
+    </details>
   </form>
 </Sheet>
 
@@ -301,7 +317,16 @@
     resize: vertical;
   }
   .notes-input:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; border-radius: 8px; }
-  .chips, .fields { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-block-end: 2px; scrollbar-width: none; }
+  .field-label { font: var(--type-label-l); color: var(--md-on-surface-variant); }
+  .chips, .fields, .detail-fields { display: flex; flex-wrap: wrap; gap: 6px; padding-block-end: 2px; }
+  .fields:empty { display: none; }
+  summary { align-content: center; min-block-size: var(--target-min); cursor: pointer; font: var(--type-label-l); }
+  summary span { color: var(--md-on-surface-variant); }
+  .field-chip, .chip { max-inline-size: 100%; overflow-wrap: anywhere; }
+  .chip button { min-width: 0; overflow-wrap: anywhere; }
+  .editor-footer-row { flex-wrap: wrap; }
+  .group-pill { max-inline-size: 100%; }
+  .group-pill select { min-inline-size: 0; }
   .field-chip {
     display: inline-flex;
     align-items: center;

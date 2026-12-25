@@ -151,6 +151,7 @@ test('sets a specific weekday in the recurrence editor and can dismiss its undo'
   await page.locator('.dock-chrome').getByRole('button', { name: 'افزودن وظیفه' }).click();
   const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
   await editor.getByRole('textbox', { name: 'عنوان وظیفه' }).fill('مرور درس');
+  await editor.locator('summary').filter({ hasText: 'جزئیات' }).click();
   await editor.getByRole('button', { name: 'تکرار: یک‌بار' }).click();
   const recurrence = page.getByRole('dialog', { name: 'تکرار', exact: true });
   await recurrence.getByRole('combobox', { name: 'نوع تکرار' }).selectOption('SPECIFIC_DAYS');

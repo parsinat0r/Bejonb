@@ -176,6 +176,7 @@
       event.stopPropagation();
       requestClose();
     } else {
+      if (event.key === 'Tab' && open && panel.getAnimations().length) cancelMotion();
       const next = trapModalTab(dialog, event);
       if (next && body.contains(next)) {
         const area = body.getBoundingClientRect();

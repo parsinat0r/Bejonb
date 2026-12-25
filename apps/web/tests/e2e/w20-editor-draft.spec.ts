@@ -13,7 +13,10 @@ test('protects dirty task draft on dismiss, shows P4 عادی, and unifies selec
 
   await page.getByRole('button', { name: 'افزودن وظیفه' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'افزودن وظیفه' });
-  await expect(dialog.getByRole('button', { name: /عادی/ })).toBeVisible();
+  const details = dialog.locator('summary').filter({ hasText: 'جزئیات' });
+  await expect(details).toContainText('اولویت عادی');
+  await details.click();
+  await expect(dialog.getByRole('button', { name: 'اولویت: عادی' })).toBeVisible();
 
   // Type draft then attempt close -> shows discard confirmation
   await dialog.getByLabel('عنوان وظیفه').fill('پیش‌نویس مهم');

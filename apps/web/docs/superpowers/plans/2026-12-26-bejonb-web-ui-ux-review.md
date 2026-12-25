@@ -106,9 +106,9 @@ Use direct interactive targets after settlement, before any action that auto-scr
 
 **Files** — R/today/TaskEditorSheet, DateTimeFields and RecurrenceEditor in the same folder. E/quick-add, w20-editor-draft, w21-recurrence-end, repeat-task.
 
-- [ ] With a blank draft assert `await expect.poll(() => editor.locator('.fields').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)`. Repeat for `.chips` after typing a parsed title. The current nowrap strip hides priority and repeat.
-- [ ] Apply `.chips, .fields { flex-wrap: wrap; overflow: visible }` and constrain each chip to the container. Keep date, time and duration first. Add one visible «جزئیات» disclosure summarizing actual priority and repeat, e.g. «اولویت ۲ · هر هفته». Expand inline into existing pickers. A parsed suggestion must have exactly one editing path and retain remove/reapply. Keep a persistent title label after typing and retain the group and Save footer.
-- [ ] Exercise P1–P4, manual override, repeat end, dirty close, save failure, long note and restored draft. At 320, 390 and 200% reach every field without sideways exploration. With keyboard open, scroll the active field above the footer and save a title-only task.
+- [x] With a blank draft assert `await expect.poll(() => editor.locator('.fields').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)`. Repeat for `.chips` after typing a parsed title. The current nowrap strip hides priority and repeat.
+- [x] Apply `.chips, .fields { flex-wrap: wrap; overflow: visible }` and constrain each chip to the container. Keep date, time and duration first. Add one visible «جزئیات» disclosure summarizing actual priority and repeat, e.g. «اولویت ۲ · هر هفته». Expand inline into existing pickers. A parsed suggestion must have exactly one editing path and retain remove/reapply. Keep a persistent title label after typing and retain the group and Save footer.
+- [x] Exercise P1–P4, manual override, repeat end, dirty close, save failure, long note and restored draft. At 320, 390 and 200% reach every field without sideways exploration. With keyboard open, scroll the active field above the footer and save a title-only task.
 
 ### U06 · P1 · Make Today about the next task (01–03, 22, 25, R05–08)
 

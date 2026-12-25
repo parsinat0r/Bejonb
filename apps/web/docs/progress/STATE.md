@@ -19,7 +19,9 @@ U02 reproduced Analytics Story using the wrong Today date and verified the expli
 
 U03 passed geometry in both themes and the three-bar coexistence test. Type check, 468 Tehran unit tests, build, size (57.94 kB initial JS), and all 24 focused WebKit cases passed. Per-tab load state keeps active Plan controls mounted during background tab loads.
 
-U04 reduced the single-proposal gap from 262.5 px to within 32 px in both themes and kept Apply pinned on a long list. Type check, 468 Tehran unit tests, build and size passed. The focused run passed 29/30, with a stale Calendar focus race reproduced and corrected. Calendar then passed 3/3 on the final build. Next is U05. Add and run the narrow-editor regression in `tests/e2e/quick-add.spec.ts`. R18 remains tracked above.
+U04 reduced the single-proposal gap from 262.5 px to within 32 px in both themes and kept Apply pinned on a long list. Type check, 468 Tehran unit tests, build and size passed. The focused run passed 29/30, with a stale Calendar focus race reproduced and corrected. Calendar then passed 3/3 on the final build.
+
+U05 passed the 320 px field wrapping regression, the 200% keyboard test, existing repeat and draft flows, and final focused WebKit reruns (6/6). The focus trap skips controls within closed disclosures. Type check, 468 Tehran unit tests, production build and the enforced size check passed (57.96 kB initial JS). Next is U06. Add the hero height and two-row assertions to case 02 in `tests/e2e/remediation-ledger.spec.ts`. R18 remains tracked above.
 
 ## Locked decisions
 
