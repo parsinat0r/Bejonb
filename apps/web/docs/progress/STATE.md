@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-25 (Asia/Tehran)
 - **Current milestone:** M9 preview deployed. Visual parity review precedes the single M9.4 physical iPhone release pass.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** VP06 complete (lazy `SettingsOverlay` `16.15 KB` / `20 KB`). Next: VP07 (Today radial ambient backdrop, transparent week strip, centered empty emblem).
+- **Current task:** VP07 complete (initial JS `55.95 kB` / `58 kB`). Next: VP08 (Today hero card layout, wavy progress line, shaped ring badge, and elevated UpNextCard).
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | VP07 | Added 3-layer radial ambient backdrop behind Today (disabled on OLED), removed outer border box on `WeekMonth.svelte`, upgraded `WeekStrip.svelte` (transparent, primary selected capsule, 1.5 px outlined today, 6 px dots), and redesigned `TodayEmpty.svelte` (centered 64 px tonal badge with `event-available`/`check-circle`, no heavy border). Verified: `pnpm check` 0/0, initial JS `55.95 kB` / `58 kB`, CSS `7.48 kB` / `15 kB`, first transfer `142.14 KB` / `200 KB`, `today`+`w18` 7/7 (21.2 s), `VP07` 2/2 (5.1 s). Visually inspected `L1-empty-ambient.png`. |
 | 2026-12-25 | VP06 | Built Android-matched Settings: RTL `arrow-back` header (`App.svelte`), Settings hero with rotating gradient Tune emblem, tonal `40px / r13` Compose Rounded icon badges on all 7 section headers and every row, joined `24/6` high-surface cards, M3 Expressive `52×32` pill switches, joined theme/FAB/bell segments, and wrapped checked palette swatches (`SettingsOverlay`, `ThemeChoice`, `AccentChoice`). Fixed full-label radio hit targets. Verified: `settings.spec.ts` 6/6 (11.2 s), `VP06` 2/2 (6.3 s), lazy `SettingsOverlay` `16.15 KB` / `20 KB`. Visually inspected closed & expanded dark captures. |
 | 2026-12-25 | VP05 | Replaced translucent dock with opaque 64 px high-surface Expressive pill (`Dock.svelte`: single active inline label in primary pill, filled Compose Rounded icons, lifted 58 px circular `+` FAB with M3 shadow, no blur, 16 px bottom margin, 10 px gap). Refined 48 px shell header (`App.svelte`) with gear icon button and sleek `TodayHeader.svelte` (timer icon button, removed duplicate `+`). Visually inspected `VP05/dark/L1-header-dock.png`. Verified: `pnpm check` 0 errors, 451/451 unit, initial JS `55.96 kB` / `58 kB`, CSS `7.1 kB` / `15 kB`, first transfer `141.76 KB` / `200 KB`, `smoke`+`navigation`+`ai` 9/9 (13.4 s), `VP05` 2/2 (6.6 s). |
 | 2026-12-25 | VP04 | Added M3 Expressive typography scale tokens (`--type-display-*`..`--type-label-*`, normal Persian tracking), shape/join radii (`--radius-chip:14px`, `control:18px`, `card:24px`, `hero:28px`, `join-outer:24px`, `join-inner:6px`, `join-gap:2px`), route shell padding (16 inline / 12 top / 112 bottom), `.tabular-time`, `[data-calm-motion='true']` mirroring incl. pseudo-elements in `app.css`, press-time `reducedMotion()` in `Pressable.svelte`, and OS reduced-motion finish listener in `theme-runtime.svelte.ts`. Verified: `pnpm check` 0/0, 451/451 unit, initial JS `55.77 kB` / `58 kB`, CSS `6.96 kB` / `15 kB`, first transfer `141.43 KB` / `200 KB`, `pressable`+`polish-contrast`+`settings` 8/8 (12.2 s), `VP04` 2/2 (5.2 s). |
@@ -119,7 +120,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Begin VP07 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md): Today radial ambient backdrop, transparent week strip, and centered empty-state emblem.
+Begin VP08 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md): Today hero card (un-squeezed duration, wavy progress line, shaped ring badge, pill actions) and polished `UpNextCard` (primary Play circle, quiet cycle, group/time subtitle).
 
 ## Verification status (latest run)
 

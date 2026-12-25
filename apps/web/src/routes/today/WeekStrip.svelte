@@ -13,11 +13,11 @@
 
 <nav class="week-strip" aria-label="هفته">
   <div class="week-navigation">
-    <button type="button" class="shell-action" aria-label="هفته قبل" onclick={() => onselect(addDays(date, -7))}>
+    <button type="button" class="nav-arrow" aria-label="هفته قبل" onclick={() => onselect(addDays(date, -7))}>
       <Icon name="chevron-right" size={20} />
     </button>
-    <span>{formatJalali(date, 'short')}</span>
-    <button type="button" class="shell-action" aria-label="هفته بعد" onclick={() => onselect(addDays(date, 7))}>
+    <span class="week-label">{formatJalali(date, 'short')}</span>
+    <button type="button" class="nav-arrow" aria-label="هفته بعد" onclick={() => onselect(addDays(date, 7))}>
       <Icon name="chevron-left" size={20} />
     </button>
   </div>
@@ -26,8 +26,8 @@
       <button type="button" data-week-date={day} aria-label={formatJalali(day, 'long')}
         aria-pressed={day === date} aria-current={day === today ? 'date' : undefined}
         onclick={() => onselect(day)}>
-        <span aria-hidden="true">{labels[index]}</span>
-        <span aria-hidden="true">{toPersianDigits(jalaliParts(day).day)}</span>
+        <span class="dow" aria-hidden="true">{labels[index]}</span>
+        <span class="num" aria-hidden="true">{toPersianDigits(jalaliParts(day).day)}</span>
         <span class={['marker', { marked: hasTasks(day) }]} aria-hidden="true"></span>
       </button>
     {/each}
@@ -35,40 +35,64 @@
 </nav>
 
 <style>
+  .week-strip { display: grid; gap: 4px; }
   .week-navigation {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-2);
-    padding-inline: var(--space-1);
   }
+  .week-label { font: var(--type-title-s); color: var(--md-on-surface-variant); }
+  .nav-arrow {
+    display: grid;
+    place-items: center;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--md-on-surface-variant);
+    cursor: pointer;
+  }
+  .nav-arrow:focus-visible { outline: 2px solid var(--md-primary); outline-offset: -2px; }
   .week-days {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
   }
   .week-days button {
     display: grid;
     justify-items: center;
     align-content: center;
-    min-block-size: var(--target-min);
-    padding: var(--space-1) 0;
+    gap: 3px;
+    margin-inline: 2px;
+    min-block-size: 56px;
+    padding-block: 6px;
     border: 0;
-    border-radius: var(--radius-chip);
+    border-radius: 18px;
     background: transparent;
-    font-size: 0.9rem;
+    color: var(--md-on-surface);
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .dow { font: var(--type-label-s); opacity: 0.75; }
+  .num { font: var(--type-title-s); font-variant-numeric: tabular-nums; }
+  .week-days button[aria-current='date']:not([aria-pressed='true']) {
+    box-shadow: inset 0 0 0 1.5px var(--md-primary);
   }
   .week-days button[aria-pressed='true'] {
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
+    background: var(--md-primary);
+    color: var(--md-on-primary);
   }
   .week-days button:focus-visible {
     outline: 2px solid var(--md-primary);
     outline-offset: -2px;
   }
   .marker {
-    inline-size: 4px;
-    block-size: 4px;
+    inline-size: 6px;
+    block-size: 6px;
     border-radius: 50%;
   }
-  .marked { background: currentColor; }
+  .marked { background: var(--md-primary); }
+  .week-days button[aria-pressed='true'] .marked { background: var(--md-on-primary); }
 </style>

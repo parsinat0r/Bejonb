@@ -239,4 +239,23 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP07 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, null, '/today');
+      await expect(page.locator('.week-month')).toHaveCSS('border-top-width', '0px');
+      await expect(page.locator('.today-empty .empty-badge')).toBeVisible();
+      await captureVpState(page, 'VP07', scheme, 'L1-empty-ambient', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

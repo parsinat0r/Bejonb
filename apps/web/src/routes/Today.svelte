@@ -144,7 +144,24 @@
 </div>
 
 <style>
-  .today-view { display: grid; gap: var(--space-3); }
+  .today-view {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 10px;
+  }
+  .today-view::before {
+    content: '';
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 22% 5%, color-mix(in srgb, var(--md-primary-container) 44%, transparent) 0%, color-mix(in srgb, var(--md-primary-container) 16%, transparent) 46%, transparent 90%),
+      radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--md-secondary-container) 30%, transparent) 0%, color-mix(in srgb, var(--md-secondary-container) 8%, transparent) 55%, transparent 100%),
+      radial-gradient(circle at 55% 0%, color-mix(in srgb, var(--md-tertiary-container) 20%, transparent) 0%, transparent 65%);
+  }
+  :global([data-oled='true']) .today-view::before { display: none; }
   .next-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
   .next-copy { display: grid; gap: 0.1rem; min-inline-size: 0; flex: 1 0 100%; }
   .management { display:grid; gap:var(--space-2); min-inline-size:0; }

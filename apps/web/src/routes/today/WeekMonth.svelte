@@ -213,9 +213,9 @@
 <style>
   .week-month {
     --week-rows: 1;
-    border: 1px solid var(--md-outline-variant);
+    border: 0;
     border-radius: var(--radius-card);
-    background: var(--md-surface-container-low);
+    background: transparent;
   }
   .calendar-viewport {
     position: relative;
