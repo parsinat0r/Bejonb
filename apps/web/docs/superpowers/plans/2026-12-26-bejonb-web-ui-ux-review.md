@@ -56,8 +56,8 @@ P0 covers wrong-day actions and obstructed controls. P1 covers discovery and rea
 
 ### U01 · Establish comparable evidence
 
-- [ ] Run the command above before editing. Use E/remediation-ledger and E/fixtures/visual-parity.ts. Preserve `test-results/visual-parity/` outside the test output before rerunning. Record commit, entry hash, viewport, local clock, theme and active layers. Require 28 local states per theme.
-- [ ] Reuse `seedVpPage(page, buildRichSnapshot())` at 24 Dec 2026 09:30 Tehran. Keep the three 30-minute tasks, one 20-minute overdue item, one due card and 30 logged minutes. In E/remediation-ledger add geometry checks at the corresponding capture calls in U02–U11. Add this helper in new `tests/e2e/fixtures/visible-target.ts` with its first consumer.
+- [x] Run the command above before editing. Use E/remediation-ledger and E/fixtures/visual-parity.ts. Preserve `test-results/visual-parity/` outside the test output before rerunning. Record commit, entry hash, viewport, local clock, theme and active layers. Require 28 local states per theme.
+- [x] Reuse `seedVpPage(page, buildRichSnapshot())` at 24 Dec 2026 09:30 Tehran. Keep the three 30-minute tasks, one 20-minute overdue item, one due card and 30 logged minutes. In E/remediation-ledger add geometry checks at the corresponding capture calls in U02–U11. Add this helper in new `tests/e2e/fixtures/visible-target.ts` with its first consumer.
 
 ```ts
 import { expect, type Locator } from '@playwright/test';
@@ -72,6 +72,8 @@ export async function visibleTarget(target: Locator) {
   })).toBe(true);
 }
 ```
+
+Baseline verified on `5e45a06`: 468 unit tests and 4 WebKit ledger cases passed, with 28 captures per theme. The geometry helper ships with its first consumer in U03.
 
 Use direct interactive targets after settlement, before any action that auto-scrolls. Check whole-row bounds separately. The helper samples three points and cannot prove complete visibility.
 

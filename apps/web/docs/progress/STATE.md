@@ -11,9 +11,9 @@
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
-## UI/UX review handoff (planning only)
+## UI/UX review progress
 
-[U01–U12 ordered review plan](../superpowers/plans/2026-12-26-bejonb-web-ui-ux-review.md) covers the 56 local frames and 58 VP24 references. Verified gallery counts, plan links, file references and task order. No runtime edits or new acceptance results. When assigned, begin at U01 with `git status -sb && git log -5 --oneline` and the ledger command in the plan. R18 remains active as described above.
+U01 passed on `5e45a06`: `pnpm check`, 468 Tehran unit tests, build, size and 4 WebKit ledger cases. [Archived captures and metadata](/Users/parsosa/.codex/visualizations/2026/12/25/01a2af36-d26d-7942-a290-f016ef7898a4/ui-review-u01/README.md) include 28 screenshots in each theme. The target helper lands with its first consumer in U03. Next is U02 in the [ordered review plan](../superpowers/plans/2026-12-26-bejonb-web-ui-ux-review.md). Start with `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --project=webkit-iphone --workers=1 --retries=0 tests/e2e/story.spec.ts` after adding the wrong-date regression. R18 remains tracked above.
 
 ## Locked decisions
 
