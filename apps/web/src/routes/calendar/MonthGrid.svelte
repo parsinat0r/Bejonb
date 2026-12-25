@@ -20,6 +20,17 @@
 
   const weekdays = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
   const leading = $derived(days.length ? (weekdayIso(days[0]!.date) + 1) % 7 : 0);
+  const weeks = $derived.by(() => {
+    const slots: Array<{ kind: 'pad'; key: string } | { kind: 'day'; day: CalendarDay; index: number }> = [
+      ...Array.from({ length: leading }, (_, i) => ({ kind: 'pad' as const, key: `pad-${i}` })),
+      ...days.map((day, index) => ({ kind: 'day' as const, day, index })),
+    ];
+    const rows: typeof slots[] = [];
+    for (let i = 0; i < slots.length; i += 7) {
+      rows.push(slots.slice(i, i + 7));
+    }
+    return rows;
+  });
   let rovingDate = $state<IsoDate | null>(null);
   let gridEl = $state<HTMLDivElement>();
 
@@ -75,40 +86,43 @@
     {/each}
   </div>
 
-  <div class="cal-cells" role="row">
-    {#each Array.from({ length: leading }, (_, i) => i) as slot (slot)}
-      <span class="cal-pad" aria-hidden="true"></span>
-    {/each}
-    {#each days as day, index (day.date)}
-      <button
-        type="button"
-        role="gridcell"
-        class={['cal-cell', { red: day.isRedDay, today: day.isToday, selected: day.date === selectedDate }]}
-        data-date={day.date}
-        aria-current={day.isToday ? 'date' : undefined}
-        aria-selected={day.date === selectedDate}
-        aria-label={ariaLabel(day, filterOccasions(day.occasions, categories).length, taskCounts.get(day.date) ?? 0)}
-        tabindex={day.date === focusDate ? 0 : -1}
-        onclick={(event) => {
-          rovingDate = day.date;
-          onselect(day.date, event.currentTarget);
-        }}
-        onkeydown={(event) => onKeydown(event, index)}
-      >
-        <span class="cal-num">{dayNumber(day)}</span>
-        {#if day.isHoliday}<span class="cal-hol">تعطیل</span>{/if}
-        <span class="cal-dots" aria-hidden="true">
-          {#if filterOccasions(day.occasions, categories).length > 0}<span class="dot occ"></span>{/if}
-          {#if (taskCounts.get(day.date) ?? 0) > 0}<span class="dot task"></span>{/if}
-        </span>
-      </button>
-    {/each}
-  </div>
+  {#each weeks as week, w (w)}
+    <div class="cal-cells" role="row">
+      {#each week as slot (slot.kind === 'pad' ? slot.key : slot.day.date)}
+        {#if slot.kind === 'pad'}
+          <span class="cal-pad" aria-hidden="true"></span>
+        {:else}
+          <button
+            type="button"
+            role="gridcell"
+            class={['cal-cell', { red: slot.day.isRedDay, today: slot.day.isToday, selected: slot.day.date === selectedDate }]}
+            data-date={slot.day.date}
+            aria-current={slot.day.isToday ? 'date' : undefined}
+            aria-selected={slot.day.date === selectedDate}
+            aria-label={ariaLabel(slot.day, filterOccasions(slot.day.occasions, categories).length, taskCounts.get(slot.day.date) ?? 0)}
+            tabindex={slot.day.date === focusDate ? 0 : -1}
+            onclick={(event) => {
+              rovingDate = slot.day.date;
+              onselect(slot.day.date, event.currentTarget);
+            }}
+            onkeydown={(event) => onKeydown(event, slot.index)}
+          >
+            <span class="cal-num">{dayNumber(slot.day)}</span>
+            {#if slot.day.isHoliday}<span class="cal-hol">تعطیل</span>{/if}
+            <span class="cal-dots" aria-hidden="true">
+              {#if filterOccasions(slot.day.occasions, categories).length > 0}<span class="dot occ"></span>{/if}
+              {#if (taskCounts.get(slot.day.date) ?? 0) > 0}<span class="dot task"></span>{/if}
+            </span>
+          </button>
+        {/if}
+      {/each}
+    </div>
+  {/each}
 </div>
 
 <style>
   .cal-grid { display: grid; gap: var(--space-1); }
-  .cal-weekdays, .cal-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+  .cal-weekdays, .cal-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.125rem; }
   .cal-weekdays span { text-align: center; font-size: 0.78rem; color: var(--md-on-surface-variant); padding-block: 0.25rem; }
   .cal-cell {
     display: flex;

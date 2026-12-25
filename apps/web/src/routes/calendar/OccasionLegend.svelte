@@ -24,7 +24,7 @@
 <style>
   .cal-legend { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .cal-chip {
-    min-block-size: 2rem;
+    min-block-size: var(--target-min);
     padding-inline: var(--space-3);
     border: 1px solid var(--md-outline-variant);
     border-radius: 999px;

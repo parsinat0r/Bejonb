@@ -114,10 +114,10 @@
   .day-task { grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); }
   .day-add, .day-task-del, .day-task-toggle, .day-task-title { font: inherit; background: transparent; border: none; color: inherit; cursor: pointer; }
   .day-actions { display: flex; gap: var(--space-2); align-items: center; }
-  .day-export { font: inherit; font-size: 0.82rem; padding: var(--space-2) var(--space-3); border-radius: 999px; border: 1px solid var(--md-outline-variant); background: transparent; color: var(--md-on-surface); cursor: pointer; }
-  .day-add { padding: var(--space-2) var(--space-3); border-radius: 999px; background: var(--md-primary-container); color: var(--md-on-primary-container); font-size: 0.85rem; }
-  .day-task-toggle { min-inline-size: 2rem; min-block-size: 2rem; }
-  .day-task-title { text-align: start; }
+  .day-export { font: inherit; font-size: 0.82rem; min-block-size: var(--target-min); padding-inline: var(--space-3); border-radius: 999px; border: 1px solid var(--md-outline-variant); background: transparent; color: var(--md-on-surface); cursor: pointer; }
+  .day-add { min-block-size: var(--target-min); padding-inline: var(--space-3); border-radius: 999px; background: var(--md-primary-container); color: var(--md-on-primary-container); font-size: 0.85rem; }
+  .day-task-toggle { min-inline-size: var(--target-min); min-block-size: var(--target-min); }
+  .day-task-title { text-align: start; min-block-size: var(--target-min); }
   .day-task-title.done { text-decoration: line-through; color: var(--md-on-surface-variant); }
-  .day-task-del { color: var(--md-error); font-size: 0.82rem; padding-inline: var(--space-2); }
+  .day-task-del { color: var(--md-error); font-size: 0.82rem; min-block-size: var(--target-min); padding-inline: var(--space-2); }
 </style>

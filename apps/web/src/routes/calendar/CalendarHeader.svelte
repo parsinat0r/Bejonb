@@ -63,7 +63,7 @@
   .cal-systems { display: flex; gap: var(--space-1); }
   .cal-month { margin: 0; font-weight: 700; font-size: 1.05rem; flex: 1; text-align: center; }
   .cal-pill {
-    min-block-size: 2.25rem;
+    min-block-size: var(--target-min);
     padding-inline: var(--space-3);
     border: 1px solid var(--md-outline-variant);
     border-radius: 999px;
