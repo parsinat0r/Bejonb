@@ -397,7 +397,7 @@ for (const scheme of schemes) {
       await expect(page.locator('.triage-tiles')).toBeVisible();
       await expect(page.locator('.cap-meter').first()).toBeVisible();
       await captureVpState(page, 'VP14-VP15', scheme, 'L6-plan-list', entryHash);
-      await page.getByRole('combobox', { name: 'نمای برنامه' }).selectOption('KANBAN');
+      await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'برد' }).click();
       await expect(page.locator('.lane').first()).toBeVisible();
       await captureVpState(page, 'VP16', scheme, 'L6-plan-board', entryHash);
     } finally {

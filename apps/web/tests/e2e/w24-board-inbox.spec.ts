@@ -14,7 +14,7 @@ test('shows undated inbox on default TODAY board and transitions one-off to IN_P
   });
   await seed(page, snap, '/plan');
 
-  await page.getByLabel('نمای برنامه').selectOption('KANBAN');
+  await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'برد' }).click();
   await expect(page.getByRole('region', { name: 'صندوق' }).getByText('ایده بی‌تاریخ')).toBeVisible();
 
   const todoCol = page.getByRole('region', { name: 'برای انجام' });

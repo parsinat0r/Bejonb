@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { createStudyItem, emptyBackup, firstRunPreferences } from '../../src/lib/domain/model';
 import { formatJalali } from '../../src/lib/domain/date/jalali';
 import { daily, override, plan } from '../fixtures/plan-input';
@@ -6,6 +6,17 @@ import { daily, override, plan } from '../fixtures/plan-input';
 import { seed, stored, today } from './fixtures/plan-snapshot';
 
 test.use({ timezoneId: 'Asia/Tehran', viewport: { width: 390, height: 844 } });
+
+const modeLabel = { LIST: 'فهرست', CALENDAR: 'ماه', KANBAN: 'برد', REVIEW: 'مرور' } as const;
+const frameLabel = { TODAY: 'روز', WEEK: 'هفته', MONTH: 'ماه', ALL: 'همه' } as const;
+const selectMode = (page: Page, mode: keyof typeof modeLabel) =>
+  page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: modeLabel[mode], exact: true }).click();
+const selectFrame = (page: Page, frame: keyof typeof frameLabel) =>
+  page.getByRole('group', { name: 'بازه زمانی' }).getByRole('button', { name: frameLabel[frame], exact: true }).click();
+const modeBtn = (page: Page, mode: keyof typeof modeLabel) =>
+  page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: modeLabel[mode], exact: true });
+const frameBtn = (page: Page, frame: keyof typeof frameLabel) =>
+  page.getByRole('group', { name: 'بازه زمانی' }).getByRole('button', { name: frameLabel[frame], exact: true });
 
 test('switches every Plan mode and frame, filters rows, and persists the day cap and view', async ({ page }) => {
   const snapshot = emptyBackup(1);
@@ -16,12 +27,10 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
   snapshot.dayOverrides[today] = override(today, { movedTasks: { 5: '2026-12-25' } });
   snapshot.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
   await seed(page, snapshot);
-  const mode = page.getByRole('combobox', { name: 'نمای برنامه' });
-  const frame = page.getByRole('combobox', { name: 'بازه زمانی' });
   const filter = page.getByRole('combobox', { name: 'فیلتر گروه' });
   const day = (date: string) => page.locator(`[data-plan-day="${date}"]`);
-  await expect(mode).toHaveValue('LIST');
-  await expect(mode.locator('option')).toHaveCount(4);
+  await expect(modeBtn(page, 'LIST')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button')).toHaveCount(4);
 
   const entries = [
     ['2026-12-23', 'جزوه زیست', 'bio'],
@@ -29,7 +38,7 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
     ['2026-12-25', 'آزمون زیست', 'bio'],
   ] as const;
   const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
-  await frame.selectOption('WEEK');
+  await selectFrame(page, 'WEEK');
   for (const [date, title, subject] of entries) {
     await day(date).getByRole('button', { name: 'افزودن وظیفه به این روز' }).click();
     await editor.getByRole('textbox', { name: 'عنوان وظیفه' }).fill(title);
@@ -43,26 +52,37 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
   await expect(page.getByText('وظیفه انجام شد')).toBeVisible();
   await page.getByRole('button', { name: 'بستن پیام' }).click();
 
-  for (const view of ['LIST', 'CALENDAR', 'KANBAN']) {
-    await mode.selectOption(view);
-    for (const period of ['TODAY', 'WEEK', 'MONTH', 'ALL']) {
-      await frame.selectOption(period);
-      if (view === 'CALENDAR') await expect(page.getByRole('region', { name: 'تقویم برنامه' }).locator('[data-plan-day]')).toHaveCount(30);
-      const active = page.locator('.tab-panel[data-active="true"]');
-      await expect(active.locator('[data-today-row]').filter({ hasText: 'تمرین فیزیک' })).toHaveCount(1);
-      await expect(active.locator('[data-today-row]').filter({ hasText: 'جزوه زیست' })).toHaveCount(period === 'TODAY' ? 0 : 1);
-    }
+  // R11: Month mode shows full 30-day Jalali grid independent of saved frame.
+  await selectFrame(page, 'TODAY');
+  await selectMode(page, 'CALENDAR');
+  const cal = page.getByRole('region', { name: 'تقویم برنامه' });
+  await expect(cal.locator('[data-plan-day]')).toHaveCount(30);
+  await expect(cal.locator('[data-plan-day="2026-12-23"]')).toContainText('۱');
+  await expect(cal.locator('[data-plan-day="2026-12-25"]')).toContainText('۱');
+  await expect(page.getByRole('group', { name: 'بازه زمانی' })).toHaveCount(0);
+
+  // Returning to LIST restores prior frame (TODAY).
+  await selectMode(page, 'LIST');
+  await expect(frameBtn(page, 'TODAY')).toHaveAttribute('aria-pressed', 'true');
+
+  for (const period of ['TODAY', 'WEEK', 'MONTH', 'ALL'] as const) {
+    await selectFrame(page, period);
+    const active = page.locator('.tab-panel[data-active="true"]');
+    await expect(active.locator('[data-today-row]').filter({ hasText: 'تمرین فیزیک' })).toHaveCount(1);
+    await expect(active.locator('[data-today-row]').filter({ hasText: 'جزوه زیست' })).toHaveCount(period === 'TODAY' ? 0 : 1);
   }
+
+  await selectMode(page, 'KANBAN');
   await expect(page.getByRole('region', { name: 'برای انجام' })).not.toContainText('تمرین فیزیک');
   await expect(page.getByRole('region', { name: 'انجام‌شده' })).toContainText('تمرین فیزیک');
   await filter.selectOption('bio');
   await expect(page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'تمرین فیزیک' })).toHaveCount(0);
 
-  await mode.selectOption('LIST');
-  await frame.selectOption('TODAY');
+  await selectMode(page, 'LIST');
+  await selectFrame(page, 'TODAY');
   await expect(page.getByText('با این فیلتر وظیفه‌ای نیست')).toBeVisible();
   await filter.selectOption('');
-  await frame.selectOption('WEEK');
+  await selectFrame(page, 'WEEK');
   const capButton = day(today).getByRole('button', { name: 'ویرایش ظرفیت روز' });
   const cap = page.getByRole('dialog', { name: 'ظرفیت روز' });
   await capButton.click();
@@ -84,14 +104,15 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
   const picker = page.getByRole('dialog', { name: 'انتخاب تاریخ' });
   await picker.getByRole('textbox', { name: 'تاریخ شمسی' }).fill('۱۴۰۵/۱۰/۰۴');
   await picker.getByRole('textbox', { name: 'تاریخ شمسی' }).press('Enter');
-  await mode.selectOption('KANBAN');
+  await expect(picker).toHaveCount(0);
+  await selectMode(page, 'KANBAN');
   await filter.selectOption('bio');
   const dock = page.locator('.dock-chrome');
   await dock.getByRole('link', { name: 'امروز', exact: true }).click();
   await dock.getByRole('link', { name: 'برنامه‌ریز', exact: true }).click();
   await page.reload();
-  await expect(mode).toHaveValue('KANBAN');
-  await expect(frame).toHaveValue('WEEK');
+  await expect(modeBtn(page, 'KANBAN')).toHaveAttribute('aria-pressed', 'true');
+  await expect(frameBtn(page, 'WEEK')).toHaveAttribute('aria-pressed', 'true');
   await expect(filter).toHaveValue('bio');
   await expect(page.getByRole('button', { name: 'تاریخ برنامه' })).toHaveText(formatJalali('2026-12-25', 'long'));
   await dock.getByRole('button', { name: 'افزودن وظیفه' }).click();
@@ -107,11 +128,10 @@ test('completes, edits and moves only the selected recurring occurrence', async 
   });
   await seed(page, snapshot);
   const day = page.locator('[data-plan-day="2026-12-25"]');
-  const mode = page.getByRole('combobox', { name: 'نمای برنامه' });
-  await mode.selectOption('KANBAN');
+  await selectMode(page, 'KANBAN');
   await expect(page.getByRole('region', { name: 'در حال انجام' })).toContainText('مرور فصل');
-  await mode.selectOption('LIST');
-  await page.getByRole('combobox', { name: 'بازه زمانی' }).selectOption('WEEK');
+  await selectMode(page, 'LIST');
+  await selectFrame(page, 'WEEK');
   await day.getByRole('button', { name: 'تکمیل وظیفه: مرور فصل' }).click();
   await expect.poll(async () => !!(await stored(page)).itemCompletions['series|2026-12-25']?.done).toBe(true);
   expect((await stored(page)).itemCompletions['series|2026-12-24']).toBeUndefined();
@@ -144,7 +164,7 @@ test('shows empty states and restores today when the session date is impossible'
   await expect(page.getByText('هنوز داده‌ای برای نمودار نیست')).toBeVisible();
   await page.evaluate(() => sessionStorage.setItem('bejonb.plan.view', JSON.stringify({ mode: 'CALENDAR', frame: 'WEEK', selectedDate: '2026-02-31', subjectId: null })));
   await page.reload();
-  await expect(page.getByRole('combobox', { name: 'نمای برنامه' })).toHaveValue('CALENDAR');
+  await expect(modeBtn(page, 'CALENDAR')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-plan-day="2026-12-24"]')).toHaveCount(1);
 });
 
@@ -158,12 +178,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await seed(page, snapshot);
     await page.addStyleTag({ content: ':root { font-size: 200%; }' });
     await expect(page.locator('.tab-panel[data-tab="/plan"]')).toHaveAttribute('data-active', 'true');
-    const mode = page.getByRole('combobox', { name: 'نمای برنامه' });
+    const mode = modeBtn(page, 'LIST');
     await expect(mode).toBeVisible();
     await mode.focus();
     await expect(mode).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('combobox', { name: 'بازه زمانی' })).toBeFocused();
     await expect(page.getByText(/انجام‌شده: .* از .* دقیقه/)).toBeVisible();
     await page.getByText('جزئیات پیشرفت').click();
     const chart = page.getByRole('table', { name: 'پیشرفت تجمعی' });

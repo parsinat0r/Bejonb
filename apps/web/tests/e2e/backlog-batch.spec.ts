@@ -7,7 +7,7 @@ import { seed, stored, today } from './fixtures/plan-snapshot';
 test.use({ timezoneId: 'Asia/Tehran', viewport: { width: 390, height: 844 } });
 const target = '2026-12-25';
 const overdue = '2026-12-23';
-const week = (page: Page) => page.getByRole('combobox', { name: 'بازه زمانی' }).selectOption('WEEK');
+const week = (page: Page) => page.getByRole('group', { name: 'بازه زمانی' }).getByRole('button', { name: 'هفته' }).click();
 const bar = (page: Page) => page.getByRole('region', { name: 'انتخاب گروهی' });
 const tasks = () => {
   const snapshot = emptyBackup(1);
@@ -157,11 +157,11 @@ test('cancels drag, scroll, and pointer cancellation and clears stale selection 
   await week(page);
   await press(page, task);
   await expect(bar(page)).toBeVisible();
-  await page.getByRole('combobox', { name: 'نمای برنامه' }).selectOption('KANBAN');
+  await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'برد' }).click();
   await expect(bar(page)).toHaveCount(0);
   await press(page, task);
   await expect(bar(page)).toBeVisible();
-  await page.getByRole('combobox', { name: 'بازه زمانی' }).selectOption('ALL');
+  await page.getByRole('group', { name: 'بازه زمانی' }).getByRole('button', { name: 'همه' }).click();
   await expect(bar(page)).toHaveCount(0);
   expect((await stored(page)).studyItems.a?.scheduledDate).toBe(today);
 });

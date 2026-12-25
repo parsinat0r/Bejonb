@@ -2,7 +2,7 @@
   import type { Component, Snippet } from 'svelte';
 
   let { load, props, children, onretry }: {
-    load?: () => Promise<{ default: Component<Props> }>;
+    load?: Promise<{ default: Component<Props> }>;
     props?: Props;
     children?: Snippet;
     onretry?: () => void;
@@ -21,7 +21,7 @@
     {@render unavailable()}
   {/snippet}
   {#if load}
-    {#await load()}
+    {#await load}
       <p role="status">در حال بارگیری…</p>
     {:then { default: Route }}
       <Route {...({ ...props } as Props)} />

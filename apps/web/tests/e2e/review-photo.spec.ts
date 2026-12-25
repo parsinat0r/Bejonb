@@ -22,7 +22,7 @@ test('shows honest missing-photo fallback when attachment blob is absent on devi
   };
   snapshot.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
   await seed(page, snapshot, '/plan');
-  await page.getByRole('combobox', { name: 'نمای برنامه' }).selectOption('REVIEW');
+  await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور' }).click();
   await page.getByRole('button', { name: 'شروع مرور' }).click();
   await expect(page.getByText('عکس در این دستگاه نیست')).toBeVisible();
 });

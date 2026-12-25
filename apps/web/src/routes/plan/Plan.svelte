@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { type ComponentProps } from 'svelte';
+  import { type Component, type ComponentProps } from 'svelte';
   import { app } from '../../lib/state/app.svelte';
   import { createPlanQuery, planView, type PlanDayGroup } from '../../lib/state/plan-view.svelte';
   import { pushUndo } from '../../lib/state/undo.svelte';
@@ -24,10 +24,23 @@
   import BatchBar from './BatchBar.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
 
-  let reviewMod = $state<Promise<typeof import('./ReviewMode.svelte')>>();
+  let ReviewComp = $state.raw<Component<{ today: IsoDate; onsessionchange?: (active: boolean) => void }> | null>(null);
+  let reviewLoading = $state(false);
+  let reviewLoadError = $state(false);
   let reviewSessionActive = $state(false);
+
+  function ensureReview() {
+    if (ReviewComp || reviewLoading) return;
+    reviewLoading = true;
+    reviewLoadError = false;
+    import('./ReviewMode.svelte')
+      .then((m) => { ReviewComp = m.default; })
+      .catch(() => { reviewLoadError = true; })
+      .finally(() => { reviewLoading = false; });
+  }
+
   $effect(() => {
-    if (planView.mode === 'REVIEW') reviewMod ??= import('./ReviewMode.svelte');
+    if (planView.mode === 'REVIEW') ensureReview();
     else reviewSessionActive = false;
   });
 
@@ -224,17 +237,15 @@
       ondate={(trigger) => { dateTrigger = trigger; dateOpen = true; }} />
   {/if}
   {#if planView.mode === 'REVIEW'}
-    {#if reviewMod}
-      {#await reviewMod}
-        <p role="status">در حال بارگیری جعبه مرور…</p>
-      {:then { default: Review }}
-        <Review today={planView.today} onsessionchange={(value) => { reviewSessionActive = value; }} />
-      {:catch}
-        <div role="alert">
-          <p>جعبه مرور باز نشد.</p>
-          <button type="button" class="shell-action" onclick={() => { reviewMod = import('./ReviewMode.svelte'); }}>تلاش دوباره</button>
-        </div>
-      {/await}
+    {#if ReviewComp}
+      <ReviewComp today={planView.today} onsessionchange={(value) => { reviewSessionActive = value; }} />
+    {:else if reviewLoadError}
+      <div role="alert">
+        <p>جعبه مرور باز نشد.</p>
+        <button type="button" class="shell-action" onclick={ensureReview}>تلاش دوباره</button>
+      </div>
+    {:else}
+      <p role="status">در حال بارگیری جعبه مرور…</p>
     {/if}
   {:else}
     {#if !selected.length && (next || suggestions.length)}
@@ -264,8 +275,8 @@
       <PlanCalendar groups={query.groups} {row} onadd={add} oncap={showCap} />
     {:else}
       <PlanList groups={query.groups} inbox={query.inbox} {row} onadd={add} oncap={showCap} />
+      <Burnup points={query.burnup} />
     {/if}
-    <Burnup points={query.burnup} />
   {/if}
 </div>
 

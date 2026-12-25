@@ -37,6 +37,15 @@ function set(patch: Partial<PlanViewState>) {
   try { sessionStorage.setItem(storageKey, JSON.stringify(view)); } catch { /* Session storage is optional. */ }
 }
 
+export function shiftJalaliMonthClamped(iso: IsoDate, delta: number): IsoDate {
+  const p = jalaliParts(iso);
+  const idx = p.year * 12 + (p.month - 1) + delta;
+  const year = Math.floor(idx / 12);
+  const month = ((idx % 12) + 12) % 12 + 1;
+  if (year < 1) return iso;
+  return jalaliToIso(year, month, Math.min(p.day, monthLength(year, month)));
+}
+
 export const planView = {
   get mode() { return view.mode; },
   get frame() { return view.frame; },
@@ -47,6 +56,15 @@ export const planView = {
   setFrame(frame: PlanFrame) { set({ frame }); },
   setSubject(subjectId: string | null) { set({ subjectId }); },
   setDate(selectedDate: IsoDate) { if (isIsoDate(selectedDate)) set({ selectedDate }); },
+  stepRange(dir: -1 | 1) {
+    if (view.mode === 'CALENDAR' || view.frame === 'MONTH') {
+      set({ selectedDate: shiftJalaliMonthClamped(view.selectedDate, dir) });
+    } else if (view.frame === 'WEEK') {
+      set({ selectedDate: addDays(view.selectedDate, dir * 7) });
+    } else if (view.frame === 'TODAY') {
+      set({ selectedDate: addDays(view.selectedDate, dir) });
+    }
+  },
   refreshToday() {
     const date = currentDate();
     if (date === today) return;
@@ -64,19 +82,19 @@ export function createPlanQuery() {
   const subjectId = $derived(subjects.some(({ id }) => id === view.subjectId) ? view.subjectId : null);
   const input = $derived({ plan, items, completions, overrides, today });
   const all = $derived(timeframeOccurrences(input, 'ALL', view.selectedDate));
-  const matching = $derived.by(() => {
-    const rows = view.frame === 'ALL' ? all : timeframeOccurrences(input, view.frame, view.selectedDate);
-    if (view.mode === 'CALENDAR') {
-      const prefix = monthBounds.first;
-      return rows.filter((row) => row.occurrenceDate >= prefix && row.occurrenceDate <= monthBounds.last);
-    }
-    return rows;
-  });
   const monthBounds = $derived.by(() => {
     const { year, month } = jalaliParts(view.selectedDate);
     const first = jalaliToIso(year, month, 1);
     const count = monthLength(year, month);
     return { first, last: addDays(first, count - 1), count };
+  });
+  // R11: CALENDAR mode always derives the complete selected Jalali month independent of saved frame.
+  const matching = $derived.by(() => {
+    if (view.mode === 'CALENDAR') {
+      return timeframeOccurrences(input, 'MONTH', view.selectedDate)
+        .filter((row) => row.occurrenceDate >= monthBounds.first && row.occurrenceDate <= monthBounds.last);
+    }
+    return view.frame === 'ALL' ? all : timeframeOccurrences(input, view.frame, view.selectedDate);
   });
   const rows = $derived(subjectId ? matching.filter(({ item }) => item.subjectId === subjectId) : matching);
   const groups = $derived.by(() => {

@@ -18,6 +18,8 @@ export async function seed(page: Page, snapshot = emptyBackup(1), route = '/plan
     };
   }), snapshot);
   await page.goto(route);
+  await expect(page.locator('.dock-chrome')).toBeVisible();
+  await expect(page.locator('.tab-panel[data-active="true"]')).toBeVisible();
 }
 
 export function stored(page: Page): Promise<UniversalBackupSnapshot> {

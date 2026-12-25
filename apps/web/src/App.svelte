@@ -507,11 +507,11 @@
                 </RouteBoundary>
               {:else if routeLoads[tab]}
                 {#if tab === '/plan' || tab === '/calendar'}
-                  <RouteBoundary load={() => routeLoads[tab]!} onretry={() => retryTab(tab)} props={{
+                  <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} props={{
                     busy: todayActions.busy, active: nav.tab === tab, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error,
                   }} />
                 {:else}
-                  <RouteBoundary load={() => routeLoads[tab]!} onretry={() => retryTab(tab)} />
+                  <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} />
                 {/if}
               {/if}
             {/if}
