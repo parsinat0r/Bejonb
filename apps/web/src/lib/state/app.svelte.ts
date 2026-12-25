@@ -1,6 +1,7 @@
 import { firstRunPreferences } from '../domain/model';
 import { openRepository } from '../data/repository';
 import type { Repository, RepositoryOptions } from '../data/repository';
+import { toWebPreferences } from '../settings/preferences';
 
 export function createAppState(options: Omit<RepositoryOptions, 'createState'> = {}) {
   let repository = $state.raw<Repository | null>(null);
@@ -18,6 +19,7 @@ export function createAppState(options: Omit<RepositoryOptions, 'createState'> =
     get errorCards() { return repository?.errorCards() ?? []; },
     get mocks() { return repository?.mocks() ?? []; },
     get preferences() { return repository?.preferences() ?? firstRunPreferences(); },
+    get webPreferences() { return toWebPreferences(repository?.preferences() ?? null); },
     boot(): Promise<Repository> {
       opening ??= openRepository({
         ...options,

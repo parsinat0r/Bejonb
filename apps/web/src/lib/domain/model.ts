@@ -173,7 +173,10 @@ export interface BackupPreferences {
   enabledOccasionCategories: string[];
   reviewBoxEnabled: boolean;
   fabOnRight: boolean;
+  dailyFocusGoalMinutes: number | null;
 }
+
+export type UniversalPreferences = BackupPreferences;
 
 export interface UniversalBackupSnapshot {
   schemaVersion: 3;
@@ -261,6 +264,7 @@ export function defaultPreferences(): BackupPreferences {
     enabledOccasionCategories: [],
     reviewBoxEnabled: false,
     fabOnRight: true,
+    dailyFocusGoalMinutes: null,
   };
 }
 
@@ -268,6 +272,7 @@ export function firstRunPreferences(): BackupPreferences {
   return {
     ...defaultPreferences(),
     accentPreset: 'pulse',
+    dailyFocusGoalMinutes: 0,
     enabledOccasionCategories: [
       'IRAN_NATIONAL_ANCIENT',
       'RELIGIOUS',

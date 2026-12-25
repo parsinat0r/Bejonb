@@ -7,6 +7,7 @@ import { gregorianParts } from '../domain/date/gregorian';
 import { recordedMinutes, sessionIdFor, type FocusRecord } from '../domain/engine/focus-timer';
 import { reviewCard } from '../domain/engine/sm2';
 import type { ReviewRating } from '../domain/model';
+import { mergeStoredPreferences, type PreferenceChange } from '../settings/preferences';
 import { requestPersistentStorage } from '../services/persist-request';
 import { openDatabase, readActiveSnapshot, writeSnapshot } from './db';
 import type { SnapshotKey } from './db';
@@ -43,6 +44,7 @@ export interface Repository {
   errorCards(): ErrorCard[];
   mocks(): MockResult[];
   preferences(): BackupPreferences;
+  updatePreference(change: PreferenceChange): Promise<void>;
   saveItem(item: StudyItem, options?: TaskWriteOptions): Promise<void>;
   deleteItem(id: string, options?: TaskWriteOptions): Promise<void>;
   toggleCompletion(itemId: string, occurrenceKey: string, completed: boolean, addedMinutes?: number, options?: TaskWriteOptions): Promise<void>;
@@ -429,6 +431,24 @@ function createRepository(
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || b.updatedAt - a.updatedAt),
     mocks: () => liveValues(state.snapshot.mockResults).sort((a, b) => a.localDate.localeCompare(b.localDate)),
     preferences: () => structuredClone(state.snapshot.preferences ?? firstRunPreferences()),
+    async updatePreference(change) {
+      if (closing) throw new Error('Repository is disposed');
+      const current = state.snapshot.preferences ?? firstRunPreferences();
+      const nextPrefs = mergeStoredPreferences(current, change);
+      if (JSON.stringify(current[change.key]) === JSON.stringify(nextPrefs[change.key])) return;
+      const previousValue = structuredClone(current[change.key]);
+      state.snapshot = { ...state.snapshot, preferences: nextPrefs };
+      try {
+        await persistence.markDirty();
+      } catch (error) {
+        const latest = state.snapshot.preferences ?? firstRunPreferences();
+        state.snapshot = {
+          ...state.snapshot,
+          preferences: { ...latest, [change.key]: previousValue },
+        };
+        throw error;
+      }
+    },
 
     async saveItem(item, options) {
       const updatedAt = now();

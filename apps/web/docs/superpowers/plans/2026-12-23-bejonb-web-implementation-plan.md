@@ -1027,7 +1027,7 @@ Use the configured WebKit cache from STATE when available. Run focused WebKit te
 
 #### Web Settings implementation track
 
-- [ ] **W1 · Normalize and persist the projection.**
+- [x] **W1 · Normalize and persist the projection.**
   - **RED** · create `W/tests/unit/preferences.test.ts`, extend `W/tests/unit/{model-defaults,repository}.test.ts`. Test every table row, missing/partial/null, invalid enum, unknown keys, fresh vs wire defaults, preserved Android-only values, old DB reads, no mutable array alias, two rapid changes, write abort and retry without rolling back tasks.
   - **GREEN** · create `W/src/lib/settings/preferences.ts`, modify `W/src/lib/{domain/model,data/repository}.ts`. Add the alias and DTO field above. `defaultPreferences()` returns wire null for the new field, `firstRunPreferences()` returns 0. Keep `Repository.preferences(): BackupPreferences`. Export these types and functions from the settings module, using type-only imports from domain and theme.
 

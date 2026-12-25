@@ -83,6 +83,7 @@ describe('canonical model', () => {
       enabledOccasionCategories: [],
       reviewBoxEnabled: false,
       fabOnRight: true,
+      dailyFocusGoalMinutes: null,
     });
   });
 
@@ -90,6 +91,7 @@ describe('canonical model', () => {
     const first = firstRunPreferences();
     expect(first).toMatchObject({
       accentPreset: 'pulse',
+      dailyFocusGoalMinutes: 0,
       enabledOccasionCategories: [
         'IRAN_NATIONAL_ANCIENT',
         'RELIGIOUS',
