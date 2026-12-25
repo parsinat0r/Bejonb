@@ -575,7 +575,12 @@ function createRepository(
       }
     },
     async saveMockResult(result) {
-      const record = { ...structuredClone(result), updatedAt: now() };
+      if (!result.title.trim()) throw new RangeError('Mock result title must not be blank');
+      gregorianParts(result.localDate);
+      if (!Number.isFinite(result.scorePercent) || result.scorePercent < 0 || result.scorePercent > 100) {
+        throw new RangeError('Mock result scorePercent must be between 0 and 100');
+      }
+      const record = { ...structuredClone(result), title: result.title.trim(), updatedAt: now() };
       return patch({ mockResults: { ...state.snapshot.mockResults, [result.id]: record } });
     },
     flush: persistence.flush,

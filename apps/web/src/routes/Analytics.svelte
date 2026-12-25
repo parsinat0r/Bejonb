@@ -1,1 +1,5 @@
-<h2 class="route-heading">آمار</h2>
+<script lang="ts">
+  import Analytics from './analytics/Analytics.svelte';
+</script>
+
+<Analytics />

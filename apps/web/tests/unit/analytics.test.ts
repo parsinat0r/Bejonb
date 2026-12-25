@@ -1,4 +1,6 @@
+import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
+import { openRepository } from '../../src/lib/data/repository';
 import { createStudyItem, type ItemCompletion, type MockResult, type StudySession, type Subject } from '../../src/lib/domain/model';
 import { analyzeWeek } from '../../src/lib/domain/engine/weekly-insight';
 import { computeRhythm, computeUniversalRhythm } from '../../src/lib/domain/engine/study-rhythm';
@@ -170,5 +172,27 @@ describe('subjectProgress and mockResultsSummary', () => {
     expect(summary.count).toBe(2);
     expect(summary.averagePercent).toBe(70);
     expect(summary.latest?.id).toBe('b');
+  });
+
+  it('rejects blank title and out-of-range scorePercent at repository.saveMockResult boundary (W06)', async () => {
+    const repo = await openRepository({ indexedDB: new IDBFactory(), now: () => 100 });
+    try {
+      await expect(repo.saveMockResult({
+        id: 'm-blank', title: '   ', localDate: '2026-12-24', scorePercent: 50, rank: null, source: 'manual', updatedAt: 1, deletedAt: null,
+      })).rejects.toThrow();
+      await expect(repo.saveMockResult({
+        id: 'm-over', title: 'آزمون', localDate: '2026-12-24', scorePercent: 101, rank: null, source: 'manual', updatedAt: 1, deletedAt: null,
+      })).rejects.toThrow();
+      await expect(repo.saveMockResult({
+        id: 'm-nan', title: 'آزمون', localDate: '2026-12-24', scorePercent: Number.NaN, rank: null, source: 'manual', updatedAt: 1, deletedAt: null,
+      })).rejects.toThrow();
+      await repo.saveMockResult({
+        id: 'm-ok', title: 'آزمون ۱', localDate: '2026-12-24', scorePercent: 72.5, rank: 120, source: 'manual', updatedAt: 1, deletedAt: null,
+      });
+      expect(repo.mocks()).toHaveLength(1);
+      expect(repo.mocks()[0]?.scorePercent).toBe(72.5);
+    } finally {
+      await repo.dispose();
+    }
   });
 });
