@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { createStudyItem, emptyBackup } from '../../src/lib/domain/model';
+import { createStudyItem, emptyBackup, firstRunPreferences } from '../../src/lib/domain/model';
 import { seed, stored, today } from './fixtures/plan-snapshot';
 
 test.use({ timezoneId: 'Asia/Tehran', viewport: { width: 390, height: 844 } });
 
 test('creates two due review cards, grades one session with reload persistence, and soft-deletes a card', async ({ page }) => {
-  await seed(page, emptyBackup(1), '/plan');
+  const init = emptyBackup(1);
+  init.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
+  await seed(page, init, '/plan');
 
   await page.getByRole('combobox', { name: 'نمای برنامه' }).selectOption('REVIEW');
   await expect(page.getByText('هنوز کارتی در جعبه مرور نداری.')).toBeVisible();
@@ -77,6 +79,7 @@ test('shows flagged review tasks separately from SM-2 cards and schedules a foll
     deletedAt: null,
     subjectId: null,
   };
+  snapshot.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
   await seed(page, snapshot, '/plan');
   await page.getByRole('combobox', { name: 'نمای برنامه' }).selectOption('REVIEW');
 

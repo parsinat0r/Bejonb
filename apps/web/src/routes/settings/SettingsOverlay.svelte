@@ -1,6 +1,7 @@
 <script lang="ts">
   import { presetLabels } from '../../lib/theme/tokens';
   import { app } from '../../lib/state/app.svelte';
+  import { toAsciiDigits, toPersianDigits } from '../../lib/domain/text/digits';
   import type { PreferenceChange } from '../../lib/settings/preferences';
   import { effectiveScheme } from '../../lib/settings/theme-runtime.svelte';
   import AccentChoice from './AccentChoice.svelte';
@@ -15,15 +16,36 @@
   let open = $state<Section | null>(null);
   let busy = $state(false);
   let error = $state('');
+  let goalDraft = $state('');
 
   const prefs = $derived(app.webPreferences);
   const scheme = $derived(effectiveScheme(prefs.darkMode));
   const modeLabel = $derived(
     prefs.darkMode === 'dark' ? 'تیره' : prefs.darkMode === 'light' ? 'روشن' : 'سیستم',
   );
+  const goalSummary = $derived(
+    prefs.dailyFocusGoalMinutes > 0
+      ? `روزی ${toPersianDigits(prefs.dailyFocusGoalMinutes)} دقیقه`
+      : 'بدون هدف',
+  );
 
   function toggle(section: Section) {
     open = open === section ? null : section;
+    if (open === 'focus') goalDraft = prefs.dailyFocusGoalMinutes > 0 ? String(prefs.dailyFocusGoalMinutes) : '';
+  }
+
+  async function saveGoal() {
+    const raw = toAsciiDigits(goalDraft).trim();
+    if (raw === '') {
+      await save({ key: 'dailyFocusGoalMinutes', value: 0 });
+      return;
+    }
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < 0 || n > 720) {
+      error = 'هدف تمرکز باید عدد صحیح بین ۰ تا ۷۲۰ باشه.';
+      return;
+    }
+    await save({ key: 'dailyFocusGoalMinutes', value: n });
   }
 
   async function save(change: PreferenceChange) {
@@ -55,10 +77,86 @@
     </button>
     {#if open === 'today'}
       <div class="group-panel">
+        <label class="switch-row">
+          <span>
+            <span class="title">فقط وظایف ضروری</span>
+            <span class="sub">اول فقط وظایف اولویت ۱ رو در «امروز» ببین.</span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={prefs.floorShieldDefault}
+            disabled={busy}
+            onchange={(e) => save({ key: 'floorShieldDefault', value: e.currentTarget.checked })}
+          />
+        </label>
+
+        <fieldset class="seg-group" disabled={busy}>
+          <legend>جای دکمه افزودن</legend>
+          <p class="sub">انتخاب کن دکمهٔ + کدوم سمت باشه.</p>
+          <div class="seg-row">
+            <label class={['seg-opt', { active: prefs.fabOnRight }]}>
+              <input type="radio" name="fab-side" value="right" checked={prefs.fabOnRight} onchange={() => save({ key: 'fabOnRight', value: true })} />
+              <span>راست</span>
+            </label>
+            <label class={['seg-opt', { active: !prefs.fabOnRight }]}>
+              <input type="radio" name="fab-side" value="left" checked={!prefs.fabOnRight} onchange={() => save({ key: 'fabOnRight', value: false })} />
+              <span>چپ</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="switch-row">
+          <span>
+            <span class="title">جعبه مرور</span>
+            <span class="sub">کارت‌هات رو در برنامه‌ریز مرور کن.</span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={prefs.reviewBoxEnabled}
+            disabled={busy}
+            onchange={(e) => save({ key: 'reviewBoxEnabled', value: e.currentTarget.checked })}
+          />
+        </label>
+
         <button type="button" class="row-action" onclick={(e) => ongroups(e.currentTarget)}>
           <span class="title">مدیریت گروه‌ها</span>
           <span class="sub">گروه بساز یا گروه‌هات رو ویرایش کن.</span>
         </button>
+      </div>
+    {/if}
+  </section>
+
+  <section class="group">
+    <button
+      type="button"
+      class="group-head"
+      aria-expanded={open === 'focus'}
+      onclick={() => toggle('focus')}
+    >
+      <span class="title">تمرکز و صدا</span>
+      <span class="sub">{goalSummary} · فقط زمان ثبت‌شده حساب می‌شه.</span>
+    </button>
+    {#if open === 'focus'}
+      <div class="group-panel">
+        <div class="goal-row">
+          <label for="daily-focus-goal">هدف تمرکز روزانه</label>
+          <div class="goal-controls">
+            <input
+              id="daily-focus-goal"
+              type="text"
+              inputmode="numeric"
+              placeholder="۰ تا ۷۲۰ دقیقه"
+              bind:value={goalDraft}
+              disabled={busy}
+            />
+            <button type="button" class="seg-opt" disabled={busy} onclick={saveGoal}>ذخیره هدف</button>
+            {#if prefs.dailyFocusGoalMinutes > 0}
+              <button type="button" class="seg-opt" disabled={busy} onclick={() => { goalDraft = ''; void save({ key: 'dailyFocusGoalMinutes', value: 0 }); }}>برداشتن هدف</button>
+            {/if}
+          </div>
+        </div>
       </div>
     {/if}
   </section>
@@ -140,4 +238,17 @@
   }
   .switch-row > span { display: grid; gap: 0.1rem; }
   .switch-row input { inline-size: 20px; block-size: 20px; accent-color: var(--md-primary); flex: none; }
+  .seg-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
+  .seg-group legend { font-weight: 600; font-size: 0.95rem; }
+  .seg-row, .goal-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .seg-opt {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+    min-block-size: var(--target-min); padding-inline: var(--space-3);
+    border: 0; border-radius: var(--radius-control); background: var(--md-surface-container-high);
+    color: inherit; font: inherit; font-weight: 500; cursor: pointer;
+  }
+  .seg-opt.active { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .goal-row { display: grid; gap: var(--space-1); }
+  .goal-row label { font-weight: 600; font-size: 0.95rem; }
+  .goal-row input { flex: 1 1 8rem; min-block-size: var(--target-min); padding-inline: var(--space-2); font: inherit; }
 </style>

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createStudyItem, emptyBackup } from '../../src/lib/domain/model';
+import { createStudyItem, emptyBackup, firstRunPreferences } from '../../src/lib/domain/model';
 import { formatJalali } from '../../src/lib/domain/date/jalali';
 import { daily, override, plan } from '../fixtures/plan-input';
 
@@ -14,6 +14,7 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
     snapshot.subjects[id] = { id, name, colorTokenIndex: 0, iconKey: 'book', dailyTargetMinutes: null, weeklyTargetMinutes: null, isArchived: false, sortOrder: 0, createdAt: 1, updatedAt: 1, deletedAt: null };
   }
   snapshot.dayOverrides[today] = override(today, { movedTasks: { 5: '2026-12-25' } });
+  snapshot.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
   await seed(page, snapshot);
   const mode = page.getByRole('combobox', { name: 'نمای برنامه' });
   const frame = page.getByRole('combobox', { name: 'بازه زمانی' });

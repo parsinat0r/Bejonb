@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { emptyBackup } from '../../src/lib/domain/model';
+import { emptyBackup, firstRunPreferences } from '../../src/lib/domain/model';
 import { seed, today } from './fixtures/plan-snapshot';
 
 test.use({ timezoneId: 'Asia/Tehran', viewport: { width: 390, height: 844 } });
@@ -20,6 +20,7 @@ test('shows honest missing-photo fallback when attachment blob is absent on devi
     deletedAt: null,
     subjectId: null,
   };
+  snapshot.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
   await seed(page, snapshot, '/plan');
   await page.getByRole('combobox', { name: 'نمای برنامه' }).selectOption('REVIEW');
   await page.getByRole('button', { name: 'شروع مرور' }).click();

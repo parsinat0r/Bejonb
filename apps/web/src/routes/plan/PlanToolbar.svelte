@@ -1,6 +1,7 @@
 <script lang="ts">
   import { formatJalali } from '../../lib/domain/date/jalali';
   import type { Subject } from '../../lib/domain/model';
+  import { app } from '../../lib/state/app.svelte';
   import { planFrames, planModes, planView, type PlanMode } from '../../lib/state/plan-view.svelte';
   import type { PlanFrame } from '../../lib/domain/engine/universal-plan';
   import Icon from '../../lib/ui/Icon.svelte';
@@ -11,13 +12,21 @@
 
   const modes = { LIST: 'برنامه روزانه', CALENDAR: 'تقویم', KANBAN: 'صندوق و برد', REVIEW: 'جعبه مرور' };
   const frames = { TODAY: 'امروز', WEEK: 'این هفته', MONTH: 'این ماه', ALL: 'همه آینده' };
+  const availableModes = $derived(
+    app.webPreferences.reviewBoxEnabled ? planModes : planModes.filter((m) => m !== 'REVIEW'),
+  );
+  $effect(() => {
+    if (!app.webPreferences.reviewBoxEnabled && planView.mode === 'REVIEW') {
+      planView.setMode('LIST');
+    }
+  });
 </script>
 
 <div class="toolbar" role="group" aria-label="نمایش برنامه">
   <label>نمای برنامه
     <select class="shell-action" value={planView.mode}
       onchange={(event) => planView.setMode(event.currentTarget.value as PlanMode)}>
-      {#each planModes as mode (mode)}<option value={mode}>{modes[mode]}</option>{/each}
+      {#each availableModes as mode (mode)}<option value={mode}>{modes[mode]}</option>{/each}
     </select>
   </label>
   <label>بازه زمانی

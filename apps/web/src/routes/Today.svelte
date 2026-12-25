@@ -6,6 +6,7 @@
   import { bidiIsolate } from '../lib/domain/text/bidi';
   import GoalCountdown from './today/GoalCountdown.svelte';
   import { activeSubjects } from '../lib/domain/engine/goal-selectors';
+  import { loggedFocusMinutes } from '../lib/domain/engine/focus-goal';
   import { app } from '../lib/state/app.svelte';
   import { openOverlay } from '../lib/state/navigation.svelte';
   import TodayHeader from './today/TodayHeader.svelte';
@@ -43,6 +44,8 @@
   const ratio = $derived(total > 0 ? Math.min(1, done / total) : 0);
   const floor = $derived(all.filter(({ item }) => item.priority === 'P1'));
   const floorDone = $derived(floor.filter(({ done }) => done).length);
+  const focusGoal = $derived(app.webPreferences.dailyFocusGoalMinutes);
+  const focusDone = $derived(date === today && focusGoal > 0 ? loggedFocusMinutes(app.sessions, today) : 0);
   const ranked = $derived(todayRankedItems(pending.map(({ item }) => item), new Date(), date, completions, items));
   let cycleIndex = $state(0);
   const next = $derived(ranked.length ? ranked[cycleIndex % ranked.length] ?? ranked[0] : null);
@@ -78,6 +81,9 @@
       <strong>{formatDuration(done)}</strong>
       <span>از {formatDuration(total)}</span>
       <span>ضروری‌ها: {toPersianDigits(floorDone)} / {toPersianDigits(floor.length)}</span>
+      {#if date === today && focusGoal > 0}
+        <span>تمرکز امروز · {toPersianDigits(focusDone)} از {toPersianDigits(focusGoal)} دقیقه</span>
+      {/if}
     </div>
     <button class="shell-action shield" type="button" aria-pressed={floorOnly}
       onclick={() => { shield = !floorOnly; }}>فقط ضروری‌ها</button>

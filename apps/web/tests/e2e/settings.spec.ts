@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { emptyBackup } from '../../src/lib/domain/model';
-import { seed, stored } from './fixtures/plan-snapshot';
+import { seed, stored, today } from './fixtures/plan-snapshot';
 
 test.use({ timezoneId: 'Asia/Tehran', viewport: { width: 390, height: 844 } });
 
@@ -52,4 +52,38 @@ test('opens categorized settings, changes theme/accent/OLED/calm motion, persist
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'ocean');
   await expect(page.locator('html')).toHaveAttribute('data-calm-motion', 'true');
+});
+
+test('connects planner defaults, FAB side, daily focus goal, and review box gating (W3)', async ({ page }) => {
+  const snapshot = emptyBackup(1);
+  snapshot.studySessions['s1'] = {
+    id: 's1', taskId: null, subject: 'عمومی', localDate: today, durationMinutes: 35,
+    startedAt: 1, endedAt: 2, updatedAt: 1, deletedAt: null, itemId: null,
+  };
+  await seed(page, snapshot, '/today');
+
+  await page.getByRole('button', { name: 'تنظیمات' }).click();
+  const dialog = page.getByRole('dialog', { name: 'تنظیمات' });
+
+  // Section 1: planner toggles
+  await dialog.getByRole('button', { name: /امروز و برنامه‌ریزی/ }).click();
+  await dialog.getByRole('switch', { name: /فقط وظایف ضروری/ }).click();
+  await dialog.getByRole('radio', { name: 'چپ' }).click();
+  await dialog.getByRole('switch', { name: /جعبه مرور/ }).click();
+
+  // Section 2: focus goal (Persian digits)
+  await dialog.getByRole('button', { name: /تمرکز و صدا/ }).click();
+  await dialog.getByLabel('هدف تمرکز روزانه').fill('۶۰');
+  await dialog.getByRole('button', { name: 'ذخیره هدف' }).click();
+
+  await dialog.getByRole('button', { name: 'بستن' }).click();
+  await expect(page.getByText('تمرکز امروز · ۳۵ از ۶۰ دقیقه')).toBeVisible();
+
+  const db = await stored(page);
+  expect(db.preferences).toMatchObject({
+    floorShieldDefault: true,
+    fabOnRight: false,
+    reviewBoxEnabled: true,
+    dailyFocusGoalMinutes: 60,
+  });
 });
