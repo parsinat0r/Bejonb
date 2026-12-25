@@ -299,4 +299,26 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP10 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/today');
+      await page.locator('.dock-chrome .fab').click();
+      const dialog = page.getByRole('dialog', { name: 'افزودن وظیفه' });
+      await expect(dialog).toBeVisible();
+      const scrimBg = await dialog.locator('.sheet-scrim').evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(scrimBg).toBe('rgba(0, 0, 0, 0.32)');
+      await captureVpState(page, 'VP10', scheme, 'L4-sheet-scrim', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

@@ -273,8 +273,8 @@
       </button>
       <div class="sheet-heading">
         <h2 class="route-heading" id={titleId}>{title}</h2>
-        <button class="sheet-close shell-action" type="button" aria-label="بستن" bind:this={closeButton} onclick={requestClose}>
-          <Icon name="close" />
+        <button class="sheet-close" type="button" aria-label="بستن" bind:this={closeButton} onclick={requestClose}>
+          <Icon name="close" size={20} />
         </button>
       </div>
     </header>
@@ -320,7 +320,7 @@
     inline-size: 100%;
     block-size: 100%;
     border: 0;
-    background: color-mix(in srgb, var(--md-on-background) 35%, transparent);
+    background: rgb(0 0 0 / 0.32);
   }
 
   .sheet-panel {
@@ -332,8 +332,25 @@
     overflow: hidden;
     border-start-start-radius: var(--radius-hero);
     border-start-end-radius: var(--radius-hero);
-    background: var(--md-surface-container);
+    background: var(--md-surface-container-low);
     transform: var(--sheet-rest, translate3d(0, 0, 0));
+  }
+
+  .sheet-close {
+    display: grid;
+    place-items: center;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--md-on-surface-variant);
+    cursor: pointer;
+  }
+
+  .sheet-close:focus-visible {
+    outline: 2px solid var(--md-primary);
+    outline-offset: -2px;
   }
 
   .sheet-heading {

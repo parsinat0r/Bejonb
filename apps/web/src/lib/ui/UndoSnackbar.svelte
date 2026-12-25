@@ -30,19 +30,20 @@
 <style>
   .snackbar {
     position: fixed;
-    z-index: 1;
-    inset-block-end: calc(68px + max(var(--space-3), env(safe-area-inset-bottom), var(--keyboard-inset, 0px)));
-    inset-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
+    z-index: 2;
+    inset-block-end: calc(88px + max(16px, env(safe-area-inset-bottom), var(--keyboard-inset, 0px)));
+    inset-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
     max-inline-size: 34rem;
     margin-inline: auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-1) var(--space-4);
+    padding: 6px 16px;
     border-radius: var(--radius-control);
     background: var(--md-on-surface);
     color: var(--md-surface);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.24);
   }
   .snackbar-actions { display: flex; flex-wrap: wrap; }
   .snackbar button {
