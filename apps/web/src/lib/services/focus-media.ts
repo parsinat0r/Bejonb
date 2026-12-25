@@ -13,8 +13,9 @@ export interface MediaSessionLike {
 
 export interface FocusMedia {
   unlock(): Promise<void>;
-  setAmbient(mode: AmbientMode): Promise<void>;
-  playFinish(style: FinishBellStyle): Promise<void>;
+  setAmbient(mode: AmbientMode): Promise<boolean>;
+  playFinish(style: FinishBellStyle): Promise<boolean>;
+  stopAudio(): void;
   setLockScreen(record: FocusRecord, remainingMs: number, handlers?: Partial<Record<'play' | 'pause' | 'seekforward', () => void>>): void;
   clearLockScreen(): void;
   acquireWakeLock(): Promise<void>;
@@ -54,10 +55,18 @@ export function createFocusMedia(deps: FocusMediaDeps = {}): FocusMedia {
     }
   }
 
+  function clearLockScreen() {
+    if (!mediaSession) return;
+    clearHandlers();
+    mediaSession.metadata = null;
+    mediaSession.playbackState = 'none';
+  }
+
   return {
     unlock: audio.unlock,
     setAmbient: audio.setAmbient,
     playFinish: audio.playFinish,
+    stopAudio: audio.stop,
     setLockScreen(record, _remainingMs, handlers) {
       if (!mediaSession) return;
       clearHandlers();
@@ -72,12 +81,7 @@ export function createFocusMedia(deps: FocusMediaDeps = {}): FocusMedia {
       if (handlers?.pause) try { mediaSession.setActionHandler('pause', handlers.pause); } catch { /* noop */ }
       if (handlers?.seekforward) try { mediaSession.setActionHandler('seekforward', handlers.seekforward); } catch { /* noop */ }
     },
-    clearLockScreen() {
-      if (!mediaSession) return;
-      clearHandlers();
-      mediaSession.metadata = null;
-      mediaSession.playbackState = 'none';
-    },
+    clearLockScreen,
     acquireWakeLock: wakeLock.acquire,
     releaseWakeLock: wakeLock.release,
     requestNotificationPermission: notifier.requestPermission,
@@ -85,7 +89,7 @@ export function createFocusMedia(deps: FocusMediaDeps = {}): FocusMedia {
     dispose() {
       audio.dispose();
       wakeLock.release();
-      clearHandlers();
+      clearLockScreen();
     },
   };
 }

@@ -93,9 +93,45 @@ test('opens unlinked free Pomodoro launcher from Today header with explicit labe
   await seed(page, emptyBackup(1), '/today');
   await page.getByRole('button', { name: 'تمرکز آزاد' }).click();
   const launcher = page.getByRole('dialog', { name: 'شروع تمرکز' });
-  await expect(launcher).toContainText('مطالعه آزاد پومودورو');
+  await expect(launcher).toContainText('پومودوروی آزاد');
   await expect(launcher).toContainText('۱۰۰ دقیقه تمرکز');
   await launcher.getByRole('button', { name: 'شروع' }).click();
   await expect(launcher).toHaveCount(0);
   await expect(page.getByRole('dialog', { name: 'تمرکز', exact: true })).toBeVisible();
+});
+
+test('browser Back from active Focus yields silent mini-bar and stops ambient audio (R03)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const win = window as unknown as { __audioEvents: Array<{ type: string; src: string }> };
+    win.__audioEvents = [];
+    const OrigAudio = window.Audio;
+    window.Audio = class FakeAudio extends OrigAudio {
+      constructor(src?: string) {
+        super();
+        const url = String(src ?? '');
+        this.play = () => {
+          win.__audioEvents.push({ type: 'play', src: url });
+          return Promise.resolve();
+        };
+        this.pause = () => {
+          win.__audioEvents.push({ type: 'pause', src: url });
+        };
+      }
+    } as typeof Audio;
+  });
+
+  await seed(page, emptyBackup(1), '/today');
+  await page.getByRole('button', { name: 'تمرکز آزاد' }).click();
+  const launcher = page.getByRole('dialog', { name: 'شروع تمرکز' });
+  await launcher.getByRole('button', { name: 'باران' }).click();
+  await launcher.getByRole('button', { name: 'شروع' }).click();
+  await expect(page.getByRole('dialog', { name: 'تمرکز', exact: true })).toBeVisible();
+
+  await page.goBack();
+  await expect(page.getByRole('dialog', { name: 'تمرکز', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'نوار تمرکز فعال' })).toBeVisible();
+
+  const events = await page.evaluate(() => (window as unknown as { __audioEvents: Array<{ type: string; src: string }> }).__audioEvents);
+  const pauses = events.filter((e) => e.type === 'pause');
+  expect(pauses.length).toBeGreaterThanOrEqual(1);
 });

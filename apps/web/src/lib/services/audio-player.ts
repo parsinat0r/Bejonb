@@ -13,6 +13,8 @@ export interface AudioElementLike {
   currentTime: number;
   play(): Promise<void>;
   pause(): void;
+  removeAttribute?(name: string): void;
+  load?(): void;
 }
 
 export interface FetchLike {
@@ -24,6 +26,24 @@ export function defaultCreateAudio(src: string, loop: boolean): AudioElementLike
   el.loop = loop;
   el.preload = 'none';
   return el;
+}
+
+function normalizeUrl(url: string): string {
+  try {
+    return typeof location !== 'undefined' ? new URL(url, location.href).href : url;
+  } catch {
+    return url;
+  }
+}
+
+function silenceElement(el: AudioElementLike | null) {
+  if (!el) return;
+  try { el.pause(); } catch { /* noop */ }
+  try { el.currentTime = 0; } catch { /* noop */ }
+  try {
+    el.removeAttribute?.('src');
+    el.load?.();
+  } catch { /* noop */ }
 }
 
 export function createAudioPlayer(options: {
@@ -38,10 +58,19 @@ export function createAudioPlayer(options: {
   let manifestPromise: Promise<MediaManifest | null> | undefined;
   let ambientEl: AudioElementLike | null = null;
   let chimeEl: AudioElementLike | null = null;
+  let generation = 0;
+  let disposed = false;
 
   function loadManifest(): Promise<MediaManifest | null> {
-    manifestPromise ??= fetchFn('/focus-media.json')
-      .then((res) => (res.ok ? (res.json() as Promise<MediaManifest>) : null))
+    if (manifestPromise) return manifestPromise;
+    manifestPromise = fetchFn('/focus-media.json')
+      .then((res) => {
+        if (!res.ok) {
+          manifestPromise = undefined;
+          return null;
+        }
+        return res.json() as Promise<MediaManifest>;
+      })
       .catch(() => {
         manifestPromise = undefined;
         return null;
@@ -49,50 +78,90 @@ export function createAudioPlayer(options: {
     return manifestPromise;
   }
 
+  function stopAmbient() {
+    silenceElement(ambientEl);
+    ambientEl = null;
+  }
+
+  function stopChime() {
+    silenceElement(chimeEl);
+    chimeEl = null;
+  }
+
   return {
     async unlock() {
       // Manifest is only loaded once a user explicitly taps a sound control.
+      if (disposed) return;
       await loadManifest();
     },
-    async setAmbient(mode: AmbientMode) {
-      if (mode === 'off') {
-        ambientEl?.pause();
-        return;
+    async setAmbient(mode: AmbientMode): Promise<boolean> {
+      const token = ++generation;
+      if (mode === 'off' || disposed) {
+        stopAmbient();
+        return true;
       }
       const manifest = await loadManifest();
+      if (disposed || token !== generation) return false;
       const url = manifest?.ambient[mode];
-      if (!url) return;
+      if (!url) return false;
+      const normalized = normalizeUrl(url);
       if (!ambientEl) {
         ambientEl = createAudio(url, true);
-      } else if (ambientEl.src !== url) {
+      } else if (normalizeUrl(ambientEl.src) !== normalized) {
         ambientEl.pause();
         ambientEl.src = url;
+        ambientEl.currentTime = 0;
       }
+      const target = ambientEl;
       try {
-        await ambientEl.play();
+        await target.play();
+        if (disposed || token !== generation) {
+          silenceElement(target);
+          if (ambientEl === target) ambientEl = null;
+          return false;
+        }
+        return true;
       } catch {
         // Autoplay or offline uncached asset never blocks the focus clock.
+        if (ambientEl === target) stopAmbient();
+        return false;
       }
     },
-    async playFinish(style: FinishBellStyle) {
-      if (!soundEnabled()) return;
+    async playFinish(style: FinishBellStyle): Promise<boolean> {
+      if (disposed || !soundEnabled()) return false;
+      const token = generation;
+      stopAmbient();
       const manifest = await loadManifest();
+      if (disposed || token !== generation || !soundEnabled()) return false;
       const url = manifest?.chime[style];
-      if (!url) return;
-      if (!chimeEl) chimeEl = createAudio(url, false);
-      else chimeEl.src = url;
-      chimeEl.currentTime = 0;
+      if (!url) return false;
+      stopChime();
+      const target = createAudio(url, false);
+      chimeEl = target;
+      target.currentTime = 0;
       try {
-        await chimeEl.play();
+        await target.play();
+        if (disposed || token !== generation) {
+          silenceElement(target);
+          if (chimeEl === target) chimeEl = null;
+          return false;
+        }
+        return true;
       } catch {
-        // Chime failure never blocks session settlement.
+        if (chimeEl === target) stopChime();
+        return false;
       }
+    },
+    stop() {
+      generation++;
+      stopAmbient();
+      stopChime();
     },
     dispose() {
-      ambientEl?.pause();
-      ambientEl = null;
-      chimeEl?.pause();
-      chimeEl = null;
+      disposed = true;
+      generation++;
+      stopAmbient();
+      stopChime();
     },
   };
 }

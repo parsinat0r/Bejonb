@@ -1,7 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { createFocusMedia } from '../../lib/services/focus-media';
-  import { app } from '../../lib/state/app.svelte';
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import { focusView } from '../../lib/state/focus-view.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
@@ -9,36 +7,17 @@
   import FocusCompleteDialog from './FocusCompleteDialog.svelte';
   import FocusRing from './FocusRing.svelte';
 
-  const media = createFocusMedia({ soundEnabled: () => app.preferences.soundEffectsEnabled });
-
   onMount(() => {
-    void media.acquireWakeLock();
+    focusView.acquireWakeLock();
     const onVis = () => {
-      if (document.hidden) media.releaseWakeLock();
-      else void media.acquireWakeLock();
+      if (document.hidden) focusView.releaseWakeLock();
+      else focusView.acquireWakeLock();
     };
     document.addEventListener('visibilitychange', onVis);
     return () => {
       document.removeEventListener('visibilitychange', onVis);
-      media.dispose();
+      focusView.releaseWakeLock();
     };
-  });
-
-  let lastAck = false;
-  $effect(() => {
-    const r = focusView.record;
-    if (r && !focusView.needsAck) {
-      media.setLockScreen(r, focusView.remainingMs, {
-        play: () => void focusView.resume(),
-        pause: () => void focusView.pause(),
-        seekforward: () => void focusView.add(5),
-      });
-    }
-    if (focusView.needsAck && !lastAck && r) {
-      void media.playFinish(app.preferences.finishBellStyle);
-      media.notify(r.phase);
-    }
-    lastAck = focusView.needsAck;
   });
 
   let confirmMode = $state<'finish' | 'cancel' | null>(null);

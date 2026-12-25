@@ -386,6 +386,7 @@
         opener ??= active instanceof HTMLElement ? active : null;
         void tick().then(() => { if (nav.overlay) closeButton?.focus({ preventScroll: true }); });
       } else if (!overlay && previousOverlay) {
+        if (previousOverlay === 'focus') focusModule?.focusView.handleOverlayDismissed();
         const target = opener;
         opener = null;
         void tick().then(() => target?.focus({ preventScroll: true }));
@@ -404,12 +405,16 @@
     pager.addEventListener('scroll', onScroll, { passive: true });
     pager.addEventListener('scrollend', onScrollEnd, { passive: true });
     const handleVisibility = () => {
-      if (!document.hidden) {
+      if (document.hidden) {
+        focusModule?.focusView.stopAudio();
+      } else {
         todayActions.refreshToday();
         focusModule?.focusView.handleVisibilityChange();
       }
     };
+    const handlePageHide = () => { focusModule?.focusView.stopAudio(); };
     document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', handlePageHide);
     const dateTimer = window.setInterval(() => todayActions.refreshToday(), 60_000);
 
     const onResize = () => { releaseHeight(); movePager(nav.tab); };
@@ -442,6 +447,7 @@
       pager.removeEventListener('scroll', onScroll);
       pager.removeEventListener('scrollend', onScrollEnd);
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', handlePageHide);
       clearInterval(dateTimer);
       window.removeEventListener('resize', onResize);
       viewport?.removeEventListener('resize', updateKeyboardInset);

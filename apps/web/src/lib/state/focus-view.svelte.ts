@@ -15,6 +15,7 @@ import {
 } from '../domain/engine/focus-timer';
 import { occurrenceKey } from '../domain/engine/recurrence';
 import type { IsoDate, StudyItem } from '../domain/model';
+import { createFocusMedia, type AmbientMode, type FocusMedia } from '../services/focus-media';
 import { recoverFocus } from '../services/focus-store';
 import { app } from './app.svelte';
 import { closeOverlay, nav, openOverlay } from './navigation.svelte';
@@ -24,6 +25,8 @@ export interface FocusTarget {
   occurrenceDate: IsoDate | null;
   occurrenceKey: string | null;
 }
+
+const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
 let record = $state.raw<FocusRecord | null>(null);
 let launcherOpen = $state(false);
@@ -36,6 +39,36 @@ let nowMs = $state(Date.now());
 let returnFocus = $state<HTMLElement | null>(null);
 let needsAck = $state(false);
 let ticker: ReturnType<typeof setInterval> | undefined;
+
+// Single FocusMedia lifetime shared across launcher preview and active session.
+let media: FocusMedia | null = null;
+let ambient = $state<AmbientMode>('off');
+let soundMuted = $state(false);
+let soundError = $state('');
+let previewActive = false;
+
+function ensureMedia(): FocusMedia {
+  media ??= createFocusMedia({
+    soundEnabled: () => !soundMuted && app.preferences.soundEffectsEnabled,
+  });
+  return media;
+}
+
+function stopAudio(clearLock = false) {
+  soundError = '';
+  media?.stopAudio();
+  if (clearLock) {
+    media?.clearLockScreen();
+    media?.releaseWakeLock();
+  }
+}
+
+function disposeMedia() {
+  soundError = '';
+  previewActive = false;
+  media?.dispose();
+  media = null;
+}
 
 function subjectName(itemId: string | null): string {
   if (!itemId) return 'عمومی';
@@ -53,12 +86,31 @@ function syncTicker() {
   }, 1000);
 }
 
+function syncLockScreen(current: FocusRecord) {
+  if (!media || minimized || needsAck || document.hidden) return;
+  media.setLockScreen(current, remainingMs(current, nowMs), {
+    play: () => void focusView.resume(),
+    pause: () => void focusView.pause(),
+    seekforward: () => void focusView.add(5),
+  });
+}
+
 async function persist(next: FocusRecord | null) {
   const repo = app.repository;
   if (!repo) throw new Error('Repository unavailable');
   await repo.setActiveFocus(next);
   record = next;
   syncTicker();
+}
+
+async function playWorkFinish(settled: FocusRecord) {
+  stopAudio(false);
+  if (settled.phase !== 'WORK' || document.hidden || minimized) return;
+  const controller = ensureMedia();
+  controller.notify(settled.phase);
+  if (!soundMuted && app.preferences.soundEffectsEnabled) {
+    await controller.playFinish(app.preferences.finishBellStyle);
+  }
 }
 
 async function tick(at: number) {
@@ -73,7 +125,7 @@ async function tick(at: number) {
     const repo = app.repository;
     if (!repo) throw new Error('Repository unavailable');
     if (settled.config.mode === 'POMODORO' && !document.hidden) {
-      const next = advancePhase(settled, at, todayIso(new Date(at), 'Asia/Tehran'));
+      const next = advancePhase(settled, at, todayIso(new Date(at), deviceZone()));
       await repo.commitFocus(settled, {
         nextFocus: next,
         logWork: settled.phase === 'WORK',
@@ -81,6 +133,11 @@ async function tick(at: number) {
       });
       record = next;
       syncTicker();
+      stopAudio(false);
+      syncLockScreen(next);
+      if (settled.phase === 'WORK' && !minimized) {
+        void playWorkFinish(settled);
+      }
     } else {
       await repo.commitFocus(settled, {
         nextFocus: settled,
@@ -90,6 +147,7 @@ async function tick(at: number) {
       record = settled;
       needsAck = true;
       syncTicker();
+      void playWorkFinish(settled);
     }
   } catch {
     error = 'ذخیره جلسه تمرکز انجام نشد. دوباره تلاش کن.';
@@ -108,6 +166,9 @@ export const focusView = {
   get notice() { return notice; },
   get returnFocus() { return returnFocus; },
   get needsAck() { return needsAck; },
+  get ambient() { return ambient; },
+  get soundMuted() { return soundMuted; },
+  get soundError() { return soundError; },
   get remainingMs() { return record ? remainingMs(record, nowMs) : 0; },
   get isActive() { return record !== null && record.finishedAt === null; },
   async recover() {
@@ -121,6 +182,7 @@ export const focusView = {
       return;
     }
     record = res.record;
+    stopAudio(true);
     if (res.kind === 'settled' || res.kind === 'already-settled') {
       needsAck = true;
       minimized = false;
@@ -137,6 +199,10 @@ export const focusView = {
       openOverlay('focus');
       return;
     }
+    ambient = app.preferences.ambientNoiseMode;
+    soundMuted = false;
+    soundError = '';
+    previewActive = true;
     target = { item, occurrenceDate: date, occurrenceKey: occurrenceKey(item, date) };
     launcherOpen = true;
   },
@@ -147,11 +213,66 @@ export const focusView = {
       openOverlay('focus');
       return;
     }
+    ambient = app.preferences.ambientNoiseMode;
+    soundMuted = false;
+    soundError = '';
+    previewActive = true;
     target = { item: null, occurrenceDate: null, occurrenceKey: null };
     launcherOpen = true;
   },
   closeLauncher() {
     launcherOpen = false;
+    if (previewActive && !record) disposeMedia();
+  },
+  async selectAmbient(mode: AmbientMode) {
+    ambient = mode;
+    soundError = '';
+    if (mode === 'off') {
+      media?.stopAudio();
+      return;
+    }
+    if (soundMuted) return;
+    const canPlayPreview = launcherOpen && previewActive;
+    const canPlaySession = record !== null && !minimized && !needsAck && record.phase === 'WORK' && record.anchor.kind === 'running' && !document.hidden;
+    if (!canPlayPreview && !canPlaySession) return;
+    const ok = await ensureMedia().setAmbient(mode);
+    if (!ok && ambient === mode && !soundMuted) {
+      soundError = 'صدا پخش نشد. دوباره امتحان کن.';
+    }
+  },
+  async toggleMute() {
+    soundMuted = !soundMuted;
+    soundError = '';
+    if (soundMuted) {
+      stopAudio(false);
+      return;
+    }
+    if (ambient === 'off') return;
+    const canPlaySession = record !== null && !minimized && !needsAck && record.phase === 'WORK' && record.anchor.kind === 'running' && !document.hidden;
+    if (canPlaySession || (launcherOpen && previewActive)) {
+      const ok = await ensureMedia().setAmbient(ambient);
+      if (!ok && !soundMuted) soundError = 'صدا پخش نشد. دوباره امتحان کن.';
+    }
+  },
+  async requestNotifications() {
+    return ensureMedia().requestNotificationPermission();
+  },
+  acquireWakeLock() {
+    if (record && !minimized && !needsAck && !document.hidden) {
+      void ensureMedia().acquireWakeLock();
+    }
+  },
+  releaseWakeLock() {
+    media?.releaseWakeLock();
+  },
+  stopAudio() {
+    stopAudio(true);
+  },
+  handleOverlayDismissed() {
+    stopAudio(true);
+    if (record && !needsAck) {
+      minimized = true;
+    }
   },
   async start(config: FocusConfig, plannedMinutes: number) {
     if (busy) return;
@@ -160,7 +281,8 @@ export const focusView = {
     try {
       const now = Date.now();
       nowMs = now;
-      const localDate = todayIso(new Date(now), 'Asia/Tehran');
+      const localDate = todayIso(new Date(now), deviceZone());
+      const defaultTitle = config.mode === 'POMODORO' ? 'پومودوروی آزاد' : 'تمرکز آزاد';
       const created = target.item && target.occurrenceDate && target.occurrenceKey
         ? startFocus({
             itemId: target.item.id,
@@ -177,17 +299,24 @@ export const focusView = {
             occurrenceDate: null,
             occurrenceKey: null,
             localDate,
-            title: 'مطالعه آزاد پومودورو',
+            title: defaultTitle,
             config,
             plannedMinutes,
             now,
           });
       await persist(created);
+      previewActive = false;
       launcherOpen = false;
       minimized = false;
       needsAck = false;
       openOverlay('focus');
+      syncLockScreen(created);
+      if (ambient !== 'off' && !soundMuted && created.phase === 'WORK') {
+        const ok = await ensureMedia().setAmbient(ambient);
+        if (!ok && !soundMuted) soundError = 'صدا پخش نشد. دوباره امتحان کن.';
+      }
     } catch {
+      disposeMedia();
       error = 'شروع تمرکز ذخیره نشد. دوباره تلاش کن.';
     } finally {
       busy = false;
@@ -197,9 +326,12 @@ export const focusView = {
     if (!record || busy) return;
     busy = true;
     error = '';
+    stopAudio(false);
     try {
       nowMs = Date.now();
-      await persist(pauseRecord(record, nowMs));
+      const next = pauseRecord(record, nowMs);
+      await persist(next);
+      syncLockScreen(next);
     } catch {
       error = 'توقف موقت ذخیره نشد.';
     } finally {
@@ -212,7 +344,9 @@ export const focusView = {
     error = '';
     try {
       nowMs = Date.now();
-      await persist(resumeRecord(record, nowMs));
+      const next = resumeRecord(record, nowMs);
+      await persist(next);
+      syncLockScreen(next);
     } catch {
       error = 'ادامه تمرکز ذخیره نشد.';
     } finally {
@@ -236,9 +370,12 @@ export const focusView = {
     if (!record || record.phase === 'WORK' || busy) return;
     busy = true;
     error = '';
+    stopAudio(false);
     try {
       nowMs = Date.now();
-      await persist(skipBreak(record, nowMs, todayIso(new Date(nowMs), 'Asia/Tehran')));
+      const next = skipBreak(record, nowMs, todayIso(new Date(nowMs), deviceZone()));
+      await persist(next);
+      syncLockScreen(next);
     } catch {
       error = 'رد کردن استراحت ذخیره نشد.';
     } finally {
@@ -249,6 +386,7 @@ export const focusView = {
     if (!record || busy) return false;
     busy = true;
     error = '';
+    stopAudio(true);
     try {
       const repo = app.repository;
       if (!repo) throw new Error('Repository unavailable');
@@ -274,6 +412,7 @@ export const focusView = {
     if (!record || busy) return;
     busy = true;
     error = '';
+    disposeMedia();
     try {
       await persist(cancelFocus(record));
       needsAck = false;
@@ -287,6 +426,7 @@ export const focusView = {
     }
   },
   minimize() {
+    stopAudio(true);
     minimized = true;
     if (nav.overlay === 'focus') closeOverlay();
   },
@@ -294,11 +434,13 @@ export const focusView = {
     if (trigger) returnFocus = trigger;
     minimized = false;
     openOverlay('focus');
+    if (record) syncLockScreen(record);
   },
   async acknowledge() {
     if (busy) return;
     busy = true;
     error = '';
+    disposeMedia();
     try {
       await persist(null);
       needsAck = false;
@@ -313,6 +455,14 @@ export const focusView = {
   },
   clearNotice() { notice = ''; },
   handleVisibilityChange() {
-    if (!document.hidden) void tick(Date.now());
+    if (document.hidden) {
+      stopAudio(true);
+    } else {
+      void tick(Date.now());
+      if (record && !minimized && !needsAck) {
+        void ensureMedia().acquireWakeLock();
+        syncLockScreen(record);
+      }
+    }
   },
 };

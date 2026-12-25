@@ -4,8 +4,7 @@
   import Sheet from '../../lib/ui/Sheet.svelte';
   import Icon, { type IconName } from '../../lib/ui/Icon.svelte';
   import { focusView } from '../../lib/state/focus-view.svelte';
-  import { createFocusMedia, type AmbientMode } from '../../lib/services/focus-media';
-  import { app } from '../../lib/state/app.svelte';
+  import type { AmbientMode } from '../../lib/services/focus-media';
 
   type PresetId = 'classic' | 'deep' | 'quick';
   const presets: Array<{ id: PresetId; label: string; work: number; short: number; long: number; rounds: number }> = [
@@ -21,10 +20,8 @@
   let longBreakMinutes = $state(15);
   let totalRounds = $state(4);
   let showTune = $state(false);
-  let ambient = $state<AmbientMode>(app.preferences.ambientNoiseMode);
   let notifNote = $state('');
 
-  const media = createFocusMedia({ soundEnabled: () => app.preferences.soundEffectsEnabled });
   const canNotify = typeof Notification !== 'undefined';
   const ambientItems: Array<{ id: AmbientMode; label: string; icon: IconName }> = [
     { id: 'off', label: 'خاموش', icon: 'volume-off' },
@@ -52,16 +49,15 @@
   }
 
   async function pickAmbient(next: AmbientMode) {
-    ambient = next;
-    await media.setAmbient(next);
+    await focusView.selectAmbient(next);
   }
 
   async function askNotify() {
-    const res = await media.requestNotificationPermission();
+    const res = await focusView.requestNotifications();
     notifNote = res === 'granted' ? 'اعلان فقط وقتی بجنب بازه نمایش داده می‌شود.' : 'بدون اعلان ادامه می‌دهی.';
   }
 
-  const title = $derived(focusView.target.item?.title ?? 'مطالعه آزاد پومودورو');
+  const title = $derived(focusView.target.item?.title ?? (mode === 'POMODORO' ? 'پومودوروی آزاد' : 'تمرکز آزاد'));
   const singleMinutes = $derived(Math.max(1, focusView.target.item?.estimatedMinutes ?? 25));
   const roundIndexes = $derived(Array.from({ length: totalRounds }, (_, i) => i));
 
@@ -174,12 +170,13 @@
 
     <div class="ambient" role="group" aria-label="صدای محیطی">
       {#each ambientItems as item (item.id)}
-        <button type="button" class="chip-btn" aria-pressed={ambient === item.id} onclick={() => pickAmbient(item.id)}>
+        <button type="button" class="chip-btn" aria-pressed={focusView.ambient === item.id} onclick={() => pickAmbient(item.id)}>
           <Icon name={item.icon} size={16} />
           {item.label}
         </button>
       {/each}
     </div>
+    {#if focusView.soundError}<p class="error" role="alert">{focusView.soundError}</p>{/if}
 
     {#if canNotify}
       <div class="notify-row">

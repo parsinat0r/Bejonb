@@ -91,7 +91,7 @@ describe('createFocusMedia (Task 5.3 + W03)', () => {
     expect(fetchFn).not.toHaveBeenCalled();
 
     enabled = true;
-    await expect(media.playFinish('bell')).resolves.toBeUndefined();
+    await expect(media.playFinish('bell')).resolves.toBe(false);
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 
@@ -136,6 +136,71 @@ describe('createFocusMedia (Task 5.3 + W03)', () => {
     media.clearLockScreen();
     media.releaseWakeLock();
     expect(release).toHaveBeenCalledTimes(1);
+  });
+
+  it('invalidates stale fetch/play continuations on off or dispose (R03)', async () => {
+    let resolveFirstFetch!: (res: { ok: boolean; json(): Promise<unknown> }) => void;
+    const fetchFn = vi.fn().mockImplementationOnce(() => new Promise((r) => { resolveFirstFetch = r; }));
+    const audio = fakeAudio();
+    const media = createFocusMedia({ fetchFn, createAudio: audio.make, soundEnabled: () => true });
+
+    const pendingRain = media.setAmbient('rain');
+    await media.setAmbient('off');
+    resolveFirstFetch({ ok: true, json: async () => manifest });
+    await pendingRain;
+    expect(audio.plays).toHaveLength(0);
+    media.dispose();
+  });
+
+  it('resets failed non-OK manifest fetch so a retry succeeds (R03)', async () => {
+    const fetchFn = vi.fn()
+      .mockResolvedValueOnce({ ok: false, json: async () => ({}) })
+      .mockResolvedValueOnce({ ok: true, json: async () => manifest });
+    const audio = fakeAudio();
+    const media = createFocusMedia({ fetchFn, createAudio: audio.make, soundEnabled: () => true });
+
+    expect(await media.setAmbient('wind')).toBe(false);
+    expect(await media.setAmbient('wind')).toBe(true);
+    expect(audio.plays).toEqual(['/audio/amb_wind.m4a']);
+    media.dispose();
+  });
+
+  it('releases late wake-lock sentinel and clears metadata/playbackState on dispose (R03)', async () => {
+    const release = vi.fn(async () => {});
+    let resolveSentinel!: (s: { release(): Promise<void> }) => void;
+    const request = vi.fn(() => new Promise<{ release(): Promise<void> }>((r) => { resolveSentinel = r; }));
+    const setActionHandler = vi.fn();
+    const mediaSession = { metadata: { title: 't' } as unknown, playbackState: 'playing' as MediaSessionPlaybackState, setActionHandler };
+    const media = createFocusMedia({
+      fetchFn: vi.fn(async () => ({ ok: true, json: async () => manifest })),
+      soundEnabled: () => true,
+      wakeLock: { request },
+      mediaSession,
+    });
+
+    const acquiring = media.acquireWakeLock();
+    media.dispose();
+    resolveSentinel({ release });
+    await acquiring;
+
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(mediaSession.metadata).toBeNull();
+    expect(mediaSession.playbackState).toBe('none');
+  });
+
+  it('returns false when ambient play rejects so UI can show retry without blocking (R03)', async () => {
+    const fetchFn = vi.fn(async () => ({ ok: true, json: async () => manifest }));
+    const createAudio = vi.fn(() => ({
+      src: '',
+      loop: true,
+      preload: 'none',
+      play: vi.fn(async () => { throw new Error('blocked'); }),
+      pause: vi.fn(),
+      currentTime: 0,
+    }));
+    const media = createFocusMedia({ fetchFn, createAudio, soundEnabled: () => true });
+    expect(await media.setAmbient('rain')).toBe(false);
+    media.dispose();
   });
 });
 

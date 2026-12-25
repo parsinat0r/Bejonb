@@ -12,13 +12,22 @@ export function createWakeLock(wakeLock?: WakeLockLike | null) {
     : wakeLock;
   let sentinel: WakeLockSentinelLike | null = null;
   let pending = false;
+  let wanted = false;
+  let generation = 0;
 
   return {
     async acquire() {
       if (!api || sentinel || pending) return;
+      wanted = true;
       pending = true;
+      const token = ++generation;
       try {
-        sentinel = await api.request('screen');
+        const acquired = await api.request('screen');
+        if (!wanted || token !== generation) {
+          void acquired.release().catch(() => {});
+          return;
+        }
+        sentinel = acquired;
       } catch {
         sentinel = null;
       } finally {
@@ -26,6 +35,8 @@ export function createWakeLock(wakeLock?: WakeLockLike | null) {
       }
     },
     release() {
+      wanted = false;
+      generation++;
       const current = sentinel;
       sentinel = null;
       if (current) void current.release().catch(() => {});
