@@ -10,7 +10,7 @@
   import Sheet from '../../lib/ui/Sheet.svelte';
   import type { TodayOccurrence } from '../today/today-selectors';
 
-  let { open, day, categories, rows, busy, returnFocus, onadd, onedit, ontoggle, onrowaction, onclose }: {
+  let { open, day, categories, rows, busy, returnFocus, onadd, onedit, ontoggle, onrowaction, onexport, onclose }: {
     open: boolean;
     day: CalendarDay | null;
     categories: CategoryFilter;
@@ -21,6 +21,7 @@
     onedit: (trigger: HTMLElement, item: StudyItem, date: IsoDate) => void;
     ontoggle: (row: TodayOccurrence, date: IsoDate) => Promise<void>;
     onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement, date: IsoDate) => void;
+    onexport: (trigger: HTMLElement) => void;
     onclose: () => void;
   } = $props();
 
@@ -61,9 +62,14 @@
       <section class="day-section" aria-label="وظایف روز">
         <div class="day-tasks-head">
           <h3>وظایف</h3>
-          <button type="button" class="day-add" disabled={busy} onclick={(event) => onadd(event.currentTarget, null, day.date)}>
-            افزودن کار
-          </button>
+          <div class="day-actions">
+            <button type="button" class="day-export" onclick={(event) => onexport(event.currentTarget)}>
+              خروجی .ics
+            </button>
+            <button type="button" class="day-add" disabled={busy} onclick={(event) => onadd(event.currentTarget, null, day.date)}>
+              افزودن کار
+            </button>
+          </div>
         </div>
         {#if rows.length === 0}
           <p class="day-empty">وظیفه‌ای برای این روز ثبت نشده</p>
@@ -102,6 +108,8 @@
   .day-sub { font-size: 0.8rem; color: var(--md-on-surface-variant); }
   .day-task { grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); }
   .day-add, .day-task-del, .day-task-toggle, .day-task-title { font: inherit; background: transparent; border: none; color: inherit; cursor: pointer; }
+  .day-actions { display: flex; gap: var(--space-2); align-items: center; }
+  .day-export { font: inherit; font-size: 0.82rem; padding: var(--space-2) var(--space-3); border-radius: 999px; border: 1px solid var(--md-outline-variant); background: transparent; color: var(--md-on-surface); cursor: pointer; }
   .day-add { padding: var(--space-2) var(--space-3); border-radius: 999px; background: var(--md-primary-container); color: var(--md-on-primary-container); font-size: 0.85rem; }
   .day-task-toggle { min-inline-size: 2rem; min-block-size: 2rem; }
   .day-task-title { text-align: start; }

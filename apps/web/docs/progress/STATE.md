@@ -4,8 +4,8 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M4 Task 4.2 complete. Cloudflare Pages project `bejonb` (`bejonb.pages.dev`) created and preview deployed (`87bebcb`). Live smoke checks, Lighthouse mobile, and manual macOS Safari Responsive Design Mode checks passed. Physical iPhone checks for M0–M3 are deferred to a one-time friend's-iPhone pass at M9 RC.
-- **Current task:** Task 4.2 complete. Next task is Task 4.3.
+- **Current milestone:** M4 local implementation complete (Tasks 4.1–4.3). Cloudflare Pages project `bejonb` (`bejonb.pages.dev`) created and preview deployed (`87bebcb`). Physical iPhone checks for M0–M4 (including Files/Calendar `.ics` import) are deferred to a one-time friend's-iPhone pass at M9 RC.
+- **Current task:** Task 4.3 complete. Next task is Task 5.1.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -28,6 +28,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 4.3 | Added RFC 5545 `.ics` export (`buildDayIcs`, `validIcsEvents`, `shareOrDownloadIcs`) with CRLF, escape-before-fold, UTF-8 code-point-safe 75-octet folding, explicit IANA timezone conversion, Web Share cancel/fallback, and `CalendarSyncSheet` wired from `CalendarHeader` and `DaySheet`. Lazy `Calendar` chunk is 14.19 KB gzip / 20.00 KB. |
 | 2026-12-25 | Task 4.2 | Built the Calendar screen (`CalendarHeader`, `OccasionLegend`, `MonthGrid`, `DaySheet`, `Calendar`, `calendar-view.svelte.ts`) with all three calendar systems, Saturday-first roving keyboard grid, category filters, holiday text marks, day details reusing `visibleToday`, and direct add via the shared `TaskEditorSheet`. Lazy `Calendar` chunk is 12.32 KB gzip / 20.00 KB. |
 | 2026-12-25 | Preview deploy + M0 Lighthouse + Safari | Created Cloudflare Pages project `bejonb` (`bejonb.pages.dev`; deleted temporary `bejonb-web`), deployed preview `1f88a061` / alias `exp-codex-monorepo.bejonb.pages.dev` (`87bebcb`). Live `curl` (HTTP 200, CSP, `nosniff`, `sw.js` no-cache), live WebKit offline reload (SW active/controlling, 0 errors), Lighthouse mobile (Perf 95, A11y 100, BP 100, LCP 1.9 s, CLS 0, TBT 80 ms), and manual macOS Safari 390×844 Responsive Design Mode (RTL, Estedad font, dock + right `+` FAB, switching to «برنامه‌ریز», offline launch; 2 benign preload-timing warnings) all passed. Physical iPhone checks remain deferred to M9 RC (friend's iPhone). |
 | 2026-12-25 | Task 4.1 | Ported occasions, Iranian official holidays and the tri-calendar month builder (`monthDays`, `occasionsOn`, `filterOccasions`, `officialHolidayTitle`, `isRedDay`) with compile-time-imported, runtime-validated `occasion-data.json` (221 occasions, 54 holidays) and 3 newly pinned Android sources (46 total manifest entries). M3 preview deployment and physical iPhone acceptance were explicitly deferred on 2026-12-25. |
@@ -54,11 +55,21 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 4.3 — Export a selected day as a standards-valid `.ics`** using strict TDD and the ponytail skill. Physical iPhone checks for M0–M3 are deferred to a one-time pass on a friend's iPhone at M9 RC.
+Start **Task 5.1 — Add the deadline-anchored focus machine and recovery rules** using strict TDD and the ponytail skill. Physical iPhone checks for M0–M4 are deferred to a one-time pass on a friend's iPhone at M9 RC.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
+
+### Task 4.3 verification
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/ics.test.ts` → exit 1, missing `src/lib/services/ics`.
+- GREEN `TZ=Asia/Tehran pnpm test tests/unit/ics.test.ts` → exit 0, **6 passed** (65 ms).
+- `pnpm check` → exit 0, **0 errors, 0 warnings**.
+- `TZ=Asia/Tehran pnpm test` → exit 0, **362 passed** across 29 suites.
+- `pnpm build` → exit 0, **28 precache entries (396.42 KiB)**.
+- `pnpm size` → exit 0, initial JS **51.48 kB gzip** / 55 kB, initial CSS **6.83 kB gzip** / 15 kB, first transfer **126.34 KB** / 200.00 KB, lazy `Calendar` chunk **14.19 KB** / 20.00 KB.
+- Full `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=2 --retries=1` → exit 0, **51 passed** (48 first attempt, 3 flaky passed on retry #1: `calendar.spec.ts:83`, `plan.spec.ts:10`, `quick-add.spec.ts:123`; both new `ics-export.spec.ts` tests passed first attempt) in 1.3 min.
 
 ### Task 4.2 verification
 

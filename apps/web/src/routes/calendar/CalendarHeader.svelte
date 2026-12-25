@@ -3,13 +3,14 @@
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import Icon from '../../lib/ui/Icon.svelte';
 
-  let { system, year, month, onsystem, onshift, ontoday }: {
+  let { system, year, month, onsystem, onshift, ontoday, onexport }: {
     system: CalendarSystem;
     year: number;
     month: number;
     onsystem: (system: CalendarSystem) => void;
     onshift: (delta: number) => void;
     ontoday: () => void;
+    onexport: (trigger: HTMLElement) => void;
   } = $props();
 
   const systemLabels: Record<CalendarSystem, string> = {
@@ -52,6 +53,7 @@
       <Icon name="chevron-left" />
     </button>
     <button type="button" class="cal-pill" onclick={ontoday}>امروز</button>
+    <button type="button" class="cal-pill" onclick={(event) => onexport(event.currentTarget)}>خروجی .ics</button>
   </div>
 </header>
 

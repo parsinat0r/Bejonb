@@ -6,6 +6,7 @@
   import { calendarView } from '../../lib/state/calendar-view.svelte';
   import { visibleToday, type TodayOccurrence } from '../today/today-selectors';
   import CalendarHeader from './CalendarHeader.svelte';
+  import CalendarSyncSheet from './CalendarSyncSheet.svelte';
   import DaySheet from './DaySheet.svelte';
   import MonthGrid from './MonthGrid.svelte';
   import OccasionLegend from './OccasionLegend.svelte';
@@ -19,6 +20,8 @@
 
   let sheetOpen = $state(false);
   let sheetTrigger = $state<HTMLElement | null>(null);
+  let syncOpen = $state(false);
+  let syncTrigger = $state<HTMLElement | null>(null);
 
   const days = $derived(monthDays(calendarView.system, calendarView.year, calendarView.month, calendarView.today));
   const activeItems = $derived(app.items.filter((item) => !item.isArchived && item.deletedAt === null));
@@ -41,10 +44,23 @@
     return [...pending, ...completed];
   });
 
+  const exportEvents = $derived(dayRows.map(({ item }) => ({
+    id: item.id,
+    title: item.title,
+    localDate: calendarView.selectedDate,
+    startTime: item.scheduledTime,
+    durationMinutes: item.estimatedMinutes,
+  })));
+
   function openDay(date: IsoDate, trigger: HTMLElement) {
     calendarView.selectDate(date);
     sheetTrigger = trigger;
     sheetOpen = true;
+  }
+
+  function openSync(trigger: HTMLElement) {
+    syncTrigger = trigger;
+    syncOpen = true;
   }
 </script>
 
@@ -56,6 +72,7 @@
     onsystem={calendarView.setSystem}
     onshift={calendarView.shiftMonth}
     ontoday={calendarView.goToday}
+    onexport={openSync}
   />
 
   <OccasionLegend categories={calendarView.categories} ontoggle={calendarView.toggleCategory} />
@@ -82,7 +99,16 @@
   onedit={openEditor}
   ontoggle={toggle}
   onrowaction={rowAction}
+  onexport={openSync}
   onclose={() => { sheetOpen = false; }}
+/>
+
+<CalendarSyncSheet
+  open={syncOpen}
+  date={calendarView.selectedDate}
+  events={exportEvents}
+  returnFocus={syncTrigger}
+  onclose={() => { syncOpen = false; }}
 />
 
 <style>
