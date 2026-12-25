@@ -1,0 +1,72 @@
+import { expect, test } from '@playwright/test';
+import {
+  buildRichSnapshot,
+  captureVpState,
+  resolveVpBase,
+  sampleNativePagerSwipe,
+  seedVpPage,
+  writeArtifact,
+  type VpScheme,
+} from './fixtures/visual-parity';
+
+const schemes: VpScheme[] = ['light', 'dark'];
+
+for (const scheme of schemes) {
+  test(`VP01 ${scheme}`, async ({ browser }) => {
+    const base = resolveVpBase();
+    const originDir = `${base.replace(/[^a-z0-9]+/gi, '_')}/VP01/${scheme}`;
+
+    // Empty fresh profile
+    const emptyCtx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const emptyPage = await emptyCtx.newPage();
+    try {
+      const entryHash = await seedVpPage(emptyPage, null, '/today');
+      await expect(emptyPage.locator('html')).toHaveAttribute('data-theme', scheme);
+      await expect(emptyPage.locator('html')).toHaveAttribute('data-accent', 'pulse');
+      await expect(
+        emptyPage.getByRole('heading', { name: 'برای این روز وظیفه‌ای برنامه‌ریزی نشده' }),
+      ).toBeVisible();
+      const emptyMeta = await captureVpState(emptyPage, 'VP01', scheme, 'L1-empty', entryHash);
+      expect(emptyMeta.oledBlack).toBe(false);
+      expect(emptyMeta.calmMotion).toBe(false);
+      expect(emptyMeta.entryHash).toMatch(/^\/assets\/index-[A-Za-z0-9_-]+\.js$/);
+      expect(emptyMeta.viewport).toEqual({ width: 390, height: 844 });
+    } finally {
+      await emptyCtx.close();
+    }
+
+    // Populated 30/90 profile + L2 swipe trace
+    const richCtx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const richPage = await richCtx.newPage();
+    try {
+      const entryHash = await seedVpPage(richPage, buildRichSnapshot(), '/today');
+      await expect(richPage.locator('html')).toHaveAttribute('data-theme', scheme);
+      await expect(richPage.locator('html')).toHaveAttribute('data-accent', 'pulse');
+      await expect(richPage.getByText('۳۰ دقیقه', { exact: true })).toBeVisible();
+      await expect(richPage.getByText('از ۱ ساعت و ۳۰ دقیقه')).toBeVisible();
+      const agenda = richPage.getByRole('region', { name: 'وظایف' });
+      await expect(agenda.getByText('مرور فصل اول')).toBeVisible();
+      await expect(agenda.getByText('خلاصه‌نویسی نکات')).toBeVisible();
+      await expect(agenda.getByText('تست‌زنی زمان‌دار')).toBeAttached();
+
+      await captureVpState(richPage, 'VP01', scheme, 'L1-rich', entryHash);
+      const swipeTrace = await sampleNativePagerSwipe(richPage);
+      writeArtifact(`${originDir}/L2-swipe-trace.json`, JSON.stringify(swipeTrace, null, 2));
+      await captureVpState(richPage, 'VP01', scheme, 'L2-after-swipe', entryHash);
+    } finally {
+      await richCtx.close();
+    }
+  });
+}

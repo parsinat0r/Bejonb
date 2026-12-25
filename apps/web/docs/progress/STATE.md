@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-25 (Asia/Tehran)
 - **Current milestone:** M9 preview deployed. Visual parity review precedes the single M9.4 physical iPhone release pass.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** The [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md) is ready. VP01–VP24 are unimplemented. Preview code remains `79556a8`.
+- **Current task:** VP01 complete. Next: VP02 (replace stroke sprite with Compose Material Rounded inline SVG sprite & recover shell bytes). Preview code remains `79556a8`.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | VP01 | Added `tests/e2e/fixtures/visual-parity.ts` and `tests/e2e/visual-parity.spec.ts` (`VP01 light`/`dark`, 390×844 DPR 1, `Asia/Tehran`, fixed `2026-12-24T09:30+03:30`, empty & 30/90 rich fixtures, entry hash/meta/swipe trace). Verified: `smoke.spec.ts` + `offline.spec.ts` 3/3 (13.8 s); local `VP01` 2/2 (13.6 s); live `VP01` 2/2 (25.2 s, entry `/assets/index-DDRoPuWC.js`). Reproduced live swipe bounce (`/calendar` at 90 ms, `-242`, `915` → `/today` at 110 ms, `0`, `58`). |
 | 2026-12-25 | Visual parity audit | Inspected the live preview in WebKit at 390×844, light and dark, plus Chrome touch swipes. WebKit reproduced a Calendar push followed by Today 16 ms later. Compared Redmi references and Compose at `2b6c62a`. `TZ=Asia/Tehran pnpm test` passed 449/449. `pnpm size` on matching dist passed at 54.99 kB initial JS, 6.63 kB CSS and 129.66 KB first transfer. [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md) added. No app changes or deployment. |
 | 2026-12-25 | M9.3 (preview) | Deployed `apps/web/dist` (`79556a8`) via Wrangler 4.177.0 to Cloudflare Pages `bejonb` (`https://cdb24d33.bejonb.pages.dev`, alias `https://exp-codex-monorepo.bejonb.pages.dev`). Live `curl -sSI` verified HTTP/2 200, HSTS, self-only CSP (`connect-src 'self' https:`), COOP, `nosniff`, `DENY`, `no-referrer`, and `sw.js` `cache-control: no-cache`. Ready for final physical iPhone RC pass. |
 | 2026-12-25 | M9.1 | Ran full check (`0/0`), unit suite in BOTH `Asia/Tehran` (449/449) and `UTC` (449/449), `pnpm build` (52 precache, 607.00 KiB), `pnpm size` (initial JS `54.99 kB gzip` / 55 kB, CSS `6.63 kB`, first transfer `129.66 KB` / 200.00 KB), and full 80-test WebKit E2E suite (76/80 initial → fixed stale selectors in `smoke.spec.ts:11` and `offline.spec.ts:29`, fixed initial `pagerTarget` lock in `App.svelte:185`; rerun `smoke` + `offline` + `backlog-batch` 7/7; 1 remaining `today.spec.ts:93` WebKit scroll-snap flake). |
@@ -113,7 +114,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Begin VP01 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md). From `apps/web/` run `git status --short --branch && TZ=Asia/Tehran pnpm test && pnpm size` for the baseline, then create the isolated light/dark WebKit comparison cases. Keep [M9.4](../qa/M9.md) pending until the revised preview passes visual review.
+Begin VP02 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md). Extract the 79 pinned Compose Rounded paths to `design/upstream/rounded-paths.txt`, inject the single inline SVG sprite in `index.html`, update `Icon.svelte`, `subject-tokens.ts`, `App.svelte`, and `tests/unit/theme-assets.test.ts`, and verify initial JS ≤ 52.3 kB gzip.
 
 ## Verification status (latest run)
 
