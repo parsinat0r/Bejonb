@@ -94,4 +94,16 @@ describe('preferences normalization & persistence (M8 W1)', () => {
       await repo.dispose();
     }
   });
+
+  it('mutates only the targeted preference field and leaves unrelated fields intact (W7)', () => {
+    const base = {
+      ...firstRunPreferences(),
+      dynamicColor: true,
+      reminderHour: 21,
+      reminderMinute: 15,
+      ambientNoiseMode: 'rain' as const,
+    };
+    const next = mergeStoredPreferences(base, { key: 'calmMotion', value: true });
+    expect(next).toEqual({ ...base, calmMotion: true });
+  });
 });

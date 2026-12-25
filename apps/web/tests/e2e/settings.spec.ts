@@ -141,3 +141,66 @@ test('shows read-only update status when no worker is waiting (W6)', async ({ pa
   await dialog.getByRole('button', { name: /راهنما و درباره بجنب/ }).click();
   await expect(dialog).toContainText('به‌روزرسانی آماده‌ای نیست');
 });
+
+test('verifies 7-section order, no native-only controls, no provider calls, 48px targets, and responsive light/dark captures (W7)', async ({ page }) => {
+  const externalRequests: string[] = [];
+  page.on('request', (req) => {
+    const url = req.url();
+    if (!url.startsWith('http://127.0.0.1:') && !url.startsWith('data:') && !url.startsWith('blob:')) {
+      externalRequests.push(url);
+    }
+  });
+
+  await seed(page, emptyBackup(1), '/today');
+  const settingsBtn = page.getByRole('button', { name: 'تنظیمات' });
+  await settingsBtn.click();
+  const dialog = page.getByRole('dialog', { name: 'تنظیمات' });
+  await expect(dialog).toBeVisible();
+
+  // Exact 7 sections in order
+  const headings = await dialog.locator('section.group > button.group-head .title').allTextContents();
+  expect(headings).toEqual([
+    'امروز و برنامه‌ریزی',
+    'تمرکز و صدا',
+    'یادآوری و اعلان‌ها',
+    'تقویم و مناسبت‌ها',
+    'ظاهر و حرکت',
+    'داده‌ها و حریم خصوصی',
+    'راهنما و درباره بجنب',
+  ]);
+
+  // No platform-only Android controls and no external calls on open
+  const bodyText = await dialog.textContent();
+  expect(bodyText).not.toMatch(/رنگ پویا|ساعت یادآور|Material You/);
+  expect(externalRequests).toEqual([]);
+
+  // All 7 section triggers meet 48px minimum height
+  const triggerHeights = await dialog.locator('section.group > button.group-head').evaluateAll(
+    (els) => els.map((el) => el.getBoundingClientRect().height),
+  );
+  for (const h of triggerHeights) expect(h).toBeGreaterThanOrEqual(48);
+
+  // Capture 390x844 light & dark schemes
+  await dialog.getByRole('button', { name: /ظاهر و حرکت/ }).click();
+  await page.screenshot({ path: 'test-results/settings-390x844-light.png' });
+  await dialog.getByRole('radio', { name: 'تیره' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.screenshot({ path: 'test-results/settings-390x844-dark.png' });
+
+  // No horizontal overflow across 320, 390, 430 px (including 200% text at 390 px)
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const overflow = await dialog.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    expect(overflow, `overflow at ${width}px`).toBe(false);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const overflow200 = await dialog.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+  expect(overflow200, 'overflow at 200% text').toBe(false);
+  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+
+  // Escape closes and returns focus
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(settingsBtn).toBeFocused();
+});
