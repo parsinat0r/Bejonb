@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M8 in progress — Task 8.5 + W09 complete. Tasks 8.1 W1–W6 (`408e5cc`), 8.2 (`1d5b967`), 8.3 (`86fbddb`), 8.4 + W08 (`aa7014b`) complete. Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
+- **Current milestone:** M8 in progress — Task 8.6 complete. Tasks 8.1 W1–W6 (`408e5cc`), 8.2 (`1d5b967`), 8.3 (`86fbddb`), 8.4 + W08 (`aa7014b`), 8.5 + W09 (`ccab61d`) complete. Live M4–M8 preview QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 8.5 + W09 complete. Next task is **Task 8.6 — Connect the assistant UI to BYOK providers**.
+- **Current task:** Task 8.6 complete. Next task is **Task 8.7 (W7) — Verify the complete Settings experience**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 8.6 | Added `src/lib/ai/{providers,key-store,byok}.ts` (4 providers, Gemini key in `x-goog-api-key` header, strict HTTPS/no-userinfo/query/fragment custom URL validation, separate `bejonb-ai` IndexedDB key store, `ai_config` in `bejonb` `kv` outside snapshots, secret-free errors, CORS fallback message, 30 s timeout & abort), lazy `AiAssistantSheet.svelte` / `ByokSettings.svelte`, and Settings section 6 trigger. `pnpm check` 0/0, 444/444 unit (42 suites), initial JS 55 kB gzip / 55 kB, lazy `AiAssistantSheet` 10.56 KB, `SettingsOverlay` 14.62 KB, WebKit `ai.spec.ts` 1/1 (2.4 s). |
 | 2026-12-25 | Task 8.5 + W09 | Added pure zero-network AI proposal modules (`types.ts`, `prompt.ts`, `parse-proposal.ts`, `validate-proposal.ts`, `apply-proposal.ts`) with W09 safety tightening (deletions unchecked by default with real local target, `needsAttention` for invalid/missing/no-op rows, 5–360 clamp, implicit group notice, stale-revision abort, fixed Android execution order) and `ProposalChecklist.svelte` / `ZeroKeyPanel.svelte`. Zero bytes added to initial shell JS. |
 | 2026-12-25 | Task 8.4 + W08 | Added `reminderDue`/`createReminderNotifier` (`reminder.ts`), lazy `buildDemoSnapshot`/`switchDemoSnapshot` (`demo/seed.ts`), `readDeviceRecord`/`writeDeviceRecord` (`db.ts`), `ReminderBanner.svelte`, 4-step skippable `Onboarding.svelte`, and `InstallHint.svelte`. Wired reminder switch, onboarding replay, install hint, and isolated demo mode in `SettingsOverlay.svelte`. Fixed non-reactive `demoActive` state. |
 | 2026-12-25 | Task 8.3 | Built `download.ts`, `service.ts` (`exportSnapshot`, `prepareImport`), `Repository.exportSnapshot`/`replaceSnapshot` (atomic single snapshot write with rollback), `BackupPreviewSheet.svelte` (4 live counts, preference & empty-category notices, no destructive default), and `BackupPanel.svelte` under Settings section 6 (`داده‌ها و حریم خصوصی`). |
@@ -90,11 +91,18 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 8.6 — Connect the assistant UI to BYOK providers** using strict TDD and the ponytail skill. Initial shell JS is **`54.90 / 55 kB` gzip** — keep all AI/BYOK UI strictly inside lazy chunks!
+Start **Task 8.7 (W7) — Verify the complete Settings experience** using strict TDD and the ponytail skill. Initial shell JS is at **`55 kB / 55 kB` gzip** — no new runtime code should be added to the initial shell!
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 8.6 verification
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/byok.test.ts` → exit 1, missing `src/lib/ai/providers`.
+- GREEN `pnpm check && TZ=Asia/Tehran pnpm test` → exit 0, **0 errors/warnings**, **444 passed** across 42 suites (8 new BYOK/isolation tests).
+- `pnpm build` & `pnpm size` → exit 0, initial JS **55 kB gzip** / 55 kB, CSS **6.42 kB**, first transfer **129.45 KB** / 200.00 KB, lazy `AiAssistantSheet` **10.56 KB**, `SettingsOverlay` **14.62 KB**.
+- WebKit `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e ai.spec.ts --workers=2 --retries=0 --timeout=12000` → exit 0, **1 passed** in 6.2 s (`serviceWorkers: 'block'` + CORS preflight stub).
 
 ### Task 8.5 + W09 verification
 

@@ -30,8 +30,15 @@
   let updateDeferred = $state(false);
   let onboardingOpen = $state(false);
   let installOpen = $state(false);
+  let aiOpen = $state(false);
+  let aiSheet = $state<Promise<typeof import('../ai/AiAssistantSheet.svelte')>>();
   let demoBusy = $state(false);
   let demoActive = $state(app.repository?.isDemoMode() ?? false);
+
+  function openAi() {
+    aiSheet ??= import('../ai/AiAssistantSheet.svelte');
+    aiOpen = true;
+  }
 
   async function toggleDemo(enabled: boolean) {
     if (!app.repository || demoBusy) return;
@@ -420,6 +427,10 @@
     {#if open === 'data'}
       <div class="group-panel">
         <BackupPanel />
+        <button type="button" class="row-action" onclick={openAi}>
+          <span class="title">دستیار هوش مصنوعی</span>
+          <span class="sub">مسیر بدون کلید یا اتصال مستقیم با کلید شخصی.</span>
+        </button>
       </div>
     {/if}
   </section>
@@ -486,6 +497,11 @@
   onskip={() => { onboardingOpen = false; }}
 />
 <InstallHint open={installOpen} onclose={() => { installOpen = false; }} />
+{#if aiSheet}
+  {#await aiSheet then mod}
+    <mod.default open={aiOpen} onclose={() => { aiOpen = false; }} />
+  {/await}
+{/if}
 
 <style>
   .settings-body { display: grid; gap: var(--space-2); padding-block: var(--space-3); }
