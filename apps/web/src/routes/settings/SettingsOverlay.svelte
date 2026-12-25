@@ -8,6 +8,7 @@
   import type { PreferenceChange } from '../../lib/settings/preferences';
   import { effectiveScheme } from '../../lib/settings/theme-runtime.svelte';
   import { OCCASION_CATEGORIES, type OccasionCategory } from '../../lib/domain/date/occasions';
+  import Icon from '../../lib/ui/Icon.svelte';
   import InstallHint from '../onboarding/InstallHint.svelte';
   import Onboarding from '../onboarding/Onboarding.svelte';
   import AccentChoice from './AccentChoice.svelte';
@@ -34,6 +35,7 @@
   let aiSheet = $state<Promise<typeof import('../ai/AiAssistantSheet.svelte')>>();
   let demoBusy = $state(false);
   let demoActive = $state(app.repository?.isDemoMode() ?? false);
+  let emblemTurns = $state(0);
 
   function openAi() {
     aiSheet ??= import('../ai/AiAssistantSheet.svelte');
@@ -143,6 +145,22 @@
 </script>
 
 <div class="settings-body">
+  <header class="settings-hero">
+    <div class="hero-copy">
+      <h2>تنظیمات</h2>
+      <p>بجنب رو دقیقاً به سبک خودت تنظیم کن.</p>
+    </div>
+    <button
+      type="button"
+      class="hero-emblem"
+      aria-label="چرخش نشان تنظیمات"
+      onclick={() => { emblemTurns += 1; }}
+    >
+      <span class="emblem-shape" style:transform={`rotate(${emblemTurns * 72}deg)`} aria-hidden="true"></span>
+      <span class="emblem-glyph" aria-hidden="true"><Icon name="tune" size={32} /></span>
+    </button>
+  </header>
+
   {#if error}<p class="save-error" role="alert">{error}</p>{/if}
 
   <section class="group">
@@ -152,17 +170,23 @@
       aria-expanded={open === 'today'}
       onclick={() => toggle('today')}
     >
-      <span class="title">امروز و برنامه‌ریزی</span>
-      <span class="sub">نمایش وظایف، گروه‌ها و جعبه مرور</span>
+      <span class="badge p"><Icon name="today" size={20} /></span>
+      <span class="copy">
+        <span class="title">امروز و برنامه‌ریزی</span>
+        <span class="sub">نمایش وظایف، گروه‌ها و جعبه مرور</span>
+      </span>
+      <Icon name={open === 'today' ? 'expand-less' : 'expand-more'} size={20} class="trail" />
     </button>
     {#if open === 'today'}
       <div class="group-panel">
-        <label class="switch-row">
-          <span>
+        <label class="switch-row joined-item">
+          <span class="badge p"><Icon name="shield" size={20} /></span>
+          <span class="copy">
             <span class="title">فقط وظایف ضروری</span>
             <span class="sub">اول فقط وظایف اولویت ۱ رو در «امروز» ببین.</span>
           </span>
           <input
+            class="m3-switch"
             type="checkbox"
             role="switch"
             checked={prefs.floorShieldDefault}
@@ -171,27 +195,34 @@
           />
         </label>
 
-        <fieldset class="seg-group" disabled={busy}>
-          <legend>جای دکمه افزودن</legend>
+        <fieldset class="seg-group joined-item" disabled={busy}>
+          <legend>
+            <span class="badge s"><Icon name="swap-horiz" size={20} /></span>
+            <span>جای دکمه افزودن</span>
+          </legend>
           <p class="sub">انتخاب کن دکمهٔ + کدوم سمت باشه.</p>
-          <div class="seg-row">
+          <div class="seg-row joined-strip">
             <label class={['seg-opt', { active: prefs.fabOnRight }]}>
-              <input type="radio" name="fab-side" value="right" checked={prefs.fabOnRight} onchange={() => save({ key: 'fabOnRight', value: true })} />
+              <input class="sr-only" type="radio" name="fab-side" value="right" checked={prefs.fabOnRight} onchange={() => save({ key: 'fabOnRight', value: true })} />
+              {#if prefs.fabOnRight}<Icon name="check" size={16} />{/if}
               <span>راست</span>
             </label>
             <label class={['seg-opt', { active: !prefs.fabOnRight }]}>
-              <input type="radio" name="fab-side" value="left" checked={!prefs.fabOnRight} onchange={() => save({ key: 'fabOnRight', value: false })} />
+              <input class="sr-only" type="radio" name="fab-side" value="left" checked={!prefs.fabOnRight} onchange={() => save({ key: 'fabOnRight', value: false })} />
+              {#if !prefs.fabOnRight}<Icon name="check" size={16} />{/if}
               <span>چپ</span>
             </label>
           </div>
         </fieldset>
 
-        <label class="switch-row">
-          <span>
+        <label class="switch-row joined-item">
+          <span class="badge p"><Icon name="repeat" size={20} /></span>
+          <span class="copy">
             <span class="title">جعبه مرور</span>
             <span class="sub">کارت‌هات رو در برنامه‌ریز مرور کن.</span>
           </span>
           <input
+            class="m3-switch"
             type="checkbox"
             role="switch"
             checked={prefs.reviewBoxEnabled}
@@ -200,9 +231,13 @@
           />
         </label>
 
-        <button type="button" class="row-action" onclick={(e) => ongroups(e.currentTarget)}>
-          <span class="title">مدیریت گروه‌ها</span>
-          <span class="sub">گروه بساز یا گروه‌هات رو ویرایش کن.</span>
+        <button type="button" class="row-action joined-item" onclick={(e) => ongroups(e.currentTarget)}>
+          <span class="badge t"><Icon name="workspaces" size={20} /></span>
+          <span class="copy">
+            <span class="title">مدیریت گروه‌ها</span>
+            <span class="sub">گروه بساز یا گروه‌هات رو ویرایش کن.</span>
+          </span>
+          <Icon name="chevron-left" size={20} class="trail" />
         </button>
       </div>
     {/if}
@@ -215,13 +250,20 @@
       aria-expanded={open === 'focus'}
       onclick={() => toggle('focus')}
     >
-      <span class="title">تمرکز و صدا</span>
-      <span class="sub">{goalSummary} · فقط زمان ثبت‌شده حساب می‌شه.</span>
+      <span class="badge p"><Icon name="timer" size={20} /></span>
+      <span class="copy">
+        <span class="title">تمرکز و صدا</span>
+        <span class="sub">{goalSummary} · فقط زمان ثبت‌شده حساب می‌شه.</span>
+      </span>
+      <Icon name={open === 'focus' ? 'expand-less' : 'expand-more'} size={20} class="trail" />
     </button>
     {#if open === 'focus'}
       <div class="group-panel">
-        <div class="goal-row">
-          <label for="daily-focus-goal">هدف تمرکز روزانه</label>
+        <div class="goal-row joined-item">
+          <label for="daily-focus-goal">
+            <span class="badge p"><Icon name="target" size={20} /></span>
+            <span>هدف تمرکز روزانه</span>
+          </label>
           <div class="goal-controls">
             <input
               id="daily-focus-goal"
@@ -231,38 +273,45 @@
               bind:value={goalDraft}
               disabled={busy}
             />
-            <button type="button" class="seg-opt" disabled={busy} onclick={saveGoal}>ذخیره هدف</button>
+            <button type="button" class="pill-btn" disabled={busy} onclick={saveGoal}>ذخیره هدف</button>
             {#if prefs.dailyFocusGoalMinutes > 0}
-              <button type="button" class="seg-opt" disabled={busy} onclick={() => { goalDraft = ''; void save({ key: 'dailyFocusGoalMinutes', value: 0 }); }}>برداشتن هدف</button>
+              <button type="button" class="pill-btn quiet" disabled={busy} onclick={() => { goalDraft = ''; void save({ key: 'dailyFocusGoalMinutes', value: 0 }); }}>برداشتن هدف</button>
             {/if}
           </div>
         </div>
 
-        <fieldset class="seg-group" disabled={busy}>
-          <legend>صدای پس‌زمینه</legend>
+        <fieldset class="seg-group joined-item" disabled={busy}>
+          <legend>
+            <span class="badge s"><Icon name="graphic-eq" size={20} /></span>
+            <span>صدای پس‌زمینه</span>
+          </legend>
           <p class="sub">موقع تمرکز این صدا رو پخش کن.</p>
           <div class="seg-row">
             {#each ambientModes as [id, label] (id)}
-              <label class={['seg-opt', { active: prefs.ambientNoiseMode === id }]}>
+              <label class={['pill-opt', { active: prefs.ambientNoiseMode === id }]}>
                 <input
+                  class="sr-only"
                   type="radio"
                   name="ambient-noise"
                   value={id}
                   checked={prefs.ambientNoiseMode === id}
                   onchange={() => save({ key: 'ambientNoiseMode', value: id })}
                 />
+                {#if prefs.ambientNoiseMode === id}<Icon name="check" size={16} />{/if}
                 <span>{label}</span>
               </label>
             {/each}
           </div>
         </fieldset>
 
-        <label class="switch-row">
-          <span>
+        <label class="switch-row joined-item">
+          <span class="badge t"><Icon name="volume-up" size={20} /></span>
+          <span class="copy">
             <span class="title">جلوه‌های صوتی</span>
             <span class="sub">زنگ پایان تمرکز رو بشنو.</span>
           </span>
           <input
+            class="m3-switch"
             type="checkbox"
             role="switch"
             checked={prefs.soundEffectsEnabled}
@@ -272,18 +321,23 @@
         </label>
 
         {#if prefs.soundEffectsEnabled}
-          <fieldset class="seg-group" disabled={busy}>
-            <legend>زنگ پایان تمرکز</legend>
-            <div class="seg-row">
+          <fieldset class="seg-group joined-item" disabled={busy}>
+            <legend>
+              <span class="badge s"><Icon name="notifications-active" size={20} /></span>
+              <span>زنگ پایان تمرکز</span>
+            </legend>
+            <div class="seg-row joined-strip">
               {#each bellStyles as [id, label] (id)}
                 <label class={['seg-opt', { active: prefs.finishBellStyle === id }]}>
                   <input
+                    class="sr-only"
                     type="radio"
                     name="finish-bell"
                     value={id}
                     checked={prefs.finishBellStyle === id}
                     onchange={() => save({ key: 'finishBellStyle', value: id })}
                   />
+                  {#if prefs.finishBellStyle === id}<Icon name="check" size={16} />{/if}
                   <span>{label}</span>
                 </label>
               {/each}
@@ -301,17 +355,23 @@
       aria-expanded={open === 'reminders'}
       onclick={() => toggle('reminders')}
     >
-      <span class="title">یادآوری و اعلان‌ها</span>
-      <span class="sub">یادآوری وقتی بجنب بازه</span>
+      <span class="badge s"><Icon name="notifications-active" size={20} /></span>
+      <span class="copy">
+        <span class="title">یادآوری و اعلان‌ها</span>
+        <span class="sub">یادآوری وقتی بجنب بازه</span>
+      </span>
+      <Icon name={open === 'reminders' ? 'expand-less' : 'expand-more'} size={20} class="trail" />
     </button>
     {#if open === 'reminders'}
       <div class="group-panel">
-        <label class="switch-row">
-          <span>
+        <label class="switch-row joined-item">
+          <span class="badge s"><Icon name="notifications-active" size={20} /></span>
+          <span class="copy">
             <span class="title">یادآور وظایف امروز</span>
             <span class="sub">وقتی بجنب بازه، وظایف باقی‌مونده رو نشون بده.</span>
           </span>
           <input
+            class="m3-switch"
             type="checkbox"
             role="switch"
             checked={prefs.reminderEnabled}
@@ -319,17 +379,18 @@
             onchange={(e) => save({ key: 'reminderEnabled', value: e.currentTarget.checked })}
           />
         </label>
-        <div class="notif-row">
-          <span>
+        <div class="notif-row joined-item">
+          <span class="badge n"><Icon name="bell" size={20} /></span>
+          <span class="copy">
             <span class="title">اعلان‌ها</span>
             <span class="sub">{notifLabel}</span>
           </span>
           {#if notifState === 'default'}
-            <button type="button" class="seg-opt" onclick={askNotifications}>اجازه دادن</button>
+            <button type="button" class="pill-btn" onclick={askNotifications}>اجازه دادن</button>
           {/if}
         </div>
         {#if notifState === 'denied' || notifState === 'unsupported'}
-          <p class="sub">اعلان‌ها در دسترس نیستن. یادآور داخل بجنب کار می‌کنه.</p>
+          <p class="sub hint-line">اعلان‌ها در دسترس نیستن. یادآور داخل بجنب کار می‌کنه.</p>
         {/if}
       </div>
     {/if}
@@ -342,11 +403,15 @@
       aria-expanded={open === 'calendar'}
       onclick={() => toggle('calendar')}
     >
-      <span class="title">تقویم و مناسبت‌ها</span>
-      <span class="sub">{toPersianDigits(prefs.enabledOccasionCategories.length)} از ۴ دسته · تعطیلی‌ها همیشه مشخصن.</span>
+      <span class="badge t"><Icon name="calendar" size={20} /></span>
+      <span class="copy">
+        <span class="title">تقویم و مناسبت‌ها</span>
+        <span class="sub">{toPersianDigits(prefs.enabledOccasionCategories.length)} از ۴ دسته · تعطیلی‌ها همیشه مشخصن.</span>
+      </span>
+      <Icon name={open === 'calendar' ? 'expand-less' : 'expand-more'} size={20} class="trail" />
     </button>
     {#if open === 'calendar'}
-      <div class="group-panel">
+      <div class="group-panel joined-pad">
         <OccasionCategories
           selected={prefs.enabledOccasionCategories}
           disabled={busy}
@@ -363,31 +428,41 @@
       aria-expanded={open === 'appearance'}
       onclick={() => toggle('appearance')}
     >
-      <span class="title">ظاهر و حرکت</span>
-      <span class="sub">{modeLabel} · {presetLabels[prefs.accentPreset]}</span>
+      <span class="badge p"><Icon name="palette" size={20} /></span>
+      <span class="copy">
+        <span class="title">ظاهر و حرکت</span>
+        <span class="sub">{modeLabel} · {presetLabels[prefs.accentPreset]}</span>
+      </span>
+      <Icon name={open === 'appearance' ? 'expand-less' : 'expand-more'} size={20} class="trail" />
     </button>
     {#if open === 'appearance'}
       <div class="group-panel">
-        <ThemeChoice
-          value={prefs.darkMode}
-          disabled={busy}
-          onchange={(value) => save({ key: 'darkMode', value })}
-        />
+        <div class="joined-item">
+          <ThemeChoice
+            value={prefs.darkMode}
+            disabled={busy}
+            onchange={(value) => save({ key: 'darkMode', value })}
+          />
+        </div>
 
-        <AccentChoice
-          value={prefs.accentPreset}
-          {scheme}
-          disabled={busy}
-          onchange={(value) => save({ key: 'accentPreset', value })}
-        />
+        <div class="joined-item">
+          <AccentChoice
+            value={prefs.accentPreset}
+            {scheme}
+            disabled={busy}
+            onchange={(value) => save({ key: 'accentPreset', value })}
+          />
+        </div>
 
         {#if scheme === 'dark'}
-          <label class="switch-row">
-            <span>
+          <label class="switch-row joined-item">
+            <span class="badge s"><Icon name="moon" size={20} /></span>
+            <span class="copy">
               <span class="title">مشکی خالص</span>
               <span class="sub">پس‌زمینه رو در حالت تیره مشکی کن.</span>
             </span>
             <input
+              class="m3-switch"
               type="checkbox"
               role="switch"
               checked={prefs.oledBlack}
@@ -397,12 +472,14 @@
           </label>
         {/if}
 
-        <label class="switch-row">
-          <span>
+        <label class="switch-row joined-item">
+          <span class="badge p"><Icon name="animation" size={20} /></span>
+          <span class="copy">
             <span class="title">کاهش حرکت</span>
             <span class="sub">حرکت‌های فنری و جشن‌ها رو کمتر کن.</span>
           </span>
           <input
+            class="m3-switch"
             type="checkbox"
             role="switch"
             checked={prefs.calmMotion}
@@ -421,15 +498,23 @@
       aria-expanded={open === 'data'}
       onclick={() => toggle('data')}
     >
-      <span class="title">داده‌ها و حریم خصوصی</span>
-      <span class="sub">پشتیبان، بازیابی و دستیار هوش مصنوعی</span>
+      <span class="badge p"><Icon name="folder-open" size={20} /></span>
+      <span class="copy">
+        <span class="title">داده‌ها و حریم خصوصی</span>
+        <span class="sub">پشتیبان، بازیابی و دستیار هوش مصنوعی</span>
+      </span>
+      <Icon name={open === 'data' ? 'expand-less' : 'expand-more'} size={20} class="trail" />
     </button>
     {#if open === 'data'}
       <div class="group-panel">
-        <BackupPanel />
-        <button type="button" class="row-action" onclick={openAi}>
-          <span class="title">دستیار هوش مصنوعی</span>
-          <span class="sub">مسیر بدون کلید یا اتصال مستقیم با کلید شخصی.</span>
+        <div class="joined-item joined-inner-pad"><BackupPanel /></div>
+        <button type="button" class="row-action joined-item" onclick={openAi}>
+          <span class="badge p"><Icon name="sparkles" size={20} /></span>
+          <span class="copy">
+            <span class="title">دستیار هوش مصنوعی</span>
+            <span class="sub">مسیر بدون کلید یا اتصال مستقیم با کلید شخصی.</span>
+          </span>
+          <Icon name="chevron-left" size={20} class="trail" />
         </button>
       </div>
     {/if}
@@ -442,22 +527,32 @@
       aria-expanded={open === 'about'}
       onclick={() => toggle('about')}
     >
-      <span class="title">راهنما و درباره بجنب</span>
-      <span class="sub">راه‌اندازی، داده‌های نمونه و به‌روزرسانی</span>
+      <span class="badge n"><Icon name="info" size={20} /></span>
+      <span class="copy">
+        <span class="title">راهنما و درباره بجنب</span>
+        <span class="sub">راه‌اندازی، داده‌های نمونه و به‌روزرسانی</span>
+      </span>
+      <Icon name={open === 'about' ? 'expand-less' : 'expand-more'} size={20} class="trail" />
     </button>
     {#if open === 'about'}
       <div class="group-panel">
-        <button type="button" class="row-action" onclick={() => { onboardingOpen = true; }}>
-          <span class="title">راهنمای استفاده</span>
-          <span class="sub">راه‌اندازی بجنب رو دوباره ببین.</span>
+        <button type="button" class="row-action joined-item" onclick={() => { onboardingOpen = true; }}>
+          <span class="badge p"><Icon name="menu-book" size={20} /></span>
+          <span class="copy">
+            <span class="title">راهنمای استفاده</span>
+            <span class="sub">راه‌اندازی بجنب رو دوباره ببین.</span>
+          </span>
+          <Icon name="chevron-left" size={20} class="trail" />
         </button>
 
-        <label class="switch-row">
-          <span>
+        <label class="switch-row joined-item">
+          <span class="badge t"><Icon name="science" size={20} /></span>
+          <span class="copy">
             <span class="title">حالت دمو (داده‌های نمونه)</span>
             <span class="sub">{demoActive ? 'فضای نمونه فعاله — تغییراتت در فضای نمونه می‌مونن.' : 'تغییراتت در فضای نمونه می‌مونن.'}</span>
           </span>
           <input
+            class="m3-switch"
             type="checkbox"
             role="switch"
             checked={demoActive}
@@ -466,22 +561,27 @@
           />
         </label>
 
-        <button type="button" class="row-action" onclick={() => { installOpen = true; }}>
-          <span class="title">افزودن به صفحه اصلی</span>
-          <span class="sub">راه نصب بجنب رو ببین.</span>
+        <button type="button" class="row-action joined-item" onclick={() => { installOpen = true; }}>
+          <span class="badge s"><Icon name="plus" size={20} /></span>
+          <span class="copy">
+            <span class="title">افزودن به صفحه اصلی</span>
+            <span class="sub">راه نصب بجنب رو ببین.</span>
+          </span>
+          <Icon name="chevron-left" size={20} class="trail" />
         </button>
 
-        <div class="notif-row">
-          <span>
+        <div class="notif-row joined-item">
+          <span class="badge {$updateReady ? 'p' : 'n'}"><Icon name="system-update" size={20} /></span>
+          <span class="copy">
             <span class="title">به‌روزرسانی بجنب</span>
             <span class="sub">{$updateReady ? 'نسخه جدید آماده‌ست' : 'به‌روزرسانی آماده‌ای نیست'}</span>
           </span>
           {#if $updateReady && !updateDeferred}
             <div class="goal-controls">
-              <button type="button" class="seg-opt" disabled={updating} onclick={applyUpdate}>
+              <button type="button" class="pill-btn" disabled={updating} onclick={applyUpdate}>
                 {updating ? 'در حال ذخیره‌سازی…' : 'تازه‌سازی'}
               </button>
-              <button type="button" class="seg-opt" disabled={updating} onclick={() => { updateDeferred = true; }}>بعداً</button>
+              <button type="button" class="pill-btn quiet" disabled={updating} onclick={() => { updateDeferred = true; }}>بعداً</button>
             </div>
           {/if}
         </div>
@@ -504,34 +604,200 @@
 {/if}
 
 <style>
-  .settings-body { display: grid; gap: var(--space-2); padding-block: var(--space-3); }
-  .save-error { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--md-error-container); color: var(--md-on-error-container); }
-  .group { background: var(--md-surface-container-low); border-radius: var(--radius-card); overflow: hidden; }
-  .group-head, .row-action {
-    inline-size: 100%; display: grid; gap: 0.15rem; text-align: start;
-    min-block-size: var(--target-min); padding: var(--space-3) var(--space-4);
-    border: 0; background: transparent; color: inherit; cursor: pointer;
+  .settings-body { display: grid; gap: 10px; padding-block: 8px 32px; }
+  .settings-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 4px 14px;
+    overflow: hidden;
   }
-  .group-panel { display: grid; gap: var(--space-3); padding: 0 var(--space-4) var(--space-4); }
-  .title { font-weight: 600; font-size: 0.98rem; }
-  .sub { font-size: 0.85rem; color: var(--md-on-surface-variant); }
-  .switch-row, .notif-row {
-    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-    min-block-size: var(--target-min); cursor: pointer;
+  .hero-copy h2 { margin: 0; font: var(--type-headline-l); }
+  .hero-copy p { margin: 4px 0 0; font: var(--type-body-m); color: var(--md-on-surface-variant); }
+  .hero-emblem {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 76px;
+    block-size: 76px;
+    border: 0;
+    background: transparent;
+    color: var(--md-on-primary);
+    cursor: pointer;
   }
-  .switch-row > span, .notif-row > span { display: grid; gap: 0.1rem; }
-  .switch-row input { inline-size: 20px; block-size: 20px; accent-color: var(--md-primary); flex: none; }
-  .seg-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
-  .seg-group legend { font-weight: 600; font-size: 0.95rem; }
-  .seg-row, .goal-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .emblem-shape {
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    background: linear-gradient(135deg, var(--md-primary), var(--md-tertiary));
+    transition: transform 380ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .emblem-glyph { position: relative; display: grid; place-items: center; }
+  .save-error { margin: 0; padding: 10px 14px; border-radius: var(--radius-control); background: var(--md-error-container); color: var(--md-on-error-container); }
+  .group { display: grid; gap: 2px; }
+  .group-head {
+    inline-size: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: start;
+    min-block-size: 64px;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--md-surface-container-low);
+    color: inherit;
+    cursor: pointer;
+  }
+  .group-head[aria-expanded='true'] {
+    border-end-start-radius: var(--radius-join-inner);
+    border-end-end-radius: var(--radius-join-inner);
+  }
+  .group-panel { display: grid; gap: 2px; }
+  .joined-item {
+    background: var(--md-surface-container-high);
+    border-radius: var(--radius-join-inner);
+  }
+  .joined-item:last-child {
+    border-end-start-radius: var(--radius-join-outer);
+    border-end-end-radius: var(--radius-join-outer);
+  }
+  .joined-pad, .joined-inner-pad { padding: 12px 16px; }
+  .row-action, .switch-row, .notif-row {
+    inline-size: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: start;
+    min-block-size: 60px;
+    padding: 12px 16px;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+  .notif-row { cursor: default; }
+  .copy { flex: 1; min-inline-size: 0; display: grid; gap: 2px; }
+  .title { font: var(--type-title-m); }
+  .sub { font: var(--type-body-m); color: var(--md-on-surface-variant); margin: 0; }
+  .hint-line { padding: 8px 16px; }
+  .badge {
+    display: grid;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 13px;
+    flex: none;
+  }
+  .badge.p { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .badge.s { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  .badge.t { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+  .badge.n { background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); }
+  :global(.trail) { color: var(--md-on-surface-variant); flex: none; }
+  .m3-switch {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    inline-size: 52px;
+    block-size: 32px;
+    margin: 0;
+    border: 2px solid var(--md-outline);
+    border-radius: 999px;
+    background: var(--md-surface-container-highest);
+    flex: none;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  .m3-switch::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 6px;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: 50%;
+    background: var(--md-outline);
+    transform: translateY(-50%);
+    transition: transform 180ms ease, inline-size 180ms ease, block-size 180ms ease, background-color 180ms ease;
+  }
+  .m3-switch:checked {
+    border-color: var(--md-primary);
+    background: var(--md-primary);
+  }
+  .m3-switch:checked::after {
+    inline-size: 24px;
+    block-size: 24px;
+    background: var(--md-on-primary);
+    transform: translate(calc(-20px), -50%);
+  }
+  :global([dir='ltr']) .m3-switch:checked::after {
+    transform: translate(20px, -50%);
+  }
+  .m3-switch:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+  .seg-group { border: 0; padding: 12px 16px; margin: 0; display: grid; gap: 8px; }
+  .seg-group legend { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); padding: 0; }
+  .seg-row, .goal-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .joined-strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0;
+    border: 1px solid var(--md-outline);
+    border-radius: 999px;
+    overflow: hidden;
+  }
   .seg-opt {
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
-    min-block-size: var(--target-min); padding-inline: var(--space-3);
-    border: 0; border-radius: var(--radius-control); background: var(--md-surface-container-high);
-    color: inherit; font: inherit; font-weight: 500; cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-block-size: var(--target-min);
+    padding-inline: 10px;
+    background: transparent;
+    color: var(--md-on-surface);
+    font: var(--type-label-l);
+    cursor: pointer;
   }
-  .seg-opt.active { background: var(--md-primary-container); color: var(--md-on-primary-container); }
-  .goal-row { display: grid; gap: var(--space-1); }
-  .goal-row label { font-weight: 600; font-size: 0.95rem; }
-  .goal-row input { flex: 1 1 8rem; min-block-size: var(--target-min); padding-inline: var(--space-2); font: inherit; }
+  .seg-opt + .seg-opt { border-inline-start: 1px solid var(--md-outline); }
+  .seg-opt.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  .pill-opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-block-size: var(--target-min);
+    padding-inline: 12px;
+    border: 1px solid color-mix(in srgb, var(--md-outline-variant) 60%, transparent);
+    border-radius: 999px;
+    background: var(--md-surface-container);
+    font: var(--type-label-l);
+    cursor: pointer;
+  }
+  .pill-opt.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); border-color: transparent; }
+  .pill-btn {
+    min-block-size: var(--target-min);
+    padding-inline: 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    font: var(--type-label-l);
+    cursor: pointer;
+  }
+  .pill-btn.quiet { background: var(--md-surface-container); color: var(--md-on-surface-variant); }
+  .goal-row { display: grid; gap: 10px; padding: 12px 16px; }
+  .goal-row label { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); }
+  .goal-row input {
+    flex: 1 1 8rem;
+    min-block-size: var(--target-min);
+    padding-inline: 12px;
+    border: 1px solid var(--md-outline-variant);
+    border-radius: var(--radius-control);
+    background: var(--md-surface-container);
+    font: inherit;
+  }
+  .sr-only { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
 </style>

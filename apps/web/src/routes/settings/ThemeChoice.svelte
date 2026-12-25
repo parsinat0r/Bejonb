@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../../lib/ui/Icon.svelte';
   import type { WebPreferences } from '../../lib/settings/preferences';
 
   let { value, disabled = false, onchange }: {
@@ -15,18 +16,23 @@
 </script>
 
 <fieldset class="choice-group" {disabled}>
-  <legend>حالت نمایش</legend>
+  <legend>
+    <span class="badge p"><Icon name="brightness-medium" size={20} /></span>
+    <span>حالت نمایش</span>
+  </legend>
   <p class="hint">روشنایی بجنب رو انتخاب کن.</p>
   <div class="segments">
     {#each options as opt (opt.id)}
       <label class={['segment', { active: value === opt.id }]}>
         <input
+          class="sr-only"
           type="radio"
           name="dark-mode"
           value={opt.id}
           checked={value === opt.id}
           onchange={() => onchange(opt.id)}
         />
+        {#if value === opt.id}<Icon name="check" size={16} />{/if}
         <span>{opt.label}</span>
       </label>
     {/each}
@@ -34,16 +40,34 @@
 </fieldset>
 
 <style>
-  .choice-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
-  legend { font-weight: 600; font-size: 0.95rem; }
-  .hint { margin: 0; font-size: 0.85rem; color: var(--md-on-surface-variant); }
-  .segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
-  .segment {
-    display: flex; align-items: center; justify-content: center; gap: 0.35rem;
-    min-block-size: var(--target-min); padding-inline: var(--space-2);
-    border-radius: var(--radius-control); background: var(--md-surface-container-high);
-    cursor: pointer; font-weight: 500;
+  .choice-group { border: 0; padding: 12px 16px; margin: 0; display: grid; gap: 8px; }
+  legend { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); padding: 0; }
+  .badge { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 13px; flex: none; }
+  .badge.p { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .hint { margin: 0; font: var(--type-body-m); color: var(--md-on-surface-variant); }
+  .segments {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--md-outline);
+    border-radius: 999px;
+    overflow: hidden;
   }
-  .segment.active { background: var(--md-primary-container); color: var(--md-on-primary-container); }
-  input { accent-color: var(--md-primary); }
+  .segment {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-block-size: var(--target-min);
+    padding-inline: 8px;
+    background: transparent;
+    color: var(--md-on-surface);
+    font: var(--type-label-l);
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .segment + .segment { border-inline-start: 1px solid var(--md-outline); }
+  .segment.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  .segment:has(input:focus-visible) { outline: 2px solid var(--md-primary); outline-offset: -2px; }
+  .sr-only { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
 </style>

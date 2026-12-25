@@ -213,4 +213,30 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP06 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/today');
+      await page.getByRole('button', { name: 'تنظیمات' }).click();
+      const dialog = page.getByRole('dialog', { name: 'تنظیمات' });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('.hero-emblem')).toBeVisible();
+      const headerIcons = await dialog.locator('.group-head .badge svg.icon use').count();
+      expect(headerIcons).toBe(7);
+      await captureVpState(page, 'VP06', scheme, 'L3-settings-closed', entryHash);
+      await dialog.getByRole('button', { name: /ظاهر و حرکت/ }).click();
+      await expect(dialog.getByText('حالت نمایش')).toBeVisible();
+      await captureVpState(page, 'VP06', scheme, 'L3-settings-appearance', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

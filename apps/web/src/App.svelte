@@ -595,10 +595,11 @@
 {:else if nav.overlay}
   <div class="shell-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
     <header class="shell-header">
-      <h2 id="overlay-title" class="route-heading">{overlayTitles[nav.overlay]}</h2>
-      <button class="shell-action" type="button" aria-label="بستن" bind:this={closeButton} onclick={closeOverlay}>
-        <Icon name="close" />
+      <button class="shell-icon" type="button" aria-label="بستن" bind:this={closeButton} onclick={closeOverlay}>
+        <Icon name={nav.overlay === 'settings' ? 'arrow-back' : 'close'} size={22} />
       </button>
+      <h2 id="overlay-title" class="route-heading">{overlayTitles[nav.overlay]}</h2>
+      <span class="header-spacer" aria-hidden="true"></span>
     </header>
     {#if nav.overlay === 'settings' && settingsOverlay}
       {#await settingsOverlay then { default: Settings }}
@@ -633,6 +634,7 @@
     color: var(--md-on-surface-variant);
   }
   .shell-icon:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+  .header-spacer { inline-size: 48px; }
 
   .tab-pager {
     display: flex;
