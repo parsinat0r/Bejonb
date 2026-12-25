@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * First-transfer and lazy-route budget backstop for the built site.
- * size-limit covers the initial JS and CSS. This script checks the whole
- * first transfer and each lazy JS file against the plan's gzip budgets.
+ * First-transfer, eager-module, and lazy-chunk budget backstop for the built site.
+ * Traverses Vite's `.vite/manifest.json` static imports so hidden eager edges
+ * and lazy CSS files are always accounted for.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
@@ -13,8 +13,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const KB = 1000;
 const FIRST_TRANSFER_LIMIT = 200 * KB;
+const EAGER_JS_LIMIT = 58 * KB;
+const EAGER_CSS_LIMIT = 15 * KB;
 const LAZY_ROUTE_LIMIT = 20 * KB;
-const LAZY_ROUTE_CEILING = 30 * KB;
 
 const TEXT_EXTENSIONS = new Set(['.html', '.css', '.js', '.mjs', '.json', '.webmanifest', '.svg']);
 
@@ -45,6 +46,31 @@ function initialReferences(html) {
     refs.add(href);
   }
   return [...refs];
+}
+
+function collectEagerFromManifest(manifest) {
+  const jsFiles = new Set();
+  const cssFiles = new Set();
+  const visited = new Set();
+
+  function visit(key) {
+    if (visited.has(key)) return;
+    visited.add(key);
+    const entry = manifest[key];
+    if (!entry) return;
+    if (entry.file) {
+      if (entry.file.endsWith('.js')) jsFiles.add(entry.file);
+      else if (entry.file.endsWith('.css')) cssFiles.add(entry.file);
+    }
+    for (const css of entry.css ?? []) cssFiles.add(css);
+    for (const imp of entry.imports ?? []) visit(imp);
+  }
+
+  for (const [key, entry] of Object.entries(manifest)) {
+    if (entry?.isEntry) visit(key);
+  }
+
+  return { jsFiles: [...jsFiles].sort(), cssFiles: [...cssFiles].sort() };
 }
 
 function main() {
@@ -90,23 +116,57 @@ function main() {
     failed = true;
   }
 
+  const eagerPaths = new Set(entries.map((entry) => entry.path));
+  const manifestPath = join(dist, '.vite', 'manifest.json');
+  if (existsSync(manifestPath)) {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    const { jsFiles, cssFiles } = collectEagerFromManifest(manifest);
+    let eagerJs = 0;
+    let eagerCss = 0;
+    console.log('Eager modules (manifest static imports, deduplicated):');
+    for (const rel of jsFiles) {
+      const full = join(dist, rel);
+      if (!existsSync(full)) continue;
+      eagerPaths.add(full);
+      const bytes = transferBytes(full);
+      eagerJs += bytes;
+      console.log(`  js    ${format(bytes).padStart(10)}  ${rel}`);
+    }
+    for (const rel of cssFiles) {
+      const full = join(dist, rel);
+      if (!existsSync(full)) continue;
+      eagerPaths.add(full);
+      const bytes = transferBytes(full);
+      eagerCss += bytes;
+      console.log(`  css   ${format(bytes).padStart(10)}  ${rel}`);
+    }
+    console.log(`  js total  ${format(eagerJs).padStart(10)}  limit ${format(EAGER_JS_LIMIT)}`);
+    console.log(`  css total ${format(eagerCss).padStart(10)}  limit ${format(EAGER_CSS_LIMIT)}`);
+    if (eagerJs > EAGER_JS_LIMIT) {
+      console.error(`Eager JS exceeds the ${format(EAGER_JS_LIMIT)} budget by ${format(eagerJs - EAGER_JS_LIMIT)}.`);
+      failed = true;
+    }
+    if (eagerCss > EAGER_CSS_LIMIT) {
+      console.error(`Eager CSS exceeds the ${format(EAGER_CSS_LIMIT)} budget by ${format(eagerCss - EAGER_CSS_LIMIT)}.`);
+      failed = true;
+    }
+  }
+
   const assetDir = join(dist, 'assets');
-  const entryScripts = new Set(
-    entries.filter((entry) => entry.label === 'js').map((entry) => entry.path),
-  );
   const lazyChunks = existsSync(assetDir)
     ? readdirSync(assetDir)
-        .filter((name) => name.endsWith('.js'))
+        .filter((name) => name.endsWith('.js') || name.endsWith('.css'))
+        .sort()
         .map((name) => join(assetDir, name))
-        .filter((file) => !entryScripts.has(file))
+        .filter((file) => !eagerPaths.has(file))
     : [];
 
   for (const file of lazyChunks) {
     const bytes = transferBytes(file);
-    console.log(`Lazy route ${format(bytes).padStart(10)}  ${file.slice(dist.length + 1)} (budget ${format(LAZY_ROUTE_LIMIT)})`);
+    const kind = file.endsWith('.css') ? 'css' : 'js';
+    console.log(`Lazy ${kind.padEnd(4)} ${format(bytes).padStart(10)}  ${file.slice(dist.length + 1)} (budget ${format(LAZY_ROUTE_LIMIT)})`);
     if (bytes > LAZY_ROUTE_LIMIT) {
-      const limit = bytes > LAZY_ROUTE_CEILING ? LAZY_ROUTE_CEILING : LAZY_ROUTE_LIMIT;
-      console.error(`Lazy route chunk ${file.slice(dist.length + 1)} exceeds ${format(limit)} (${format(bytes)}).`);
+      console.error(`Lazy asset ${file.slice(dist.length + 1)} exceeds ${format(LAZY_ROUTE_LIMIT)} (${format(bytes)}).`);
       failed = true;
     }
   }

@@ -509,4 +509,32 @@ describe('snapshot repository', () => {
     expect(repo.activeFocus()).toBeNull();
     expect(repo.items().map(({ id }) => id)).toEqual(['keep-me']);
   });
+
+  it('keeps command module imports off the eager repository path and serializes delayed commits', async () => {
+    const { readFileSync } = await import('node:fs');
+    const repoSource = readFileSync('src/lib/data/repository.ts', 'utf8');
+    expect(repoSource).not.toMatch(/^import (?!type ).*engine\/focus-timer/m);
+    expect(repoSource).not.toMatch(/^import (?!type ).*engine\/sm2/m);
+
+    const repo = await openRepo();
+    await repo.saveItem(item('item-a'));
+    const record = startFocus({
+      sessionId: 'ordered-1',
+      itemId: 'item-a',
+      occurrenceDate: '2026-12-24',
+      occurrenceKey: 'ONCE',
+      localDate: '2026-12-24',
+      title: 'زیست',
+      config: { mode: 'SINGLE' },
+      plannedMinutes: 25,
+      now: Date.parse('2026-12-24T09:00:00Z'),
+    });
+    const settled = settleFocus(record, Date.parse('2026-12-24T09:25:00Z')).record;
+    const p1 = repo.commitFocus(settled, { nextFocus: settled, logWork: true, subject: 'عمومی' });
+    const p2 = repo.commitFocus(settled, { nextFocus: null, logWork: true, subject: 'عمومی' });
+    const [r1, r2] = await Promise.all([p1, p2]);
+    expect([r1, r2]).toEqual([true, false]);
+    expect(repo.activeFocus()).toBeNull();
+    expect(repo.sessions()).toHaveLength(1);
+  });
 });

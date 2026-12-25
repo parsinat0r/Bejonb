@@ -4,8 +4,7 @@ import type {
   StudyPlan, StudySession, Subject, UniversalBackupSnapshot,
 } from '../domain/model';
 import { gregorianParts } from '../domain/date/gregorian';
-import { recordedMinutes, sessionIdFor, type FocusRecord } from '../domain/engine/focus-timer';
-import { reviewCard } from '../domain/engine/sm2';
+import type { FocusRecord } from '../domain/engine/focus-timer';
 import type { ReviewRating } from '../domain/model';
 import { mergeStoredPreferences, type PreferenceChange } from '../settings/preferences';
 import { requestPersistentStorage } from '../services/persist-request';
@@ -362,67 +361,27 @@ function createRepository(
     },
     async commitFocus(settled, options) {
       if (closing) throw new Error('Repository is disposed');
-      const prevFocus = focusRecord;
-      const prevSnapshot = state.snapshot;
-      let logged = false;
-
-      let nextSnapshot = prevSnapshot;
-      if (options.logWork && settled.phase === 'WORK') {
-        const logId = sessionIdFor(settled);
-        if (!ownRecord(prevSnapshot.studySessions, logId)) {
-          logged = true;
-          const updatedAt = now();
-          const minutes = recordedMinutes(settled);
-          const session: StudySession = {
-            id: logId,
-            taskId: null,
-            subject: options.subject ?? 'عمومی',
-            localDate: settled.localDate,
-            durationMinutes: minutes,
-            startedAt: settled.startedAt,
-            endedAt: settled.finishedAt ?? updatedAt,
-            updatedAt,
-            deletedAt: null,
-            itemId: settled.itemId,
-          };
-          let itemCompletions = prevSnapshot.itemCompletions;
-          if (settled.itemId !== null && settled.occurrenceKey !== null) {
-            const compKey = `${settled.itemId}|${settled.occurrenceKey}`;
-            const previousComp = ownRecord(itemCompletions, compKey);
-            const nextMinutes = (previousComp?.actualMinutes ?? 0) + minutes;
-            itemCompletions = {
-              ...itemCompletions,
-              [compKey]: {
-                itemId: settled.itemId,
-                occurrenceDate: settled.occurrenceKey,
-                done: previousComp?.done ?? false,
-                actualMinutes: nextMinutes,
-                completedAt: previousComp?.completedAt ?? null,
-                updatedAt,
-                deletedAt: null,
-              },
-            };
-          }
-          nextSnapshot = {
-            ...prevSnapshot,
-            studySessions: { ...prevSnapshot.studySessions, [logId]: session },
-            itemCompletions,
-          };
+      const write = taskTail.then(async () => {
+        if (closing) throw new Error('Repository is disposed');
+        const { buildFocusCommit } = await import('./focus-commands');
+        const prevFocus = focusRecord;
+        const prevSnapshot = state.snapshot;
+        const { logged, nextSnapshot, nextFocus } = buildFocusCommit(prevSnapshot, settled, options, now());
+        focusRecord = nextFocus;
+        state.snapshot = nextSnapshot;
+        try {
+          const pending = persistence.markDirty();
+          void persistence.flush().catch(() => {});
+          await pending;
+          return logged;
+        } catch (error) {
+          focusRecord = prevFocus;
+          state.snapshot = prevSnapshot;
+          throw error;
         }
-      }
-
-      focusRecord = options.nextFocus === null ? null : structuredClone(options.nextFocus);
-      state.snapshot = nextSnapshot;
-      try {
-        const pending = persistence.markDirty();
-        void persistence.flush().catch(() => {});
-        await pending;
-        return logged;
-      } catch (error) {
-        focusRecord = prevFocus;
-        state.snapshot = prevSnapshot;
-        throw error;
-      }
+      });
+      taskTail = write.then(() => {}, () => {});
+      return write;
     },
     subjects: () => liveValues(state.snapshot.subjects).sort(studyOrder),
     items: () => liveValues(state.snapshot.studyItems).sort(studyOrder),
@@ -623,18 +582,25 @@ function createRepository(
       return patch({ errorCards: { ...state.snapshot.errorCards, [card.id]: record } });
     },
     async reviewErrorCard(cardId, rating, today) {
-      const existing = ownRecord(state.snapshot.errorCards, cardId);
-      if (!existing || existing.deletedAt != null) return null;
-      const updated = reviewCard(existing, rating, today, now());
-      const prev = state.snapshot.errorCards;
-      try {
-        await patch({ errorCards: { ...prev, [cardId]: updated } });
-        return updated;
-      } catch (error) {
-        const current = state.snapshot;
-        state.snapshot = { ...current, errorCards: rollbackRecord(current.errorCards, { [cardId]: updated }, prev, cardId) };
-        throw error;
-      }
+      if (closing) throw new Error('Repository is disposed');
+      const write = taskTail.then(async () => {
+        if (closing) throw new Error('Repository is disposed');
+        const { buildReviewedCard } = await import('./review-commands');
+        const existing = ownRecord(state.snapshot.errorCards, cardId);
+        const updated = buildReviewedCard(existing, rating, today, now());
+        if (!updated) return null;
+        const prev = state.snapshot.errorCards;
+        try {
+          await patch({ errorCards: { ...prev, [cardId]: updated } });
+          return updated;
+        } catch (error) {
+          const current = state.snapshot;
+          state.snapshot = { ...current, errorCards: rollbackRecord(current.errorCards, { [cardId]: updated }, prev, cardId) };
+          throw error;
+        }
+      });
+      taskTail = write.then(() => {}, () => {});
+      return write;
     },
     async saveMockResult(result) {
       if (!result.title.trim()) throw new RangeError('Mock result title must not be blank');
