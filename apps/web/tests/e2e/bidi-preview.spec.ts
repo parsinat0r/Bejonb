@@ -4,7 +4,7 @@ test('lays out an isolated Latin task-title fragment left to right in the Persia
   await page.goto('/today');
   await page.locator('.dock-chrome').getByRole('button', { name: 'افزودن وظیفه' }).click();
   const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
-  await editor.getByRole('textbox').fill('مرور فصل Neurology - Stroke (D12)');
+  await editor.getByRole('textbox', { name: 'عنوان وظیفه' }).fill('مرور فصل Neurology - Stroke (D12)');
   await editor.getByRole('button', { name: 'ذخیره' }).click();
   const preview = page.locator('.next-card p');
   await expect(preview).toContainText('مرور فصل');
