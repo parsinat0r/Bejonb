@@ -11,6 +11,10 @@
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
+## UI/UX review handoff (planning only)
+
+[U01–U12 ordered review plan](../superpowers/plans/2026-12-26-bejonb-web-ui-ux-review.md) covers the 56 local frames and 58 VP24 references. Verified gallery counts, plan links, file references and task order. No runtime edits or new acceptance results. When assigned, begin at U01 with `git status -sb && git log -5 --oneline` and the ledger command in the plan. R18 remains active as described above.
+
 ## Locked decisions
 
 See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict static PWA, custom motion kernel; monorepo `theParsosa/Bejonb` with web in `apps/web/`, future desktop shell `apps/desktop/` (Tauri 2); Cloudflare Pages; drop list accepted; iOS Safari 17.4+ installed baseline; launcher name `Bejonb`; v1 local-only (profiles/racing/work-together deferred).
