@@ -88,3 +88,25 @@ it('keeps the inverse of each reviewed batch separate', async () => {
   await queue.run(queue.current!);
   expect(second).toHaveBeenCalledOnce();
 });
+
+it('tracks nested modal depth and pauses expiry until all modals close (W11)', async () => {
+  const expire = vi.fn();
+  queue.enterModal();
+  expect(queue.modalOpen).toBe(true);
+  queue.push('انجام شد', async () => {}, expire);
+  queue.enterModal();
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(expire).not.toHaveBeenCalled();
+
+  queue.leaveModal();
+  expect(queue.modalOpen).toBe(true);
+  await vi.advanceTimersByTimeAsync(7_000);
+  expect(expire).not.toHaveBeenCalled();
+
+  queue.leaveModal();
+  expect(queue.modalOpen).toBe(false);
+  await vi.advanceTimersByTimeAsync(5_999);
+  expect(expire).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(expire).toHaveBeenCalledTimes(1);
+});

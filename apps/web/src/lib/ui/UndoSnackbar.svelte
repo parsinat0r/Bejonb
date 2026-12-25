@@ -10,7 +10,7 @@
   let hasFocus = $state(false);
   $effect(() => {
     if (!action) hasFocus = false;
-    undoQueue.setPaused(!action || busy || hasFocus);
+    undoQueue.setPaused(!action || busy || hasFocus || undoQueue.modalOpen);
   });
   onDestroy(() => undoQueue.dispose());
 </script>

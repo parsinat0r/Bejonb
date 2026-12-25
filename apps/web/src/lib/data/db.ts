@@ -95,33 +95,3 @@ export function writeDeviceRecord(db: IDBDatabase, record: DeviceRecord): Promis
     tx.onabort = () => reject(tx.error ?? new DOMException('Device write aborted', 'AbortError'));
   });
 }
-
-export interface StoredAiConfig {
-  provider: 'GEMINI' | 'OPENAI' | 'OPENROUTER' | 'CUSTOM_OPENAI';
-  modelId: string;
-  customBaseUrl: string;
-}
-
-const DEFAULT_STORED_AI_CONFIG: StoredAiConfig = {
-  provider: 'GEMINI',
-  modelId: 'gemini-2.5-flash',
-  customBaseUrl: '',
-};
-
-export function readAiConfig(db: IDBDatabase): Promise<StoredAiConfig> {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('kv', 'readonly');
-    const req = tx.objectStore('kv').get('ai_config');
-    tx.onabort = () => reject(tx.error ?? new DOMException('AI config read aborted', 'AbortError'));
-    req.onsuccess = () => resolve({ ...DEFAULT_STORED_AI_CONFIG, ...(req.result as Partial<StoredAiConfig> | undefined) });
-  });
-}
-
-export function writeAiConfig(db: IDBDatabase, config: StoredAiConfig): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('kv', 'readwrite');
-    tx.objectStore('kv').put(config, 'ai_config');
-    tx.oncomplete = () => resolve();
-    tx.onabort = () => reject(tx.error ?? new DOMException('AI config write aborted', 'AbortError'));
-  });
-}

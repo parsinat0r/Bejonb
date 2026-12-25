@@ -12,6 +12,7 @@ const UNDO_MS = 6000;
 export function createUndoQueue() {
   let entries = $state.raw<UndoEntry[]>([]);
   let busy = $state(false);
+  let modalDepth = $state(0);
   let paused = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -22,7 +23,7 @@ export function createUndoQueue() {
   function arm() {
     clearTimeout(timer);
     const head = entries[0];
-    if (head && !paused && !busy) timer = setTimeout(() => dismiss(head), UNDO_MS);
+    if (head && !paused && !busy && modalDepth === 0) timer = setTimeout(() => dismiss(head), UNDO_MS);
   }
 
   function dismiss(entry: UndoEntry) {
@@ -35,6 +36,15 @@ export function createUndoQueue() {
   return {
     get current() { return entries[0]; },
     get busy() { return busy; },
+    get modalOpen() { return modalDepth > 0; },
+    enterModal() {
+      modalDepth += 1;
+      arm();
+    },
+    leaveModal() {
+      if (modalDepth > 0) modalDepth -= 1;
+      arm();
+    },
     push(label: string, undo: () => Promise<void>, onExpire?: UndoEntry['onExpire'], options?: UndoOptions) {
       const last = entries.at(-1);
       const head = entries[0];

@@ -3,12 +3,12 @@
   import Sheet from '../../lib/ui/Sheet.svelte';
   import { applyApprovedProposal } from '../../lib/ai/apply-proposal';
   import { generateProposal } from '../../lib/ai/byok';
-  import { readApiKey } from '../../lib/ai/key-store';
+  import { readAiConfig, readApiKey } from '../../lib/ai/key-store';
   import { buildAutonomousPrompt, buildCompactContext } from '../../lib/ai/prompt';
   import { AI_PROVIDERS, type AiProviderConfig, DEFAULT_AI_CONFIG } from '../../lib/ai/providers';
   import type { ProposalPlan } from '../../lib/ai/types';
   import { validateProposal } from '../../lib/ai/validate-proposal';
-  import { openDatabase, readAiConfig } from '../../lib/data/db';
+  import { openDatabase } from '../../lib/data/db';
   import { todayIso } from '../../lib/domain/date/gregorian';
   import { app } from '../../lib/state/app.svelte';
   import ByokSettings from './ByokSettings.svelte';

@@ -9,10 +9,12 @@ import { generateProposal, testConnection } from '../../src/lib/ai/byok';
 import {
   clearApiKey,
   hasApiKey,
+  readAiConfig,
   readApiKey,
   saveApiKey,
+  writeAiConfig,
 } from '../../src/lib/ai/key-store';
-import { openDatabase, readAiConfig, writeAiConfig, writeSnapshot } from '../../src/lib/data/db';
+import { openDatabase, writeSnapshot } from '../../src/lib/data/db';
 import { emptyBackup } from '../../src/lib/domain/model';
 
 const SAMPLE_PROPOSAL = JSON.stringify({

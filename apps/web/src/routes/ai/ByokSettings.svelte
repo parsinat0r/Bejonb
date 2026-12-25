@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { testConnection } from '../../lib/ai/byok';
-  import { clearApiKey, hasApiKey, readApiKey, saveApiKey } from '../../lib/ai/key-store';
+  import { clearApiKey, hasApiKey, readAiConfig, readApiKey, saveApiKey, writeAiConfig } from '../../lib/ai/key-store';
   import {
     AI_PROVIDERS,
     type AiProviderConfig,
@@ -9,7 +9,7 @@
     DEFAULT_AI_CONFIG,
     validateCustomBaseUrl,
   } from '../../lib/ai/providers';
-  import { openDatabase, readAiConfig, writeAiConfig } from '../../lib/data/db';
+  import { openDatabase } from '../../lib/data/db';
 
   let {
     onconfigchange,

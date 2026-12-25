@@ -4,6 +4,7 @@
   import { durations, reducedMotion, springs } from '../motion/motion-tokens';
   import { SPRING_FALLBACK_EASE, springDurationMs, springEasing } from '../motion/spring';
   import { play } from '../motion/waapi';
+  import { undoQueue } from '../state/undo.svelte';
   import { trapModalTab } from './focus-trap';
   import { gestureFrame } from './gesture-frame';
   import Icon from './Icon.svelte';
@@ -40,8 +41,21 @@
   let closing = false;
   let closeRequested = false;
   let alive = $state(false);
+  let modalCounted = false;
   let wasDrag = false;
   let dragCalm = false;
+
+  function markModalOpen() {
+    if (modalCounted) return;
+    modalCounted = true;
+    undoQueue.enterModal();
+  }
+
+  function markModalClosed() {
+    if (!modalCounted) return;
+    modalCounted = false;
+    undoQueue.leaveModal();
+  }
 
   const transform = (offset: number) => `translate3d(0, ${offset}px, 0)`;
   const fraction = (offset: number) => Math.min(1, Math.max(0, offset / height));
@@ -94,6 +108,7 @@
     void Promise.all([fades, translation]).then(() => {
       if (!alive || id !== animationId || next !== 1 || open) return;
       dialog.close();
+      markModalClosed();
       releaseHistory?.();
       releaseHistory = undefined;
       closing = false;
@@ -171,6 +186,7 @@
         const active = document.activeElement;
         previousFocus = returnFocus ?? (active instanceof HTMLElement ? active : null);
         dialog.showModal();
+        markModalOpen();
         height = Math.max(1, panel.offsetHeight);
         visual = height;
         body.scrollTop = 0;
@@ -240,6 +256,7 @@
         modal.close();
         previousFocus?.focus({ preventScroll: true });
       }
+      markModalClosed();
       releaseHistory?.();
     };
   });

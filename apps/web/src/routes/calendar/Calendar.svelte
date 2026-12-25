@@ -12,8 +12,9 @@
   import MonthGrid from './MonthGrid.svelte';
   import OccasionLegend from './OccasionLegend.svelte';
 
-  let { busy = false, openEditor, toggle, rowAction }: {
+  let { busy = false, error = '', openEditor, toggle, rowAction }: {
     busy?: boolean;
+    error?: string;
     openEditor: (trigger: HTMLElement, item: StudyItem | null, date: IsoDate) => void;
     toggle: (row: TodayOccurrence, date: IsoDate) => Promise<void>;
     rowAction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement, date: IsoDate) => void;
@@ -106,6 +107,7 @@
   categories={calendarView.categories}
   rows={dayRows}
   {busy}
+  {error}
   returnFocus={sheetTrigger}
   onadd={openEditor}
   onedit={openEditor}

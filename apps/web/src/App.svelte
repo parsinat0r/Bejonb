@@ -282,7 +282,7 @@
               </RouteBoundary>
             {:else if tab === '/plan' || tab === '/calendar'}
               <RouteBoundary load={loaders[tab]} props={{
-                busy: todayActions.busy, openEditor, toggle: todayActions.toggle, rowAction: onrowaction,
+                busy: todayActions.busy, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error,
               }} />
             {:else}
               <RouteBoundary load={loaders[tab]} />
@@ -295,7 +295,7 @@
 
   {#if todayActions.error}<p class="today-error" role="alert">{todayActions.error}</p>{/if}
   {#if rowError && !rowScopeOpen}<p class="today-error" role="alert">{rowError}</p>{/if}
-  <UndoSnackbar action={editorOpen || rowScopeOpen ? undefined : undoQueue.current} busy={todayActions.busy}
+  <UndoSnackbar action={undoQueue.modalOpen ? undefined : undoQueue.current} busy={todayActions.busy}
     onundo={todayActions.runUndo} />
   {#if focusMini}
     {#await focusMini then { default: MiniBar }}

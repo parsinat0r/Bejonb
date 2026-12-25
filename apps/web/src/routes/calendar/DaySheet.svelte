@@ -10,12 +10,13 @@
   import Sheet from '../../lib/ui/Sheet.svelte';
   import type { TodayOccurrence } from '../today/today-selectors';
 
-  let { open, day, categories, rows, busy, returnFocus, onadd, onedit, ontoggle, onrowaction, onexport, onclose }: {
+  let { open, day, categories, rows, busy, error = '', returnFocus, onadd, onedit, ontoggle, onrowaction, onexport, onclose }: {
     open: boolean;
     day: CalendarDay | null;
     categories: CategoryFilter;
     rows: TodayOccurrence[];
     busy: boolean;
+    error?: string;
     returnFocus: HTMLElement | null;
     onadd: (trigger: HTMLElement, item: StudyItem | null, date: IsoDate) => void;
     onedit: (trigger: HTMLElement, item: StudyItem, date: IsoDate) => void;
@@ -38,6 +39,10 @@
         <span aria-hidden="true">·</span>
         <span>{formatHijri(day.date)}</span>
       </p>
+
+      {#if error}
+        <p class="day-error" role="alert">{error}</p>
+      {/if}
 
       {#if holiday}
         <p class="day-holiday" role="status">تعطیل رسمی: {holiday}</p>
@@ -98,7 +103,7 @@
 <style>
   .day-body { display: grid; gap: var(--space-4); padding-block-end: var(--space-4); }
   .day-meta { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); color: var(--md-on-surface-variant); font-size: 0.9rem; }
-  .day-holiday { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--md-error-container); color: var(--md-on-error-container); font-size: 0.88rem; }
+  .day-holiday, .day-error { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--md-error-container); color: var(--md-on-error-container); font-size: 0.88rem; }
   .day-section { display: grid; gap: var(--space-2); }
   .day-section h3 { margin: 0; font-size: 0.95rem; }
   .day-tasks-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
