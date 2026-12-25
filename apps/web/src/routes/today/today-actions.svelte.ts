@@ -6,7 +6,7 @@ import { applyTaskCommand, type EditScope } from '../../lib/domain/engine/task-a
 import { pushUndo, undoQueue, type UndoEntry } from '../../lib/state/undo.svelte';
 import type { TodayOccurrence } from './today-selectors';
 
-type TaskFields = Pick<StudyItem, 'title' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
+type TaskFields = Pick<StudyItem, 'title' | 'subjectId' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
 
 const DATE_KEY = 'bejonb.today.selectedDate';
 const writeOptions = { rollbackOnFailure: true };

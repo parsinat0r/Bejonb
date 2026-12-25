@@ -406,21 +406,37 @@ function createRepository(
       const subjects = state.snapshot.subjects;
       const createdAt = ownRecord(subjects, subject.id)?.createdAt || subject.createdAt || updatedAt;
       const record = { ...structuredClone(subject), createdAt, updatedAt };
-      return patch({ subjects: { ...subjects, [subject.id]: record } });
+      try {
+        await patch({ subjects: { ...subjects, [subject.id]: record } });
+      } catch (error) {
+        const current = state.snapshot;
+        state.snapshot = {
+          ...current, subjects: rollbackRecord(current.subjects, { [subject.id]: record }, subjects, subject.id),
+        };
+        throw error;
+      }
     },
     async saveGoal(goal) {
       const updatedAt = now();
       const goals = state.snapshot.goalEvents;
       const createdAt = ownRecord(goals, goal.id)?.createdAt || goal.createdAt || updatedAt;
-      const goalEvents = { ...goals, [goal.id]: { ...structuredClone(goal), createdAt, updatedAt } };
+      const changes = { [goal.id]: { ...structuredClone(goal), createdAt, updatedAt } };
       if (goal.isPrimaryCountdown && goal.deletedAt == null) {
         for (const [id, other] of liveEntries(goals)) {
           if (id !== goal.id && other.isPrimaryCountdown) {
-            goalEvents[id] = { ...other, isPrimaryCountdown: false, updatedAt };
+            changes[id] = { ...other, isPrimaryCountdown: false, updatedAt };
           }
         }
       }
-      return patch({ goalEvents });
+      try {
+        await patch({ goalEvents: applyRecords(goals, changes) });
+      } catch (error) {
+        const current = state.snapshot;
+        state.snapshot = {
+          ...current, goalEvents: rollbackChanges(current.goalEvents, changes, previousRecords(goals, changes)),
+        };
+        throw error;
+      }
     },
     async updateDayCap(localDate, cap) {
       const overrides = state.snapshot.dayOverrides;

@@ -9,7 +9,7 @@ export function nextTabIndex(current: number, count: number, reverse: boolean): 
   return (current + (reverse ? -1 : 1) + count) % count;
 }
 
-export function trapModalTab(container: HTMLElement, event: KeyboardEvent): void {
+export function trapModalTab(container: HTMLElement, event: KeyboardEvent): HTMLElement | undefined {
   if (event.key !== 'Tab' || event.defaultPrevented) return;
   const stops = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE))
     .filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') &&
@@ -19,7 +19,9 @@ export function trapModalTab(container: HTMLElement, event: KeyboardEvent): void
   const index = nextTabIndex(stops.findIndex((element) => element === document.activeElement),
     stops.length, event.shiftKey);
   event.preventDefault();
-  (stops[index] ?? container).focus();
+  const next = stops[index] ?? container;
+  next.focus({ preventScroll: true });
+  return next;
 }
 
 function tabOrder(element: HTMLElement): number {

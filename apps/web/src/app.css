@@ -180,3 +180,23 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+.task-picker, .task-picker label { display: grid; gap: var(--space-2); }
+  .task-picker input:not([type='range'], [type='checkbox']), .task-picker select, .task-picker textarea {
+    inline-size: 100%;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--md-outline);
+    border-radius: var(--radius-control);
+    background: var(--md-surface);
+  }
+  .task-picker .invalid { margin: 0; color: var(--md-error); }
+  .picker-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .task-picker .confirm {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+  }
+  .picker-actions button[aria-pressed='true'] {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+  }

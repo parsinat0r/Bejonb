@@ -78,6 +78,23 @@
     }
   }
 
+  let manager = $state<'groups' | 'goals' | null>(null);
+  let managerTrigger = $state<HTMLElement | null>(null);
+  let groupSheet = $state<Promise<typeof import('./lib/ui/SubjectManagerSheet.svelte')>>();
+  let goalSheet = $state<Promise<typeof import('./lib/ui/GoalEditorSheet.svelte')>>();
+
+  function openGroups(trigger: HTMLElement) {
+    managerTrigger = trigger;
+    groupSheet ??= import('./lib/ui/SubjectManagerSheet.svelte');
+    manager = 'groups';
+  }
+
+  function openGoals(trigger: HTMLElement) {
+    managerTrigger = trigger;
+    goalSheet ??= import('./lib/ui/GoalEditorSheet.svelte');
+    manager = 'goals';
+  }
+
   function movePager(tab: Tab, smooth = false) {
     pagerTarget = tab;
     pager.scrollTo({
@@ -123,7 +140,7 @@
       const tab = tabs.find((candidate) => candidate === (shown.target as HTMLElement).dataset.tab);
       if (!tab || (pagerTarget && tab !== pagerTarget)) return;
       pagerTarget = null;
-      if (tab === nav.tab || editorOpen || rowScopeOpen || nav.overlay) return;
+      if (tab === nav.tab || editorOpen || rowScopeOpen || manager || nav.overlay) return;
       fromPager = true;
       pushTab(tab);
       fromPager = false;
@@ -190,7 +207,7 @@
             {#if tab === '/today'}
               <RouteBoundary>
                 <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
-                  onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} />
+                  onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals} />
               </RouteBoundary>
             {:else}
               <RouteBoundary load={loaders[tab]} />
@@ -205,7 +222,7 @@
   {#if rowError && !rowScopeOpen}<p class="today-error" role="alert">{rowError}</p>{/if}
   <UndoSnackbar action={editorOpen || rowScopeOpen ? undefined : undoQueue.current} busy={todayActions.busy}
     onundo={todayActions.runUndo} />
-  <Dock tab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen} fabOnRight={app.preferences.fabOnRight}
+  <Dock tab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null} fabOnRight={app.preferences.fabOnRight}
     onSelect={pushTab} onAdd={todayActions.busy ? undefined : openEditor} />
 </div>
 
@@ -229,6 +246,17 @@
     onselect={applyRowAction} onclose={() => { rowScopeOpen = false; rowError = ''; }} />
 {/if}
 
+{#if groupSheet}
+  {#await groupSheet then { default: GroupSheet }}
+    <GroupSheet open={manager === 'groups'} returnFocus={managerTrigger} onclose={() => { manager = null; }} />
+  {/await}
+{/if}
+{#if goalSheet}
+  {#await goalSheet then { default: GoalSheet }}
+    <GoalSheet open={manager === 'goals'} today={todayActions.today} returnFocus={managerTrigger} onclose={() => { manager = null; }} />
+  {/await}
+{/if}
+
 {#if nav.overlay}
   <div class="shell-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
     <header class="shell-header">
@@ -237,6 +265,9 @@
         <Icon name="close" />
       </button>
     </header>
+    {#if nav.overlay === 'settings'}
+      <button class="shell-action" type="button" onclick={(event) => openGroups(event.currentTarget)}>مدیریت گروه‌ها</button>
+    {/if}
   </div>
 {/if}
 
@@ -262,6 +293,8 @@
     min-inline-size: 0;
     scroll-snap-align: start;
   }
+
+  .today-error { pointer-events: none; }
 
   .today-error, .editor-load-error {
     position: fixed;

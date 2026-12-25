@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { app } from '../../lib/state/app.svelte';
+  import { activeSubjects } from '../../lib/domain/engine/goal-selectors';
   import { untrack } from 'svelte';
   import { isRecurring } from '../../lib/domain/engine/recurrence';
   import type { EditScope } from '../../lib/domain/engine/task-actions';
@@ -15,7 +17,7 @@
   import ScopeDialog from './ScopeDialog.svelte';
   import DateTimeFields from './DateTimeFields.svelte';
 
-  type TaskFields = Pick<StudyItem, 'title' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
+  type TaskFields = Pick<StudyItem, 'title' | 'subjectId' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
 
   let { open, date, today, item, returnFocus, onsave, onclose }: {
     open: boolean;
@@ -30,6 +32,8 @@
   const formId = $props.id();
   let titleInput = $state<HTMLInputElement>();
   let draft = $state.raw<TaskDraft>();
+  let subject = $state('');
+  const groups = $derived(app.repository ? activeSubjects(app.repository) : []);
   let saving = $state(false);
   let choosingScope = $state(false);
   let closeAfterScope = false;
@@ -66,6 +70,7 @@
       pickerOpen = false;
       choosingScope = false;
       closeAfterScope = false;
+      subject = item?.subjectId ?? '';
       draft = item
         ? { ...item, text: item.title, suggested: new Set(), overridden: new Set(), saveError: null }
         : draftFromText('', today, date);
@@ -136,7 +141,7 @@
     saving = true;
     draft = { ...draft, saveError: null };
     try {
-      await onsave({ title, scheduledDate, scheduledTime, estimatedMinutes, priority, recurrence }, item?.id, scope, date);
+      await onsave({ title, subjectId: subject || null, scheduledDate, scheduledTime, estimatedMinutes, priority, recurrence }, item?.id, scope, date);
       if (choosingScope) {
         closeAfterScope = true;
         choosingScope = false;
@@ -183,6 +188,13 @@
       {/if}
       <p class="visually-hidden" aria-live="polite" aria-atomic="true">{summary}</p>
     {/if}
+    <label>گروه
+      <select bind:value={subject} disabled={saving}>
+        <option value="">عمومی</option>
+        {#if subject && !groups.some((group) => group.id === subject)}<option value={subject}>عمومی (گروه قبلی)</option>{/if}
+        {#each groups as group (group.id)}<option value={group.id}>{group.name}</option>{/each}
+      </select>
+    </label>
     <div class="fields">
       {#each fields.filter((field) => !visibleSuggestions.includes(field)) as field (field)}
         <button type="button" class="shell-action" aria-label={`${names[field]}: ${labels[field]}`}
@@ -205,7 +217,7 @@
 
 <style>
   form, label { display: grid; gap: var(--space-2); }
-  input {
+  input, select {
     inline-size: 100%;
     min-block-size: var(--target-min);
     padding-inline: var(--space-3);

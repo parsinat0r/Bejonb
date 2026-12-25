@@ -6,8 +6,8 @@
   import { toAsciiDigits, toPersianDigits } from '../../lib/domain/text/digits';
   import Icon from '../../lib/ui/Icon.svelte';
 
-  interface Props { value: IsoDate | null; today: IsoDate; onpick: (date: IsoDate | null) => void; }
-  let { value, today, onpick }: Props = $props();
+  interface Props { value: IsoDate | null; today: IsoDate; required?: boolean; onpick: (date: IsoDate | null) => void; }
+  let { value, today, onpick, required = false }: Props = $props();
   const dayLabels = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
 
   let view = $state(untrack(() => jalaliParts(value ?? today)));
@@ -76,7 +76,7 @@
     {/each}
   </div>
   <div class="picker-actions">
-    <button type="button" class="shell-action" onclick={() => onpick(null)}>بدون تاریخ (صندوق)</button>
+    {#if !required}<button type="button" class="shell-action" onclick={() => onpick(null)}>بدون تاریخ (صندوق)</button>{/if}
     <button type="submit" class="shell-action confirm" disabled={!selected}>تایید</button>
   </div>
 </form>

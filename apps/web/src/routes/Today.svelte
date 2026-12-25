@@ -4,6 +4,8 @@
   import { toPersianDigits } from '../lib/domain/text/digits';
   import { formatDuration } from '../lib/domain/text/duration';
   import { bidiIsolate } from '../lib/domain/text/bidi';
+  import GoalCountdown from './today/GoalCountdown.svelte';
+  import { activeSubjects } from '../lib/domain/engine/goal-selectors';
   import { app } from '../lib/state/app.svelte';
   import TodayHeader from './today/TodayHeader.svelte';
   import WeekMonth from './today/WeekMonth.svelte';
@@ -11,11 +13,13 @@
   import { todayNextItem, visibleToday } from './today/today-selectors';
   import type { TodayOccurrence } from './today/today-selectors';
 
-  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction }: {
+  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongroups, ongoals }: {
     date: IsoDate; today: IsoDate; busy: boolean;
     onselect: (date: IsoDate) => void; onadd: (trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
     onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) => void;
+    ongroups: (trigger: HTMLElement) => void;
+    ongoals: (trigger: HTMLElement) => void;
     ontoggle: (row: TodayOccurrence) => void;
   } = $props();
 
@@ -23,7 +27,11 @@
   const floorOnly = $derived(shield ?? app.preferences.floorShieldDefault);
   const items = $derived(app.items);
   const completions = $derived(app.completions);
-  const agenda = $derived(visibleToday(items, completions, date));
+  let group = $state('');
+  const groups = $derived(app.repository ? activeSubjects(app.repository) : []);
+  const filter = $derived(groups.some(({ id }) => id === group) ? group : '');
+  const filtered = $derived(filter ? items.filter(({ subjectId }) => subjectId === filter) : items);
+  const agenda = $derived(visibleToday(filtered, completions, date));
   const all = $derived([...agenda.pending, ...agenda.completed]);
   const pending = $derived(floorOnly ? agenda.pending.filter(({ item }) => item.priority === 'P1') : agenda.pending);
   const completed = $derived(floorOnly ? agenda.completed.filter(({ item }) => item.priority === 'P1') : agenda.completed);
@@ -36,7 +44,7 @@
   const otherDays = $derived(weekDates(date).filter((day) => day !== date && hasTasks(day)));
 
   function hasTasks(day: IsoDate): boolean {
-    const rows = visibleToday(items, completions, day);
+    const rows = visibleToday(filtered, completions, day);
     return rows.pending.length + rows.completed.length > 0;
   }
 </script>
@@ -70,12 +78,28 @@
     </section>
   {/if}
 
+  <div class="management">
+    <GoalCountdown {today} onopen={ongoals} />
+    <div>
+      <label class="sr-filter">فیلتر گروه
+        <select value={filter} onchange={(event) => { group = event.currentTarget.value; }}>
+          <option value="">همه گروه‌ها</option>
+          {#each groups as entry (entry.id)}<option value={entry.id}>{entry.name}</option>{/each}
+        </select>
+      </label>
+      <button class="shell-action" type="button" onclick={(event) => ongroups(event.currentTarget)}>مدیریت گروه‌ها</button>
+    </div>
+  </div>
+
   <TodayAgenda {pending} {completed} {busy} {ontoggle} {onedit} {onrowaction} {onadd} {onselect}
     shield={floorOnly} hasItems={all.length > 0} {otherDays} />
 </div>
 
 <style>
   .today-view { display: grid; gap: var(--space-4); }
+  .management { display:grid; gap:var(--space-2); min-inline-size:0; }
+  .sr-filter { display:inline-flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
+  .sr-filter select { min-block-size:var(--target-min); max-inline-size:100%; }
   .hero {
     display: flex;
     flex-wrap: wrap;

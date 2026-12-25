@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { app } from '../../lib/state/app.svelte';
+  import { subjectFor } from '../../lib/domain/engine/goal-selectors';
+  import { subjectColors, subjectIcons } from '../../lib/theme/subject-tokens';
   import { bidiIsolate } from '../../lib/domain/text/bidi';
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import { formatDuration } from '../../lib/domain/text/duration';
@@ -14,6 +17,9 @@
   } = $props();
   let open = $state(false);
   let editTrigger: HTMLButtonElement;
+  const group = $derived(subjectFor(app.subjects, row.item.subjectId));
+  const color = $derived(subjectColors[(group?.colorTokenIndex ?? 0) % subjectColors.length]?.[1] ?? '--md-primary');
+  const icon = $derived(subjectIcons.find(([key]) => key === group?.iconKey)?.[2] ?? 'book');
   const title = $derived(bidiIsolate(row.item.title));
   const label = $derived(row.done ? 'بازگرداندن به انجام‌نشده' : 'تکمیل وظیفه');
 
@@ -46,6 +52,9 @@
       </button>
       <div class="task-copy">
         <p class={{ done: row.done }}>{title}</p>
+        {#if row.item.subjectId}<small class="group" style:--group-color={`var(${color})`}>
+          <Icon name={icon} size={16} /> {group?.name ?? 'عمومی'}
+        </small>{/if}
         <small>{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{formatDuration(row.actualMinutes ?? row.item.estimatedMinutes)}</small>
       </div>
       <button type="button" class="shell-action" aria-label="ویرایش وظیفه" disabled={busy} bind:this={editTrigger}
@@ -67,6 +76,8 @@
   }
   .task-copy { flex: 1; min-inline-size: 0; }
   p { margin: 0; overflow-wrap: anywhere; }
+  .group { display:block; overflow-wrap:anywhere; }
+  .group :global(svg) { color:var(--group-color); }
   small { color: var(--md-on-surface-variant); }
   .done { text-decoration: line-through; }
   .completion[aria-pressed='true'] {

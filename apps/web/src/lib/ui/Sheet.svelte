@@ -154,7 +154,13 @@
       event.stopPropagation();
       requestClose();
     } else {
-      trapModalTab(dialog, event);
+      const next = trapModalTab(dialog, event);
+      if (next && body.contains(next)) {
+        const area = body.getBoundingClientRect();
+        const bounds = next.getBoundingClientRect();
+        if (bounds.top < area.top) body.scrollTop += bounds.top - area.top;
+        else if (bounds.bottom > area.bottom) body.scrollTop += bounds.bottom - area.bottom;
+      }
     }
   }
 

@@ -46,25 +46,3 @@
     {/if}
   {/if}
 </Sheet>
-
-<style>
-  :global(.task-picker), :global(.task-picker label) { display: grid; gap: var(--space-2); }
-  :global(.task-picker input:not([type='range'])) {
-    inline-size: 100%;
-    min-block-size: var(--target-min);
-    padding-inline: var(--space-3);
-    border: 1px solid var(--md-outline);
-    border-radius: var(--radius-control);
-    background: var(--md-surface);
-  }
-  :global(.task-picker .invalid) { margin: 0; color: var(--md-error); }
-  :global(.picker-actions) { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  :global(.task-picker .confirm) {
-    background: var(--md-primary);
-    color: var(--md-on-primary);
-  }
-  :global(.picker-actions button[aria-pressed='true']) {
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
-  }
-</style>

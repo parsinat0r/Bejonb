@@ -4,8 +4,8 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M2 — parser, quick-add, recurrence engine and scoped task actions complete. The physical iPhone M1 gate is explicitly deferred and M1 acceptance remains pending.
-- **Current task:** Task 2.4 complete. Task 2.5 is next.
+- **Current milestone:** M2 — local implementation complete. Deployed-preview and physical-iPhone acceptance remain pending. The physical iPhone M1 gate is explicitly deferred and M1 acceptance remains pending.
+- **Current task:** Task 2.5 local implementation complete. M2 acceptance is the next gate.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -28,6 +28,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 2.5 | Today supports group management, assignment and filtering, and a primary goal countdown. Group edits preserve IDs, and deleted groups display «عمومی» on existing tasks. Goal changes and aborted saves preserve the primary-countdown invariant. M2 deployment and device checks are tracked in `docs/qa/M2.md`. |
 | 2026-12-25 | Task 2.4 | Scoped recurring edits, deletes, completion and next-day snooze use serialized repository writes with captured inverses. Today has recurrence controls, a scope chooser, directional swipes and an accessible action tray. A shared six-second undo queue handles dismissal, expiry, overflow and safe coalescing. |
 | 2026-12-25 | Task 2.3 | Added inclusive recurrence dates, skip and unskip, and pure scoped edits and deletes. The engine retains the existing ID for in-place saves and starts a new series at a cutoff after the anchor. The pinned Kotlin matrix covers 2,758 date/type pairs. Transactional writes and the scope UI belong to Task 2.4. |
 | 2026-12-24 | Task 2.2 | Today and the dock open the Persian quick-add editor with live suggestions, typed picker fallbacks, clearing and reapplying overrides, and undo on save. Plain titles use the selected date. Existing tasks open with literal titles and stored fields. The 390×844 light/dark captures and keyboard verification use local WebKit. Detailed recurrence controls and edit scopes belong to Task 2.4. |
@@ -47,11 +48,22 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Resume **Task 2.5 — Add subjects, goals and the primary countdown**. Read Task 2.5 in full, then start with failing tests for subject and goal filtering, day counts, primary countdown uniqueness and task pointers after subject deletion. Run `pnpm test tests/unit/goals.test.ts` from `apps/web/` for the first red step.
+Complete the [M2 acceptance checklist](../qa/M2.md) on a configured Cloudflare Pages preview and physical iPhone. The workspace has no preview project, URL or deployment credentials. After M2 acceptance or an explicit deferral, resume **Task 3.1 — Port the plan, next-action and backlog projections**.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/goals.test.ts` → exit 1, all 4 feature checks failed before the selectors existed. GREEN all 4 passed. A fifth aborted-write regression went red then green after preserving the old primary goal and group map on failure.
+- RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e subjects-goals.spec.ts --workers=1 --retries=0 --timeout=10000` → exit 1, the group-management entry was missing. The end-to-end workflow then passed, including 200% title truncation, reload, orphaned group fallback and the countdown on its target date.
+- The first full WebKit run had 35 passes and 2 failures. Sheet keyboard focus now scrolls within the sheet body, and the Today error banner lets retry gestures reach the row. The focused group/goal workflow and 200% keyboard rerun both passed in 17.3 s.
+- `pnpm check` → exit 0, 0 errors and 0 warnings. `TZ=Asia/Tehran pnpm test` → exit 0, all 311 tests passed across 22 suites.
+- `pnpm build` → exit 0, 27 PWA precache entries / 301.85 KiB. `pnpm size` → exit 0, first transfer 122.94 KB / 200 KB, initial JS 42.95 kB Brotli, initial CSS 5.53 kB Brotli and lazy JS 17.18 kB Brotli combined.
+
+- Final `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=1 --retries=1` → exit 0, all 37 passed without retries in 1.4 min.
+- Fixture integrity → all 34 manifest entries match pinned source bytes, Git blobs and SHA-256 hashes.
+
+### Task 2.4 verification
 
 - RED `TZ=Asia/Tehran pnpm test tests/unit/task-actions.test.ts tests/unit/undo-queue.test.ts` → exit 1, all 12 new checks failed before the command and queue existed. GREEN all 12 passed with the 30 recurrence tests. A cleanup-on-destroy regression then went from one red check to green and brought the new unit count to 13.
 - RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e repeat-task.spec.ts --workers=4 --retries=0 --timeout=10000` → exit 1, 4 failed on the missing completion swipe, scope dialogs and recurrence editor. GREEN with 2 workers and a 25 s timeout → exit 0, all 4 passed in 12.0 s.

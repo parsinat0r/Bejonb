@@ -232,6 +232,13 @@
       "commit": "2b6c62a",
       "blob": "fe27ed4cae458e49f1adcae0b5c926f1e4582cf4",
       "sha256": "0182e8a5541d5393eaa1ee7588512cd8ca541b3763eeff3404a4753f4c32f254"
+    },
+    {
+      "dest": "tests/fixtures/android/source/SubjectTokenColors.kt",
+      "source": "app/src/main/kotlin/com/pulse/feature/common/SubjectTokenColors.kt",
+      "commit": "2b6c62a",
+      "blob": "bc93910ffebf680da809ebb21071723f05e6bd4f",
+      "sha256": "568b275b171f42358e237b880245f11affcc1491facb873e180156493f59734b"
     }
   ]
 }
