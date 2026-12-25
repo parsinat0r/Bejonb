@@ -4,6 +4,22 @@ export interface NotificationDeps {
   NotificationCtor?: new (title: string, options?: NotificationOptions) => unknown;
 }
 
+export function notificationStatus(): NotificationPermission | 'unsupported' {
+  if (typeof Notification === 'undefined') return 'unsupported';
+  return Notification.permission;
+}
+
+export async function requestNotificationPermission(): Promise<NotificationPermission | 'unsupported'> {
+  if (typeof Notification === 'undefined' || typeof Notification.requestPermission !== 'function') {
+    return 'unsupported';
+  }
+  try {
+    return await Notification.requestPermission();
+  } catch {
+    return notificationStatus();
+  }
+}
+
 // Shared live notification adapter for focus, review, and task reminders. Never prompts.
 export async function showNotification(
   title: string,

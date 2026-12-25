@@ -106,3 +106,29 @@ test('shares occasion category filters between Settings and Calendar (W4)', asyn
   const db = await stored(page);
   expect(db.preferences?.enabledOccasionCategories).not.toContain('RELIGIOUS');
 });
+
+test('persists ambient noise, sound effects toggle, finish bell style, and notification status (W5)', async ({ page }) => {
+  await seed(page, emptyBackup(1), '/today');
+
+  await page.getByRole('button', { name: 'تنظیمات' }).click();
+  const dialog = page.getByRole('dialog', { name: 'تنظیمات' });
+
+  await dialog.getByRole('button', { name: /تمرکز و صدا/ }).click();
+  await dialog.getByRole('radio', { name: 'باران' }).click();
+  await dialog.getByRole('radio', { name: 'زنگ کلاسیک' }).click();
+
+  const effects = dialog.getByRole('switch', { name: /جلوه‌های صوتی/ });
+  await expect(effects).toBeChecked();
+  await effects.click();
+  await expect(dialog.getByRole('radio', { name: 'زنگ کلاسیک' })).toHaveCount(0);
+
+  await dialog.getByRole('button', { name: /یادآوری و اعلان‌ها/ }).click();
+  await expect(dialog).toContainText('اعلان‌ها');
+
+  const db = await stored(page);
+  expect(db.preferences).toMatchObject({
+    ambientNoiseMode: 'rain',
+    soundEffectsEnabled: false,
+    finishBellStyle: 'bell',
+  });
+});

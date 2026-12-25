@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { notificationStatus, requestNotificationPermission } from '../../lib/services/notifications';
   import { presetLabels } from '../../lib/theme/tokens';
   import { app } from '../../lib/state/app.svelte';
   import { toAsciiDigits, toPersianDigits } from '../../lib/domain/text/digits';
@@ -19,6 +20,30 @@
   let busy = $state(false);
   let error = $state('');
   let goalDraft = $state('');
+  let notifState = $state<NotificationPermission | 'unsupported'>(notificationStatus());
+
+  const ambientModes = [
+    ['off', 'خاموش'],
+    ['rain', 'باران'],
+    ['wind', 'باد'],
+    ['brown', 'نویز قهوه‌ای'],
+    ['white', 'نویز سفید'],
+  ] as const;
+  const bellStyles = [
+    ['chime', 'چایم ملایم'],
+    ['bell', 'زنگ کلاسیک'],
+    ['ping', 'پینگ شفاف'],
+  ] as const;
+  const notifLabel = $derived(
+    notifState === 'granted' ? 'مجاز'
+      : notifState === 'denied' ? 'بسته'
+      : notifState === 'default' ? 'هنوز اجازه ندادی'
+      : 'در دسترس نیست',
+  );
+
+  async function askNotifications() {
+    notifState = await requestNotificationPermission();
+  }
 
   const prefs = $derived(app.webPreferences);
   const scheme = $derived(effectiveScheme(prefs.darkMode));
@@ -34,6 +59,7 @@
   function toggle(section: Section) {
     open = open === section ? null : section;
     if (open === 'focus') goalDraft = prefs.dailyFocusGoalMinutes > 0 ? String(prefs.dailyFocusGoalMinutes) : '';
+    if (open === 'reminders') notifState = notificationStatus();
   }
 
   async function saveGoal() {
@@ -166,6 +192,87 @@
             {/if}
           </div>
         </div>
+
+        <fieldset class="seg-group" disabled={busy}>
+          <legend>صدای پس‌زمینه</legend>
+          <p class="sub">موقع تمرکز این صدا رو پخش کن.</p>
+          <div class="seg-row">
+            {#each ambientModes as [id, label] (id)}
+              <label class={['seg-opt', { active: prefs.ambientNoiseMode === id }]}>
+                <input
+                  type="radio"
+                  name="ambient-noise"
+                  value={id}
+                  checked={prefs.ambientNoiseMode === id}
+                  onchange={() => save({ key: 'ambientNoiseMode', value: id })}
+                />
+                <span>{label}</span>
+              </label>
+            {/each}
+          </div>
+        </fieldset>
+
+        <label class="switch-row">
+          <span>
+            <span class="title">جلوه‌های صوتی</span>
+            <span class="sub">زنگ پایان تمرکز رو بشنو.</span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={prefs.soundEffectsEnabled}
+            disabled={busy}
+            onchange={(e) => save({ key: 'soundEffectsEnabled', value: e.currentTarget.checked })}
+          />
+        </label>
+
+        {#if prefs.soundEffectsEnabled}
+          <fieldset class="seg-group" disabled={busy}>
+            <legend>زنگ پایان تمرکز</legend>
+            <div class="seg-row">
+              {#each bellStyles as [id, label] (id)}
+                <label class={['seg-opt', { active: prefs.finishBellStyle === id }]}>
+                  <input
+                    type="radio"
+                    name="finish-bell"
+                    value={id}
+                    checked={prefs.finishBellStyle === id}
+                    onchange={() => save({ key: 'finishBellStyle', value: id })}
+                  />
+                  <span>{label}</span>
+                </label>
+              {/each}
+            </div>
+          </fieldset>
+        {/if}
+      </div>
+    {/if}
+  </section>
+
+  <section class="group">
+    <button
+      type="button"
+      class="group-head"
+      aria-expanded={open === 'reminders'}
+      onclick={() => toggle('reminders')}
+    >
+      <span class="title">یادآوری و اعلان‌ها</span>
+      <span class="sub">یادآوری وقتی بجنب بازه</span>
+    </button>
+    {#if open === 'reminders'}
+      <div class="group-panel">
+        <div class="notif-row">
+          <span>
+            <span class="title">اعلان‌ها</span>
+            <span class="sub">{notifLabel}</span>
+          </span>
+          {#if notifState === 'default'}
+            <button type="button" class="seg-opt" onclick={askNotifications}>اجازه دادن</button>
+          {/if}
+        </div>
+        {#if notifState === 'denied' || notifState === 'unsupported'}
+          <p class="sub">اعلان‌ها در دسترس نیستن. یادآور داخل بجنب کار می‌کنه.</p>
+        {/if}
       </div>
     {/if}
   </section>
@@ -262,11 +369,11 @@
   .group-panel { display: grid; gap: var(--space-3); padding: 0 var(--space-4) var(--space-4); }
   .title { font-weight: 600; font-size: 0.98rem; }
   .sub { font-size: 0.85rem; color: var(--md-on-surface-variant); }
-  .switch-row {
+  .switch-row, .notif-row {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
     min-block-size: var(--target-min); cursor: pointer;
   }
-  .switch-row > span { display: grid; gap: 0.1rem; }
+  .switch-row > span, .notif-row > span { display: grid; gap: 0.1rem; }
   .switch-row input { inline-size: 20px; block-size: 20px; accent-color: var(--md-primary); flex: none; }
   .seg-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
   .seg-group legend { font-weight: 600; font-size: 0.95rem; }

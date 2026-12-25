@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M8 in progress — Task 8.1 W4 complete. M7 local implementation complete (`05f067c`). Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
+- **Current milestone:** M8 in progress — Task 8.1 W5 complete. M7 local implementation complete (`05f067c`). Live M4–M7 preview QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** Task 8.1 W4 complete. Next task is **Task 8.1 W5 — Sound and permission status**.
+- **Current task:** Task 8.1 W5 complete. Next task is **Task 8.1 W6 — Waiting update**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 8.1 W5 | Exposed `notificationStatus` and `requestNotificationPermission` in `notifications.ts`, added section 2 sound controls (`صدای پس‌زمینه`, `جلوه‌های صوتی`, conditional `زنگ پایان تمرکز`) and section 4 (`یادآوری و اعلان‌ها` status + explicit `اجازه دادن`) in `SettingsOverlay.svelte`. No audio fetch/play on render; `audio-budget.test.ts` green. |
 | 2026-12-25 | Task 8.1 W4 | Added `OccasionCategories.svelte` under section 3 (`تقویم و مناسبت‌ها`) with live count summary, removed `categories` from `bejonb.calendar.view` session storage, and made `calendarView.categories`/`toggleCategory` read/write `app.webPreferences.enabledOccasionCategories` via `Repository.updatePreference`. Vite split `occasions` into a shared 7.11 KB lazy chunk. |
 | 2026-12-25 | Task 8.1 W3 | Added `loggedFocusMinutes` (`focus-goal.ts`), Today daily focus progress (`تمرکز امروز · N از هدف دقیقه`), section 1 planner rows (`فقط وظایف ضروری`, `جای دکمه افزودن`, `جعبه مرور`), section 2 `هدف تمرکز روزانه` (0–720 Persian/ASCII input + clear), and `REVIEW` mode gating in `PlanToolbar` (auto-reset to `LIST` when off). Seeded `reviewBoxEnabled: true` in Review/Plan E2E specs. |
 | 2026-12-25 | Task 8.1 W2 | Extracted `applyTheme` (`src/lib/theme/apply-theme.ts`), added `theme-runtime.svelte.ts` (`applyPreferences`, `watchPreferences`), applied preferences before mount in `main.ts`, wired `reducedMotion()` in `App.svelte` pager, and built lazy `SettingsOverlay` / `ThemeChoice` / `AccentChoice` (4.60 KB gzip). Flushed `updatePreference` immediately to IndexedDB. |
@@ -84,11 +85,19 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 8.1 W5 — Sound and permission status** using strict TDD and the ponytail skill. Initial shell JS is `54.24 / 55 kB` gzip.
+Start **Task 8.1 W6 — Waiting update** using strict TDD and the ponytail skill. Initial shell JS is `54.27 / 55 kB` gzip.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
+
+### Task 8.1 W5 verification
+
+- RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e settings.spec.ts -g "W5" --workers=2 --retries=0 --timeout=10000` → exit 1, missing `باران` radio option.
+- GREEN `pnpm check && TZ=Asia/Tehran pnpm test` → exit 0, **0 errors/warnings**, **424 passed** across 38 suites (including `audio-budget.test.ts`).
+- `pnpm build` → exit 0, **48 precache entries (521.61 KiB)**.
+- `pnpm size` → exit 0, initial JS **54.27 kB gzip** / 55 kB, initial CSS **6.42 kB gzip** / 15 kB, first transfer **128.72 KB** / 200.00 KB, lazy `SettingsOverlay` **7.04 KB** / 20.00 KB.
+- WebKit `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e settings.spec.ts focus-media.spec.ts --workers=2 --retries=0` → exit 0, **5 passed** in 7.7 s.
 
 ### Task 8.1 W4 verification
 
