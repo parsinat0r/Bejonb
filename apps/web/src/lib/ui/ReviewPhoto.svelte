@@ -64,7 +64,7 @@
   .review-photo {
     display: block;
     max-inline-size: 100%;
-    max-block-size: 14rem;
+    max-block-size: 240px;
     object-fit: contain;
     border-radius: var(--radius-control);
     margin-inline: auto;

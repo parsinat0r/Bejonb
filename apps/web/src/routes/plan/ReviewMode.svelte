@@ -9,6 +9,7 @@
   import ReviewCardEditor from './ReviewCardEditor.svelte';
   import ReviewCountBadge from './ReviewCountBadge.svelte';
   import ReviewSession from './ReviewSession.svelte';
+  import Icon from '../../lib/ui/Icon.svelte';
 
   let { today }: { today: IsoDate } = $props();
 
@@ -68,22 +69,27 @@
 </script>
 
 <section class="review-mode" aria-label="جعبه مرور">
-  <header class="review-head">
-    <div class="title-row">
-      <h3>جعبه مرور</h3>
-      <ReviewCountBadge due={count.due} total={count.total} />
-    </div>
-    <div class="head-actions">
-      <button type="button" class="pill" onclick={(e) => openNew(e.currentTarget)}>افزودن کارت</button>
-      {#if !sessionQueue && count.due > 0}
-        <button type="button" class="pill primary" onclick={startSession}>شروع مرور</button>
-      {/if}
-    </div>
-  </header>
-
   {#if sessionQueue}
     <ReviewSession queue={sessionQueue} {today} onfinish={() => { sessionQueue = null; }} />
   {:else}
+    <header class="review-head">
+      <div class="title-row">
+        <span class="head-icon" aria-hidden="true"><Icon name="review" size={18} /></span>
+        <h3>جعبه مرور</h3>
+        <ReviewCountBadge due={count.due} total={count.total} />
+      </div>
+      <div class="head-actions">
+        <button type="button" class="pill" onclick={(e) => openNew(e.currentTarget)}>
+          <Icon name="plus" size={16} /> افزودن کارت
+        </button>
+        {#if count.due > 0}
+          <button type="button" class="pill primary" onclick={startSession}>
+            <Icon name="play" size={16} /> شروع مرور
+          </button>
+        {/if}
+      </div>
+    </header>
+
     {#if reviewTasks.length > 0}
       <section class="review-group" aria-label="وظایف مروری">
         <h4>وظایف مروری</h4>
@@ -93,6 +99,7 @@
               <div class="card-info">
                 <strong>{task.title}</strong>
                 <div class="offsets">
+                  <span class="meta-icon" aria-hidden="true"><Icon name="schedule" size={14} /></span>
                   {#each REVIEW_OFFSETS as days (days)}
                     <button type="button" class="offset" disabled={schedulingId === task.id} onclick={() => void scheduleTask(task.id, days)}>
                       +{toPersianDigits(days)} روز
@@ -110,16 +117,26 @@
     <section class="review-group" aria-label="کارت‌های مرور">
       <h4>کارت‌های مرور</h4>
       {#if count.total === 0}
-        <p class="empty">هنوز کارتی در جعبه مرور نداری.</p>
+        <div class="empty">
+          <span class="empty-icon" aria-hidden="true"><Icon name="review" size={28} /></span>
+          <p>هنوز کارتی در جعبه مرور نداری.</p>
+        </div>
       {:else if count.due === 0}
-        <p class="empty">امروز کارتی برای مرور نیست.</p>
+        <div class="empty">
+          <span class="empty-icon" aria-hidden="true"><Icon name="check-circle" size={28} /></span>
+          <p>امروز کارتی برای مرور نیست.</p>
+        </div>
       {:else}
         <ul class="card-list">
           {#each cards as card (card.id)}
             <li class="card-row">
               <div class="card-info">
                 <strong>{card.question}</strong>
-                <small>{card.subject} · {formatJalali(card.dueDate, 'short')}</small>
+                <small class="card-meta">
+                  <span>{card.subject}</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span class="meta-date"><Icon name="schedule" size={13} /> {formatJalali(card.dueDate, 'short')}</span>
+                </small>
               </div>
               <div class="row-actions">
                 <button type="button" class="link" onclick={(e) => openEdit(card, e.currentTarget)}>ویرایش</button>
@@ -136,24 +153,31 @@
 <ReviewCardEditor open={editorOpen} card={editing} {today} returnFocus={trigger} onsaved={() => {}} onclose={() => { editorOpen = false; }} />
 
 <style>
-  .review-mode { display: grid; gap: var(--space-3); }
-  .review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-  .title-row { display: flex; align-items: center; gap: var(--space-2); }
-  .title-row h3 { margin: 0; font-size: 1rem; }
-  .head-actions { display: flex; gap: var(--space-2); }
-  .pill { min-block-size: var(--target-min); padding-inline: var(--space-3); border-radius: 999px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); font: inherit; font-size: 0.88rem; }
-  .pill.primary { background: var(--md-primary); color: var(--md-on-primary); border-color: transparent; font-weight: 600; }
-  .empty { margin: 0; padding: var(--space-4); border-radius: var(--radius-card); background: var(--md-surface-container-low); color: var(--md-on-surface-variant); text-align: center; }
-  .card-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-  .card-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-control); background: var(--md-surface-container-low); }
-  .card-info { display: grid; gap: 0.15rem; min-inline-size: 0; }
-  .card-info strong { overflow-wrap: anywhere; }
-  .card-info small { color: var(--md-on-surface-variant); }
-  .row-actions { display: flex; gap: var(--space-2); flex: none; }
-  .link { min-block-size: var(--target-min); border: none; background: transparent; color: var(--md-primary); font: inherit; font-size: 0.85rem; }
+  .review-mode { display: grid; gap: 12px; }
+  .review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .title-row { display: flex; align-items: center; gap: 8px; }
+  .head-icon { display: inline-flex; color: var(--md-primary); }
+  .title-row h3 { margin: 0; font: var(--type-title-m); }
+  .head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-block-size: var(--target-min); padding-inline: 14px; border-radius: 999px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); font: var(--type-label-l); }
+  .pill.primary { background: var(--md-primary); color: var(--md-on-primary); border-color: transparent; font-weight: 700; }
+  .empty { display: grid; justify-items: center; gap: 8px; padding: 24px 16px; border-radius: var(--radius-card); background: var(--md-surface-container-low); color: var(--md-on-surface-variant); text-align: center; }
+  .empty p { margin: 0; font: var(--type-body-m); }
+  .empty-icon { inline-size: 56px; block-size: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .card-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--radius-join-gap); }
+  .card-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: var(--radius-join-inner); background: var(--md-surface-container-low); }
+  .card-row:first-child { border-start-start-radius: var(--radius-card); border-start-end-radius: var(--radius-card); }
+  .card-row:last-child { border-end-start-radius: var(--radius-card); border-end-end-radius: var(--radius-card); }
+  .card-info { display: grid; gap: 4px; min-inline-size: 0; }
+  .card-info strong { font: var(--type-title-s); overflow-wrap: anywhere; }
+  .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--md-on-surface-variant); font: var(--type-body-s); }
+  .meta-date { display: inline-flex; align-items: center; gap: 3px; }
+  .meta-icon { display: inline-flex; align-items: center; color: var(--md-on-surface-variant); }
+  .row-actions { display: flex; gap: 4px; flex: none; }
+  .link { min-block-size: var(--target-min); padding-inline: 8px; border: none; border-radius: var(--radius-chip); background: transparent; color: var(--md-primary); font: var(--type-label-m); }
   .link.danger { color: var(--md-error); }
-  .review-group { display: grid; gap: var(--space-2); }
-  .review-group h4 { margin: 0; font-size: 0.9rem; color: var(--md-on-surface-variant); }
-  .offsets { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block-start: var(--space-1); }
-  .offset { min-block-size: 2rem; padding-inline: var(--space-2); border-radius: 999px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); font: inherit; font-size: 0.78rem; }
+  .review-group { display: grid; gap: 8px; }
+  .review-group h4 { margin: 0; font: var(--type-label-l); color: var(--md-on-surface-variant); }
+  .offsets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-block-start: 4px; }
+  .offset { min-block-size: 2rem; padding-inline: 10px; border-radius: 999px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); font: var(--type-label-m); }
 </style>

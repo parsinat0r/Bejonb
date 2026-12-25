@@ -4,7 +4,7 @@
   let { due, total }: { due: number; total: number } = $props();
 </script>
 
-<span class="badge" aria-label={`${toPersianDigits(due)} کارت آماده مرور از ${toPersianDigits(total)}`}>
+<span class="badge tabular-time" aria-live="polite" aria-label={`${toPersianDigits(due)} کارت آماده مرور از ${toPersianDigits(total)}`}>
   {toPersianDigits(due)} / {toPersianDigits(total)}
 </span>
 
@@ -12,11 +12,11 @@
   .badge {
     display: inline-flex;
     align-items: center;
-    padding: 0.2rem 0.6rem;
+    padding: 3px 10px;
     border-radius: 999px;
     background: var(--md-secondary-container);
     color: var(--md-on-secondary-container);
-    font-size: 0.82rem;
-    font-weight: 600;
+    font: var(--type-label-m);
+    font-weight: 700;
   }
 </style>
