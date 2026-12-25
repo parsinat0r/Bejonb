@@ -34,16 +34,24 @@ export function applyPreferences(p: WebPreferences): void {
 
 export function watchPreferences(read: () => WebPreferences): () => void {
   const media = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+  const reduceMedia = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const sync = () => applyPreferences(read());
   const onMedia = () => {
     if (read().darkMode === 'system') sync();
+  };
+  const onReduce = () => {
+    if (reduceMedia?.matches && typeof document.getAnimations === 'function') {
+      for (const anim of document.getAnimations()) anim.finish();
+    }
   };
   const stopEffect = $effect.root(() => {
     $effect(sync);
   });
   media?.addEventListener('change', onMedia);
+  reduceMedia?.addEventListener('change', onReduce);
   return () => {
     stopEffect();
     media?.removeEventListener('change', onMedia);
+    reduceMedia?.removeEventListener('change', onReduce);
   };
 }

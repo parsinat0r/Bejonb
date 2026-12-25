@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-25 (Asia/Tehran)
 - **Current milestone:** M9 preview deployed. Visual parity review precedes the single M9.4 physical iPhone release pass.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** VP03 complete (initial JS `55.69 kB` / `58 kB` approved budget; first transfer `141.07 KB` / `200 KB`). Next: VP04 (typography, surface hierarchy, and motion primitives).
+- **Current task:** VP04 complete (initial JS `55.77 kB` / `58 kB`). Next: VP05 (merged route header, Expressive floating dock pill, and lifted circular FAB).
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | VP04 | Added M3 Expressive typography scale tokens (`--type-display-*`..`--type-label-*`, normal Persian tracking), shape/join radii (`--radius-chip:14px`, `control:18px`, `card:24px`, `hero:28px`, `join-outer:24px`, `join-inner:6px`, `join-gap:2px`), route shell padding (16 inline / 12 top / 112 bottom), `.tabular-time`, `[data-calm-motion='true']` mirroring incl. pseudo-elements in `app.css`, press-time `reducedMotion()` in `Pressable.svelte`, and OS reduced-motion finish listener in `theme-runtime.svelte.ts`. Verified: `pnpm check` 0/0, 451/451 unit, initial JS `55.77 kB` / `58 kB`, CSS `6.96 kB` / `15 kB`, first transfer `141.43 KB` / `200 KB`, `pressable`+`polish-contrast`+`settings` 8/8 (12.2 s), `VP04` 2/2 (5.2 s). |
 | 2026-12-25 | VP03 | Stabilized native RTL horizontal paging: added `lib/ui/pager.ts` + `pager.test.ts` (2/2), cached route imports with adjacent-first gesture-deferred idle prewarming, locked pager height during drag, settle-only `pushTab`, `aria-hidden`+`inert` on inactive panels, `min-block-size: 1px` on `.tab-panel` (fixes WebKit 0-height `scrollLeft` clamp on direct `/analytics`), retry eviction in `RouteBoundary.svelte`, and active-tab gating in `Calendar.svelte`/`Plan.svelte`. Approved budget bump `.size-limit.json` initial JS `55 KB` → `58 KB` (all other limits unchanged). Verified: `pnpm check` 0/0, 451/451 unit, initial JS `55.69 kB` / `58 kB`, CSS `6.68 kB` / `15 kB`, first transfer `141.07 KB` / `200 KB`, 6/6 direct `/analytics` probes at `-1083`, `navigation`+`today`+`offline` 15/15 (25.5 s), `VP03` 2/2 (7.8 s), 20× `native horizontal` 20/20 (1.2 m). |
 | 2026-12-25 | VP02 | Extracted 79 pinned Compose Material Rounded paths to `design/upstream/rounded-paths.txt`, added `scripts/inject-icons.mjs` and `public/licenses/compose-rounded.txt`, injected single inline SVG sprite in `index.html` (`11.29 KB` gzip), removed JS path dict from `Icon.svelte` (filled `currentColor`, AutoMirrored RTL flip), removed `<Icon name="sprite" />` from `App.svelte`, updated `subject-tokens.ts` (`science`, `biotech`, `calculate`, `code`, `language`, `psychology`, `draw`, `workspaces`), and split `ExpandedMonth.svelte` (0.90 KB lazy). Verified: RED `theme-assets.test.ts` → GREEN `pnpm check` 0/0, 449/449 unit, initial JS `54.63 kB` / 55 kB (HTML `11.29 KB`, first transfer `139.95 KB` / 200 KB), `smoke`+`install`+`offline` 5/5, `subjects-goals` 1/1 (isolated rerun after transient 1st-attempt timeout), local `VP02` 2/2 (6.7 s). |
 | 2026-12-25 | VP01 | Added `tests/e2e/fixtures/visual-parity.ts` and `tests/e2e/visual-parity.spec.ts` (`VP01 light`/`dark`, 390×844 DPR 1, `Asia/Tehran`, fixed `2026-12-24T09:30+03:30`, empty & 30/90 rich fixtures, entry hash/meta/swipe trace). Verified: `smoke.spec.ts` + `offline.spec.ts` 3/3 (13.8 s); local `VP01` 2/2 (13.6 s); live `VP01` 2/2 (25.2 s, entry `/assets/index-DDRoPuWC.js`). Reproduced live swipe bounce (`/calendar` at 90 ms, `-242`, `915` → `/today` at 110 ms, `0`, `58`). |
@@ -116,7 +117,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Begin VP04 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md): typography scale, surface hierarchy, radii, calm-motion mirroring, and pressable motion primitives.
+Begin VP05 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md): route header, Expressive floating dock (single inline label in primary pill, opaque high surface, lifted circular `+` FAB).
 
 ## Verification status (latest run)
 

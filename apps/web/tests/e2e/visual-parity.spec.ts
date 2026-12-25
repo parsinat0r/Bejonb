@@ -137,4 +137,40 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP04 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/today');
+      const tokens = await page.evaluate(() => {
+        const cs = getComputedStyle(document.documentElement);
+        return {
+          heroRadius: cs.getPropertyValue('--radius-hero').trim(),
+          cardRadius: cs.getPropertyValue('--radius-card').trim(),
+          controlRadius: cs.getPropertyValue('--radius-control').trim(),
+          chipRadius: cs.getPropertyValue('--radius-chip').trim(),
+          joinGap: cs.getPropertyValue('--join-gap').trim(),
+          headlineL: cs.getPropertyValue('--type-headline-l').trim(),
+          bg: cs.getPropertyValue('--md-background').trim().toLowerCase(),
+        };
+      });
+      expect(tokens.heroRadius).toBe('28px');
+      expect(tokens.cardRadius).toBe('24px');
+      expect(tokens.controlRadius).toBe('18px');
+      expect(tokens.chipRadius).toBe('14px');
+      expect(tokens.joinGap).toBe('2px');
+      expect(tokens.headlineL).toContain('1.75rem');
+      expect(tokens.bg).toBe(scheme === 'dark' ? '#0f121a' : '#fbf8f7');
+      await captureVpState(page, 'VP04', scheme, 'L1-tokens', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

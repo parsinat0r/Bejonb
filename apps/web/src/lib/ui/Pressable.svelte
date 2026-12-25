@@ -33,6 +33,10 @@
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     cancelRunningAnimations();
     isPressed = true;
+    if (reducedMotion()) {
+      button.style.transform = '';
+      return;
+    }
     button.style.transform = PRESSED_TRANSFORM;
   }
 
