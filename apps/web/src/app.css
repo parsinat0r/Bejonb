@@ -44,6 +44,10 @@ body {
   min-height: 100%;
 }
 
+html {
+  scroll-padding-block-end: calc(108px + max(var(--space-3), env(safe-area-inset-bottom), var(--keyboard-inset, 0px)));
+}
+
 body {
   background: var(--md-background);
   color: var(--md-on-background);
@@ -74,11 +78,11 @@ textarea {
 .app-shell {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
   min-height: 100dvh;
-  padding-block-start: max(var(--space-8), env(safe-area-inset-top));
-  padding-block-end: calc(76px + max(var(--space-3), env(safe-area-inset-bottom), var(--keyboard-inset, 0px)));
-  padding-inline: max(var(--space-6), env(safe-area-inset-left), env(safe-area-inset-right));
+  padding-block-start: max(var(--space-4), env(safe-area-inset-top));
+  padding-block-end: calc(96px + max(var(--space-3), env(safe-area-inset-bottom), var(--keyboard-inset, 0px)));
+  padding-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
   background: var(--md-background);
   color: var(--md-on-background);
 }
@@ -107,32 +111,20 @@ textarea {
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-2);
 }
 
 .brand-mark {
-  inline-size: 64px;
-  block-size: 64px;
-  border-radius: var(--radius-control);
-  background: var(--md-surface-container-low, var(--md-surface));
+  inline-size: 36px;
+  block-size: 36px;
 }
 
-.brand-copy {
-  text-align: start;
-}
-
-.brand-copy h1 {
+.brand-name {
   margin: 0;
-  font-size: 2rem;
+  font-size: 1.25rem;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.01em;
-}
-
-.brand-copy p {
-  margin: var(--space-1) 0 0;
-  color: var(--md-on-surface-variant);
-  font-size: 0.95rem;
 }
 
 .steps {

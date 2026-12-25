@@ -1379,7 +1379,7 @@ for (const control of await controls.all()) {
 
 ### P1 · Web polish and missing parity
 
-- [ ] **W17 · Shell and dock.**
+- [x] **W17 · Shell and dock.**
   - **RED** `kit tests/e2e/navigation.spec.ts tests/e2e/today.spec.ts`. Test both FAB sides, first visit, last of 20 rows, scroll-down hide, keyboard Tab into dock, return from a modal, and a 170 px viewport inset. Check last row and snackbar buttons are unobscured at focus, not merely in the viewport.
   - **GREEN** `W/src/{App.svelte,app.css}`, `L/ui/{Dock,UndoSnackbar}.svelte`. Replace the repeated 64 px brand/marketing block with one compact brand and Settings row, keep each route heading and transparent ribbons. Preserve 14 px hysteresis, reveal on focus, reserve actual dock/message heights in scroll padding. Keep four labelled links with current state. At narrow large text allow inactive labels to become accessible names with a visible active label. Commit `fix(web): keep navigation and final actions clear of fixed bars`.
 

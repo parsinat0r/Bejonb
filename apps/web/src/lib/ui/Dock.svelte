@@ -110,6 +110,17 @@
     transform: none;
   }
 
+  @media (max-width: 340px) {
+    nav a:not([aria-current='page']) span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   nav {
     flex: 1;
     display: flex;

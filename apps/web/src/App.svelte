@@ -259,11 +259,8 @@
   <main class="app-shell" lang="fa" dir="rtl">
     <header class="shell-header">
       <div class="brand">
-        <img class="brand-mark" src="/icons/logo-128.webp" alt="" width="64" height="64" />
-        <div class="brand-copy">
-          <h1>بجنب</h1>
-          <p>برنامه‌ریزی روزانه، تمرکز و مرور</p>
-        </div>
+        <img class="brand-mark" src="/icons/logo-128.webp" alt="" width="36" height="36" />
+        <h1 class="brand-name">بجنب</h1>
       </div>
       <button class="shell-action" type="button" aria-label="تنظیمات" bind:this={settingsButton} onclick={showSettings}>
         <Icon name="settings" />
