@@ -51,18 +51,23 @@
     editorTrigger = trigger;
     editingItem = item;
     editorDate = date;
-    editorToday = nav.tab === '/plan' ? todayIso(undefined, 'Asia/Tehran') : todayActions.today;
+    editorToday = nav.tab === '/plan' || nav.tab === '/calendar' ? todayIso(undefined, 'Asia/Tehran') : todayActions.today;
     editor ??= import('./routes/today/TaskEditorSheet.svelte');
     editorOpen = true;
   }
 
   async function addFromDock(trigger: HTMLElement) {
-    if (nav.tab !== '/plan') {
-      openEditor(trigger);
+    if (nav.tab === '/plan') {
+      const { planView } = await loaders['/plan']();
+      if (nav.tab === '/plan') openEditor(trigger, null, planView.selectedDate);
       return;
     }
-    const { planView } = await loaders['/plan']();
-    if (nav.tab === '/plan') openEditor(trigger, null, planView.selectedDate);
+    if (nav.tab === '/calendar') {
+      const { calendarView } = await loaders['/calendar']();
+      if (nav.tab === '/calendar') openEditor(trigger, null, calendarView.selectedDate);
+      return;
+    }
+    openEditor(trigger);
   }
 
   let rowScopeOpen = $state(false);
@@ -222,7 +227,7 @@
                 <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
                   onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals} />
               </RouteBoundary>
-            {:else if tab === '/plan'}
+            {:else if tab === '/plan' || tab === '/calendar'}
               <RouteBoundary load={loaders[tab]} props={{
                 busy: todayActions.busy, openEditor, toggle: todayActions.toggle, rowAction: onrowaction,
               }} />

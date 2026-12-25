@@ -1,0 +1,137 @@
+<script lang="ts">
+  import { formatGregorian, weekdayIso } from '../../lib/domain/date/gregorian';
+  import { formatHijri } from '../../lib/domain/date/hijri';
+  import { formatJalali } from '../../lib/domain/date/jalali';
+  import type { CalendarDay, CalendarSystem } from '../../lib/domain/date/month-model';
+  import { filterOccasions } from '../../lib/domain/date/occasions';
+  import { toPersianDigits } from '../../lib/domain/text/digits';
+  import type { IsoDate } from '../../lib/domain/model';
+  import type { CategoryFilter } from '../../lib/state/calendar-view.svelte';
+
+  let { days, system, selectedDate, categories, taskCounts, onselect, onshift }: {
+    days: CalendarDay[];
+    system: CalendarSystem;
+    selectedDate: IsoDate;
+    categories: CategoryFilter;
+    taskCounts: ReadonlyMap<IsoDate, number>;
+    onselect: (date: IsoDate, trigger: HTMLElement) => void;
+    onshift: (delta: number) => void;
+  } = $props();
+
+  const weekdays = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+  const leading = $derived(days.length ? (weekdayIso(days[0]!.date) + 1) % 7 : 0);
+  let rovingDate = $state<IsoDate | null>(null);
+  let gridEl = $state<HTMLDivElement>();
+
+  const focusDate = $derived(
+    rovingDate && days.some((d) => d.date === rovingDate)
+      ? rovingDate
+      : days.some((d) => d.date === selectedDate)
+        ? selectedDate
+        : days[0]?.date ?? null,
+  );
+
+  function dayNumber(day: CalendarDay): string {
+    if (system === 'gregorian') return String(day.gregorian.day);
+    if (system === 'hijri') return toPersianDigits(day.hijri.day);
+    return toPersianDigits(day.jalali.day);
+  }
+
+  function ariaLabel(day: CalendarDay, occasionCount: number, taskCount: number): string {
+    const parts = [formatJalali(day.date, 'long'), formatGregorian(day.date, 'compact-en'), formatHijri(day.date)];
+    if (day.isHoliday) parts.push('تعطیل رسمی');
+    else if (day.isRedDay) parts.push('جمعه');
+    if (occasionCount > 0) parts.push(`${toPersianDigits(occasionCount)} مناسبت`);
+    if (taskCount > 0) parts.push(`${toPersianDigits(taskCount)} وظیفه`);
+    return parts.join('، ');
+  }
+
+  function moveFocus(nextIndex: number) {
+    const target = days[Math.max(0, Math.min(days.length - 1, nextIndex))];
+    if (!target) return;
+    rovingDate = target.date;
+    requestAnimationFrame(() => {
+      gridEl?.querySelector<HTMLButtonElement>(`[data-date="${target.date}"]`)?.focus();
+    });
+  }
+
+  function onKeydown(event: KeyboardEvent, index: number) {
+    if (event.key === 'PageUp') { event.preventDefault(); onshift(-1); return; }
+    if (event.key === 'PageDown') { event.preventDefault(); onshift(1); return; }
+    const col = (leading + index) % 7;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); moveFocus(index + 1); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); moveFocus(index - 1); }
+    else if (event.key === 'ArrowDown') { event.preventDefault(); moveFocus(index + 7); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); moveFocus(index - 7); }
+    else if (event.key === 'Home') { event.preventDefault(); moveFocus(index - col); }
+    else if (event.key === 'End') { event.preventDefault(); moveFocus(index + (6 - col)); }
+  }
+</script>
+
+<div class="cal-grid" role="grid" aria-label="جدول ماه" bind:this={gridEl}>
+  <div class="cal-row cal-weekdays" role="row">
+    {#each weekdays as label, i (i)}
+      <span role="columnheader" class={{ red: i === 6 }}>{label}</span>
+    {/each}
+  </div>
+
+  <div class="cal-cells" role="row">
+    {#each Array.from({ length: leading }, (_, i) => i) as slot (slot)}
+      <span class="cal-pad" aria-hidden="true"></span>
+    {/each}
+    {#each days as day, index (day.date)}
+      <button
+        type="button"
+        role="gridcell"
+        class={['cal-cell', { red: day.isRedDay, today: day.isToday, selected: day.date === selectedDate }]}
+        data-date={day.date}
+        aria-current={day.isToday ? 'date' : undefined}
+        aria-selected={day.date === selectedDate}
+        aria-label={ariaLabel(day, filterOccasions(day.occasions, categories).length, taskCounts.get(day.date) ?? 0)}
+        tabindex={day.date === focusDate ? 0 : -1}
+        onclick={(event) => {
+          rovingDate = day.date;
+          onselect(day.date, event.currentTarget);
+        }}
+        onkeydown={(event) => onKeydown(event, index)}
+      >
+        <span class="cal-num">{dayNumber(day)}</span>
+        {#if day.isHoliday}<span class="cal-hol">تعطیل</span>{/if}
+        <span class="cal-dots" aria-hidden="true">
+          {#if filterOccasions(day.occasions, categories).length > 0}<span class="dot occ"></span>{/if}
+          {#if (taskCounts.get(day.date) ?? 0) > 0}<span class="dot task"></span>{/if}
+        </span>
+      </button>
+    {/each}
+  </div>
+</div>
+
+<style>
+  .cal-grid { display: grid; gap: var(--space-1); }
+  .cal-weekdays, .cal-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+  .cal-weekdays span { text-align: center; font-size: 0.78rem; color: var(--md-on-surface-variant); padding-block: 0.25rem; }
+  .cal-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    min-block-size: 3rem;
+    padding: 0.2rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: var(--md-surface-container-low);
+    color: var(--md-on-surface);
+    font: inherit;
+    touch-action: pan-y;
+  }
+  .cal-cell.today { border-color: var(--md-primary); font-weight: 700; }
+  .cal-cell.selected { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+  .cal-cell.red, .cal-weekdays span.red { color: var(--md-error); }
+  .cal-num { font-size: 0.95rem; line-height: 1.1; }
+  .cal-hol { font-size: 0.58rem; line-height: 1; }
+  .cal-dots { display: flex; gap: 0.2rem; min-block-size: 0.35rem; }
+  .dot { inline-size: 0.32rem; block-size: 0.32rem; border-radius: 999px; }
+  .dot.occ { background: var(--md-secondary); }
+  .dot.task { background: var(--md-primary); }
+</style>

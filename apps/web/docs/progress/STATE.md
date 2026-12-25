@@ -4,8 +4,8 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M4 Task 4.1 complete. Cloudflare Pages project `bejonb` (`bejonb.pages.dev`) created and preview deployed (`87bebcb`). Live smoke checks and Lighthouse mobile passed (M0 preview + Lighthouse closed). Physical iPhone checks for M0–M3 are deferred to a one-time friend's-iPhone pass at M9 RC.
-- **Current task:** Task 4.1 complete. Next task is Task 4.2.
+- **Current milestone:** M4 Task 4.2 complete. Cloudflare Pages project `bejonb` (`bejonb.pages.dev`) created and preview deployed (`87bebcb`). Live smoke checks, Lighthouse mobile, and manual macOS Safari Responsive Design Mode checks passed. Physical iPhone checks for M0–M3 are deferred to a one-time friend's-iPhone pass at M9 RC.
+- **Current task:** Task 4.2 complete. Next task is Task 4.3.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -28,7 +28,8 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
-| 2026-12-25 | Preview deploy + M0 Lighthouse | Created Cloudflare Pages project `bejonb` (`bejonb.pages.dev`; deleted temporary `bejonb-web`), deployed preview `1f88a061` / alias `exp-codex-monorepo.bejonb.pages.dev` (`87bebcb`). Live `curl` (HTTP 200, CSP, `nosniff`, `sw.js` no-cache), live WebKit offline reload (SW active/controlling, 0 errors), and Lighthouse mobile (Perf 95, A11y 100, BP 100, LCP 1.9 s, CLS 0, TBT 80 ms) all passed. Physical iPhone checks remain deferred to M9 RC (friend's iPhone). |
+| 2026-12-25 | Task 4.2 | Built the Calendar screen (`CalendarHeader`, `OccasionLegend`, `MonthGrid`, `DaySheet`, `Calendar`, `calendar-view.svelte.ts`) with all three calendar systems, Saturday-first roving keyboard grid, category filters, holiday text marks, day details reusing `visibleToday`, and direct add via the shared `TaskEditorSheet`. Lazy `Calendar` chunk is 12.32 KB gzip / 20.00 KB. |
+| 2026-12-25 | Preview deploy + M0 Lighthouse + Safari | Created Cloudflare Pages project `bejonb` (`bejonb.pages.dev`; deleted temporary `bejonb-web`), deployed preview `1f88a061` / alias `exp-codex-monorepo.bejonb.pages.dev` (`87bebcb`). Live `curl` (HTTP 200, CSP, `nosniff`, `sw.js` no-cache), live WebKit offline reload (SW active/controlling, 0 errors), Lighthouse mobile (Perf 95, A11y 100, BP 100, LCP 1.9 s, CLS 0, TBT 80 ms), and manual macOS Safari 390×844 Responsive Design Mode (RTL, Estedad font, dock + right `+` FAB, switching to «برنامه‌ریز», offline launch; 2 benign preload-timing warnings) all passed. Physical iPhone checks remain deferred to M9 RC (friend's iPhone). |
 | 2026-12-25 | Task 4.1 | Ported occasions, Iranian official holidays and the tri-calendar month builder (`monthDays`, `occasionsOn`, `filterOccasions`, `officialHolidayTitle`, `isRedDay`) with compile-time-imported, runtime-validated `occasion-data.json` (221 occasions, 54 holidays) and 3 newly pinned Android sources (46 total manifest entries). M3 preview deployment and physical iPhone acceptance were explicitly deferred on 2026-12-25. |
 | 2026-12-25 | Task 3.3 | Plan previews overdue and over-cap moves that fit existing loads, opens the next projected task, and supports multi-select with atomic moves and one undo per batch. Recurring scopes protect tracked history. Local preview and applied-result captures are documented in the M3 checklist. |
 | 2026-12-25 | Task 3.2 | Plan has list, selected-month calendar and board views with four timeframes, group filters and session-persisted controls. Day caps and undo use the repository. Plan rows reuse the shared task editor and occurrence actions. Burnup shows cumulative planned and completed minutes. |
@@ -53,11 +54,22 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 4.2 — Build the calendar screen, filters and add-on-a-day flow** using strict TDD and the ponytail skill. M3 preview deployment and physical iPhone acceptance are explicitly deferred in [docs/qa/M3.md](../qa/M3.md) (2026-12-25).
+Start **Task 4.3 — Export a selected day as a standards-valid `.ics`** using strict TDD and the ponytail skill. Physical iPhone checks for M0–M3 are deferred to a one-time pass on a friend's iPhone at M9 RC.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
+
+### Task 4.2 verification
+
+- RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e calendar.spec.ts --workers=2 --retries=0 --timeout=10000` → exit 1, 3 failed against placeholder `<h2>تقویم</h2>`.
+- First GREEN run → exit 1, 3 failed on two test assumptions (exact Android label `'در این روز (تولد و درگذشت)'`, and Dey 1405 dates since `seed()` uses `2026-12-24`). Updated `calendar.spec.ts`.
+- Focused GREEN `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e calendar.spec.ts --workers=2 --retries=0 --timeout=20000` → exit 0, **3 passed** in 11.6 s.
+- `pnpm check` → exit 0, **0 errors, 0 warnings**.
+- `TZ=Asia/Tehran pnpm test` → exit 0, **356 passed** across 28 suites.
+- `pnpm build` → exit 0, **28 precache entries (390.23 KiB)**.
+- `pnpm size` → exit 0, initial JS **51.18 kB gzip** / 55 kB, initial CSS **6.83 kB gzip** / 15 kB, first transfer **126.04 KB** / 200.00 KB, lazy `Calendar` chunk **12.32 KB** / 20.00 KB.
+- Full `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=2 --retries=1` → exit 0, **49 passed** without retries in 1.2 min.
 
 ### Task 4.1 verification
 
