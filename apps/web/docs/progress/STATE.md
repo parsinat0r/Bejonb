@@ -4,7 +4,8 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M4 local implementation complete (Tasks 4.1–4.3). Cloudflare Pages project `bejonb` (`bejonb.pages.dev`) created and preview deployed (`87bebcb`). Physical iPhone checks for M0–M4 (including Files/Calendar `.ics` import) are deferred to a one-time friend's-iPhone pass at M9 RC.
+- **Current milestone:** M4 local implementation complete at `15e5cdd` (Tasks 4.1–4.3). [M4 live QA](../qa/M4.md) is pending.
+- **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
 - **Current task:** Task 4.3 complete. Next task is Task 5.1.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
@@ -28,6 +29,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | QA policy | Updated the plan, spec and M0–M9 checklists. Docs only. Python checked 84 local links and anchors, 14 pending device rows and unchanged Task 5.1. `zsh -n` verified the QA command syntax. No new milestone or device results. |
 | 2026-12-25 | Task 4.3 | Added RFC 5545 `.ics` export (`buildDayIcs`, `validIcsEvents`, `shareOrDownloadIcs`) with CRLF, escape-before-fold, UTF-8 code-point-safe 75-octet folding, explicit IANA timezone conversion, Web Share cancel/fallback, and `CalendarSyncSheet` wired from `CalendarHeader` and `DaySheet`. Lazy `Calendar` chunk is 14.19 KB gzip / 20.00 KB. |
 | 2026-12-25 | Task 4.2 | Built the Calendar screen (`CalendarHeader`, `OccasionLegend`, `MonthGrid`, `DaySheet`, `Calendar`, `calendar-view.svelte.ts`) with all three calendar systems, Saturday-first roving keyboard grid, category filters, holiday text marks, day details reusing `visibleToday`, and direct add via the shared `TaskEditorSheet`. Lazy `Calendar` chunk is 12.32 KB gzip / 20.00 KB. |
 | 2026-12-25 | Preview deploy + M0 Lighthouse + Safari | Created Cloudflare Pages project `bejonb` (`bejonb.pages.dev`; deleted temporary `bejonb-web`), deployed preview `1f88a061` / alias `exp-codex-monorepo.bejonb.pages.dev` (`87bebcb`). Live `curl` (HTTP 200, CSP, `nosniff`, `sw.js` no-cache), live WebKit offline reload (SW active/controlling, 0 errors), Lighthouse mobile (Perf 95, A11y 100, BP 100, LCP 1.9 s, CLS 0, TBT 80 ms), and manual macOS Safari 390×844 Responsive Design Mode (RTL, Estedad font, dock + right `+` FAB, switching to «برنامه‌ریز», offline launch; 2 benign preload-timing warnings) all passed. Physical iPhone checks remain deferred to M9 RC (friend's iPhone). |
@@ -55,9 +57,9 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 5.1 — Add the deadline-anchored focus machine and recovery rules** using strict TDD and the ponytail skill. Physical iPhone checks for M0–M4 are deferred to a one-time pass on a friend's iPhone at M9 RC.
+**Task 5.1 — Add the deadline-anchored focus machine and recovery rules** remains the next coding task (unstarted). Use strict TDD and the ponytail skill.
 
-**External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
+For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
 ## Verification status (latest run)
 
@@ -100,7 +102,7 @@ Start **Task 5.1 — Add the deadline-anchored focus machine and recovery rules*
 - `pnpm build` → exit 0, 28 PWA precache entries / 339.07 KiB. `pnpm size` → exit 0, first transfer 126.00 KB / 200 KB, initial JS 51.14 KB gzip, initial CSS 6.83 KB gzip, Plan JS 9.87 KB gzip and largest lazy JS 10.96 KB gzip / 20 KB.
 - Final `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=2 --retries=1` → exit 0, all 46 passed without retries in 1.1 min. The preview and applied screenshots both measure 390 × 844.
 - Fixture integrity → all 43 manifest entries matched pinned source bytes, Git blobs and SHA-256 hashes. Recovery reuses the already pinned Android backlog and Today sources.
-- The [M3 checklist](../qa/M3.md) records the local screenshot paths and the pending deployed-preview and physical iPhone checks.
+- The [M3 checklist](../qa/M3.md) records the local screenshot paths and preview checks. Device checks moved to [M9 RC](../qa/M9.md).
 
 ### Task 3.2 verification
 
@@ -206,8 +208,6 @@ Start **Task 5.1 — Add the deadline-anchored focus machine and recovery rules*
 
 ## Open questions/blockers
 
-- M3 preview deployment is complete on `https://exp-codex-monorepo.bejonb.pages.dev` (`87bebcb`). Physical iPhone checks for M0–M3 are deferred to a one-time pass on a friend's iPhone at M9 RC (local Mac has 7.5 GiB free and no Xcode/iOS Simulator).
+- Cloudflare Pages project `bejonb` uses production `https://bejonb.pages.dev`. Record outstanding Mac results in the milestone files. No iPhone, Xcode or Simulator is required for M4–M8 on the M1 Mac (7.5 GiB free).
 - Recovery proposes overdue one-offs and today’s capacity overflow. It keeps tasks that cannot fit within the seven-day window. Batch selection keeps one occurrence per series at a time, and broad recurring scopes are disabled when they would detach tracked work or reanchor to an invalid date.
-- M0 Cloudflare preview, physical iPhone acceptance and Lighthouse remain explicitly deferred. The M1 gate on a deployed preview and physical iPhone is explicitly deferred. M1 has no deployed preview configured and its acceptance is pending. WebKit emulation verified the keyboard inset and text scaling. Device checks still cover physical touch, VoiceOver and the home indicator.
-- M2 preview deployment and physical iPhone acceptance are explicitly deferred. The checklist and deployment details remain pending in `docs/qa/M2.md`.
 - The design spec has no §5.3 text table. Task 1.6 used the pinned Android Today copy and scope decisions recorded in the plan.

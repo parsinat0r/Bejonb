@@ -194,7 +194,7 @@ Springs are converted once (`springToLinear()`) into CSS `linear(...)` easings f
 | Lighthouse mobile score (performance / a11y / best-practices / PWA) | ≥ 90 / 100 / 100 / installable |
 | Headroom | `size-limit` fails CI on any budget breach |
 
-Measured with: Lighthouse CI against the Cloudflare preview on mobile emulation; Playwright trace for long tasks; Safari Web Inspector Timeline on a real iPhone for the gesture list (written checklist per milestone).
+Measured with: Lighthouse CI against the Cloudflare preview on mobile emulation; Playwright trace for long tasks; macOS Safari Web Inspector Timelines each milestone and physical iPhone gesture traces at M9 RC.
 
 ### 6.5 Loading strategy
 
@@ -301,8 +301,9 @@ Export/import uses exactly the Kotlin serialization JSON shape, so a JSON export
 - **Unit (Vitest, node):** port all 69 `:core:domain` tests that concern ported modules (Jalali/Hijri/occasions, recurrence + scopes, NLP 15 tests, SM-2, next action, backlog, weekly insight, rhythm, merge experience, backup schema). Add tests for the new timer math, spring math, and the storage layer (fake-indexeddb).
 - **E2E (Playwright WebKit, iPhone 15 profile):** onboarding → add task via NLP → today list shows it → complete → undo → swipe → week/month expand → create recurring task → plan batch select/move/undo → calendar day add → focus timer start/pause/finish (fake clock) → backup export/import round-trip → review session → theme switch → offline reload.
 - **Accessibility:** `@axe-core/playwright` on the 4 tabs and open sheets; keyboard-only run; VoiceOver checklist for gestures (every swipe action has a button alternative).
-- **Performance:** Lighthouse CI on preview; `size-limit` budgets in CI; Playwright trace assert no long tasks > 50 ms; written real-iPhone checklist per milestone (60 fps feel, no rubber-band bugs, no keyboard jumps).
-- **Real-device gate:** every milestone deployed to a Cloudflare Pages preview, opened on the target iPhone, checked against that milestone's acceptance list.
+- **Performance:** Lighthouse CI on preview; `size-limit` budgets in CI; Playwright trace assert no long tasks > 50 ms; verify touch feel, rubber-banding and keyboard jumps on hardware at M9 RC.
+- **Milestone gate:** use the [M1 Mac checks](../plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) on each Cloudflare Pages preview and the matching WebKit build.
+- **Release gate:** run [one physical iPhone pass at M9 RC](../../qa/M9.md). Emulation cannot pass device checks. Pending hardware checks never block earlier milestones.
 - **Definition of Done per task:** unit test red→green → E2E (where UI) → `pnpm check` (svelte-check) → `pnpm test` → `pnpm build` + `pnpm size` → commit.
 
 ---
@@ -314,7 +315,7 @@ Export/import uses exactly the Kotlin serialization JSON shape, so a JSON export
 | iOS suspends/kills background tab → timer drift or missed completion | deadline anchor + deterministic log id + recompute on foreground/reload (§8) |
 | iOS evicts IndexedDB for non-installed sites (ITP 7-day cap) | request persistence, install guidance, prominent backup |
 | Gesture conflicts pager ↔ swipe row ↔ browser edge-swipe | `touch-action` per surface; pager uses native scroll; automated WebKit gesture tests |
-| Safari keyboard / 100vh bugs | `dvh`, `visualViewport` in sheets; tested on device |
+| Safari keyboard / 100vh bugs | `dvh`, `visualViewport` in sheets, simulated in WebKit and tested on iOS at M9 RC |
 | Bundle creep (Svelte + domain + icons) | route-level imports, one font, SVG sprite, `size-limit` in CI |
 | Font 2.2 MB / FOUT | subset variable font, preload, `size-adjust`, `swap` |
 | AI CORS / key in browser | zero-key path is the default; BYOK documented best-effort; never sync the key |
