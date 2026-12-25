@@ -343,4 +343,23 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP12 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/calendar');
+      await expect(page.locator('.cal-grid .cal-corners').first()).toBeVisible();
+      await expect(page.locator('.cal-systems .seg-btn[aria-pressed="true"]')).toContainText('شمسی');
+      await captureVpState(page, 'VP12', scheme, 'L5-calendar-grid', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

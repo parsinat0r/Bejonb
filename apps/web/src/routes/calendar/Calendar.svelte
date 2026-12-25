@@ -96,8 +96,6 @@
     onexport={openSync}
   />
 
-  <OccasionLegend categories={calendarView.categories} ontoggle={calendarView.toggleCategory} />
-
   <MonthGrid
     {days}
     system={calendarView.system}
@@ -107,6 +105,8 @@
     onselect={openDay}
     onshift={calendarView.shiftMonth}
   />
+
+  <OccasionLegend categories={calendarView.categories} ontoggle={calendarView.toggleCategory} />
 </section>
 
 <DaySheet

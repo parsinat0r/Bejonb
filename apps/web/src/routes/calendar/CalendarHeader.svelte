@@ -35,46 +35,95 @@
 <header class="cal-head">
   <div class="cal-title-row">
     <h2 class="route-heading">تقویم</h2>
-    <div class="cal-systems" role="group" aria-label="نظام تقویم">
-      {#each (['jalali', 'gregorian', 'hijri'] as const) as item (item)}
-        <button type="button" class="cal-pill" aria-pressed={system === item} onclick={() => onsystem(item)}>
-          {systemLabels[item]}
-        </button>
-      {/each}
+    <div class="cal-actions">
+      <button type="button" class="cal-chip" onclick={ontoday}>
+        <Icon name="today" size={16} />
+        <span>امروز</span>
+      </button>
+      <button type="button" class="cal-chip" aria-label="خروجی .ics" onclick={(event) => onexport(event.currentTarget)}>
+        <Icon name="download" size={16} />
+        <span>خروجی .ics</span>
+      </button>
     </div>
   </div>
 
+  <div class="cal-systems" role="group" aria-label="نظام تقویم">
+    {#each (['jalali', 'gregorian', 'hijri'] as const) as item (item)}
+      <button type="button" class="seg-btn" aria-pressed={system === item} onclick={() => onsystem(item)}>
+        {#if system === item}<Icon name="check" size={15} />{/if}
+        <span>{systemLabels[item]}</span>
+      </button>
+    {/each}
+  </div>
+
   <div class="cal-nav">
-    <button type="button" class="shell-action" aria-label="ماه قبل" onclick={() => onshift(-1)}>
-      <Icon name="chevron-right" />
+    <button type="button" class="nav-disc" aria-label="ماه قبل" onclick={() => onshift(-1)}>
+      <Icon name="chevron-right" size={20} />
     </button>
     <p class="cal-month" dir={system === 'gregorian' ? 'ltr' : 'rtl'}>{heading}</p>
-    <button type="button" class="shell-action" aria-label="ماه بعد" onclick={() => onshift(1)}>
-      <Icon name="chevron-left" />
+    <button type="button" class="nav-disc" aria-label="ماه بعد" onclick={() => onshift(1)}>
+      <Icon name="chevron-left" size={20} />
     </button>
-    <button type="button" class="cal-pill" onclick={ontoday}>امروز</button>
-    <button type="button" class="cal-pill" onclick={(event) => onexport(event.currentTarget)}>خروجی .ics</button>
   </div>
 </header>
 
 <style>
-  .cal-head { display: grid; gap: var(--space-2); }
-  .cal-title-row, .cal-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
-  .cal-systems { display: flex; gap: var(--space-1); }
-  .cal-month { margin: 0; font-weight: 700; font-size: 1.05rem; flex: 1; text-align: center; }
-  .cal-pill {
+  .cal-head { display: grid; gap: 10px; }
+  .cal-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .cal-actions { display: flex; gap: 6px; }
+  .cal-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     min-block-size: var(--target-min);
-    padding-inline: var(--space-3);
-    border: 1px solid var(--md-outline-variant);
+    padding-inline: 12px;
+    border: 0;
     border-radius: 999px;
-    background: var(--md-surface-container);
+    background: var(--md-surface-container-high);
     color: var(--md-on-surface);
-    font: inherit;
-    font-size: 0.85rem;
+    font: var(--type-label-l);
+    cursor: pointer;
   }
-  .cal-pill[aria-pressed='true'] {
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-    border-color: var(--md-primary);
+  .cal-systems {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--md-outline);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .seg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-block-size: var(--target-min);
+    border: 0;
+    background: transparent;
+    color: var(--md-on-surface);
+    font: var(--type-label-l);
+    cursor: pointer;
+  }
+  .seg-btn + .seg-btn { border-inline-start: 1px solid var(--md-outline); }
+  .seg-btn[aria-pressed='true'] {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+  }
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cal-month { margin: 0; font: var(--type-title-l); font-weight: 700; flex: 1; text-align: center; white-space: nowrap; }
+  .nav-disc {
+    display: grid;
+    place-items: center;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+    cursor: pointer;
   }
 </style>

@@ -48,6 +48,16 @@
     return toPersianDigits(day.jalali.day);
   }
 
+  function cornerStart(day: CalendarDay): string {
+    if (system === 'jalali') return String(day.gregorian.day);
+    return toPersianDigits(day.jalali.day);
+  }
+
+  function cornerEnd(day: CalendarDay): string {
+    if (system === 'hijri') return String(day.gregorian.day);
+    return toPersianDigits(day.hijri.day);
+  }
+
   function ariaLabel(day: CalendarDay, occasionCount: number, taskCount: number): string {
     const parts = [formatJalali(day.date, 'long'), formatGregorian(day.date, 'compact-en'), formatHijri(day.date)];
     if (day.isHoliday) parts.push('تعطیل رسمی');
@@ -107,6 +117,10 @@
             }}
             onkeydown={(event) => onKeydown(event, slot.index)}
           >
+            <span class="cal-corners" aria-hidden="true">
+              <span class="c-start">{cornerStart(slot.day)}</span>
+              <span class="c-end">{cornerEnd(slot.day)}</span>
+            </span>
             <span class="cal-num">{dayNumber(slot.day)}</span>
             {#if slot.day.isHoliday}<span class="cal-hol">تعطیل</span>{/if}
             <span class="cal-dots" aria-hidden="true">
@@ -125,33 +139,64 @@
 </p>
 
 <style>
-  .cal-grid { display: grid; gap: var(--space-1); }
-  .cal-weekdays, .cal-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.125rem; }
-  .cal-weekdays span { text-align: center; font-size: 0.78rem; color: var(--md-on-surface-variant); padding-block: 0.25rem; }
+  .cal-grid {
+    display: grid;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--md-outline-variant) 40%, transparent);
+    border-radius: var(--radius-card);
+    background: var(--md-surface-container-low);
+  }
+  .cal-weekdays, .cal-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-weekdays span { text-align: center; font: var(--type-label-m); color: var(--md-on-surface-variant); padding-block: 4px; }
   .cal-cell {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.1rem;
-    min-block-size: 3rem;
-    padding: 0.2rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-control);
-    background: var(--md-surface-container-low);
+    gap: 1px;
+    min-block-size: 54px;
+    padding: 4px 2px;
+    border: 1.25px solid transparent;
+    border-radius: var(--radius-chip);
+    background: transparent;
     color: var(--md-on-surface);
     font: inherit;
+    cursor: pointer;
     touch-action: pan-y;
+    transition: background-color 160ms ease, color 160ms ease;
   }
-  .cal-cell.today { border-color: var(--md-primary); font-weight: 700; }
-  .cal-cell.selected { background: var(--md-primary-container); color: var(--md-on-primary-container); }
-  .cal-cell.red, .cal-weekdays span.red { color: var(--md-error); }
-  .cal-num { font-size: 0.95rem; line-height: 1.1; }
-  .cal-hol { font-size: 0.58rem; line-height: 1; }
-  .cal-dots { display: flex; gap: 0.2rem; min-block-size: 0.35rem; }
-  .dot { display: inline-block; inline-size: 0.34rem; block-size: 0.34rem; }
-  .dot.occ { border-radius: 999px; background: var(--md-secondary); }
-  .dot.task { border-radius: 1px; background: var(--md-primary); }
-  .cal-key { margin: var(--space-1) 0 0; display: flex; gap: var(--space-4); justify-content: center; font-size: 0.78rem; color: var(--md-on-surface-variant); }
-  .cal-key span { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .cal-corners {
+    display: flex;
+    justify-content: space-between;
+    inline-size: 100%;
+    padding-inline: 2px;
+    font-size: 0.56rem;
+    line-height: 1;
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-start { font-family: system-ui, sans-serif; }
+  .cal-cell.today:not(.selected) {
+    background: color-mix(in srgb, var(--md-primary-container) 72%, transparent);
+    border-color: color-mix(in srgb, var(--md-primary) 75%, transparent);
+    font-weight: 700;
+  }
+  .cal-cell.selected {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    font-weight: 700;
+  }
+  .cal-cell.selected .dot.occ { background: var(--md-on-primary); }
+  .cal-cell.selected .dot.task { background: var(--md-secondary-container); }
+  .cal-cell.red:not(.selected), .cal-weekdays span.red { color: var(--md-error); }
+  .cal-num { font: var(--type-body-l); font-weight: 600; line-height: 1.1; }
+  .cal-hol { font-size: 0.54rem; line-height: 1; }
+  .cal-dots { display: flex; gap: 3px; min-block-size: 6px; align-items: center; }
+  .dot { display: inline-block; }
+  .dot.occ { inline-size: 4px; block-size: 4px; border-radius: 999px; background: var(--md-secondary); }
+  .dot.task { inline-size: 5px; block-size: 5px; border-radius: 1px; background: var(--md-primary); }
+  .cal-key { margin: 8px 0 0; display: flex; gap: 16px; justify-content: center; font: var(--type-label-m); color: var(--md-on-surface-variant); }
+  .cal-key span { display: inline-flex; align-items: center; gap: 5px; }
 </style>
