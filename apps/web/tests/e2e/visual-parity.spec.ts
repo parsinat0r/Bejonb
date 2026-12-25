@@ -54,8 +54,9 @@ for (const scheme of schemes) {
       const entryHash = await seedVpPage(richPage, buildRichSnapshot(), '/today');
       await expect(richPage.locator('html')).toHaveAttribute('data-theme', scheme);
       await expect(richPage.locator('html')).toHaveAttribute('data-accent', 'pulse');
-      await expect(richPage.getByText('۳۰ دقیقه', { exact: true })).toBeVisible();
-      await expect(richPage.getByText('از ۱ ساعت و ۳۰ دقیقه')).toBeVisible();
+      const hero = richPage.getByRole('region', { name: 'نمای سریع امروز' });
+      await expect(hero.getByText('۳۰ دقیقه', { exact: true })).toBeVisible();
+      await expect(hero.getByText('از ۱ ساعت و ۳۰ دقیقه')).toBeVisible();
       const agenda = richPage.getByRole('region', { name: 'وظایف' });
       await expect(agenda.getByText('مرور فصل اول')).toBeVisible();
       await expect(agenda.getByText('خلاصه‌نویسی نکات')).toBeVisible();

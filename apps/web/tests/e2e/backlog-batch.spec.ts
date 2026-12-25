@@ -22,7 +22,7 @@ async function press(page: Page, task: Locator, move?: (x: number, y: number) =>
   await expect.poll(async () => {
     await task.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })).catch(() => {});
     box = await task.boundingBox();
-    return box;
+    return box && box.x >= 0 && box.x + box.width <= 390 ? box : null;
   }).not.toBeNull();
   const x = box!.x + box!.width / 2;
   const y = box!.y + box!.height / 2;
@@ -45,7 +45,9 @@ async function pickTarget(page: Page, date = target) {
 test('moves two selected tasks to a reviewed date and restores both with one undo', async ({ page }) => {
   await seed(page, tasks());
   await week(page);
-  await press(page, page.locator(`[data-plan-day="${today}"]`).getByText('جزوه زیست'));
+  const firstTask = page.locator(`.tab-panel[data-active="true"] [data-plan-day="${today}"] [data-today-row]`).getByText('جزوه زیست');
+  await expect(firstTask).toBeVisible();
+  await press(page, firstTask);
   await expect(bar(page)).toContainText('۱ وظیفه');
   await page.getByRole('button', { name: 'انتخاب وظیفه: تمرین فیزیک' }).click();
   await expect(bar(page)).toContainText('۲ وظیفه');
