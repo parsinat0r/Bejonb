@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { formatJalali } from '../../lib/domain/date/jalali';
   import { dueCards, reviewCount } from '../../lib/domain/engine/review-selectors';
   import type { ErrorCard, IsoDate } from '../../lib/domain/model';
@@ -11,12 +12,14 @@
   import ReviewSession from './ReviewSession.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
 
-  let { today }: { today: IsoDate } = $props();
+  let { today, onsessionchange }: { today: IsoDate; onsessionchange?: (active: boolean) => void } = $props();
 
   let editorOpen = $state(false);
   let editing = $state.raw<ErrorCard | null>(null);
   let trigger = $state<HTMLElement | null>(null);
   let sessionQueue = $state.raw<ErrorCard[] | null>(null);
+
+  onDestroy(() => { onsessionchange?.(false); });
 
   const cards = $derived(app.errorCards);
   const count = $derived(reviewCount(cards, today));
@@ -65,12 +68,18 @@
     if (!due.length) return;
     // Freeze ordered due queue at session start so mid-session changes do not shift indices.
     sessionQueue = [...due];
+    onsessionchange?.(true);
+  }
+
+  function finishSession() {
+    sessionQueue = null;
+    onsessionchange?.(false);
   }
 </script>
 
 <section class="review-mode" aria-label="جعبه مرور">
   {#if sessionQueue}
-    <ReviewSession queue={sessionQueue} {today} onfinish={() => { sessionQueue = null; }} />
+    <ReviewSession queue={sessionQueue} {today} onfinish={finishSession} />
   {:else}
     <header class="review-head">
       <div class="title-row">

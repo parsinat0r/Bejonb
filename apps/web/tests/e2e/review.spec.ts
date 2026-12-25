@@ -98,3 +98,74 @@ test('shows flagged review tasks separately from SM-2 cards and schedules a foll
   expect(Object.values(db.errorCards).filter((c) => c.deletedAt === null)).toHaveLength(1);
   expect(db.studyItems['flag-1']?.scheduledDate).toBe(today);
 });
+
+test('paints Review question visibly before reveal and hides Plan toolbar during session (R02)', async ({ browser }) => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const snapshot = emptyBackup(1);
+      snapshot.errorCards['card-r02'] = {
+        id: 'card-r02',
+        subject: 'زیست',
+        question: 'تفاوت میتوز و میوز چیست؟',
+        note: 'میتوز ۲ سلول مشابه، میوز ۴ سلول هاپلوئید می‌سازد.',
+        attachmentName: null,
+        easeFactor: 2.5,
+        intervalDays: 1,
+        reps: 0,
+        dueDate: today,
+        updatedAt: 1,
+        deletedAt: null,
+        subjectId: null,
+      };
+      snapshot.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
+      await seed(page, snapshot, '/plan');
+      await page.getByRole('combobox', { name: 'نمای برنامه' }).selectOption('REVIEW');
+      await page.getByRole('button', { name: 'شروع مرور' }).click();
+      const session = page.getByRole('region', { name: 'جلسه مرور' });
+      await expect(session).toBeVisible();
+
+      // Plan filters must be hidden while a Review session owns the surface.
+      await expect(page.getByRole('combobox', { name: 'نمای برنامه' })).toHaveCount(0);
+
+      // Only one card face exists at rest (no hidden sibling face covering the front).
+      await expect(session.locator('.card-face')).toHaveCount(1);
+
+      // Verify actual painted pixels of the question text differ from the card background.
+      const question = session.locator('.question');
+      await expect(question).toBeVisible();
+      await page.waitForTimeout(350);
+      const box = await question.boundingBox();
+      expect(box).not.toBeNull();
+      const png = await page.screenshot({ clip: box!, animations: 'allow' });
+      const contrastPixels = await page.evaluate(async (base64) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${base64}`;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const c = canvas.getContext('2d')!;
+        c.drawImage(img, 0, 0);
+        const { data } = c.getImageData(0, 0, canvas.width, canvas.height);
+        const r0 = data[0]!, g0 = data[1]!, b0 = data[2]!;
+        let diff = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const d = Math.abs(data[i]! - r0) + Math.abs(data[i + 1]! - g0) + Math.abs(data[i + 2]! - b0);
+          if (d > 80) diff++;
+        }
+        return diff;
+      }, png.toString('base64'));
+      expect(contrastPixels).toBeGreaterThan(20);
+    } finally {
+      await ctx.close();
+    }
+  }
+});

@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { reviewCard } from '../../lib/domain/engine/sm2';
   import type { ErrorCard, IsoDate, ReviewRating } from '../../lib/domain/model';
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import { app } from '../../lib/state/app.svelte';
+  import { reducedMotion } from '../../lib/motion/motion-tokens';
   import Icon from '../../lib/ui/Icon.svelte';
   import ReviewPhoto from '../../lib/ui/ReviewPhoto.svelte';
 
@@ -21,13 +23,51 @@
 
   let index = $state(0);
   let flipped = $state(false);
+  let flipPhase = $state<'idle' | 'out' | 'in'>('idle');
   let reviewed = $state(0);
   let error = $state('');
   let gradingId = $state<string | null>(null);
+  let flipTimer: ReturnType<typeof setTimeout> | undefined;
+  let flipFrame: number | undefined;
 
   const current = $derived(queue[index] ?? null);
   const remaining = $derived(Math.max(0, queue.length - index));
   const progress = $derived(queue.length > 0 ? Math.min(1, index / queue.length) : 0);
+
+  function clearFlip() {
+    clearTimeout(flipTimer);
+    flipTimer = undefined;
+    if (flipFrame !== undefined) {
+      cancelAnimationFrame(flipFrame);
+      flipFrame = undefined;
+    }
+    flipPhase = 'idle';
+  }
+
+  $effect(() => {
+    void current?.id;
+    clearFlip();
+    flipped = false;
+  });
+
+  onDestroy(clearFlip);
+
+  function reveal() {
+    if (flipped || flipPhase !== 'idle') return;
+    if (reducedMotion()) {
+      flipped = true;
+      return;
+    }
+    flipPhase = 'out';
+    flipTimer = setTimeout(() => {
+      flipped = true;
+      flipPhase = 'in';
+      flipFrame = requestAnimationFrame(() => {
+        flipFrame = undefined;
+        flipPhase = 'idle';
+      });
+    }, 150);
+  }
 
   async function grade(rating: ReviewRating) {
     const repo = app.repository;
@@ -36,8 +76,12 @@
     gradingId = cardId;
     error = '';
     try {
-      await repo.reviewErrorCard(cardId, rating, today);
+      const updated = await repo.reviewErrorCard(cardId, rating, today);
+      if (updated === null) {
+        error = 'این کارت دیگر در دسترس نیست.';
+      }
       reviewed++;
+      clearFlip();
       flipped = false;
       index++;
     } catch {
@@ -66,19 +110,16 @@
 
     {#key current.id}
       <div class="card-stage">
-        <div class={flipped ? 'flip-inner is-flipped' : 'flip-inner'}>
-          <div class="card-face card-front" aria-hidden={flipped ? 'true' : undefined}>
+        <div class={`card-face flip-${flipPhase}`}>
+          {#if !flipped}
             <p class="question">{current.question}</p>
             <ReviewPhoto name={current.attachmentName} alt={current.question} />
-          </div>
-          <div class="card-face card-back" aria-hidden={flipped ? undefined : 'true'}>
-            {#if flipped}
-              <p class="question back-q">{current.question}</p>
-              <hr />
-              <p class="answer">{current.note || 'پاسخی ثبت نشده.'}</p>
-              <ReviewPhoto name={current.attachmentName} alt={current.question} />
-            {/if}
-          </div>
+          {:else}
+            <p class="question back-q">{current.question}</p>
+            <hr />
+            <p class="answer" data-selectable>{current.note || 'پاسخی ثبت نشده.'}</p>
+            <ReviewPhoto name={current.attachmentName} alt={current.question} />
+          {/if}
         </div>
       </div>
     {/key}
@@ -86,7 +127,7 @@
     {#if error}<p class="err" role="alert">{error}</p>{/if}
 
     {#if !flipped}
-      <button type="button" class="flip" onclick={() => { flipped = true; }}>
+      <button type="button" class="flip" disabled={flipPhase !== 'idle'} onclick={reveal}>
         <Icon name="flip" size={18} />
         نمایش پاسخ
       </button>
@@ -126,16 +167,7 @@
   .progress-fill { display: block; inline-size: 100%; block-size: 100%; border-radius: inherit; background: var(--md-primary); transform-origin: right center; transition: transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1); }
 
   .card-stage { perspective: 960px; animation: card-enter 280ms cubic-bezier(0.2, 0.9, 0.3, 1); }
-  .flip-inner {
-    display: grid;
-    transform-style: preserve-3d;
-    transition: transform 380ms cubic-bezier(0.2, 0.9, 0.3, 1);
-  }
-  .flip-inner.is-flipped { transform: rotateY(180deg); }
   .card-face {
-    grid-area: 1 / 1;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
     padding: 20px;
     min-block-size: 168px;
     border-radius: var(--radius-hero);
@@ -143,9 +175,13 @@
     display: grid;
     align-content: start;
     gap: 12px;
+    transform-origin: center center;
+    transform: rotateY(0deg);
+    transition: transform 150ms cubic-bezier(0.2, 0.9, 0.3, 1);
   }
-  .card-back { transform: rotateY(180deg); }
-  .question { margin: 0; font: var(--type-headline-s); overflow-wrap: anywhere; }
+  .card-face.flip-out { transform: rotateY(90deg); transition-timing-function: ease-in; }
+  .card-face.flip-in { transform: rotateY(-90deg); transition: none; }
+  .question { margin: 0; font: var(--type-headline-s); color: var(--md-on-surface); overflow-wrap: anywhere; }
   .back-q { font: var(--type-label-l); color: var(--md-on-surface-variant); }
   .answer { margin: 0; font: var(--type-body-l); color: var(--md-on-surface); overflow-wrap: anywhere; }
   hr { border: none; border-block-start: 1px solid var(--md-outline-variant); margin: 0; }
@@ -199,6 +235,6 @@
     to { opacity: 1; transform: translateX(0); }
   }
   :global([data-calm-motion='true']) .card-stage { animation: none; }
-  :global([data-calm-motion='true']) .flip-inner { transition: none; }
+  :global([data-calm-motion='true']) .card-face { transition: none; }
   :global([data-calm-motion='true']) .progress-fill { transition: none; }
 </style>

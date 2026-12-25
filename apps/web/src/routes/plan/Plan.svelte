@@ -25,8 +25,10 @@
   import Icon from '../../lib/ui/Icon.svelte';
 
   let reviewMod = $state<Promise<typeof import('./ReviewMode.svelte')>>();
+  let reviewSessionActive = $state(false);
   $effect(() => {
     if (planView.mode === 'REVIEW') reviewMod ??= import('./ReviewMode.svelte');
+    else reviewSessionActive = false;
   });
 
   let { busy, active = true, openEditor, toggle, rowAction }: {
@@ -217,14 +219,16 @@
 
 <div class="plan">
   <h2 class="route-heading">برنامه‌ریز</h2>
-  <PlanToolbar subjects={query.subjects} subjectId={query.subjectId}
-    ondate={(trigger) => { dateTrigger = trigger; dateOpen = true; }} />
+  {#if !(planView.mode === 'REVIEW' && reviewSessionActive)}
+    <PlanToolbar subjects={query.subjects} subjectId={query.subjectId}
+      ondate={(trigger) => { dateTrigger = trigger; dateOpen = true; }} />
+  {/if}
   {#if planView.mode === 'REVIEW'}
     {#if reviewMod}
       {#await reviewMod}
         <p role="status">در حال بارگیری جعبه مرور…</p>
       {:then { default: Review }}
-        <Review today={planView.today} />
+        <Review today={planView.today} onsessionchange={(value) => { reviewSessionActive = value; }} />
       {:catch}
         <div role="alert">
           <p>جعبه مرور باز نشد.</p>
