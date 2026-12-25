@@ -17,7 +17,7 @@
   import ScopeDialog from './ScopeDialog.svelte';
   import DateTimeFields from './DateTimeFields.svelte';
 
-  type TaskFields = Pick<StudyItem, 'title' | 'subjectId' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
+  type TaskFields = Pick<StudyItem, 'title' | 'subjectId' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'> & { notes?: string };
 
   let { open, date, today, item, returnFocus, onsave, onclose }: {
     open: boolean;
@@ -33,6 +33,7 @@
   let titleInput = $state<HTMLInputElement>();
   let draft = $state.raw<TaskDraft>();
   let subject = $state('');
+  let notes = $state('');
   const groups = $derived(app.repository ? activeSubjects(app.repository) : []);
   let saving = $state(false);
   let choosingScope = $state(false);
@@ -73,6 +74,7 @@
       choosingScope = false;
       closeAfterScope = false;
       subject = item?.subjectId ?? '';
+      notes = item?.notes ?? '';
       draft = item
         ? { ...item, text: item.title, suggested: new Set(), overridden: new Set(), saveError: null }
         : draftFromText('', today, date);
@@ -143,7 +145,7 @@
     saving = true;
     draft = { ...draft, saveError: null };
     try {
-      await onsave({ title, subjectId: subject || null, scheduledDate, scheduledTime, estimatedMinutes, priority, recurrence }, item?.id, scope, date);
+      await onsave({ title, subjectId: subject || null, scheduledDate, scheduledTime, estimatedMinutes, priority, recurrence, notes }, item?.id, scope, date);
       if (choosingScope) {
         closeAfterScope = true;
         choosingScope = false;
@@ -206,6 +208,9 @@
         </button>
       {/each}
     </div>
+    <label>یادداشت
+      <textarea rows="2" bind:value={notes} disabled={saving} placeholder="جزئیات بیشتر (اختیاری)"></textarea>
+    </label>
   </form>
 </Sheet>
 
@@ -219,7 +224,7 @@
 
 <style>
   form, label { display: grid; gap: var(--space-2); }
-  input, select {
+  input, select, textarea {
     inline-size: 100%;
     min-block-size: var(--target-min);
     padding-inline: var(--space-3);
@@ -227,6 +232,7 @@
     border-radius: var(--radius-control);
     background: var(--md-surface);
   }
+  textarea { padding-block: var(--space-2); resize: vertical; }
   .chips, .fields { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .chip {
     display: flex;

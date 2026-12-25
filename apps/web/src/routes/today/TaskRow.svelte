@@ -1,7 +1,8 @@
 <script lang="ts">
   import { app } from '../../lib/state/app.svelte';
   import { subjectFor } from '../../lib/domain/engine/goal-selectors';
-  import { subjectColors, subjectIcons } from '../../lib/theme/subject-tokens';
+  import { subjectIcons, subjectColors } from '../../lib/theme/subject-tokens';
+  import { isRecurring } from '../../lib/domain/engine/recurrence';
   import { bidiIsolate } from '../../lib/domain/text/bidi';
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import { formatDuration } from '../../lib/domain/text/duration';
@@ -24,6 +25,12 @@
   const icon = $derived(subjectIcons.find(([key]) => key === group?.iconKey)?.[2] ?? 'book');
   const title = $derived(bidiIsolate(row.item.title));
   const label = $derived(row.done ? 'بازگرداندن به انجام‌نشده' : 'تکمیل وظیفه');
+  const repeating = $derived(isRecurring(row.item));
+  const durationLabel = $derived(
+    row.actualMinutes != null && row.actualMinutes > 0
+      ? `ثبت‌شده ${formatDuration(row.actualMinutes)} / ${formatDuration(row.item.estimatedMinutes)}`
+      : formatDuration(row.item.estimatedMinutes),
+  );
 
   function select() {
     if (busy) return;
@@ -66,16 +73,22 @@
           aria-label={`انتخاب وظیفه: ${row.item.title}`} onclick={select}><Icon name={selected ? 'check' : 'plus'} size={20} /></button>
       {:else}
         <button type="button" class="shell-action completion" disabled={busy} aria-pressed={row.done}
-          aria-label={`${label}: ${row.item.title}`} onclick={toggle}><Icon name="check" size={20} /></button>
+          aria-label={`${label}: ${row.item.title}`} onclick={toggle}>
+          {#if row.done}<Icon name="check" size={20} />{:else}<span class="pending-ring" aria-hidden="true"></span>{/if}
+        </button>
       {/if}
       <div class="task-copy">
         <p class={{ done: row.done }}>{title}</p>
         {#if row.item.subjectId}<small class="group" style:--group-color={`var(${color})`}>
-          <Icon name={icon} size={16} /> {group?.name ?? 'عمومی'}
+          <Icon name={icon} size={16} /> <bdi>{group?.name ?? 'عمومی'}</bdi>
         </small>{/if}
-        <small>{dateLabel ? dateLabel + ' · ' : ''}{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{formatDuration(row.actualMinutes ?? row.item.estimatedMinutes)}</small>
+        <small class="meta">
+          {#if row.item.priority !== 'P4'}<span class="prio">{row.item.priority}</span>{/if}
+          {#if repeating}<span>تکراری</span>{/if}
+          <span>{dateLabel ? dateLabel + ' · ' : ''}{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{durationLabel}</span>
+        </small>
       </div>
-      <button type="button" class="shell-action" aria-label="ویرایش وظیفه" disabled={busy || selected !== undefined} bind:this={editTrigger}
+      <button type="button" class="shell-action" aria-label={`ویرایش وظیفه: ${row.item.title}`} disabled={busy || selected !== undefined} bind:this={editTrigger}
         onclick={(event) => onedit(event.currentTarget, row.item)}><Icon name="edit" size={20} /></button>
     </div>
   </SwipeRow>
@@ -99,6 +112,15 @@
   .group :global(svg) { color:var(--group-color); }
   small { color: var(--md-on-surface-variant); }
   .done { text-decoration: line-through; }
+  .pending-ring {
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 999px;
+    border: 2px solid var(--md-outline);
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+  .prio { font-weight: 700; color: var(--md-error); }
+  .completion { display: grid; place-items: center; }
   .completion[aria-pressed='true'] {
     background: var(--md-secondary-container);
     color: var(--md-on-secondary-container);

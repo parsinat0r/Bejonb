@@ -9,7 +9,7 @@ import type { TodayOccurrence } from './today-selectors';
 let taskActionsPromise: Promise<typeof import('../../lib/domain/engine/task-actions')> | undefined;
 const loadTaskActions = () => (taskActionsPromise ??= import('../../lib/domain/engine/task-actions'));
 
-type TaskFields = Pick<StudyItem, 'title' | 'subjectId' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
+type TaskFields = Pick<StudyItem, 'title' | 'subjectId' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'> & { notes?: string };
 
 const DATE_KEY = 'bejonb.today.selectedDate';
 const writeOptions = { rollbackOnFailure: true };
