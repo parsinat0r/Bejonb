@@ -13,7 +13,7 @@
 <header>
   <div class="summary">
     <h3>{day}</h3>
-    <p>{toPersianDigits(snapshot.completedMinutes)} از {toPersianDigits(snapshot.plannedMinutes)} دقیقه انجام شده</p>
+    <p>کل روز: {toPersianDigits(snapshot.completedMinutes)} از {toPersianDigits(snapshot.plannedMinutes)} دقیقه انجام شده</p>
   </div>
   <div class="actions">
     <button class="shell-action" type="button" aria-label="ویرایش ظرفیت روز" onclick={(event) => oncap(event.currentTarget)}>

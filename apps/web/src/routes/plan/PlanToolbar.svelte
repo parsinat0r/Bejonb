@@ -10,8 +10,8 @@
     subjects: Subject[]; subjectId: string | null; ondate: (trigger: HTMLElement) => void;
   } = $props();
 
-  const modes = { LIST: 'برنامه روزانه', CALENDAR: 'تقویم', KANBAN: 'صندوق و برد', REVIEW: 'جعبه مرور' };
-  const frames = { TODAY: 'امروز', WEEK: 'این هفته', MONTH: 'این ماه', ALL: 'همه آینده' };
+  const modes = { LIST: 'برنامه روزانه', CALENDAR: 'نمای ماه برنامه', KANBAN: 'صندوق و برد', REVIEW: 'جعبه مرور' };
+  const frames = { TODAY: 'امروز', WEEK: 'این هفته', MONTH: 'این ماه', ALL: 'همه وظایف' };
   const availableModes = $derived(
     app.webPreferences.reviewBoxEnabled ? planModes : planModes.filter((m) => m !== 'REVIEW'),
   );

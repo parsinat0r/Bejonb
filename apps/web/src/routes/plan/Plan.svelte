@@ -144,15 +144,16 @@
     capOpen = true;
   }
 
-  async function saveCap() {
+  async function saveCap(nextCap: number | null = capMinutes) {
     const repo = app.repository;
     if (!repo || busy || saving) return;
+    if (nextCap !== null && (!Number.isInteger(nextCap) || nextCap < 0 || nextCap > capMax)) return;
     const date = capDate;
     const previous = app.dayOverrides[date]?.customCapMinutes ?? null;
     saving = true;
     capError = false;
     try {
-      await repo.updateDayCap(date, capMinutes);
+      await repo.updateDayCap(date, nextCap);
       pushUndo('ظرفیت روز ذخیره شد', () => repo.updateDayCap(date, previous));
       capOpen = false;
     } catch {
@@ -242,11 +243,18 @@
   <form class="task-picker" onsubmit={(event) => { event.preventDefault(); void saveCap(); }}>
     <label>ظرفیت به دقیقه
       <output>{formatDuration(capMinutes)}</output>
+      <input type="number" dir="ltr" min="0" max={capMax} step="1" bind:value={capMinutes} disabled={saving} aria-label="دقیقه ظرفیت روز" />
       <input type="range" dir="ltr" min="0" max={capMax} step="1" bind:value={capMinutes} disabled={saving}
         aria-valuetext={formatDuration(capMinutes)} />
     </label>
+    {#if !Number.isInteger(capMinutes) || capMinutes < 0 || capMinutes > capMax}
+      <p class="invalid" role="alert">ظرفیت باید عدد صحیح بین ۰ تا {capMax} باشه.</p>
+    {/if}
     {#if capError}<p class="invalid" role="alert">ذخیره نشد. دوباره تلاش کن.</p>{/if}
-    <button class="shell-action confirm" type="submit" disabled={saving || busy}>ذخیره</button>
+    <div class="plan-actions">
+      <button class="shell-action confirm" type="submit" disabled={saving || busy || !Number.isInteger(capMinutes) || capMinutes < 0 || capMinutes > capMax}>ذخیره</button>
+      <button class="shell-action" type="button" disabled={saving || busy} onclick={() => void saveCap(null)}>ظرفیت پیش‌فرض</button>
+    </div>
   </form>
 </Sheet>
 
