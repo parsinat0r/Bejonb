@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { monthDays } from '../../lib/domain/date/month-model';
   import { effectiveAgendaItems } from '../../lib/domain/engine/plan-projection';
   import { occursOn } from '../../lib/domain/engine/recurrence';
@@ -13,9 +12,10 @@
   import MonthGrid from './MonthGrid.svelte';
   import OccasionLegend from './OccasionLegend.svelte';
 
-  let { busy = false, error = '', openEditor, toggle, rowAction }: {
+  let { busy = false, error = '', active = true, openEditor, toggle, rowAction }: {
     busy?: boolean;
     error?: string;
+    active?: boolean;
     openEditor: (trigger: HTMLElement, item: StudyItem | null, date: IsoDate) => void;
     toggle: (row: TodayOccurrence, date: IsoDate) => Promise<void>;
     rowAction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement, date: IsoDate) => void;
@@ -26,7 +26,8 @@
   let syncOpen = $state(false);
   let syncTrigger = $state<HTMLElement | null>(null);
 
-  onMount(() => {
+  $effect(() => {
+    if (!active) return;
     calendarView.refreshToday();
     const refresh = () => { if (!document.hidden) calendarView.refreshToday(); };
     const timer = window.setInterval(() => calendarView.refreshToday(), 60_000);

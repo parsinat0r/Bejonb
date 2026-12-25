@@ -51,13 +51,46 @@
   import { createTodayActions } from './routes/today/today-actions.svelte';
   import Icon from './lib/ui/Icon.svelte';
   import RouteBoundary from './lib/ui/RouteBoundary.svelte';
+  import { clampedScrollIndex, isNearSnap, snapLeftForIndex } from './lib/ui/pager';
   import Today from './routes/Today.svelte';
 
+  type LazyTab = Exclude<Tab, '/today'>;
+  type AnyRouteModule = { default: import('svelte').Component<any> };
   const loaders = {
     '/calendar': () => import('./routes/Calendar.svelte'),
     '/plan': () => import('./routes/Plan.svelte'),
     '/analytics': () => import('./routes/Analytics.svelte'),
   };
+  let routeLoads = $state.raw<Partial<Record<LazyTab, Promise<AnyRouteModule>>>>({});
+  let mountedTabs = $state<Record<Tab, boolean>>({
+    '/today': true,
+    '/calendar': false,
+    '/plan': false,
+    '/analytics': false,
+  });
+
+  function loadTab(tab: LazyTab): Promise<AnyRouteModule> {
+    let promise = routeLoads[tab];
+    if (!promise) {
+      promise = (loaders[tab]() as Promise<AnyRouteModule>).catch((err) => {
+        const next = { ...routeLoads };
+        delete next[tab];
+        routeLoads = next;
+        throw err;
+      });
+      routeLoads = { ...routeLoads, [tab]: promise };
+    }
+    return promise;
+  }
+
+  function retryTab(tab: LazyTab) {
+    const next = { ...routeLoads };
+    delete next[tab];
+    routeLoads = next;
+    void loadTab(tab);
+  }
+
+  const savedScroll: Partial<Record<Tab, number>> = {};
 
   const overlayTitles: Record<Exclude<Overlay, null>, string> = {
     settings: 'تنظیمات',
@@ -152,12 +185,28 @@
     manager = 'goals';
   }
 
+  let clearPagerSettle = () => {};
+  let userScrollArmed = false;
   function movePager(tab: Tab, smooth = false) {
+    clearPagerSettle();
+    userScrollArmed = false;
     pagerTarget = tab;
+    const width = pager.clientWidth;
+    if (width <= 0) return;
+    const target = snapLeftForIndex(tabs.indexOf(tab), width);
     pager.scrollTo({
-      left: -tabs.indexOf(tab) * pager.clientWidth,
+      left: target,
       behavior: smooth && !reducedMotion() ? 'smooth' : 'instant',
     });
+    if (!smooth || reducedMotion()) {
+      requestAnimationFrame(() => {
+        if (!pager || userScrollArmed || pagerTarget !== tab) return;
+        const w = pager.clientWidth;
+        if (w > 0 && tabs[clampedScrollIndex(pager.scrollLeft, w, tabs.length)] !== tab) {
+          pager.scrollTo({ left: snapLeftForIndex(tabs.indexOf(tab), w), behavior: 'instant' });
+        }
+      });
+    }
   }
 
   function showSettings() {
@@ -181,10 +230,156 @@
       }
       return view.recover();
     });
+
+    let pointerDown = false;
+    let lockedHeight = 0;
+    let settleTimer = 0;
+    let settleRaf = 0;
+    let lastX = 0;
+    let stableFrames = 0;
+    let cancelled = false;
+    const activeIdx = tabs.indexOf(nav.tab);
+    const prewarmOrder: LazyTab[] = tabs
+      .filter((t): t is LazyTab => t !== '/today' && t !== nav.tab)
+      .sort((a, b) => Math.abs(tabs.indexOf(a) - activeIdx) - Math.abs(tabs.indexOf(b) - activeIdx));
+    const scheduleIdle = (fn: () => void) => {
+      if (typeof window.requestIdleCallback === 'function') {
+        const id = window.requestIdleCallback(fn);
+        return () => window.cancelIdleCallback(id);
+      }
+      const id = globalThis.setTimeout(fn, 250);
+      return () => globalThis.clearTimeout(id);
+    };
+    let cancelPrewarm = () => {};
+    const warmNext = (i: number) => {
+      if (cancelled || i >= prewarmOrder.length) return;
+      cancelPrewarm = scheduleIdle(() => {
+        if (cancelled) return;
+        // Defer non-urgent tab prewarming while the user is actively gesturing.
+        if (pointerDown || lockedHeight > 0) {
+          warmNext(i);
+          return;
+        }
+        const t = prewarmOrder[i]!;
+        void loadTab(t)
+          .then(() => {
+            if (!cancelled) mountedTabs[t] = true;
+          })
+          .catch(() => {})
+          .finally(() => warmNext(i + 1));
+      });
+    };
+    warmNext(0);
+
+    function lockHeight() {
+      if (lockedHeight > 0 || !pager) return;
+      const activePanel = pager.children[tabs.indexOf(nav.tab)] as HTMLElement | undefined;
+      const contentH = activePanel?.firstElementChild?.getBoundingClientRect().height ?? pager.clientHeight;
+      const remaining = Math.max(0, window.innerHeight - pager.getBoundingClientRect().top);
+      lockedHeight = Math.ceil(Math.max(contentH, remaining));
+      pager.style.blockSize = `${lockedHeight}px`;
+    }
+
+    function releaseHeight() {
+      if (!lockedHeight || !pager) return;
+      lockedHeight = 0;
+      pager.style.removeProperty('block-size');
+    }
+
+    function commitSettled() {
+      if (!pager || pointerDown) return;
+      const width = pager.clientWidth;
+      if (width <= 0) return;
+      const idx = clampedScrollIndex(pager.scrollLeft, width, tabs.length);
+      const tab = tabs[idx]!;
+      if (pagerTarget && tab !== pagerTarget) return;
+      pagerTarget = null;
+      releaseHeight();
+      if (tab === nav.tab || editorOpen || rowScopeOpen || manager || nav.overlay) return;
+      savedScroll[nav.tab] = window.scrollY;
+      mountedTabs[tab] = true;
+      fromPager = true;
+      pushTab(tab);
+      fromPager = false;
+      const targetY = savedScroll[tab] ?? 0;
+      void tick().then(() => window.scrollTo({ top: targetY, behavior: 'instant' }));
+    }
+
+    function scheduleSettle() {
+      window.clearTimeout(settleTimer);
+      cancelAnimationFrame(settleRaf);
+      stableFrames = 0;
+      settleTimer = window.setTimeout(() => {
+        const check = () => {
+          if (!pager || pointerDown) return;
+          const x = pager.scrollLeft;
+          const w = pager.clientWidth;
+          if (Math.abs(x - lastX) <= 0.5 && isNearSnap(x, w, tabs.length, 1)) {
+            stableFrames += 1;
+            if (stableFrames >= 2) {
+              commitSettled();
+              return;
+            }
+          } else {
+            stableFrames = 0;
+            lastX = x;
+          }
+          settleRaf = requestAnimationFrame(check);
+        };
+        lastX = pager.scrollLeft;
+        settleRaf = requestAnimationFrame(check);
+      }, 80);
+    }
+
+    const onScroll = () => {
+      if (pagerTarget || nav.overlay || editorOpen || rowScopeOpen || manager) return;
+      if (lockedHeight === 0) lockHeight();
+      scheduleSettle();
+    };
+    const onScrollEnd = () => {
+      window.clearTimeout(settleTimer);
+      cancelAnimationFrame(settleRaf);
+      if (pagerTarget) {
+        const w = pager.clientWidth;
+        if (w > 0 && tabs[clampedScrollIndex(pager.scrollLeft, w, tabs.length)] === pagerTarget) {
+          pagerTarget = null;
+          releaseHeight();
+        }
+        return;
+      }
+      commitSettled();
+    };
+    clearPagerSettle = () => {
+      window.clearTimeout(settleTimer);
+      cancelAnimationFrame(settleRaf);
+      stableFrames = 0;
+    };
+    const onPointerDown = () => {
+      pointerDown = true;
+      userScrollArmed = true;
+      pagerTarget = null;
+      lockHeight();
+    };
+    const onPointerUp = () => {
+      pointerDown = false;
+      scheduleSettle();
+    };
+
     const stop = installNavigation((tab, overlay, change) => {
+      mountedTabs[tab] = true;
+      if (tab !== '/today') void loadTab(tab);
+      if (tab !== previousTab) {
+        savedScroll[previousTab] = window.scrollY;
+      }
       if (!fromPager && ((change === 'initial' && tab !== '/today') || (change !== 'initial' && tab !== previousTab))) {
+        pagerTarget = tab;
         // WebKit can cancel the scroll when the active panel changes the pager's layout.
         void tick().then(() => { if (nav.tab === tab) movePager(tab, change === 'tab'); });
+        if (change === 'initial' && tab !== '/today') {
+          void loadTab(tab).then(() => tick()).then(() => {
+            if (nav.tab === tab && !userScrollArmed) movePager(tab, false);
+          }).catch(() => {});
+        }
       }
       if (overlay && !previousOverlay) {
         const active = document.activeElement;
@@ -199,21 +394,15 @@
       previousOverlay = overlay;
     });
 
-    const observer = new IntersectionObserver((entries) => {
-      const shown = entries.find((entry) => entry.intersectionRatio >= 0.6);
-      if (!shown) return;
-      const tab = tabs.find((candidate) => candidate === (shown.target as HTMLElement).dataset.tab);
-      if (!tab || (pagerTarget && tab !== pagerTarget)) return;
-      pagerTarget = null;
-      if (tab === nav.tab || editorOpen || rowScopeOpen || manager || nav.overlay) return;
-      fromPager = true;
-      pushTab(tab);
-      fromPager = false;
-    }, { root: pager, threshold: 0.6 });
-    for (const panel of pager.children) observer.observe(panel);
-    const clearPagerTarget = () => { pagerTarget = null; };
-    pager.addEventListener('pointerdown', clearPagerTarget, { passive: true });
-    pager.addEventListener('wheel', clearPagerTarget, { passive: true });
+    pager.addEventListener('pointerdown', onPointerDown, { passive: true });
+    pager.addEventListener('pointerup', onPointerUp, { passive: true });
+    pager.addEventListener('pointercancel', onPointerUp, { passive: true });
+    pager.addEventListener('touchstart', onPointerDown, { passive: true });
+    pager.addEventListener('touchend', onPointerUp, { passive: true });
+    pager.addEventListener('touchcancel', onPointerUp, { passive: true });
+    pager.addEventListener('wheel', onPointerDown, { passive: true });
+    pager.addEventListener('scroll', onScroll, { passive: true });
+    pager.addEventListener('scrollend', onScrollEnd, { passive: true });
     const handleVisibility = () => {
       if (!document.hidden) {
         todayActions.refreshToday();
@@ -223,7 +412,7 @@
     document.addEventListener('visibilitychange', handleVisibility);
     const dateTimer = window.setInterval(() => todayActions.refreshToday(), 60_000);
 
-    const onResize = () => movePager(nav.tab);
+    const onResize = () => { releaseHeight(); movePager(nav.tab); };
     const viewport = window.visualViewport;
     const updateKeyboardInset = () => {
       const inset = viewport?.scale === 1
@@ -237,10 +426,21 @@
     viewport?.addEventListener('scroll', updateKeyboardInset);
     updateKeyboardInset();
     return () => {
+      cancelled = true;
+      cancelPrewarm();
+      window.clearTimeout(settleTimer);
+      cancelAnimationFrame(settleRaf);
+      releaseHeight();
       stop();
-      observer.disconnect();
-      pager.removeEventListener('pointerdown', clearPagerTarget);
-      pager.removeEventListener('wheel', clearPagerTarget);
+      pager.removeEventListener('pointerdown', onPointerDown);
+      pager.removeEventListener('pointerup', onPointerUp);
+      pager.removeEventListener('pointercancel', onPointerUp);
+      pager.removeEventListener('touchstart', onPointerDown);
+      pager.removeEventListener('touchend', onPointerUp);
+      pager.removeEventListener('touchcancel', onPointerUp);
+      pager.removeEventListener('wheel', onPointerDown);
+      pager.removeEventListener('scroll', onScroll);
+      pager.removeEventListener('scrollend', onScrollEnd);
       document.removeEventListener('visibilitychange', handleVisibility);
       clearInterval(dateTimer);
       window.removeEventListener('resize', onResize);
@@ -267,22 +467,26 @@
 
     <div class="tab-pager" bind:this={pager}>
       {#each tabs as tab (tab)}
-        <section class="tab-panel" data-tab={tab} inert={nav.tab !== tab}>
-          {#if nav.tab === tab}
-            {#if tab === '/today'}
-              <RouteBoundary>
-                <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
-                  onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals}
-                  onfocus={openFocus} onfreefocus={openFreeFocus} />
-              </RouteBoundary>
-            {:else if tab === '/plan' || tab === '/calendar'}
-              <RouteBoundary load={loaders[tab]} props={{
-                busy: todayActions.busy, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error,
-              }} />
-            {:else}
-              <RouteBoundary load={loaders[tab]} />
+        <section class="tab-panel" data-tab={tab} data-active={nav.tab === tab} aria-hidden={nav.tab !== tab} inert={nav.tab !== tab}>
+          <div class="tab-panel-inner">
+            {#if mountedTabs[tab] || nav.tab === tab}
+              {#if tab === '/today'}
+                <RouteBoundary>
+                  <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
+                    onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals}
+                    onfocus={openFocus} onfreefocus={openFreeFocus} />
+                </RouteBoundary>
+              {:else if routeLoads[tab]}
+                {#if tab === '/plan' || tab === '/calendar'}
+                  <RouteBoundary load={() => routeLoads[tab]!} onretry={() => retryTab(tab)} props={{
+                    busy: todayActions.busy, active: nav.tab === tab, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error,
+                  }} />
+                {:else}
+                  <RouteBoundary load={() => routeLoads[tab]!} onretry={() => retryTab(tab)} />
+                {/if}
+              {/if}
             {/if}
-          {/if}
+          </div>
         </section>
       {/each}
     </div>
@@ -417,17 +621,27 @@
 
   .tab-pager {
     display: flex;
+    align-items: flex-start;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     touch-action: pan-x pan-y;
+    overflow-anchor: none;
   }
 
   .tab-panel {
+    position: relative;
     flex: 0 0 100%;
     min-inline-size: 0;
+    min-block-size: 1px;
     scroll-snap-align: start;
+  }
+
+  .tab-panel[data-active='false'] .tab-panel-inner {
+    position: absolute;
+    inset: 0 0 auto;
+    overflow: hidden;
   }
 
   .today-error { pointer-events: none; }

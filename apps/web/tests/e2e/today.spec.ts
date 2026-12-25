@@ -52,7 +52,7 @@ test('completes a one-off through the row actions and undoes its persisted compl
   await page.goto('/today');
   await addTask(page, 'مطالعهٔ فصل');
   await page.getByRole('button', { name: 'بستن پیام' }).click();
-  const row = page.locator('[data-today-row]').filter({ hasText: 'مطالعهٔ فصل' });
+  const row = page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'مطالعهٔ فصل' });
   await row.getByRole('button', { name: 'کنش‌های ردیف' }).click();
   await row.getByRole('button', { name: 'تکمیل وظیفه', exact: true }).click();
   await expect(page.getByText('تکمیل‌شده‌ها (۱)', { exact: true })).toBeVisible();

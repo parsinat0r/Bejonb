@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, type ComponentProps } from 'svelte';
+  import { type ComponentProps } from 'svelte';
   import { app } from '../../lib/state/app.svelte';
   import { createPlanQuery, planView, type PlanDayGroup } from '../../lib/state/plan-view.svelte';
   import { pushUndo } from '../../lib/state/undo.svelte';
@@ -24,8 +24,9 @@
   import BacklogSheet from './BacklogSheet.svelte';
   import BatchBar from './BatchBar.svelte';
 
-  let { busy, openEditor, toggle, rowAction }: {
+  let { busy, active = true, openEditor, toggle, rowAction }: {
     busy: boolean;
+    active?: boolean;
     openEditor: (trigger: HTMLElement, item: StudyItem | null, date: IsoDate) => void;
     toggle: (row: TodayOccurrence, date: IsoDate) => void;
     rowAction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement, date: IsoDate) => void;
@@ -54,15 +55,17 @@
   let now = $state(Date.now());
   const next = $derived(selectNextAction(query.input, now));
 
-  onMount(() => {
+  $effect(() => {
+    if (!active) return;
     planView.refreshToday();
+    now = Date.now();
     const refresh = () => {
       if (!document.hidden) { planView.refreshToday(); now = Date.now(); }
     };
     const afterBack = () => queueMicrotask(releaseIfClear);
     window.addEventListener('popstate', afterBack, true);
     document.addEventListener('visibilitychange', refresh);
-    const timer = window.setInterval(refresh, 60_000);
+    const timer = window.setInterval(() => { planView.refreshToday(); now = Date.now(); }, 60_000);
     return () => {
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('popstate', afterBack, true);
@@ -193,7 +196,7 @@
 </script>
 
 <svelte:window onkeydown={(event) => {
-  if (event.key === 'Escape' && selected.length && !document.querySelector('dialog[open]')) clearSelection();
+  if (active && event.key === 'Escape' && selected.length && !document.querySelector('dialog[open]')) clearSelection();
 }} />
 
 {#snippet row(item: PlannedOccurrence)}

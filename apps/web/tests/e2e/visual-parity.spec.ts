@@ -113,4 +113,28 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP03 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/today');
+      await page.waitForTimeout(450);
+      const trace = await sampleNativePagerSwipe(page);
+      expect(trace.historyPushes).toHaveLength(1);
+      expect(trace.historyPushes[0]?.url).toBe('/calendar');
+      expect(Math.abs(trace.scrollLeft + trace.clientWidth)).toBeLessThanOrEqual(2);
+      await expect(page).toHaveURL(/\/calendar$/);
+      await expect(page.getByRole('link', { name: 'تقویم' })).toHaveAttribute('aria-current', 'page');
+      await captureVpState(page, 'VP03', scheme, 'L2-calendar-settled', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

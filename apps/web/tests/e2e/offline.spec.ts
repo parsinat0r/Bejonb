@@ -30,7 +30,7 @@ test('reloads /today offline from the precached shell, font and icons', async ({
   await editor.getByRole('button', { name: 'ذخیره' }).click();
   await expect(editor).toHaveCount(0);
   await page.reload();
-  await expect(page.locator('[data-today-row]').filter({ hasText: 'مطالعهٔ آفلاین' })).toBeVisible();
+  await expect(page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'مطالعهٔ آفلاین' })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.fonts.check('400 16px Estedad')))
     .toBe(true);

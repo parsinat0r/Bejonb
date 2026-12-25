@@ -2,7 +2,7 @@
   {
     "name": "initial shell JS",
     "path": ["dist/assets/index-*.js", "dist/assets/Today-*.js"],
-    "limit": "55 KB",
+    "limit": "58 KB",
     "gzip": true
   },
   {
