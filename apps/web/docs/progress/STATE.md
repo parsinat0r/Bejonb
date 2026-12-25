@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-25 (Asia/Tehran)
 - **Current milestone:** All Web **P0** audit tasks (`W01–W16`) complete! Next phase is Web **P1** audit tasks (`W17–W27`) in plan order before **M9**. Live M4–M8 preview redeploy & QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** W19 complete. Next Web P1 audit task is **W20 — Editor, pickers and dismissals**.
+- **Current task:** W20 complete. Next Web P1 audit task is **W21 — Recurrence end and hourly expectations**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | W20 | Styled native `<select>` globally (`-webkit-appearance: none; appearance: none; block-size: var(--target-min); border-radius: var(--radius-control); background: var(--md-surface-container)`) in `src/app.css` (fixes 29 px WebKit height and sharp default border). Updated P4 label from `اولویت` to `عادی` and added dirty-draft discard confirmation (`تغییرات ذخیره نشده.` with `ادامه ویرایش` / `صرف‌نظر`) in `TaskEditorSheet.svelte`. Updated `quick-add.spec.ts` for `اولویت: عادی`, added `w20-editor-draft.spec.ts`. `pnpm check` 0/0, 449/449 unit, initial JS `54.99 kB gzip` / 55 kB, WebKit `w20-editor-draft.spec.ts` + `quick-add.spec.ts` 6/6 (21.9 s). |
 | 2026-12-25 | W19 | Updated `TaskRow.svelte` (pending ring vs completed check, task-specific edit label `ویرایش وظیفه: {title}`, priority badge when `< P4`, `تکراری` indicator, `ثبت‌شده X / Y` duration label, `<bdi>` group name) and added multiline `یادداشت` textarea in `TaskEditorSheet.svelte` / `today-actions.svelte.ts`. Added `w19-task-row-notes.spec.ts`. `pnpm check` 0/0, 449/449 unit, initial JS `54.99 kB gzip` / 55 kB, WebKit 10/10 (22.8 s). |
 | 2026-12-25 | W18 | Hid empty-day `۰ / ۰` hero progress in `Today.svelte` (rendering only when tasks exist or an active daily focus goal is set) and hid `ضروری‌ها` count when zero P1 tasks exist. Added distinct `filteredEmpty` (`در این گروه وظیفه‌ای نیست` + `نمایش همه گروه‌ها`) and `zeroEssentials` (`برای این روز وظیفه ضروری نداری` + `نمایش همه وظایف`) states in `TodayAgenda` / `TodayEmpty`. Added `w18-today-states.spec.ts`. `pnpm check` 0/0, 449/449 unit, WebKit `subjects-goals.spec.ts` 1/1 + `w18-today-states.spec.ts` 1/1 (5.0 s). |
 | 2026-12-25 | W17 | Replaced tall 64 px brand + marketing subtitle with a compact 36 px transparent brand + Settings header (`App.svelte`, `app.css`), added `scroll-padding-block-end: 108px` + `96px` shell bottom clearance above dock/snackbar, and hid inactive tab labels visually at `<= 340px` while keeping accessible names (`Dock.svelte`). `pnpm check` 0/0, initial JS `54.44 kB gzip` / 55 kB, CSS `6.53 kB`, WebKit `navigation.spec.ts` 7/7 (8.8 s). |
@@ -102,7 +103,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **W20 · Editor, pickers and dismissals** from the Full-App Audit & Polish Plan.
+Start **W21 · Recurrence end and hourly expectations** from the Full-App Audit & Polish Plan.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 

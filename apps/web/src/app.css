@@ -64,6 +64,17 @@ textarea {
   color: inherit;
 }
 
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  block-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--radius-control);
+  background: var(--md-surface-container);
+}
+
 .icon {
   display: inline-block;
   flex-shrink: 0;

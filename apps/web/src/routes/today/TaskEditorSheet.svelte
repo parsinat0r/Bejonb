@@ -34,7 +34,29 @@
   let draft = $state.raw<TaskDraft>();
   let subject = $state('');
   let notes = $state('');
+  let initialSignature = $state('');
+  let confirmDiscard = $state(false);
   const groups = $derived(app.repository ? activeSubjects(app.repository) : []);
+  const currentSignature = $derived(draft ? JSON.stringify({
+    title: draft.title,
+    notes,
+    subject,
+    scheduledDate: draft.scheduledDate,
+    scheduledTime: draft.scheduledTime,
+    estimatedMinutes: draft.estimatedMinutes,
+    priority: draft.priority,
+    recurrence: draft.recurrence,
+  }) : '');
+  const isDirty = $derived(Boolean(draft) && currentSignature !== initialSignature);
+
+  function requestClose() {
+    if (saving || choosingScope) return;
+    if (isDirty) {
+      confirmDiscard = true;
+      return;
+    }
+    onclose();
+  }
   let saving = $state(false);
   let choosingScope = $state(false);
   let closeAfterScope = false;
@@ -45,7 +67,7 @@
 
   const names = { date: 'تاریخ', time: 'ساعت', duration: 'مدت', priority: 'اولویت', recurrence: 'تکرار' };
   const fields: DraftField[] = ['date', 'time', 'duration', 'priority', 'recurrence'];
-  const priorityLabels = { P1: 'فوری', P2: 'بالا', P3: 'متوسط', P4: 'اولویت' };
+  const priorityLabels = { P1: 'فوری', P2: 'بالا', P3: 'متوسط', P4: 'عادی' };
   const clear: Record<DraftField, DraftOverride> = {
     date: { field: 'date', value: null },
     time: { field: 'time', value: null },
@@ -75,9 +97,21 @@
       closeAfterScope = false;
       subject = item?.subjectId ?? '';
       notes = item?.notes ?? '';
-      draft = item
-        ? { ...item, text: item.title, suggested: new Set(), overridden: new Set(), saveError: null }
+      confirmDiscard = false;
+      const nextDraft = item
+        ? { ...item, text: item.title, suggested: new Set<DraftField>(), overridden: new Set<DraftField>(), saveError: null }
         : draftFromText('', today, date);
+      draft = nextDraft;
+      initialSignature = JSON.stringify({
+        title: nextDraft.title,
+        notes,
+        subject,
+        scheduledDate: nextDraft.scheduledDate,
+        scheduledTime: nextDraft.scheduledTime,
+        estimatedMinutes: nextDraft.estimatedMinutes,
+        priority: nextDraft.priority,
+        recurrence: nextDraft.recurrence,
+      });
     });
   });
 
@@ -161,8 +195,17 @@
 </script>
 
 <Sheet {open} {returnFocus} initialFocus={titleInput} title={item ? 'ویرایش وظیفه' : 'افزودن وظیفه'}
-  onclose={() => { if (!saving) onclose(); }}>
+  onclose={requestClose}>
   {#snippet footer()}
+    {#if confirmDiscard}
+      <div class="discard-bar" role="alertdialog" aria-label="تایید بستن">
+        <span>تغییرات ذخیره نشده.</span>
+        <div class="discard-actions">
+          <button type="button" class="shell-action" onclick={() => { confirmDiscard = false; }}>ادامه ویرایش</button>
+          <button type="button" class="shell-action danger" onclick={() => { confirmDiscard = false; onclose(); }}>صرف‌نظر</button>
+        </div>
+      </div>
+    {/if}
     {#if draft?.saveError}<p class="save-error" role="alert">{draft.saveError}</p>{/if}
     <Pressable type="submit" form={formId} disabled={saving || !draft?.title.trim()}>ذخیره</Pressable>
   {/snippet}
@@ -264,4 +307,7 @@
     white-space: nowrap;
   }
   .save-error { margin: 0 0 var(--space-2); color: var(--md-error); }
+  .discard-bar { display: grid; gap: var(--space-2); margin-block-end: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--md-error-container); color: var(--md-on-error-container); }
+  .discard-actions { display: flex; gap: var(--space-2); }
+  .discard-actions .danger { color: var(--md-error); font-weight: 600; }
 </style>

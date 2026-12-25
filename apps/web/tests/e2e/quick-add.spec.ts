@@ -193,7 +193,7 @@ test('selects hours and minutes by dragging the clock dial and saves without a d
   await clock.getByRole('button', { name: 'تایید' }).click();
   await expect(clock).toHaveCount(0);
   await editor.getByRole('button', { name: 'حذف تاریخ پیشنهادی' }).click();
-  await editor.getByRole('button', { name: 'اولویت: اولویت' }).click();
+  await editor.getByRole('button', { name: 'اولویت: عادی' }).click();
   const priority = page.getByRole('dialog', { name: 'اولویت' });
   await priority.getByRole('button', { name: 'بالا', exact: true }).click();
   await expect(priority).toHaveCount(0);
