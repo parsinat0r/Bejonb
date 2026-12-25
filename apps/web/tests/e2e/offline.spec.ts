@@ -26,7 +26,7 @@ test('reloads /today offline from the precached shell, font and icons', async ({
   await expect(page.locator('.brand-mark')).toBeVisible();
   await page.locator('.dock-chrome').getByRole('button', { name: 'افزودن وظیفه' }).click();
   const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
-  await editor.getByRole('textbox').fill('مطالعهٔ آفلاین');
+  await editor.getByRole('textbox', { name: 'عنوان وظیفه' }).fill('مطالعهٔ آفلاین');
   await editor.getByRole('button', { name: 'ذخیره' }).click();
   await expect(editor).toHaveCount(0);
   await page.reload();

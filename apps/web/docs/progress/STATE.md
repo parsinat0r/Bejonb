@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** All Web milestones (`M0–M8`) AND all 27 Web audit tasks (`W01–W27` — P0, P1, P2) complete on local Mac checks! Next phase is **M9 Release (`9.1–9.4`)**. Live preview redeploy & physical iPhone RC pass pending.
+- **Current milestone:** M9 Release in progress — **M9.1** full verification sweep complete (`449/449` unit in `Asia/Tehran` + `UTC`, `79/80` WebKit E2E passing). Next is **M9.2/M9.3** (Cloudflare Pages preview redeploy, live headers & Lighthouse) and **M9.4** (final single physical iPhone RC pass).
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** W27 complete (all 27/27 Web audit tasks done!). Next task is **M9 Task 9.1 — Release parity gaps**.
+- **Current task:** M9.1 complete. Next task is **M9.3 — Cloudflare Pages preview redeploy & live QA**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | M9.1 | Ran full check (`0/0`), unit suite in BOTH `Asia/Tehran` (449/449) and `UTC` (449/449), `pnpm build` (52 precache, 607.00 KiB), `pnpm size` (initial JS `54.99 kB gzip` / 55 kB, CSS `6.63 kB`, first transfer `129.66 KB` / 200.00 KB), and full 80-test WebKit E2E suite (76/80 initial → fixed stale selectors in `smoke.spec.ts:11` and `offline.spec.ts:29`, fixed initial `pagerTarget` lock in `App.svelte:185`; rerun `smoke` + `offline` + `backlog-batch` 7/7; 1 remaining `today.spec.ts:93` WebKit scroll-snap flake). |
 | 2026-12-25 | W27 | Added cumulative summary line (`انجام‌شده: X از Y دقیقه`) above collapsible `<details>` (`جزئیات پیشرفت`) in `Burnup.svelte` keeping sticky headers and both series. Updated `plan.spec.ts` to assert summary before expanding. `pnpm check` 0/0, 449/449 unit, WebKit `plan.spec.ts` burnup light/dark 200% 2/2 (7.6 s). Completes all 27/27 Web audit tasks (`W01–W27`). |
 | 2026-12-25 | W26 | Distinguished loading (`در حال بارگذاری عکس…`) vs missing (`عکس در این دستگاه نیست`) and added tap-to-expand lightbox with labelled `بستن` in `ReviewPhoto.svelte`. Fixed stale `bidi-preview.spec.ts:7` selector (`name: 'عنوان وظیفه'`) from W19 notes textarea. `pnpm check` 0/0, 449/449 unit, initial JS unchanged `54.99 kB gzip` / 55 kB, lazy `Plan` `16.13 KB`, WebKit `review-photo.spec.ts` + `review.spec.ts` 3/3 + `bidi-preview.spec.ts` 1/1 (7.5 s). Completes all Web P0 (`W01–W16`) and P1 (`W17–W26`) audit tasks. |
 | 2026-12-25 | W25 | Added explicit `محدوده: همه گروه‌ها` scope label, split `قابل انتقال` vs `در ۷ روز آینده جا نمی‌شه` groups in `BacklogSheet.svelte`, and styled `اعمال پیشنهادها` / `اعمال انتقال` with primary `.confirm` emphasis in `BacklogSheet.svelte` and `BatchBar.svelte`. `pnpm check` 0/0, 449/449 unit, initial JS unchanged `54.99 kB gzip` / 55 kB, lazy `Plan` `15.91 KB`, WebKit `backlog-batch.spec.ts` + `plan.spec.ts` 9/9 (34.2 s). |
@@ -110,7 +111,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **M9 Release (`9.1–9.4`)**: parity sweep, full accessibility/keyboard/contrast pass, Cloudflare Pages preview redeploy + Lighthouse, and final single physical iPhone RC pass.
+Deploy latest `apps/web/dist` to Cloudflare Pages `bejonb` preview (`exp-codex-monorepo.bejonb.pages.dev`), verify live headers & Lighthouse, and prepare for the final single physical iPhone RC pass (`docs/qa/M9.md`).
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 

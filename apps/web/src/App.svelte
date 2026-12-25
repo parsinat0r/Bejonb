@@ -182,7 +182,7 @@
       return view.recover();
     });
     const stop = installNavigation((tab, overlay, change) => {
-      if (!fromPager && (change === 'initial' || tab !== previousTab)) {
+      if (!fromPager && ((change === 'initial' && tab !== '/today') || (change !== 'initial' && tab !== previousTab))) {
         // WebKit can cancel the scroll when the active panel changes the pager's layout.
         void tick().then(() => { if (nav.tab === tab) movePager(tab, change === 'tab'); });
       }
