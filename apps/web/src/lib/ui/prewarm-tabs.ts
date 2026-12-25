@@ -1,17 +1,23 @@
-export function prewarmTabs<T>(
+export function prewarmTabs<T extends string>(
   tabs: readonly T[],
-  load: (tab: T) => Promise<void>,
+  active: T,
+  load: (tab: Exclude<T, '/today'>) => Promise<void>,
   gestureActive: () => boolean,
 ): () => void {
+  const activeIndex = tabs.indexOf(active);
+  const order = tabs
+    .filter((tab): tab is Exclude<T, '/today'> => tab !== '/today' && tab !== active)
+    .sort((a, b) => Math.abs(tabs.indexOf(a) - activeIndex) - Math.abs(tabs.indexOf(b) - activeIndex));
+
   let cancelled = false;
   let cancelIdle = () => {};
 
   function next(index: number) {
-    if (cancelled || index >= tabs.length) return;
+    if (cancelled || index >= order.length) return;
     function run() {
       if (cancelled) return;
       if (gestureActive()) next(index);
-      else void load(tabs[index]!).finally(() => next(index + 1));
+      else void load(order[index]!).finally(() => next(index + 1));
     }
 
     if (typeof window.requestIdleCallback === 'function') {

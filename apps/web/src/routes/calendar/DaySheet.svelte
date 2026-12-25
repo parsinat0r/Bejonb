@@ -32,7 +32,7 @@
   const occasions = $derived(day ? filterOccasions(day.occasions, categories) : []);
 </script>
 
-<Sheet {open} {title} {returnFocus} {onclose}>
+<Sheet {open} fit {title} {returnFocus} {onclose}>
   {#if day}
     <div class="day-body">
       <p class="day-meta">

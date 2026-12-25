@@ -260,15 +260,12 @@
     let lastX = 0;
     let stableFrames = 0;
     let cancelled = false;
-    const activeIdx = tabs.indexOf(nav.tab);
-    const prewarmOrder: LazyTab[] = tabs
-      .filter((t): t is LazyTab => t !== '/today' && t !== nav.tab)
-      .sort((a, b) => Math.abs(tabs.indexOf(a) - activeIdx) - Math.abs(tabs.indexOf(b) - activeIdx));
+    const initialTab = nav.tab;
     let cancelPrewarm = () => {};
     const prewarmTimer = window.setTimeout(() => {
       void import('./lib/ui/prewarm-tabs').then(({ prewarmTabs }) => {
         if (cancelled) return;
-        cancelPrewarm = prewarmTabs(prewarmOrder, async (tab) => {
+        cancelPrewarm = prewarmTabs(tabs, initialTab, async (tab) => {
           try {
             await loadTab(tab);
             if (!cancelled) mountedTabs[tab] = true;

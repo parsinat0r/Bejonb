@@ -47,7 +47,7 @@
   }
 </script>
 
-<Sheet {open} title="ساماندهی وظایف" returnFocus={trigger} onclose={() => { if (!busy) onclose(); }}>
+<Sheet {open} fit title="ساماندهی وظایف" returnFocus={trigger} onclose={() => { if (!busy) onclose(); }}>
   <div class="scope-row">
     <p class="scope-note">محدوده: همه گروه‌ها · امروز</p>
     {#if movable.length > 1}
@@ -67,8 +67,8 @@
               disabled={busy} onchange={(event) => change(row.itemId, event.currentTarget.checked)} />
             <span><bdi>{row.title}</bdi> · {row.reason === 'OVERDUE' ? 'عقب‌افتاده' : 'بیش از ظرفیت'}</span>
           </label>
-          <p>کاهش {formatDuration(row.minutes)} در {formatJalali(row.occurrenceDate, 'short')} ·
-            افزایش {formatDuration(row.minutes)} در {formatJalali(row.suggestedDate!, 'short')}</p>
+          <p>انتقال از {formatJalali(row.occurrenceDate, 'short')} به {formatJalali(row.suggestedDate!, 'short')} ·
+            {formatDuration(row.minutes)}</p>
         </li>
       {/each}
     </ul>
@@ -97,7 +97,7 @@
 <style>
   .scope-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: var(--space-2); }
   .scope-note { margin: 0; font-size: 0.85rem; }
-  .toggle-all { min-block-size: 36px; padding-inline: 10px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: transparent; font: var(--type-label-m); cursor: pointer; }
+  .toggle-all { min-block-size: var(--target-min); padding-inline: 10px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: transparent; font: var(--type-label-m); cursor: pointer; }
   .group-title { margin: var(--space-2) 0 var(--space-1); font-size: 0.92rem; }
   ul { display: grid; gap: var(--space-2); padding: 0; margin: 0; list-style: none; }
   li { padding: var(--space-2); border-block-end: 1px solid var(--md-outline-variant); overflow-wrap: anywhere; }

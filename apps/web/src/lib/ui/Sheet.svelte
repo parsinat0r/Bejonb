@@ -12,13 +12,14 @@
   import { settleTarget, sheetDismiss } from './sheet-model';
   import type { SheetSnap } from './sheet-model';
 
-  let { open, onclose, onclosed, title, children, footer, returnFocus, initialFocus }: {
+  let { open, onclose, onclosed, title, children, footer, returnFocus, initialFocus, fit = false }: {
     open: boolean;
     onclose: () => void;
     onclosed?: () => void;
     title: string;
     children: Snippet;
     footer?: Snippet;
+    fit?: boolean;
     initialFocus?: HTMLElement;
     returnFocus?: HTMLElement | null;
   } = $props();
@@ -91,7 +92,12 @@
     panel.style.removeProperty('will-change');
     panel.style.removeProperty('transform');
     panel.style.setProperty('--sheet-rest', `translate3d(0, ${next * 100}%, 0)`);
-    panel.style.setProperty('--sheet-hidden', next === 0.5 ? 'calc(var(--sheet-height) / 2)' : '0px');
+    if (fit) {
+      if (next === 0.5) panel.style.setProperty('--sheet-fit-height', `${height}px`);
+      else panel.style.removeProperty('--sheet-fit-height');
+    }
+    panel.style.setProperty('--sheet-hidden', next === 0.5 ? '50%' : '0px');
+    height = Math.max(1, panel.offsetHeight);
     scrim.style.opacity = String(1 - next);
     visual = height * next;
 
@@ -119,8 +125,9 @@
   }
 
   function snapTo(next: 0 | 0.5) {
-    resting = next;
-    animateTo(next);
+    const chrome = panel.offsetHeight - body.offsetHeight;
+    resting = fit && next === 0.5 && height / 2 < chrome + 48 ? 0 : next;
+    animateTo(resting);
   }
 
   function ensureHistory() {
@@ -248,7 +255,17 @@
   onMount(() => {
     alive = true;
     const modal = dialog;
+    const geometry = new ResizeObserver(() => {
+      if (!modal.open || closing) return;
+      const measured = Math.max(1, panel.offsetHeight);
+      if (measured === height) return;
+      height = measured;
+      if (!panel.style.transform) visual = height * resting;
+      if (resting === 0.5 && fit && body.offsetHeight < 48) snapTo(0);
+    });
+    geometry.observe(panel, { box: 'border-box' });
     return () => {
+      geometry.disconnect();
       alive = false;
       stopDragging?.();
       cancelMotion();
@@ -265,7 +282,7 @@
 <dialog bind:this={dialog} aria-modal="true" aria-labelledby={titleId}
   onkeydown={onKeydown} oncancel={(event) => { event.preventDefault(); requestClose(); }}>
   <button class="sheet-scrim" bind:this={scrim} type="button" aria-hidden="true" tabindex="-1" onclick={requestClose}></button>
-  <div class="sheet-panel" bind:this={panel}>
+  <div class={['sheet-panel', { fit }]} bind:this={panel}>
     <header>
       <button class="sheet-handle" type="button" bind:this={handle}
         aria-label="تغییر ارتفاع برگه" aria-expanded={resting === 0} onclick={toggleHeight}>
@@ -298,7 +315,7 @@
     max-block-size: none;
     padding: 0;
     padding-block-end: var(--sheet-inset);
-    overflow: hidden;
+    overflow: clip;
     border: 0;
     background: transparent;
     color: var(--md-on-surface);
@@ -329,12 +346,14 @@
     grid-template-rows: auto minmax(0, 1fr) auto var(--sheet-hidden, 0px);
     inline-size: min(100%, 36rem);
     block-size: var(--sheet-height);
-    overflow: hidden;
+    overflow: clip;
     border-start-start-radius: var(--radius-hero);
     border-start-end-radius: var(--radius-hero);
     background: var(--md-surface-container-low);
     transform: var(--sheet-rest, translate3d(0, 0, 0));
   }
+
+  .sheet-panel.fit { block-size: var(--sheet-fit-height, auto); max-block-size: var(--sheet-height); }
 
   .sheet-close {
     display: grid;

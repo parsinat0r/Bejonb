@@ -17,7 +17,9 @@ U01 passed on `5e45a06`: `pnpm check`, 468 Tehran unit tests, build, size and 4 
 
 U02 reproduced Analytics Story using the wrong Today date and verified the explicit date fix. Type check, 468 Tehran unit tests, build, size and 9 targeted WebKit checks passed, followed by 2/2 expanded Story checks on the final build. Export filename, effective moved task and local-day task persistence are covered.
 
-U03 passed geometry in both themes and the three-bar coexistence test. Type check, 468 Tehran unit tests, build, size (57.94 kB initial JS), and all 24 focused WebKit cases passed. Per-tab load state keeps active Plan controls mounted during background tab loads. Next is U04. Add the ledger assertion for the proposal-to-footer gap in case 29 and run the light Today/Plan capture case. R18 remains tracked above.
+U03 passed geometry in both themes and the three-bar coexistence test. Type check, 468 Tehran unit tests, build, size (57.94 kB initial JS), and all 24 focused WebKit cases passed. Per-tab load state keeps active Plan controls mounted during background tab loads.
+
+U04 reduced the single-proposal gap from 262.5 px to within 32 px in both themes and kept Apply pinned on a long list. Type check, 468 Tehran unit tests, build and size passed. The focused run passed 29/30, with a stale Calendar focus race reproduced and corrected. Calendar then passed 3/3 on the final build. Next is U05. Add and run the narrow-editor regression in `tests/e2e/quick-add.spec.ts`. R18 remains tracked above.
 
 ## Locked decisions
 

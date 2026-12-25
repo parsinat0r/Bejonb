@@ -54,7 +54,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await capture('28-lanes');
       const recovery = page.getByRole('button', { name: /ساماندهی · همه گروه‌ها/ });
       await recovery.click();
-      await expect(dialog('ساماندهی وظایف')).toContainText('عقب‌افتاده');
+      const triage = dialog('ساماندهی وظایف');
+      await expect(triage).toContainText('عقب‌افتاده');
+      await expect.poll(async () => {
+        const proposal = await triage.locator('.sheet-body li').last().boundingBox();
+        const summary = await triage.locator('.sheet-footer p').boundingBox();
+        return proposal && summary ? summary.y - proposal.y - proposal.height : Infinity;
+      }).toBeLessThanOrEqual(32);
       await capture('29-triage');
       await dialog('ساماندهی وظایف').getByRole('button', { name: 'بستن', exact: true }).click();
 

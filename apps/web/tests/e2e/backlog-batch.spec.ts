@@ -222,3 +222,27 @@ test('keeps task selection, undo and the minimized timer independently reachable
   await expect(bar(page)).toBeVisible();
   await expect(mini).toBeVisible();
 });
+
+test('keeps recovery actions reachable while a long proposal list scrolls', async ({ page }) => {
+  const snapshot = emptyBackup(1);
+  for (let index = 0; index < 14; index++) {
+    const id = `overdue-${index}`;
+    snapshot.studyItems[id] = createStudyItem({ id, title: `مرور فصل ${index}`, scheduledDate: overdue, estimatedMinutes: 10 });
+  }
+  await seed(page, snapshot);
+  await page.getByRole('button', { name: /ساماندهی/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'ساماندهی وظایف' });
+  const body = sheet.locator('.sheet-body');
+  const apply = sheet.getByRole('button', { name: 'اعمال پیشنهادها' });
+  await expect(apply).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => body.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0);
+  await body.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await expect(apply).toBeInViewport({ ratio: 1 });
+  await sheet.getByRole('button', { name: 'لغو همه' }).click();
+  await expect(apply).toBeDisabled();
+  await sheet.getByRole('checkbox').first().check();
+  await expect(apply).toBeEnabled();
+  await sheet.getByRole('button', { name: 'انصراف' }).click();
+  await expect(sheet).toHaveCount(0);
+  expect(Object.values((await stored(page)).studyItems).every(({ scheduledDate }) => scheduledDate === overdue)).toBe(true);
+});

@@ -72,9 +72,7 @@
     const target = days[Math.max(0, Math.min(days.length - 1, nextIndex))];
     if (!target) return;
     rovingDate = target.date;
-    requestAnimationFrame(() => {
-      gridEl?.querySelector<HTMLButtonElement>(`[data-date="${target.date}"]`)?.focus();
-    });
+    gridEl?.querySelector<HTMLButtonElement>(`[data-date="${target.date}"]`)?.focus();
   }
 
   function onKeydown(event: KeyboardEvent, index: number) {

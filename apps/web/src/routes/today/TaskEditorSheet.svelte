@@ -194,7 +194,7 @@
   }
 </script>
 
-<Sheet {open} {returnFocus} initialFocus={titleInput} title={item ? 'ویرایش وظیفه' : 'افزودن وظیفه'}
+<Sheet {open} fit {returnFocus} initialFocus={titleInput} title={item ? 'ویرایش وظیفه' : 'افزودن وظیفه'}
   onclose={requestClose}>
   {#snippet footer()}
     {#if confirmDiscard}

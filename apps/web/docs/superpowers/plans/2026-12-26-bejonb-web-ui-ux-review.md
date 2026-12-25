@@ -98,9 +98,9 @@ Use direct interactive targets after settlement, before any action that auto-scr
 
 **Files** — L/ui/Sheet, L/ui/sheet-model.ts, R/plan/BacklogSheet, R/calendar/DaySheet, R/focus/PomodoroLauncher. E/sheet-gesture, backlog-batch, calendar, focus. Unit `tests/unit/sheet-model.test.ts`.
 
-- [ ] In 29 measure the last proposal bottom to the summary top. Target 12–32 px for one proposal. Add a long list and assert Apply remains visible while only the body scrolls. Compare with 27, whose short confirmation is already compact.
-- [ ] Sheet currently assigns its maximum as its height. Introduce opt-in content fitting for short lists and the editor. Start with `block-size: auto; max-block-size: var(--sheet-height); grid-template-rows: auto minmax(0, 1fr) auto` on a three-region panel grouping handle and header. Keep the existing viewport cap. Derive half-open translation and drag bounds from the measured panel, including after keyboard, orientation or content changes. Keep long sheets and pinned Start stable.
-- [ ] In 29 replace repeated subtraction/addition prose with «انتقال از ۲ دی به ۳ دی · ۲۰ دقیقه» using actual dates and duration. Keep reason, scope, exclusions, capacity impact and selected total visible. Give «انتخاب همه» 48 px height. Verify zero selected disables Apply, one change applies once, Undo restores the original date, and interrupted drag never loses selection.
+- [x] In 29 measure the last proposal bottom to the summary top. Target 12–32 px for one proposal. Add a long list and assert Apply remains visible while only the body scrolls. Compare with 27, whose short confirmation is already compact.
+- [x] Sheet currently assigns its maximum as its height. Introduce opt-in content fitting for short lists and the editor. Start with `block-size: auto; max-block-size: var(--sheet-height); grid-template-rows: auto minmax(0, 1fr) auto` on a three-region panel grouping handle and header. Keep the existing viewport cap. Derive half-open translation and drag bounds from the measured panel, including after keyboard, orientation or content changes. Keep long sheets and pinned Start stable.
+- [x] In 29 replace repeated subtraction/addition prose with «انتقال از ۲ دی به ۳ دی · ۲۰ دقیقه» using actual dates and duration. Keep reason, scope, exclusions, capacity impact and selected total visible. Give «انتخاب همه» 48 px height. Verify zero selected disables Apply, one change applies once, Undo restores the original date, and interrupted drag never loses selection.
 
 ### U05 · P1 · Make task fields discoverable (04, R14)
 
