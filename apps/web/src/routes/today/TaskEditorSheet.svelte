@@ -207,12 +207,32 @@
       </div>
     {/if}
     {#if draft?.saveError}<p class="save-error" role="alert">{draft.saveError}</p>{/if}
-    <Pressable type="submit" form={formId} disabled={saving || !draft?.title.trim()}>ذخیره</Pressable>
+    <div class="editor-footer-row">
+      <label class="group-pill">
+        <Icon name="folder-open" size={16} />
+        <span class="sr-label">گروه</span>
+        <select bind:value={subject} disabled={saving} form={formId}>
+          <option value="">عمومی</option>
+          {#if subject && !groups.some((group) => group.id === subject)}<option value={subject}>عمومی (گروه قبلی)</option>{/if}
+          {#each groups as group (group.id)}<option value={group.id}>{group.name}</option>{/each}
+        </select>
+      </label>
+      <Pressable type="submit" form={formId} class="save-pill" disabled={saving || !draft?.title.trim()}>
+        <Icon name="arrow-upward" size={20} />
+        <span>ذخیره</span>
+      </Pressable>
+    </div>
   {/snippet}
   <form id={formId} onsubmit={submit}>
-    <label>عنوان وظیفه
-      <input bind:this={titleInput} value={draft?.text ?? ''} required enterkeyhint="done" disabled={saving}
+    <label class="bare-field">
+      <span class="sr-label">عنوان وظیفه</span>
+      <input class="title-input" bind:this={titleInput} value={draft?.text ?? ''} required enterkeyhint="done" disabled={saving}
+        placeholder="مثلاً: مرور فصل اول زیست..."
         oninput={(event) => changeText(event.currentTarget.value)} />
+    </label>
+    <label class="bare-field">
+      <span class="sr-label">یادداشت</span>
+      <textarea class="notes-input" rows="2" bind:value={notes} disabled={saving} placeholder="جزئیات بیشتر (اختیاری)"></textarea>
     </label>
     {#if item === null}
       {#if visibleSuggestions.length}
@@ -235,25 +255,16 @@
       {/if}
       <p class="visually-hidden" aria-live="polite" aria-atomic="true">{summary}</p>
     {/if}
-    <label>گروه
-      <select bind:value={subject} disabled={saving}>
-        <option value="">عمومی</option>
-        {#if subject && !groups.some((group) => group.id === subject)}<option value={subject}>عمومی (گروه قبلی)</option>{/if}
-        {#each groups as group (group.id)}<option value={group.id}>{group.name}</option>{/each}
-      </select>
-    </label>
     <div class="fields">
       {#each fields.filter((field) => !visibleSuggestions.includes(field)) as field (field)}
-        <button type="button" class="shell-action" aria-label={`${names[field]}: ${labels[field]}`}
+        <button type="button" class="field-chip" aria-label={`${names[field]}: ${labels[field]}`}
           disabled={saving} onclick={(event) => showPicker(field, event.currentTarget)}>
+          <Icon name={field === 'date' ? 'calendar-today' : field === 'time' ? 'clock' : field === 'duration' ? 'schedule' : field === 'priority' ? 'flag' : 'repeat'} size={15} />
           <span>{names[field]}</span>
           {#if names[field] !== labels[field]}<bdi>{labels[field]}</bdi>{/if}
         </button>
       {/each}
     </div>
-    <label>یادداشت
-      <textarea rows="2" bind:value={notes} disabled={saving} placeholder="جزئیات بیشتر (اختیاری)"></textarea>
-    </label>
   </form>
 </Sheet>
 
@@ -266,31 +277,92 @@
 {/if}
 
 <style>
-  form, label { display: grid; gap: var(--space-2); }
-  input, select, textarea {
+  form { display: grid; gap: 10px; }
+  .bare-field { display: grid; gap: 0; }
+  .sr-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .title-input, .notes-input {
     inline-size: 100%;
-    min-block-size: var(--target-min);
-    padding-inline: var(--space-3);
-    border: 1px solid var(--md-outline);
-    border-radius: var(--radius-control);
-    background: var(--md-surface);
+    padding-inline: 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--md-on-surface);
   }
-  textarea { padding-block: var(--space-2); resize: vertical; }
-  .chips, .fields { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .title-input {
+    min-block-size: var(--target-min);
+    font: var(--type-title-l);
+    border-block-end: 1.5px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent);
+  }
+  .title-input:focus-visible { outline: none; border-block-end: 2px solid var(--md-primary); }
+  .notes-input {
+    padding-block: 6px;
+    font: var(--type-body-l);
+    color: var(--md-on-surface-variant);
+    resize: vertical;
+  }
+  .notes-input:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; border-radius: 8px; }
+  .chips, .fields { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-block-end: 2px; scrollbar-width: none; }
+  .field-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    min-block-size: var(--target-min);
+    padding-inline: 12px;
+    border: 1px solid color-mix(in srgb, var(--md-outline-variant) 60%, transparent);
+    border-radius: var(--radius-chip);
+    background: var(--md-surface-container);
+    color: var(--md-on-surface);
+    font: var(--type-label-l);
+    cursor: pointer;
+  }
+  .field-chip :global(svg) { color: var(--md-primary); }
+  .editor-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    inline-size: 100%;
+    padding-block-start: 10px;
+    border-block-start: 1px solid color-mix(in srgb, var(--md-outline-variant) 35%, transparent);
+  }
+  .group-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: var(--target-min);
+    padding-inline: 12px 4px;
+    border-radius: var(--radius-chip);
+    background: var(--md-surface-container);
+    color: var(--md-on-surface-variant);
+  }
+  .group-pill select {
+    border: 0;
+    background: transparent;
+    padding-inline: 4px 10px;
+    min-block-size: var(--target-min);
+    font: var(--type-label-l);
+    color: var(--md-on-surface);
+  }
+  :global(.save-pill) {
+    border-radius: 999px !important;
+    padding-inline: 18px !important;
+  }
   .chip {
     display: flex;
-    max-inline-size: 100%;
-    border-radius: var(--radius-control);
-    color: var(--md-on-primary-container);
-    background: var(--md-primary-container);
+    flex: none;
+    border-radius: var(--radius-chip);
+    color: var(--md-on-secondary-container);
+    background: var(--md-secondary-container);
   }
   .chip button {
     min-block-size: var(--target-min);
     min-inline-size: var(--target-min);
-    padding-inline: var(--space-2);
+    padding-inline: 10px;
     border: 0;
     border-radius: inherit;
     background: transparent;
+    font: var(--type-label-l);
     overflow-wrap: anywhere;
   }
   .fields button {

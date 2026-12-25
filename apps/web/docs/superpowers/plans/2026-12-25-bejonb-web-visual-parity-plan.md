@@ -161,7 +161,7 @@ The deltas below are **allocation ceilings in gzip kB**, never forecasts or a bu
 
 ### VP11 · Task entry and pickers
 
-- [ ] **Edit** `routes/today/{TaskEditorSheet,DateTimeFields,DurationSlider,JalaliDialog,TimeDial,RecurrenceEditor,ScopeDialog}.svelte`, `lib/ui/PhotoField.svelte`. **Refs** F common/TaskEditorSheet.kt:226–259,463–538,649–771,872–909, D PulsePickers.kt:98–160, R `03_editor_real`. W `routes/today/TaskEditorSheet.svelte:197–268`.
+- [x] **Edit** `routes/today/{TaskEditorSheet,DateTimeFields,DurationSlider,JalaliDialog,TimeDial,RecurrenceEditor,ScopeDialog}.svelte`, `lib/ui/PhotoField.svelte`. **Refs** F common/TaskEditorSheet.kt:226–259,463–538,649–771,872–909, D PulsePickers.kt:98–160, R `03_editor_real`. W `routes/today/TaskEditorSheet.svelte:197–268`.
 - Title then compact auto-growing notes, no idle boxes, clear 2 px focus outline. Inset 18×14, gap 10. Horizontally scrollable RTL chips with 6 gap, 15 glyphs CalendarToday/AccessTime/Schedule/Flag/FolderOpen/Repeat/Style. Move group combobox to the group chip. Keep NLP removable suggestions. Active secondaryContainer, inactive outlined, r14. Divider outlineVariant .35 and 48 primary ArrowUpward save retaining «ذخیره». Preserve delete/copy where supported. Match picker titleLarge, r18 controls, selected primary, 48 confirm, typed fallback and visible 1–360 minute output.
 - **Pass** verify dirty discard, Enter, typed dates and times, dial drag, recurrence end/scope, mixed numerals and save error. Keyboard never hides the active control. **Budget** I 0, L +1.4 editor. **Check** `vpcheck VP11 quick-add.spec.ts w20-editor-draft.spec.ts w21-recurrence-end.spec.ts repeat-task.spec.ts bidi-preview.spec.ts` · L4 new/edit, keyboard open.
 

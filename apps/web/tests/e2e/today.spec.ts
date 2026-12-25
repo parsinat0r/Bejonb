@@ -60,7 +60,7 @@ test('completes a one-off through the row actions and undoes its persisted compl
   await page.getByRole('button', { name: 'بازگردانی' }).click();
   await expect(page.getByRole('button', { name: 'بازگردانی' })).toHaveCount(0);
   await page.reload();
-  await expect(page.locator('[data-today-row]').filter({ hasText: 'مطالعهٔ فصل' })).toBeVisible();
+  await expect(page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'مطالعهٔ فصل' })).toBeVisible();
   const persisted = (await snapshot(page))!;
   expect(Object.values(persisted.studyItems)[0]?.status).toBe('TODO');
   expect(persisted.itemCompletions).toEqual({});

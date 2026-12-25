@@ -26,7 +26,7 @@ test('preserves multiline notes, mixed title, priority/repeat labels, and actual
   };
   await seed(page, snap, '/today');
 
-  const row = page.locator('[data-today-row]').first();
+  const row = page.locator('.tab-panel[data-active="true"] [data-today-row]').first();
   await expect(row).toContainText('P1');
   await expect(row).toContainText('تکراری');
   await expect(row).toContainText('ثبت‌شده ۱۲ دقیقه / ۲۵ دقیقه');

@@ -27,7 +27,7 @@ async function addRepeating(page: Page) {
     };
   }), data);
   await page.reload();
-  return page.locator('[data-today-row]').filter({ hasText: 'شیمی' });
+  return page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'شیمی' });
 }
 
 function snapshot(page: Page): Promise<UniversalBackupSnapshot> {

@@ -51,7 +51,7 @@ test('saves corrected suggestions and edits a literal title on the existing reco
   await editor.getByRole('button', { name: 'ذخیره' }).click();
   await expect(editor).toHaveCount(0);
   await page.locator('[data-week-date="2026-12-25"]').click();
-  const row = page.locator('[data-today-row]').filter({ hasText: 'شیمی' });
+  const row = page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'شیمی' });
   await expect(row).toContainText('۱ ساعت');
   await page.reload();
   await expect(row).toContainText('۰۷:۰۰');
@@ -73,13 +73,13 @@ test('saves corrected suggestions and edits a literal title on the existing reco
 
 test('quick add defaults to the selected day for a plain title', async ({ page }) => {
   await page.locator('[data-week-date="2026-12-25"]').click();
-  await page.locator('.today-header').getByRole('button', { name: 'افزودن وظیفه', exact: true }).click();
+  await page.locator('.dock-chrome').getByRole('button', { name: 'افزودن وظیفه', exact: true }).click();
   const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
   await editor.getByRole('textbox', { name: 'عنوان وظیفه' }).fill('گزارش فصل');
   await expect(editor.getByRole('group', { name: 'پیشنهادها' })).toHaveCount(0);
   await editor.getByRole('button', { name: 'ذخیره' }).click();
   await expect(editor).toHaveCount(0);
-  await expect(page.locator('[data-today-row]')).toContainText('گزارش فصل');
+  await expect(page.locator('.tab-panel[data-active="true"] [data-today-row]')).toContainText('گزارش فصل');
   expect(Object.values(await savedTasks(page))[0]?.scheduledDate).toBe('2026-12-25');
 });
 

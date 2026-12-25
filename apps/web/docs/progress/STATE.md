@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-25 (Asia/Tehran)
 - **Current milestone:** M9 preview deployed. Visual parity review precedes the single M9.4 physical iPhone release pass.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** VP10 complete (initial JS `56.7 kB` / `58 kB`). Next: VP11 (compact borderless TaskEditorSheet with icon chips & circular ArrowUpward save).
+- **Current task:** VP11 complete. Next: VP12–VP13 (Calendar ambient backdrop, almanac card, continuous month grid, day details sheet).
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | VP11 | Rebuilt `TaskEditorSheet.svelte` to match Android `03_editor_real`: borderless title with bottom accent rule, compact notes field, scrollable Compose Rounded icon chips (`calendar-today`, `clock`, `schedule`, `flag`, `repeat`), compact `folder-open` group pill, subtle divider rule, and primary `ArrowUpward` Save pill. Scoped remaining raw `[data-today-row]` selectors (`repeat-task`, `quick-add`, `today`, `w19`) and updated `quick-add.spec.ts:76` for VP05 FAB & `bidi-preview.spec.ts` for single-line mixed RTL/LTR test. Verified: `pnpm check` 0/0, `repeat-task` 4/4, `quick-add`+`w20`+`w21` 100%, `VP11` 2/2 (6.7 s). Visually inspected `L4-editor-polished.png`. |
 | 2026-12-25 | VP10 | Replaced white-washed dark scrim in `Sheet.svelte` with neutral `rgba(0,0,0,0.32)` in both themes, switched panel to `surface-container-low` with `28px` top corners, replaced boxy close button with quiet circular icon button, and lifted `UndoSnackbar.svelte` to clear the 64 px Expressive dock + shadow. Verified: `pnpm check` 0/0, initial JS `56.7 kB` / `58 kB`, CSS `8.1 kB` / `15 kB`, first transfer `143.50 KB` / `200 KB`, `sheet-gesture`+`subjects-goals`+`backup`+`ai` 10/10 (28.9 s), `VP10` 2/2 (6.0 s). |
 | 2026-12-25 | VP09 | Upgraded shared agenda rows (`TaskRow.svelte`, `TodayAgenda.svelte`): joined `24/6` corners with `2px` gaps, `surface-container` pending / `low` done, `3.5px` colored priority rails (P1 error, P2 tertiary, P3 primary, P4 subject accent .45), clean `22px` `check-circle`/`radio-unchecked` buttons, `flag`/`repeat` metadata icons, and transparent edit button. Updated `backlog-batch.spec.ts` active-panel selectors & `inline: 'nearest'` poll. Verified: `pnpm check` 0/0, `w19`+`today` 9/9, `backlog-batch` 3/4 + isolated `shared recurring scope` 1/1 (4.0 s), `VP09` 2/2 (5.8 s). |
 | 2026-12-25 | VP08 | Rebuilt Today hero (un-squeezed `headlineLarge` duration, 60 px shaped ring badge with CheckCircle at 100%, animated wavy progress line, fact chips, Shield/Story pills), elevated `UpNextCard` (group · time subtitle, quiet cycle button, 48 px primary Play circle), compact filter bar, and moved `.app-shell` `isolation: isolate` so ambient glow stays behind header. Scoped raw `[data-today-row]` in `subjects-goals.spec.ts`. Verified: `pnpm check` 0/0, `focus`+`w18` 4/4, `subjects-goals` 1/1 (9.0 s), `VP08` 2/2 (7.0 s). Visually inspected light & dark captures. |
@@ -123,7 +124,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Begin VP11 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md): compact TaskEditorSheet with borderless title/notes, scrollable icon chips, and circular `ArrowUpward` save.
+Begin VP12 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md): Calendar almanac card, continuous month surface, corner secondary dates, and subtle circle/square markers.
 
 ## Verification status (latest run)
 
