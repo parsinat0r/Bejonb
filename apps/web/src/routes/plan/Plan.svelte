@@ -10,7 +10,7 @@
   import { isRecurring } from '../../lib/domain/engine/recurrence';
   import { trackSheetBack } from '../../lib/ui/sheet-history';
   import type { PlannedOccurrence } from '../../lib/domain/engine/plan-projection';
-  import type { IsoDate, StudyItem } from '../../lib/domain/model';
+  import type { IsoDate, StudyItem, StudyItemStatus } from '../../lib/domain/model';
   import Sheet from '../../lib/ui/Sheet.svelte';
   import JalaliDialog from '../today/JalaliDialog.svelte';
   import TaskRow from '../today/TaskRow.svelte';
@@ -144,6 +144,19 @@
     capOpen = true;
   }
 
+  async function setStatus(item: StudyItem, status: StudyItemStatus) {
+    const repo = app.repository;
+    if (!repo || busy || saving) return;
+    const prev = item.status;
+    saving = true;
+    try {
+      await repo.saveItem({ ...item, status, updatedAt: Date.now() }, { rollbackOnFailure: true });
+      pushUndo('وضعیت وظیفه تغییر کرد', () => repo.saveItem({ ...item, status: prev, updatedAt: Date.now() }, { rollbackOnFailure: true }));
+    } finally {
+      saving = false;
+    }
+  }
+
   async function saveCap(nextCap: number | null = capMinutes) {
     const repo = app.repository;
     if (!repo || busy || saving) return;
@@ -219,7 +232,7 @@
         : query.subjectId && query.hasFrameItems ? 'با این فیلتر وظیفه‌ای نیست' : 'برنامه این بازه خالی است'}</p>
     {/if}
     {#if planView.mode === 'KANBAN'}
-      <PlanBoard rows={query.rows} {row} />
+      <PlanBoard rows={query.rows} inbox={query.inbox} {row} onstatus={setStatus} />
     {:else if planView.mode === 'CALENDAR'}
       <PlanCalendar groups={query.groups} {row} onadd={add} oncap={showCap} />
     {:else}

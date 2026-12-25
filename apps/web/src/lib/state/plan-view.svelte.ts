@@ -104,7 +104,10 @@ export function createPlanQuery() {
     get subjectId() { return subjectId; },
     get rows() { return rows; },
     get groups() { return groups; },
-    get inbox() { return rows.filter(({ occurrenceDate }) => !occurrenceDate); },
+    get inbox() {
+      const source = subjectId ? all.filter(({ item }) => item.subjectId === subjectId) : all;
+      return source.filter(({ occurrenceDate }) => !occurrenceDate);
+    },
     get hasItems() { return all.length > 0; },
     get hasFrameItems() { return matching.length > 0; },
     get burnup() { return burnup; },
