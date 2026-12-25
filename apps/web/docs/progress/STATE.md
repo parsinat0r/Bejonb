@@ -4,8 +4,8 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** M3 local implementation underway. M0 external gates, M1 physical iPhone acceptance, and M2 preview deployment and physical iPhone acceptance are explicitly deferred.
-- **Current task:** Task 3.2 local implementation complete. Task 3.3 is next.
+- **Current milestone:** M3 local implementation complete. Deployed preview and physical iPhone acceptance remain pending. M0 external gates, M1 physical iPhone acceptance, and M2 preview deployment and physical iPhone acceptance are explicitly deferred.
+- **Current task:** Task 3.3 local implementation complete. M3 acceptance is the next gate.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -28,6 +28,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 3.3 | Plan previews overdue and over-cap moves that fit existing loads, opens the next projected task, and supports multi-select with atomic moves and one undo per batch. Recurring scopes protect tracked history. Local preview and applied-result captures are documented in the M3 checklist. |
 | 2026-12-25 | Task 3.2 | Plan has list, selected-month calendar and board views with four timeframes, group filters and session-persisted controls. Day caps and undo use the repository. Plan rows reuse the shared task editor and occurrence actions. Burnup shows cumulative planned and completed minutes. |
 | 2026-12-25 | Task 3.1 | Ported the pure plan, next-action and backlog projections and pinned eight Android sources. Today delegates ranking and uses the full task list for prerequisite lookup. M2 preview deployment and physical iPhone acceptance were explicitly deferred by the product owner. |
 | 2026-12-25 | Task 2.5 | Today supports group management, assignment and filtering, and a primary goal countdown. Group edits preserve IDs, and deleted groups display «عمومی» on existing tasks. Goal changes and aborted saves preserve the primary-countdown invariant. M2 deployment and device checks are tracked in `docs/qa/M2.md`. |
@@ -50,11 +51,21 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 3.3 — Recover overload and move occurrences in reviewed batches**. Write the failing candidate cases in `tests/unit/overdue-triage.test.ts` and run `TZ=Asia/Tehran pnpm test tests/unit/overdue-triage.test.ts` before implementing the triage projection.
+Complete the [M3 acceptance checklist](../qa/M3.md) when a Bejonb Cloudflare Pages preview and physical iPhone are available. The read-only Pages project lookup succeeded and found no Bejonb project. After acceptance or an explicit M3 deferral, the next coding task is **Task 4.1 — Port occasions, holidays and the tri-calendar month builder**.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
+
+- RED `TZ=Asia/Tehran pnpm test tests/unit/overdue-triage.test.ts` → exit 1, missing projection and batch module. GREEN the same command → exit 0, all 10 passed. A separate undo-queue regression failed before consecutive reviewed batches got independent inverses. The two focused unit files then passed all 16 tests.
+- RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e backlog-batch.spec.ts --workers=2 --retries=0 --timeout=10000` → exit 1, all 4 failed because the recovery and selection controls were absent. A gesture follow-up now waits for the date sheet to finish closing before the next hold. Separate WebKit regressions reproduced the transparent undo snackbar and unreadable text. The final run checks both the background and text colors.
+- `pnpm check` → exit 0, 0 errors and 0 warnings. `TZ=Asia/Tehran pnpm test` → exit 0, all 337 tests passed across 27 suites.
+- `pnpm build` → exit 0, 28 PWA precache entries / 339.07 KiB. `pnpm size` → exit 0, first transfer 126.00 KB / 200 KB, initial JS 51.14 KB gzip, initial CSS 6.83 KB gzip, Plan JS 9.87 KB gzip and largest lazy JS 10.96 KB gzip / 20 KB.
+- Final `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=2 --retries=1` → exit 0, all 46 passed without retries in 1.1 min. The preview and applied screenshots both measure 390 × 844.
+- Fixture integrity → all 43 manifest entries matched pinned source bytes, Git blobs and SHA-256 hashes. Recovery reuses the already pinned Android backlog and Today sources.
+- The [M3 checklist](../qa/M3.md) records the local screenshot paths and the pending deployed-preview and physical iPhone checks.
+
+### Task 3.2 verification
 
 - RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e plan.spec.ts --workers=2 --retries=0 --timeout=10000` → exit 1, all 5 failed because the placeholder route lacked Plan controls and empty states. A follow-up recurring editor assertion failed because it showed the series date. It passed after opening on the selected occurrence.
 - RED `pnpm test tests/unit/size-budget.test.ts` → exit 1, the checker accepted an individual file above 20 KB gzip. GREEN same command → exit 0, 1 passed. The previous aggregate Brotli check reported 21.79 KB against 20 KB. Budget enforcement now checks 20 KB gzip per lazy file and uses gzip for the initial JS and CSS limits, as written in the plan.
@@ -158,6 +169,8 @@ Start **Task 3.3 — Recover overload and move occurrences in reviewed batches**
 
 ## Open questions/blockers
 
+- M3 acceptance needs a Bejonb preview and physical iPhone. The accessible Cloudflare account returned three Pages projects and no Bejonb project.
+- Recovery proposes overdue one-offs and today’s capacity overflow. It keeps tasks that cannot fit within the seven-day window. Batch selection keeps one occurrence per series at a time, and broad recurring scopes are disabled when they would detach tracked work or reanchor to an invalid date.
 - M0 Cloudflare preview, physical iPhone acceptance and Lighthouse remain explicitly deferred. The M1 gate on a deployed preview and physical iPhone is explicitly deferred. M1 has no deployed preview configured and its acceptance is pending. WebKit emulation verified the keyboard inset and text scaling. Device checks still cover physical touch, VoiceOver and the home indicator.
 - M2 preview deployment and physical iPhone acceptance are explicitly deferred. The checklist and deployment details remain pending in `docs/qa/M2.md`.
 - The design spec has no §5.3 text table. Task 1.6 used the pinned Android Today copy and scope decisions recorded in the plan.

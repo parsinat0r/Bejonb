@@ -12,7 +12,7 @@ export type { DeviceRecord, SnapshotKey } from './db';
 
 interface TaskWriteOptions { rollbackOnFailure?: boolean }
 
-type TaskRecords = Pick<UniversalBackupSnapshot, 'studyItems' | 'itemCompletions'>;
+type TaskRecords = Pick<UniversalBackupSnapshot, 'studyItems' | 'itemCompletions' | 'studyPlans' | 'dayOverrides'>;
 type RecordChanges<T> = Record<string, T | null>;
 interface TaskChanges {
   studyItems?: RecordChanges<StudyItem>;

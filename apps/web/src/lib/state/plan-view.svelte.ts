@@ -99,6 +99,7 @@ export function createPlanQuery() {
     ? [] : universalBurnup(input));
 
   return {
+    get input() { return input; },
     get subjects() { return subjects; },
     get subjectId() { return subjectId; },
     get rows() { return rows; },

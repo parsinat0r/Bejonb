@@ -1,42 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
-import { createStudyItem, emptyBackup, type UniversalBackupSnapshot } from '../../src/lib/domain/model';
+import { expect, test } from '@playwright/test';
+import { createStudyItem, emptyBackup } from '../../src/lib/domain/model';
 import { formatJalali } from '../../src/lib/domain/date/jalali';
 import { daily, override, plan } from '../fixtures/plan-input';
 
-const today = '2026-12-24';
+import { seed, stored, today } from './fixtures/plan-snapshot';
+
 test.use({ timezoneId: 'Asia/Tehran', viewport: { width: 390, height: 844 } });
-
-async function seed(page: Page, snapshot = emptyBackup(1)) {
-  await page.clock.setFixedTime(new Date('2026-12-24T09:30:00+03:30'));
-  await page.goto('/today');
-  await expect(page.locator('.dock-chrome')).toBeVisible();
-  await page.evaluate((data) => new Promise<void>((resolve, reject) => {
-    const open = indexedDB.open('bejonb', 1);
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const db = open.result;
-      const tx = db.transaction('kv', 'readwrite');
-      tx.objectStore('kv').put(data, 'state');
-      tx.oncomplete = () => { db.close(); resolve(); };
-      tx.onabort = () => { db.close(); reject(tx.error); };
-    };
-  }), snapshot);
-  await page.goto('/plan');
-}
-
-function stored(page: Page): Promise<UniversalBackupSnapshot> {
-  return page.evaluate(() => new Promise<UniversalBackupSnapshot>((resolve, reject) => {
-    const open = indexedDB.open('bejonb', 1);
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const db = open.result;
-      const tx = db.transaction('kv');
-      const read = tx.objectStore('kv').get('state');
-      tx.oncomplete = () => { db.close(); resolve(read.result); };
-      tx.onabort = () => { db.close(); reject(tx.error); };
-    };
-  }));
-}
 
 test('switches every Plan mode and frame, filters rows, and persists the day cap and view', async ({ page }) => {
   const snapshot = emptyBackup(1);

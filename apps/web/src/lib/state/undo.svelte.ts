@@ -2,7 +2,10 @@ export interface UndoEntry {
   label: string;
   jobs: (() => Promise<void>)[];
   onExpire?: () => void | Promise<void>;
+  coalesce?: boolean;
 }
+
+type UndoOptions = { coalesce?: boolean };
 
 const UNDO_MS = 6000;
 
@@ -32,15 +35,16 @@ export function createUndoQueue() {
   return {
     get current() { return entries[0]; },
     get busy() { return busy; },
-    push(label: string, undo: () => Promise<void>, onExpire?: UndoEntry['onExpire']) {
+    push(label: string, undo: () => Promise<void>, onExpire?: UndoEntry['onExpire'], options?: UndoOptions) {
       const last = entries.at(-1);
       const head = entries[0];
-      if (last?.label === label && !last.onExpire && !onExpire && (!busy || last !== head)) {
+      if (last?.label === label && last.coalesce !== false && options?.coalesce !== false
+          && !last.onExpire && !onExpire && (!busy || last !== head)) {
         const merged = { label, jobs: [undo, ...last.jobs] };
         entries = [...entries.slice(0, -1), merged];
         if (last === head) arm();
       } else {
-        const next = [...entries, { label, jobs: [undo], onExpire }];
+        const next = [...entries, { label, jobs: [undo], onExpire, coalesce: options?.coalesce }];
         // Android keeps the current message and evicts the oldest waiting one.
         const evicted = next.length > 3 ? next.splice(1, 1)[0] : undefined;
         entries = next;
@@ -81,6 +85,8 @@ export function createUndoQueue() {
 
 export const undoQueue = createUndoQueue();
 
-export function pushUndo(labelFa: string, undo: () => Promise<void>, onExpire?: UndoEntry['onExpire']): void {
-  undoQueue.push(labelFa, undo, onExpire);
+export function pushUndo(
+  labelFa: string, undo: () => Promise<void>, onExpire?: UndoEntry['onExpire'], options?: UndoOptions,
+): void {
+  undoQueue.push(labelFa, undo, onExpire, options);
 }

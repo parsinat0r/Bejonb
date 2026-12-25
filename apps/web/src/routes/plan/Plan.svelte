@@ -1,10 +1,14 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, type ComponentProps } from 'svelte';
   import { app } from '../../lib/state/app.svelte';
   import { createPlanQuery, planView, type PlanDayGroup } from '../../lib/state/plan-view.svelte';
   import { pushUndo } from '../../lib/state/undo.svelte';
   import { formatJalali } from '../../lib/domain/date/jalali';
   import { formatDuration } from '../../lib/domain/text/duration';
+  import { applyBatchMove, overdueCandidates, type BatchMove } from '../../lib/domain/engine/overdue-triage';
+  import { selectNextAction } from '../../lib/domain/engine/next-action';
+  import { isRecurring } from '../../lib/domain/engine/recurrence';
+  import { trackSheetBack } from '../../lib/ui/sheet-history';
   import type { PlannedOccurrence } from '../../lib/domain/engine/plan-projection';
   import type { IsoDate, StudyItem } from '../../lib/domain/model';
   import Sheet from '../../lib/ui/Sheet.svelte';
@@ -16,6 +20,8 @@
   import PlanCalendar from './PlanCalendar.svelte';
   import PlanList from './PlanList.svelte';
   import PlanToolbar from './PlanToolbar.svelte';
+  import BacklogSheet from './BacklogSheet.svelte';
+  import BatchBar from './BatchBar.svelte';
 
   let { busy, openEditor, toggle, rowAction }: {
     busy: boolean;
@@ -34,17 +40,99 @@
   let capMax = $state(1440);
   let saving = $state(false);
   let capError = $state(false);
+  let selected = $state.raw<PlannedOccurrence[]>([]);
+  let selectionContext = $state('');
+  let moving = $state(false);
+  let releaseSelection: (() => void) | undefined;
+  const context = $derived(JSON.stringify([planView.mode, planView.frame, query.subjectId, planView.selectedDate]));
+
+  let recoveryOpen = $state(false);
+  let recoveryTrigger = $state<HTMLElement>();
+  let recoveryRows = $state.raw<ComponentProps<typeof BacklogSheet>['rows']>([]);
+  const suggestions = $derived(overdueCandidates(query.input, planView.today));
+  let now = $state(Date.now());
+  const next = $derived(selectNextAction(query.input, now));
 
   onMount(() => {
     planView.refreshToday();
-    const refresh = () => { if (!document.hidden) planView.refreshToday(); };
+    const refresh = () => {
+      if (!document.hidden) { planView.refreshToday(); now = Date.now(); }
+    };
+    const afterBack = () => queueMicrotask(releaseIfClear);
+    window.addEventListener('popstate', afterBack, true);
     document.addEventListener('visibilitychange', refresh);
     const timer = window.setInterval(refresh, 60_000);
     return () => {
       document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('popstate', afterBack, true);
+      releaseSelection?.();
       window.clearInterval(timer);
     };
   });
+
+  $effect(() => {
+    if (!moving && selectionContext && (context !== selectionContext
+      || selected.some((row) => !query.rows.some((candidate) => sameRow(row, candidate))))) clearSelection();
+  });
+
+  function sameRow(a: PlannedOccurrence, b: PlannedOccurrence) {
+    return a.item.id === b.item.id && a.occurrenceDate === b.occurrenceDate;
+  }
+
+  function releaseIfClear() {
+    // When a picker is closing, its own Back entry needs to pop first.
+    if (!selected.length && !document.querySelector('dialog[open]')) {
+      releaseSelection?.();
+      releaseSelection = undefined;
+    }
+  }
+
+  function clearSelection() {
+    selected = [];
+    selectionContext = '';
+    releaseIfClear();
+  }
+
+  function select(row: PlannedOccurrence) {
+    if (busy) return;
+    if (selected.some((item) => sameRow(item, row))) {
+      selected = selected.filter((item) => !sameRow(item, row));
+      if (!selected.length) clearSelection();
+      return;
+    }
+    if (!selected.length) {
+      selectionContext = context;
+      releaseSelection ??= trackSheetBack(clearSelection);
+    }
+    selected = [...selected.filter(({ item }) => item.id !== row.item.id), row];
+  }
+
+  function showRecovery(trigger: HTMLElement) {
+    const byId = new Map(query.input.items.map((item) => [item.id, item]));
+    recoveryRows = suggestions.flatMap((candidate) => {
+      const item = byId.get(candidate.itemId);
+      return item ? [{ ...candidate, title: item.title, minutes: item.estimatedMinutes, recurring: isRecurring(item) }] : [];
+    });
+    recoveryTrigger = trigger;
+    recoveryOpen = true;
+  }
+
+  async function applyMoves(moves: BatchMove[], recovery = false) {
+    const repo = app.repository;
+    if (!repo || busy) throw new Error('Batch write unavailable');
+    if (recovery && moves.some((move) => !suggestions.some((candidate) => candidate.itemId === move.itemId
+      && candidate.occurrenceDate === move.fromDate && candidate.suggestedDate === move.toDate))) {
+      throw new Error('Recovery preview has changed');
+    }
+    moving = true;
+    try {
+      const { undo } = await applyBatchMove(repo, moves);
+      selectionContext = '';
+      pushUndo(recovery ? 'ساماندهی انجام شد' : 'انتقال گروهی انجام شد', undo, undefined, { coalesce: false });
+    } finally {
+      moving = false;
+    }
+  }
 
   function showCap(trigger: HTMLElement, group: PlanDayGroup) {
     capTrigger = trigger;
@@ -89,9 +177,15 @@
   }
 </script>
 
+<svelte:window onkeydown={(event) => {
+  if (event.key === 'Escape' && selected.length && !document.querySelector('dialog[open]')) clearSelection();
+}} />
+
 {#snippet row(item: PlannedOccurrence)}
   {const date = $derived(item.occurrenceDate || planView.selectedDate)}
   <TaskRow row={taskRow(item)} {busy}
+    onlongpress={() => select(item)}
+    selected={selected.length ? selected.some((row) => sameRow(row, item)) : undefined}
     dateLabel={planView.mode === 'KANBAN' ? item.occurrenceDate ? formatJalali(date, 'short') : 'صندوق ورودی' : undefined}
     ontoggle={(row) => toggle(row, date)}
     onedit={(trigger, task) => openEditor(trigger, task, date)}
@@ -102,6 +196,19 @@
   <h2 class="route-heading">برنامه‌ریز</h2>
   <PlanToolbar subjects={query.subjects} subjectId={query.subjectId}
     ondate={(trigger) => { dateTrigger = trigger; dateOpen = true; }} />
+  {#if !selected.length && (next || suggestions.length)}
+    <div class="plan-actions">
+      {#if next}
+        <button type="button" class="shell-action" disabled={busy} aria-label={`قدم بعدی: ${next.item.title}`}
+          onclick={(event) => next && openEditor(event.currentTarget, next.item, next.occurrenceDate)}>قدم بعدی</button>
+      {/if}
+      {#if suggestions.length}
+        <button type="button" class="shell-action" disabled={busy} onclick={(event) => showRecovery(event.currentTarget)}>
+          ساماندهی وظایف
+        </button>
+      {/if}
+    </div>
+  {/if}
   {#if !query.rows.length}
     <p role="status">{!query.hasItems ? 'هنوز وظیفه‌ای برای برنامه نداری'
       : query.subjectId && query.hasFrameItems ? 'با این فیلتر وظیفه‌ای نیست' : 'برنامه این بازه خالی است'}</p>
@@ -115,6 +222,11 @@
   {/if}
   <Burnup points={query.burnup} />
 </div>
+
+<BatchBar {selected} today={planView.today} blocked={busy} completions={query.input.completions}
+  onclear={clearSelection} onapply={applyMoves} />
+<BacklogSheet open={recoveryOpen} rows={recoveryRows} trigger={recoveryTrigger}
+  onclose={() => { recoveryOpen = false; }} onapply={(moves) => applyMoves(moves, true)} />
 
 <Sheet open={dateOpen} title="انتخاب تاریخ" returnFocus={dateTrigger} onclose={() => { dateOpen = false; }}>
   <JalaliDialog value={planView.selectedDate} today={planView.today} required
@@ -134,6 +246,7 @@
 </Sheet>
 
 <style>
+  .plan-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .plan { display: grid; gap: var(--space-3); min-inline-size: 0; }
   p { margin: 0; color: var(--md-on-surface-variant); }
   input[type='range'] { inline-size: 100%; margin: 0; accent-color: var(--md-primary); min-block-size: var(--target-min); }

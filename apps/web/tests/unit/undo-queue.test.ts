@@ -76,3 +76,15 @@ it('releases pending cleanup if the queue is destroyed and an in-flight undo fai
   await vi.advanceTimersByTimeAsync(6000);
   expect(expiry).toHaveBeenCalledTimes(1);
 });
+
+it('keeps the inverse of each reviewed batch separate', async () => {
+  const first = vi.fn(async () => {});
+  const second = vi.fn(async () => {});
+  queue.push('انتقال گروهی انجام شد', first, undefined, { coalesce: false });
+  queue.push('انتقال گروهی انجام شد', second, undefined, { coalesce: false });
+  await queue.run(queue.current!);
+  expect(first).toHaveBeenCalledOnce();
+  expect(second).not.toHaveBeenCalled();
+  await queue.run(queue.current!);
+  expect(second).toHaveBeenCalledOnce();
+});

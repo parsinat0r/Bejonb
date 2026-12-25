@@ -41,12 +41,12 @@
     gap: var(--space-2);
     padding: var(--space-1) var(--space-4);
     border-radius: var(--radius-control);
-    background: var(--md-inverse-surface);
-    color: var(--md-inverse-on-surface);
+    background: var(--md-on-surface);
+    color: var(--md-surface);
   }
   .snackbar-actions { display: flex; flex-wrap: wrap; }
   .snackbar button {
     background: transparent;
-    color: var(--md-inverse-primary);
+    color: inherit;
   }
 </style>

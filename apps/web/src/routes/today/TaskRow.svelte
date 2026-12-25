@@ -10,10 +10,12 @@
   import type { StudyItem } from '../../lib/domain/model';
   import type { TodayOccurrence } from './today-selectors';
 
-  let { row, busy, dateLabel, ontoggle, onedit, onrowaction }: {
+  let { row, busy, dateLabel, ontoggle, onedit, onrowaction, onlongpress, selected }: {
     row: TodayOccurrence; busy: boolean; dateLabel?: string; ontoggle: (row: TodayOccurrence) => void;
     onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
+    onlongpress?: () => void;
+    selected?: boolean;
   } = $props();
   let open = $state(false);
   let editTrigger: HTMLButtonElement;
@@ -22,6 +24,12 @@
   const icon = $derived(subjectIcons.find(([key]) => key === group?.iconKey)?.[2] ?? 'book');
   const title = $derived(bidiIsolate(row.item.title));
   const label = $derived(row.done ? 'بازگرداندن به انجام‌نشده' : 'تکمیل وظیفه');
+
+  function select() {
+    if (busy) return;
+    open = false;
+    onlongpress?.();
+  }
 
   function toggle() {
     if (busy) return;
@@ -35,21 +43,31 @@
   }
 </script>
 
-<li data-today-row>
-  <SwipeRow {open} actionWidth={144} oncommit={(direction) => direction === 'right' ? toggle() : rowAction('snooze')}
+{#snippet actions()}
+  <div class="row-actions">
+    <button class="row-action" type="button" aria-label={label} disabled={busy} onclick={toggle}><Icon name="check" size={20} /></button>
+    <button class="row-action" type="button" aria-label="انتقال به روز بعد" disabled={busy} onclick={() => rowAction('snooze')}><Icon name="calendar" size={20} /></button>
+    <button class="row-action" type="button" aria-label="حذف وظیفه" disabled={busy} onclick={() => rowAction('delete')}><Icon name="trash" size={20} /></button>
+    {#if onlongpress}
+      <button class="row-action" type="button" aria-label={`انتخاب وظیفه: ${row.item.title}`} disabled={busy} onclick={select}><Icon name="plus" size={20} /></button>
+    {/if}
+  </div>
+{/snippet}
+
+<li data-today-row class={{ selected }}>
+  <SwipeRow open={selected === undefined && open} actionWidth={onlongpress ? 192 : 144}
+    actions={selected === undefined ? actions : undefined}
+    onlongpress={onlongpress ? select : undefined}
+    oncommit={selected === undefined ? (direction) => direction === 'right' ? toggle() : rowAction('snooze') : undefined}
     onopen={() => { open = true; }} onclose={() => { open = false; }}>
-    {#snippet actions()}
-      <div class="row-actions">
-        <button class="row-action" type="button" aria-label={label} disabled={busy} onclick={toggle}><Icon name="check" size={20} /></button>
-        <button class="row-action" type="button" aria-label="انتقال به روز بعد" disabled={busy} onclick={() => rowAction('snooze')}><Icon name="calendar" size={20} /></button>
-        <button class="row-action" type="button" aria-label="حذف وظیفه" disabled={busy} onclick={() => rowAction('delete')}><Icon name="trash" size={20} /></button>
-      </div>
-    {/snippet}
     <div class="task">
-      <button type="button" class="shell-action completion" disabled={busy} aria-pressed={row.done}
-        aria-label={`${label}: ${row.item.title}`} onclick={toggle}>
-        <Icon name="check" size={20} />
-      </button>
+      {#if selected !== undefined}
+        <button type="button" class="shell-action completion" disabled={busy} aria-pressed={selected}
+          aria-label={`انتخاب وظیفه: ${row.item.title}`} onclick={select}><Icon name={selected ? 'check' : 'plus'} size={20} /></button>
+      {:else}
+        <button type="button" class="shell-action completion" disabled={busy} aria-pressed={row.done}
+          aria-label={`${label}: ${row.item.title}`} onclick={toggle}><Icon name="check" size={20} /></button>
+      {/if}
       <div class="task-copy">
         <p class={{ done: row.done }}>{title}</p>
         {#if row.item.subjectId}<small class="group" style:--group-color={`var(${color})`}>
@@ -57,7 +75,7 @@
         </small>{/if}
         <small>{dateLabel ? dateLabel + ' · ' : ''}{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{formatDuration(row.actualMinutes ?? row.item.estimatedMinutes)}</small>
       </div>
-      <button type="button" class="shell-action" aria-label="ویرایش وظیفه" disabled={busy} bind:this={editTrigger}
+      <button type="button" class="shell-action" aria-label="ویرایش وظیفه" disabled={busy || selected !== undefined} bind:this={editTrigger}
         onclick={(event) => onedit(event.currentTarget, row.item)}><Icon name="edit" size={20} /></button>
     </div>
   </SwipeRow>
@@ -65,6 +83,7 @@
 
 <style>
   li { list-style: none; }
+  li.selected .task { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
   .task {
     display: flex;
     flex: 1;
