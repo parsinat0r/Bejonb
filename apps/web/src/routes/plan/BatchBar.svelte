@@ -86,7 +86,7 @@
       {#if error}<p role="alert">انتقال انجام نشد. انتخاب را بررسی کن و دوباره تلاش کن.</p>{/if}
       <div class="actions">
         <button type="button" class="shell-action" disabled={saving} onclick={() => { target = undefined; }}>تغییر تاریخ</button>
-        <button type="button" class="shell-action" disabled={collision || saving || blocked}
+        <button type="button" class="shell-action confirm" disabled={collision || saving || blocked}
           onclick={(event) => {
             if (hasSeries) { scopeTrigger = event.currentTarget; scopeOpen = true; }
             else void apply('ALL');
@@ -113,6 +113,7 @@
     border-radius: var(--radius-control);
   }
   .actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .confirm { background: var(--md-primary); color: var(--md-on-primary); }
   p { margin-block: 0 var(--space-2); }
   [role='alert'] { color: var(--md-error); }
 </style>

@@ -14,7 +14,9 @@
   let keep = $state.raw(new Set<string>());
   let busy = $state(false);
   let error = $state(false);
-  const picked = $derived(rows.filter((row) => row.suggestedDate !== null && !keep.has(row.itemId)));
+  const movable = $derived(rows.filter((row) => row.suggestedDate !== null));
+  const unmovable = $derived(rows.filter((row) => row.suggestedDate === null));
+  const picked = $derived(movable.filter((row) => !keep.has(row.itemId)));
 
   $effect(() => {
     if (open) { keep = new Set(); error = false; }
@@ -46,39 +48,53 @@
 </script>
 
 <Sheet {open} title="ساماندهی وظایف" returnFocus={trigger} onclose={() => { if (!busy) onclose(); }}>
-  <ul>
-    {#each rows as row (row.itemId)}
-      <li>
-        <label>
-          <input type="checkbox" checked={row.suggestedDate !== null && !keep.has(row.itemId)}
-            disabled={busy || row.suggestedDate === null} onchange={(event) => change(row.itemId, event.currentTarget.checked)} />
-          <span><bdi>{row.title}</bdi> · {row.reason === 'OVERDUE' ? 'عقب‌افتاده' : 'بیش از ظرفیت'}</span>
-        </label>
-        {#if row.suggestedDate}
+  <p class="scope-note">محدوده: همه گروه‌ها</p>
+  {#if movable.length}
+    <h3 class="group-title">قابل انتقال ({toPersianDigits(movable.length)})</h3>
+    <ul>
+      {#each movable as row (row.itemId)}
+        <li>
+          <label>
+            <input type="checkbox" checked={!keep.has(row.itemId)}
+              disabled={busy} onchange={(event) => change(row.itemId, event.currentTarget.checked)} />
+            <span><bdi>{row.title}</bdi> · {row.reason === 'OVERDUE' ? 'عقب‌افتاده' : 'بیش از ظرفیت'}</span>
+          </label>
           <p>کاهش {formatDuration(row.minutes)} در {formatJalali(row.occurrenceDate, 'short')} ·
-            افزایش {formatDuration(row.minutes)} در {formatJalali(row.suggestedDate, 'short')}</p>
-        {:else}
+            افزایش {formatDuration(row.minutes)} در {formatJalali(row.suggestedDate!, 'short')}</p>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+  {#if unmovable.length}
+    <h3 class="group-title">در ۷ روز آینده جا نمی‌شه ({toPersianDigits(unmovable.length)})</h3>
+    <ul>
+      {#each unmovable as row (row.itemId)}
+        <li>
+          <p><bdi>{row.title}</bdi> · {row.reason === 'OVERDUE' ? 'عقب‌افتاده' : 'بیش از ظرفیت'}</p>
           <p>تاریخ مناسبی پیدا نشد</p>
-        {/if}
-      </li>
-    {/each}
-  </ul>
+        </li>
+      {/each}
+    </ul>
+  {/if}
   {#snippet footer()}
     {#if error}<p role="alert">پیشنهادها تغییر کردند یا ذخیره انجام نشد. دوباره تلاش کن.</p>{/if}
     <p>{toPersianDigits(picked.length)} وظیفه · {formatDuration(picked.reduce((sum, row) => sum + row.minutes, 0))}</p>
     <div class="actions">
       <button type="button" class="shell-action" disabled={busy} onclick={onclose}>انصراف</button>
-      <button type="button" class="shell-action" disabled={busy || !picked.length} onclick={apply}>اعمال پیشنهادها</button>
+      <button type="button" class="shell-action confirm" disabled={busy || !picked.length} onclick={apply}>اعمال پیشنهادها</button>
     </div>
   {/snippet}
 </Sheet>
 
 <style>
+  .scope-note { margin: 0 0 var(--space-2); font-size: 0.85rem; }
+  .group-title { margin: var(--space-2) 0 var(--space-1); font-size: 0.92rem; }
   ul { display: grid; gap: var(--space-2); padding: 0; margin: 0; list-style: none; }
   li { padding: var(--space-2); border-block-end: 1px solid var(--md-outline-variant); overflow-wrap: anywhere; }
   label { display: flex; align-items: center; gap: var(--space-2); min-block-size: var(--target-min); }
   input { accent-color: var(--md-primary); }
   p { margin: 0; color: var(--md-on-surface-variant); }
   .actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .confirm { background: var(--md-primary); color: var(--md-on-primary); }
   [role='alert'] { color: var(--md-error); }
 </style>

@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-25 (Asia/Tehran)
 - **Current milestone:** All Web **P0** audit tasks (`W01–W16`) complete! Next phase is Web **P1** audit tasks (`W17–W27`) in plan order before **M9**. Live M4–M8 preview redeploy & QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** W24 complete. Next Web P1 audit task is **W25 — Recovery preview and selection**.
+- **Current task:** W25 complete. Next (and final P1!) Web audit task is **W26 — Review photos, restore and interrupted sessions**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | W25 | Added explicit `محدوده: همه گروه‌ها` scope label, split `قابل انتقال` vs `در ۷ روز آینده جا نمی‌شه` groups in `BacklogSheet.svelte`, and styled `اعمال پیشنهادها` / `اعمال انتقال` with primary `.confirm` emphasis in `BacklogSheet.svelte` and `BatchBar.svelte`. `pnpm check` 0/0, 449/449 unit, initial JS unchanged `54.99 kB gzip` / 55 kB, lazy `Plan` `15.91 KB`, WebKit `backlog-batch.spec.ts` + `plan.spec.ts` 9/9 (34.2 s). |
 | 2026-12-25 | W24 | Computed `inbox` from group-filtered `all` (independent of timeframe) in `plan-view.svelte.ts`, rendered `صندوق` section in `PlanBoard.svelte` while excluding undated tasks from the 3 status columns, and added `شروع` / `بازگشت به برای انجام` one-off status transitions with undo in `Plan.svelte`. Added `w24-board-inbox.spec.ts`. `pnpm check` 0/0, 449/449 unit, WebKit `plan.spec.ts` 5/5 + `backlog-batch.spec.ts` 4/4 + `w24-board-inbox.spec.ts` 1/1 (7.9 s). |
 | 2026-12-25 | W23 | Renamed Plan labels (`نمای ماه برنامه`, `همه وظایف`) in `PlanToolbar.svelte`, prefixed whole-day totals with `کل روز:` in `PlanDayHeader.svelte`, and added synced numeric minute input, inline `0..1440` range alert, and `ظرفیت پیش‌فرض` reset (`null` with undo) in `Plan.svelte`. `pnpm check` 0/0, 449/449 unit, initial JS unchanged `54.99 kB gzip` / 55 kB, lazy `Plan` `15.36 KB`, WebKit `plan.spec.ts` 5/5 (18.8 s). |
 | 2026-12-25 | W22 | Wrapped `OccasionLegend` in collapsible `<details open>` with `مناسبت‌ها · {N} از ۴` summary, distinguished occasion (circle) vs task (square) markers with text key in `MonthGrid.svelte`, standardized `افزودن وظیفه` in `DaySheet.svelte`, added `این فایل فقط وظایف همین روز رو داره.` + double-tap `exporting` guard in `CalendarSyncSheet.svelte`, updated `calendar.spec.ts`. `pnpm check` 0/0, 449/449 unit, WebKit `calendar.spec.ts` 3/3 + `settings.spec.ts` 6/6 + `ics-export.spec.ts` 2/2 (8.1 s isolated rerun). |
@@ -107,7 +108,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **W25 · Recovery preview and selection** (only 2 P1 tasks left: W25, W26!).
+Start **W26 · Review photos, restore and interrupted sessions** (final Web P1 audit task!).
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
