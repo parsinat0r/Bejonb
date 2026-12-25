@@ -69,4 +69,48 @@ for (const scheme of schemes) {
       await richCtx.close();
     }
   });
+
+  test(`VP02 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/today');
+      const iconCheck = await page.evaluate(() => {
+        const spriteSymbols = document.querySelectorAll('svg.icon-sprite symbol').length;
+        const settingsUse = document
+          .querySelector('button[aria-label="تنظیمات"] svg.icon use')
+          ?.getAttribute('href');
+        const settingsSvg = document.querySelector('button[aria-label="تنظیمات"] svg.icon');
+        const dockUses = Array.from(document.querySelectorAll('.dock-chrome nav svg.icon use')).map(
+          (u) => u.getAttribute('href'),
+        );
+        return {
+          spriteSymbols,
+          settingsUse,
+          fill: settingsSvg?.getAttribute('fill'),
+          stroke: settingsSvg?.getAttribute('stroke'),
+          dockUses,
+        };
+      });
+      expect(iconCheck.spriteSymbols).toBe(79);
+      expect(iconCheck.settingsUse).toBe('#i-Settings');
+      expect(iconCheck.fill).toBe('currentColor');
+      expect(iconCheck.stroke).toBe('none');
+      expect(iconCheck.dockUses).toEqual([
+        '#i-Today',
+        '#i-CalendarMonth',
+        '#i-ViewAgenda',
+        '#i-Analytics',
+      ]);
+      await captureVpState(page, 'VP02', scheme, 'L1-icons', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

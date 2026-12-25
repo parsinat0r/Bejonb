@@ -253,8 +253,6 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<Icon name="sprite" />
-
 <div inert={nav.overlay !== null}>
   <main class="app-shell" lang="fa" dir="rtl">
     <header class="shell-header">

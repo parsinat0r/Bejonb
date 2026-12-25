@@ -47,12 +47,48 @@ describe('Persian type and brand assets', () => {
     }
   });
 
-  it('keeps the inline stroke sprite at roughly 30 original icons', () => {
+  it('inlines all 79 pinned Compose Rounded symbols in index.html with exact paths and no JS sprite dictionary', () => {
     const iconSource = readFileSync('src/lib/ui/Icon.svelte', 'utf8');
-    const names = iconSource.match(/^ {4}(?:'[a-z-]+'|[a-z]+): \[/gm) ?? [];
-    expect(names.length).toBeGreaterThanOrEqual(30);
-    expect(iconSource).toContain('<symbol');
+    const appSource = readFileSync('src/App.svelte', 'utf8');
+    const subjectSource = readFileSync('src/lib/theme/subject-tokens.ts', 'utf8');
+    const pathLines = readFileSync('design/upstream/rounded-paths.txt', 'utf8')
+      .trim()
+      .split(/\r?\n/)
+      .filter(Boolean);
+
+    expect(pathLines.length).toBe(79);
+    expect(indexHtml).toContain('<!-- bejonb-icon-sprite:start -->');
+    expect(indexHtml).toContain('<!-- bejonb-icon-sprite:end -->');
+    expect(indexHtml).toContain('<symbol');
     expect(iconSource).toContain('<use href=');
+    expect(iconSource).not.toContain('export const iconPaths');
+    expect(iconSource).not.toContain('stroke-width');
+    expect(appSource).not.toContain('<Icon name="sprite"');
     expect(iconSource).not.toMatch(/lucide|heroicons|fontawesome|material-icons|iconfont/i);
+
+    const symbolIds = new Set<string>();
+    for (const m of indexHtml.matchAll(/<symbol\s+id="([^"]+)"\s+viewBox="0 0 24 24">([\s\S]*?)<\/symbol>/g)) {
+      const id = m[1]!;
+      expect(symbolIds.has(id), `duplicate symbol id ${id}`).toBe(false);
+      symbolIds.add(id);
+    }
+    expect(symbolIds.size).toBe(79);
+
+    for (const line of pathLines) {
+      const [name, raw] = line.split('  ');
+      expect(name, line).toBeTruthy();
+      expect(raw, line).toBeTruthy();
+      const id = `i-${name}`;
+      expect(symbolIds.has(id), `missing symbol ${id}`).toBe(true);
+      const segments = raw!.split(' | ').map((s) => s.trim());
+      for (const seg of segments) {
+        expect(indexHtml, `missing path for ${name}`).toContain(`<path d="${seg}" />`);
+      }
+    }
+
+    expect(subjectSource).toContain("'science', 'علوم', 'science'");
+    expect(subjectSource).toContain("'code', 'برنامه‌نویسی', 'code'");
+    expect(subjectSource).toContain("'math', 'ریاضی', 'calculate'");
+    expect(subjectSource).toContain("'general', 'عمومی', 'workspaces'");
   });
 });

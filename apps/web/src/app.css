@@ -84,6 +84,11 @@ select {
 .icon-sprite {
   position: absolute;
   overflow: hidden;
+  pointer-events: none;
+}
+
+[dir='rtl'] .icon.rtl-mirror {
+  transform: scaleX(-1);
 }
 
 .app-shell {

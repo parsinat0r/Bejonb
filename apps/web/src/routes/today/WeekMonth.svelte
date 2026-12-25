@@ -1,19 +1,36 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { addDays, weekdayIso } from '../../lib/domain/date/gregorian';
-  import { formatJalali, jalaliParts, jalaliToIso, monthLength } from '../../lib/domain/date/jalali';
+  import { onMount, type Component } from 'svelte';
+  import { jalaliParts, jalaliToIso, monthLength } from '../../lib/domain/date/jalali';
   import type { IsoDate } from '../../lib/domain/model';
-  import { toPersianDigits } from '../../lib/domain/text/digits';
   import { trackDrag } from '../../lib/motion/drag';
   import { reducedMotion, springs } from '../../lib/motion/motion-tokens';
   import { springStep } from '../../lib/motion/spring';
   import { gestureFrame } from '../../lib/ui/gesture-frame';
-  import Icon from '../../lib/ui/Icon.svelte';
   import WeekStrip from './WeekStrip.svelte';
 
   let { date, today, onselect, hasTasks }: {
     date: IsoDate; today: IsoDate; onselect: (date: IsoDate) => void; hasTasks: (date: IsoDate) => boolean;
   } = $props();
+
+  let ExpandedMonth: Component<{
+    date: IsoDate;
+    today: IsoDate;
+    onpick: (date: IsoDate) => void;
+    onshift: (delta: number) => void;
+  }> | null = $state(null);
+  let monthLoad: Promise<void> | null = null;
+
+  function loadMonth() {
+    if (ExpandedMonth || monthLoad) return monthLoad ?? Promise.resolve();
+    monthLoad = import('./ExpandedMonth.svelte')
+      .then((m) => {
+        ExpandedMonth = m.default;
+      })
+      .catch(() => {
+        monthLoad = null;
+      });
+    return monthLoad;
+  }
 
   let viewport: HTMLDivElement;
   let week: HTMLDivElement;
@@ -31,12 +48,7 @@
   let interrupted = false;
   let animation = 0;
 
-  const dayLabels = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
   const selected = $derived(jalaliParts(date));
-  const monthStart = $derived(jalaliToIso(selected.year, selected.month, 1));
-  const leading = $derived((weekdayIso(monthStart) + 1) % 7);
-  const days = $derived(Array.from({ length: leading + monthLength(selected.year, selected.month) },
-    (_, index) => index < leading ? null : addDays(monthStart, index - leading)));
 
   const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -92,6 +104,7 @@
 
   function begin(event: PointerEvent) {
     if (event.isPrimary === false || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    void loadMonth();
     cancelFrames();
     measure();
     travel = Math.max(140, monthHeight - weekHeight);
@@ -108,6 +121,7 @@
       dragged = false;
       return;
     }
+    void loadMonth();
     settle(mode === 'week');
   }
 
@@ -125,6 +139,10 @@
 
   onMount(() => {
     measure();
+    const hasIdle = typeof window.requestIdleCallback === 'function';
+    const idleId = hasIdle
+      ? window.requestIdleCallback(() => void loadMonth())
+      : globalThis.setTimeout(() => void loadMonth(), 300);
     const resize = new ResizeObserver(measure);
     resize.observe(week);
     resize.observe(month);
@@ -162,6 +180,8 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     const grip = handle;
     return () => {
+      if (hasIdle) window.cancelIdleCallback(idleId as number);
+      else globalThis.clearTimeout(idleId);
       resize.disconnect();
       stop();
       cancelFrames();
@@ -177,29 +197,11 @@
       <WeekStrip {date} {today} {onselect} {hasTasks} />
     </div>
     <div class="calendar-layer month-layer" bind:this={month} inert={mode !== 'month' || moving}>
-      <nav class="month-nav" aria-label="ماه">
-        <button type="button" class="shell-action" aria-label="ماه قبل" onclick={() => shiftMonth(-1)}>
-          <Icon name="chevron-right" size={20} />
-        </button>
-        <span>{formatJalali(monthStart, 'long')}</span>
-        <button type="button" class="shell-action" aria-label="ماه بعد" onclick={() => shiftMonth(1)}>
-          <Icon name="chevron-left" size={20} />
-        </button>
-      </nav>
-      <div class="month-grid">
-        {#each dayLabels as day (day)}<span aria-hidden="true">{day}</span>{/each}
-        {#each days as day, index (index)}
-          {#if day}
-            <button type="button" data-month-date={day} aria-label={formatJalali(day, 'long')}
-              aria-pressed={day === date} aria-current={day === today ? 'date' : undefined}
-              onclick={() => pickMonthDay(day)}>
-              {toPersianDigits(jalaliParts(day).day)}
-            </button>
-          {:else}
-            <span aria-hidden="true"></span>
-          {/if}
-        {/each}
-      </div>
+      {#if ExpandedMonth}
+        <ExpandedMonth {date} {today} onpick={pickMonthDay} onshift={shiftMonth} />
+      {:else}
+        <div class="month-placeholder" aria-hidden="true"></div>
+      {/if}
     </div>
   </div>
   <button type="button" bind:this={handle} class="calendar-handle" aria-label="تغییر نمای هفته و ماه"
@@ -223,30 +225,13 @@
   }
   .calendar-layer { position: absolute; inset: 0 0 auto; }
   .month-layer { opacity: 0; }
-  .month-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-inline: var(--space-1);
-  }
-  .month-grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    text-align: center;
-    padding-block-end: var(--space-1);
-  }
-  .month-grid button,
+  .month-placeholder { min-block-size: 312px; }
   .calendar-handle {
     border: 0;
     background: transparent;
     min-block-size: var(--target-min);
     border-radius: var(--radius-chip);
   }
-  .month-grid button[aria-pressed='true'] {
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-  }
-  .month-grid button:focus-visible,
   .calendar-handle:focus-visible {
     outline: 2px solid var(--md-primary);
     outline-offset: -2px;

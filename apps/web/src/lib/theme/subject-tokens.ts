@@ -6,7 +6,7 @@ export const subjectColors = [
 ] as const;
 
 export const subjectIcons = [
-  ['book', 'کتاب', 'book'], ['science', 'علوم', 'sparkles'], ['biotech', 'زیست', 'target'],
-  ['math', 'ریاضی', 'analytics'], ['code', 'برنامه‌نویسی', 'plan'], ['language', 'زبان', 'review'],
-  ['psychology', 'روان‌شناسی', 'info'], ['art', 'هنر', 'edit'], ['general', 'عمومی', 'book'],
+  ['book', 'کتاب', 'book'], ['science', 'علوم', 'science'], ['biotech', 'زیست', 'biotech'],
+  ['math', 'ریاضی', 'calculate'], ['code', 'برنامه‌نویسی', 'code'], ['language', 'زبان', 'language'],
+  ['psychology', 'روان‌شناسی', 'psychology'], ['art', 'هنر', 'draw'], ['general', 'عمومی', 'workspaces'],
 ] as const satisfies readonly (readonly [string, string, IconName])[];
