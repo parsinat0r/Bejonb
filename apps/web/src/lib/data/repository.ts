@@ -5,6 +5,8 @@ import type {
 } from '../domain/model';
 import { gregorianParts } from '../domain/date/gregorian';
 import { recordedMinutes, sessionIdFor, type FocusRecord } from '../domain/engine/focus-timer';
+import { reviewCard } from '../domain/engine/sm2';
+import type { ReviewRating } from '../domain/model';
 import { requestPersistentStorage } from '../services/persist-request';
 import { openDatabase, readActiveSnapshot, writeSnapshot } from './db';
 import type { SnapshotKey } from './db';
@@ -51,6 +53,7 @@ export interface Repository {
   updateDayCap(localDate: string, cap: number | null): Promise<void>;
   logSession(session: StudySession): Promise<void>;
   saveErrorCard(card: ErrorCard): Promise<void>;
+  reviewErrorCard(cardId: string, rating: ReviewRating, today: string): Promise<ErrorCard | null>;
   saveMockResult(result: MockResult): Promise<void>;
   flush(): Promise<void>;
   dispose(): Promise<void>;
@@ -556,6 +559,20 @@ function createRepository(
     async saveErrorCard(card) {
       const record = { ...structuredClone(card), updatedAt: now() };
       return patch({ errorCards: { ...state.snapshot.errorCards, [card.id]: record } });
+    },
+    async reviewErrorCard(cardId, rating, today) {
+      const existing = ownRecord(state.snapshot.errorCards, cardId);
+      if (!existing || existing.deletedAt != null) return null;
+      const updated = reviewCard(existing, rating, today, now());
+      const prev = state.snapshot.errorCards;
+      try {
+        await patch({ errorCards: { ...prev, [cardId]: updated } });
+        return updated;
+      } catch (error) {
+        const current = state.snapshot;
+        state.snapshot = { ...current, errorCards: rollbackRecord(current.errorCards, { [cardId]: updated }, prev, cardId) };
+        throw error;
+      }
     },
     async saveMockResult(result) {
       const record = { ...structuredClone(result), updatedAt: now() };

@@ -5,7 +5,7 @@ import { daySnapshot, timeframeOccurrences, universalBurnup, type PlanFrame } fr
 import type { IsoDate } from '../domain/model';
 import { app } from './app.svelte';
 
-export const planModes = ['LIST', 'CALENDAR', 'KANBAN'] as const;
+export const planModes = ['LIST', 'CALENDAR', 'KANBAN', 'REVIEW'] as const;
 export type PlanMode = (typeof planModes)[number];
 export const planFrames = ['TODAY', 'WEEK', 'MONTH', 'ALL'] as const;
 export interface PlanViewState { mode: PlanMode; frame: PlanFrame; subjectId: string | null; selectedDate: IsoDate }

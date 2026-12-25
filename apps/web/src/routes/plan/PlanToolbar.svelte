@@ -9,7 +9,7 @@
     subjects: Subject[]; subjectId: string | null; ondate: (trigger: HTMLElement) => void;
   } = $props();
 
-  const modes = { LIST: 'برنامه روزانه', CALENDAR: 'تقویم', KANBAN: 'صندوق و برد' };
+  const modes = { LIST: 'برنامه روزانه', CALENDAR: 'تقویم', KANBAN: 'صندوق و برد', REVIEW: 'جعبه مرور' };
   const frames = { TODAY: 'امروز', WEEK: 'این هفته', MONTH: 'این ماه', ALL: 'همه آینده' };
 </script>
 

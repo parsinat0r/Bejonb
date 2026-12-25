@@ -20,8 +20,7 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
   const filter = page.getByRole('combobox', { name: 'فیلتر گروه' });
   const day = (date: string) => page.locator(`[data-plan-day="${date}"]`);
   await expect(mode).toHaveValue('LIST');
-  await expect(mode.locator('option')).toHaveCount(3);
-  await expect(page.getByRole('button', { name: 'جعبه مرور' })).toHaveCount(0);
+  await expect(mode.locator('option')).toHaveCount(4);
 
   const entries = [
     ['2026-12-23', 'جزوه زیست', 'bio'],

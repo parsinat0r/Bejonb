@@ -20,6 +20,7 @@
   import PlanCalendar from './PlanCalendar.svelte';
   import PlanList from './PlanList.svelte';
   import PlanToolbar from './PlanToolbar.svelte';
+  import ReviewMode from './ReviewMode.svelte';
   import BacklogSheet from './BacklogSheet.svelte';
   import BatchBar from './BatchBar.svelte';
 
@@ -196,31 +197,35 @@
   <h2 class="route-heading">برنامه‌ریز</h2>
   <PlanToolbar subjects={query.subjects} subjectId={query.subjectId}
     ondate={(trigger) => { dateTrigger = trigger; dateOpen = true; }} />
-  {#if !selected.length && (next || suggestions.length)}
-    <div class="plan-actions">
-      {#if next}
-        <button type="button" class="shell-action" disabled={busy} aria-label={`قدم بعدی: ${next.item.title}`}
-          onclick={(event) => next && openEditor(event.currentTarget, next.item, next.occurrenceDate)}>قدم بعدی</button>
-      {/if}
-      {#if suggestions.length}
-        <button type="button" class="shell-action" disabled={busy} onclick={(event) => showRecovery(event.currentTarget)}>
-          ساماندهی وظایف
-        </button>
-      {/if}
-    </div>
-  {/if}
-  {#if !query.rows.length}
-    <p role="status">{!query.hasItems ? 'هنوز وظیفه‌ای برای برنامه نداری'
-      : query.subjectId && query.hasFrameItems ? 'با این فیلتر وظیفه‌ای نیست' : 'برنامه این بازه خالی است'}</p>
-  {/if}
-  {#if planView.mode === 'KANBAN'}
-    <PlanBoard rows={query.rows} {row} />
-  {:else if planView.mode === 'CALENDAR'}
-    <PlanCalendar groups={query.groups} {row} onadd={add} oncap={showCap} />
+  {#if planView.mode === 'REVIEW'}
+    <ReviewMode today={planView.today} />
   {:else}
-    <PlanList groups={query.groups} inbox={query.inbox} {row} onadd={add} oncap={showCap} />
+    {#if !selected.length && (next || suggestions.length)}
+      <div class="plan-actions">
+        {#if next}
+          <button type="button" class="shell-action" disabled={busy} aria-label={`قدم بعدی: ${next.item.title}`}
+            onclick={(event) => next && openEditor(event.currentTarget, next.item, next.occurrenceDate)}>قدم بعدی</button>
+        {/if}
+        {#if suggestions.length}
+          <button type="button" class="shell-action" disabled={busy} onclick={(event) => showRecovery(event.currentTarget)}>
+            ساماندهی وظایف
+          </button>
+        {/if}
+      </div>
+    {/if}
+    {#if !query.rows.length}
+      <p role="status">{!query.hasItems ? 'هنوز وظیفه‌ای برای برنامه نداری'
+        : query.subjectId && query.hasFrameItems ? 'با این فیلتر وظیفه‌ای نیست' : 'برنامه این بازه خالی است'}</p>
+    {/if}
+    {#if planView.mode === 'KANBAN'}
+      <PlanBoard rows={query.rows} {row} />
+    {:else if planView.mode === 'CALENDAR'}
+      <PlanCalendar groups={query.groups} {row} onadd={add} oncap={showCap} />
+    {:else}
+      <PlanList groups={query.groups} inbox={query.inbox} {row} onadd={add} oncap={showCap} />
+    {/if}
+    <Burnup points={query.burnup} />
   {/if}
-  <Burnup points={query.burnup} />
 </div>
 
 <BatchBar {selected} today={planView.today} blocked={busy} completions={query.input.completions}
