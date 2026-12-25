@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-23
 - **Source of truth:** `/Users/parsosa/Documents/PulseAndroidAlpha` @ `main` / `2b6c62a` (`v1.0.0-rc.2`, public flavor)
-- **Status:** decisions confirmed 2026-12-23, shared Settings redesign planned 2026-12-25
+- **Status:** decisions confirmed 2026-12-23, shared Settings redesign and full-app polish proposed 2026-12-25
 
 ---
 
@@ -10,7 +10,7 @@
 
 Port **Bejonb (بجنب)** — the Persian-first daily planner, focus timer, tri-calendar and review-box Android app — to an installable **PWA that feels native on iPhone Safari**: every screen, gesture and transition from the Android app, running at display refresh rate, loading fast over a phone network, and working offline from the first visit.
 
-"One by one" is the delivery rule: the port ships in milestones, each one independently usable and tested. Preserve the 1:1 port outside the shared Settings redesign in §4.1.
+"One by one" is the delivery rule: the port ships in milestones, each one independently usable and tested. Preserve the 1:1 port except for the scoped changes in §§4.1–4.2.
 
 ### Success criteria (release gates)
 
@@ -59,7 +59,7 @@ Legend: **Port** = same behavior as Android · **Web eq.** = same outcome, diffe
 
 | Android (public) | Web implementation | Status |
 |---|---|---|
-| Today dashboard: header, week strip, hero + ring, insight bar, next action, task rows, floor shield, completed section, goal countdown, onboarding, story card | same UI, same Persian copy | Port |
+| Today dashboard: header, week strip, hero + ring, insight bar, next action, task rows, floor shield, completed section, goal countdown, onboarding, story card | preserve the same actions with the compact hierarchy and distinct empty states in §4.2 | Port |
 | Week strip drag ↔ Jalali month calendar | vertical pointer drag, progress 0..1, spring | Port (gesture) |
 | Task complete / swipe | SwipeRow reveal + undo snackbar queue | Port |
 | Quick add FAB + task editor + live NLP chips + manual-override flags | `<dialog>`-style bottom sheet, same parser in TS | Port |
@@ -67,9 +67,9 @@ Legend: **Port** = same behavior as Android · **Web eq.** = same outcome, diffe
 | Priorities P1–P4, groups (subjects), goals | domain port | Port |
 | Time / date / duration pickers (clock dial, Jalali date grid, duration slider) | touch dial + grid + slider, with accessible typed fallback | Port |
 | Plan: LIST / CALENDAR / KANBAN / REVIEW modes, today/week/month/all timeframes, subject filter, day caps, burnup, overdue auto-triage, long-press multi-select + batch move + undo | same; Playwright-tested gestures | Port |
-| Tri-calendar: Jalali + Gregorian + Hijri, occasions (national, ancient, religious, world, fun), category filters, holiday marks, direct add-task on a day | same | Port |
+| Tri-calendar: Jalali + Gregorian + Hijri, occasions (national/ancient, religious, world, on-this-day biographies), category filters, holiday marks, direct add-task on a day | same | Port |
 | Focus timer: full-screen ring, pause/resume, +1/+5 min, finish, Pomodoro rounds/phases, skip break, completion dialog, recovery prompt, ambient audio, chimes | deadline-anchored timer persisted across tab suspension/reload; Screen Wake Lock; MediaSession; AudioContext/HTMLAudio | **Web eq.** (background limits §8) |
-| Review box: SM-2 cards, flip/review session, subjects, due counts, photo attachment | same; photo via `<input type=file accept=image/* capture>`, compressed on canvas, Blob in IndexedDB | Port |
+| Review box: flagged tasks and follow-ups, SM-2 cards, flip/review session, subjects, due counts, photo attachment | same; photo via `<input type=file accept=image/* capture>`, compressed on canvas, Blob in IndexedDB | Port |
 | Analytics: focus rhythm bars, activity heatmap, weekly reflection, subject progress, mock results | same | Port |
 | Distraction tracking (`UsageStatsManager`) | — | **Dropped** — no web API for foreground app usage. No replacement in v1. |
 | Mock results / Medofast score | manual mock entry stays; Medofast was personal-edition only | manual Port · Medofast dropped |
@@ -102,15 +102,15 @@ Legend: **Port** = same behavior as Android · **Web eq.** = same outcome, diffe
 - One document. Overlays are **not** routes: `overlay = settings | focus | story` kept in a shell store and pushed to history (`pushState({overlay})`), so back closes them.
 - Tab switches push history entries; `popstate` while on a non-today tab returns to `/today` (mirrors Android BackHandler).
 - The tab pager is a native horizontal scroll container with CSS scroll-snap. The bottom **floating dock** (4 tabs + separate circular `+` FAB) hides on scroll-down and returns on scroll-up / tab change, exactly like Android. FAB side follows `fabOnRight`.
-- Sheets: task editor, backlog recovery, pomodoro launcher, subject manager, goal editor, calendar sync sheet, AI assistant, install hint. One shared `Sheet` primitive (drag-to-dismiss, snap, backdrop, focus trap).
-- Overlays (full-screen): Focus timer, Settings, Story preview.
+- Sheets: task editor, backlog recovery, pomodoro launcher, subject manager, goal editor, calendar sync sheet, AI assistant, Story preview, install hint. One shared `Sheet` primitive (drag-to-dismiss, snap, backdrop, focus trap).
+- Overlays (full-screen): Focus timer, Settings.
 - Safe-area aware: `viewport-fit=cover`, `env(safe-area-inset-*)` padding on dock, sheets, headers.
 - Keyboard: sheets use `visualViewport` for inset; content scrolls; inputs never hidden behind the keyboard.
 - Session state (selected tab, selected date) persists in `sessionStorage`; data in IndexedDB.
 
 ### 4.1 Shared Settings redesign
 
-The [M8 Settings plan](../plans/2026-12-23-bejonb-web-implementation-plan.md#task-81--android--web-settings-redesign) defines exact Persian copy, row order, controls, platform exceptions and test cases. The new design applies to public Android and Web. Preserve the pinned behavior elsewhere. Use one RTL overlay with seven compact sections, one expanded at a time, and the existing shared pickers and sheets. Back closes the top surface first. Return focus to the opener and keep the previous tab and scroll position. Save immediate choices through a single writer, revert on failure, and confirm destructive actions.
+The [M8 Settings plan](../plans/2026-12-23-bejonb-web-implementation-plan.md#task-81--android--web-settings-redesign) defines exact Persian copy, row order, controls, platform exceptions and test cases. The new design applies to public Android and Web. Keep the remaining changes scoped to §4.2. Use one RTL overlay with seven compact sections, one expanded at a time, and the existing shared pickers and sheets. Back closes the top surface first. Return focus to the opener and keep the previous tab and scroll position. Save immediate choices through a single writer, revert on failure, and confirm destructive actions.
 
 | Order | Section | Outcome |
 |---|---|---|
@@ -123,6 +123,22 @@ The [M8 Settings plan](../plans/2026-12-23-bejonb-web-implementation-plan.md#tas
 | 7 | راهنما و درباره بجنب | Replay, demo, Web install guidance and platform-specific update actions. |
 
 Only expose working controls. No cloud hero, inactive rows, standalone accent override, background-delivery promise or two-way calendar claim. Android demo shares device preferences and blocks real-database backup actions. Web demo has its own snapshot and operates on that snapshot only. Never transfer OS grants, AI config, credentials or calendar account IDs. Pending hardware checks remain in [M9 RC](../../qa/M9.md).
+
+### 4.2 Full-app polish
+
+The [Full-App Audit & Polish Plan](../plans/2026-12-23-bejonb-web-implementation-plan.md#full-app-audit--polish-plan) records observations separately from proposed behavior. W01–W09 supplement upcoming milestones. Other Web P0/P1 work follows 8.7 before M9. Public Android has a separate backlog. §4.1 remains the sole Settings contract. The following refinements preserve local storage, v3 interchange, current dependencies, transfer budgets and the platform exclusions above.
+
+| Surface | Proposed behavior |
+|---|---|
+| Shell and first run | Keep four RTL tabs, the separate FAB and skippable onboarding. Show the first-task action before optional prompts. Keep one modal active for interaction. Restore focus, protect changed drafts, announce failures in the active layer and pause inaccessible undo. Reserve dock, timer, keyboard and safe-area space. |
+| Today and capture | Start a task on the active view’s selected day. Confirm only durable saves. Separate empty, filtered, no essentials and finished states. Keep a single actionable suggestion with cycling, notes and independent copies. Preserve mixed titles verbatim with isolated display runs. |
+| Calendar | Use the device IANA zone for Today, Plan, Calendar and timed export. Tehran remains an explicit test fixture. Honor manually selected dates across midnight and use the same effective dates for restored plans everywhere. Android device-event markers cover the same local days as the event list, including all-day records. Web exports only the selected day. Keep Gregorian labels in isolated ASCII. |
+| Layout | Require 48×48 CSS px or dp targets. If seven dates cannot fit, use week-grouped day rows with equivalent navigation. Keep 200% text usable, alternative buttons for gestures, and non-color state cues. Test rendered contrast across all eight light/dark pairs and OLED. |
+| Plan and recurrence | Separate inbox, overdue and dated work. Inspect before moving. Use one canonical completion per occurrence, preserve IN_PROGRESS and tracked minutes, distinguish source and destination and undo the whole validated batch. Support inclusive ends. Hourly metadata creates no extra daily rows. |
+| Focus | Allow linked focus and free Pomodoro. Keep one visible timer across mini and full views. Log each WORK once on its local start day. Only linked work changes the original occurrence’s actual minutes. Recover one elapsed phase and require acknowledgement before advancing after suspension. |
+| Review | Keep flagged tasks and scheduled follow-ups separate from SM-2 cards. Derive intervals from the grading day. Advance only after a saved grade. Keep text readable when a restored photo is unavailable. |
+| Analytics and Story | Separate logged focus from completed estimates and name the time window. Validate finite manual percentages from 0 to 100. Story uses the greater duration with its source labelled and an explicit no-plan state. Share only the current preview. |
+| AI proposals | Show real local targets and the selected changes. Require opt-in for each deletion. Reject stale writes atomically. Keep offline paste available independently of provider setup. |
 
 ---
 
@@ -311,7 +327,7 @@ Export/import uses exactly the Kotlin serialization JSON shape, so a JSON export
 - **Install:** iOS has no `beforeinstallprompt`. Provide a first-run "Add to Home Screen" hint (Share → Add to Home Screen) shown once, and a persistent Settings row.
 - **Service worker:** precache the hashed app shell + static icons + font on first idle; `navigateFallback: "/index.html"`. Audio cached on first fetch (runtime cache, cache-first). Update flow: `onNeedRefresh` → snackbar «نسخه جدید آماده‌ست» with reload action.
 - **Offline:** all features except AI calls and update check work with no network.
-- **Focus timer in the background:** iOS suspends JS in background tabs. The timer stores `endsAt` (epoch ms) whenever running, and paused stores `remainingMs`; every UI tick computes `remaining = endsAt - Date.now()`; on reload/return/recovery, recompute from the anchor. Completion is logged **once** with deterministic id (`focus_<sid>`, Pomodoro `focus_<sid>_r<round>_<PHASE>`). Timer ends while suspended → on next foreground show the normal completion dialog and log with the planned end time. Wake Lock (`navigator.wakeLock.request('screen')`) while focus is open (16.4+); re-acquire on `visibilitychange`. Notifications: permission asked on first timer start (Android parity), shown while the page is alive; on return the dialog covers missed completion. MediaSession metadata shows title + countdown state for the lock screen. Audio: first user gesture unlocks; `<audio loop preload=none>` for ambience, separate elements for chimes; prefetch only after tapping a sound control.
+- **Focus timer in the background:** iOS suspends JS in background tabs. The timer stores `endsAt` (epoch ms) whenever running, and paused stores `remainingMs`; every UI tick computes `remaining = endsAt - Date.now()`; on reload/return/recovery, recompute from the anchor. Completion is logged **once** with deterministic id (`focus_<sid>`, Pomodoro `focus_<sid>_r<round>_<PHASE>`). Timer ends while suspended → on next foreground show the normal completion dialog and log with the planned end time. Wake Lock (`navigator.wakeLock.request('screen')`) while focus is open (16.4+); re-acquire on `visibilitychange`. Offer notifications on first start. Request permission only on an explicit opt-in tap. Deliver while the document is live and cover missed completion with the return dialog. MediaSession metadata shows title + countdown state for the lock screen. Audio: first user gesture unlocks; `<audio loop preload=none>` for ambience, separate elements for chimes; prefetch only after tapping a sound control.
 - **Screen lock/status bar** colour via `<meta name=theme-color>` updated on theme change (supported in standalone Safari).
 - **iOS storage eviction:** request persistence; backup is the escape hatch; install hint repeated in Settings.
 

@@ -25,6 +25,11 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 7. **Dependencies:** M1 owns minimal creation and undo. Plan projection accepts a missing plan. Review gets live notices through the shared `showNotification` adapter.
 8. **Scope and verification:** Exclude unused legacy manifest types, defer web-only mock edits/deletes, pin fixtures and reuse the per-task verification checklist.
 
+## Full-app audit (planned only)
+
+- [Findings and tasks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#full-app-audit--polish-plan) and [spec §4.2](../superpowers/specs/2026-12-23-bejonb-web-design.md#42-full-app-polish) cover 27 Web and 22 independent public Android tasks. All are unchecked. Task 8.1 still owns Settings.
+- Include W01–W09 with the listed M5–M8 owners, with W05 directly after 6.2. After 8.7 do Web P0 then P1 in listed order before 9.1. Skip optional P2 and Android D tasks on the Web release path. The milestone QA policy is unchanged.
+
 ## Settings redesign (planned only)
 
 - [M8 Task 8.1](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#task-81--android--web-settings-redesign) owns the source audit, seven Persian sections, row copy, defaults, key map and test-first steps. [Spec §4.1](../superpowers/specs/2026-12-23-bejonb-web-design.md#41-shared-settings-redesign) mirrors the contract. No implementation steps completed.
@@ -35,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Full-app audit | Reviewed source at `d4a31f1` and 21 Android + 9 WebKit frames. Only plan, spec and STATE changed. Checked task IDs, screenshot coverage, internal links, Bash syntax and `git diff --check`. Public Android raw-color check clean. `./gradlew :core:domain:test :app:testPublicDebugUnitTest :app:lintPublicDebug --no-configuration-cache` succeeded with up-to-date test tasks. No new Web run or device QA. |
 | 2026-12-25 | Settings planning | Audited public Settings and preference consumers at `ce7da8b`. Updated only the plan, spec and STATE. Python checked 25 DataStore keys, 15 existing backup fields, 70 local links/anchors and 20 unique M8 commit messages. `bash -n` checked gate syntax. No app builds or runtime QA. |
 | 2026-12-25 | QA policy | Updated the plan, spec and M0–M9 checklists. Docs only. Python checked 84 local links and anchors, 14 pending device rows and unchanged Task 5.1. `zsh -n` verified the QA command syntax. No new milestone or device results. |
 | 2026-12-25 | Task 4.3 | Added RFC 5545 `.ics` export (`buildDayIcs`, `validIcsEvents`, `shareOrDownloadIcs`) with CRLF, escape-before-fold, UTF-8 code-point-safe 75-octet folding, explicit IANA timezone conversion, Web Share cancel/fallback, and `CalendarSyncSheet` wired from `CalendarHeader` and `DaySheet`. Lazy `Calendar` chunk is 14.19 KB gzip / 20.00 KB. |
@@ -64,7 +70,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-**Task 5.1 — Add the deadline-anchored focus machine and recovery rules** remains the next coding task (unstarted). Use strict TDD and the ponytail skill.
+**Task 5.1 — Add the deadline-anchored focus machine and recovery rules** remains the next coding task (unstarted). Use strict TDD and the ponytail skill. Include W01’s free Pomodoro and linked midnight cases in the first failing tests. From `apps/web/` run `TZ=Asia/Tehran pnpm test tests/unit/focus-timer.test.ts tests/unit/repository.test.ts`.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
@@ -214,6 +220,8 @@ For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-m
 - Web project root: `apps/web/` from the monorepo root.
 
 ## Open questions/blockers
+
+- M9 accessibility requires an axe runner. `@axe-core/playwright` is absent from `package.json`. Use an externally provisioned runner without changing project dependencies. Keep the gate pending until verified. This does not block Task 5.1.
 
 - Cloudflare Pages project `bejonb` uses production `https://bejonb.pages.dev`. Record outstanding Mac results in the milestone files. No iPhone, Xcode or Simulator is required for M4–M8 on the M1 Mac (7.5 GiB free).
 - Recovery proposes overdue one-offs and today’s capacity overflow. It keeps tasks that cannot fit within the seven-day window. Batch selection keeps one occurrence per series at a time, and broad recurring scopes are disabled when they would detach tracked work or reanchor to an invalid date.
