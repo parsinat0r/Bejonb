@@ -18,8 +18,9 @@
 
   type Section = 'today' | 'focus' | 'calendar' | 'reminders' | 'appearance' | 'data' | 'about';
 
-  let { ongroups }: {
+  let { ongroups, onai }: {
     ongroups: (trigger: HTMLElement) => void;
+    onai?: (trigger?: HTMLElement) => void;
   } = $props();
 
   let open = $state<Section | null>(null);
@@ -31,15 +32,12 @@
   let updateDeferred = $state(false);
   let onboardingOpen = $state(false);
   let installOpen = $state(false);
-  let aiOpen = $state(false);
-  let aiSheet = $state<Promise<typeof import('../ai/AiAssistantSheet.svelte')>>();
   let demoBusy = $state(false);
   let demoActive = $state(app.repository?.isDemoMode() ?? false);
   let emblemTurns = $state(0);
 
-  function openAi() {
-    aiSheet ??= import('../ai/AiAssistantSheet.svelte');
-    aiOpen = true;
+  function openAi(trigger?: HTMLElement) {
+    onai?.(trigger);
   }
 
   async function toggleDemo(enabled: boolean) {
@@ -508,7 +506,7 @@
     {#if open === 'data'}
       <div class="group-panel">
         <div class="joined-item joined-inner-pad"><BackupPanel /></div>
-        <button type="button" class="row-action joined-item" onclick={openAi}>
+        <button type="button" class="row-action joined-item" onclick={(e) => openAi(e.currentTarget)}>
           <span class="badge p"><Icon name="sparkles" size={20} /></span>
           <span class="copy">
             <span class="title">دستیار هوش مصنوعی</span>
@@ -597,11 +595,6 @@
   onskip={() => { onboardingOpen = false; }}
 />
 <InstallHint open={installOpen} onclose={() => { installOpen = false; }} />
-{#if aiSheet}
-  {#await aiSheet then mod}
-    <mod.default open={aiOpen} onclose={() => { aiOpen = false; }} />
-  {/await}
-{/if}
 
 <style>
   .settings-body { display: grid; gap: 10px; padding-block: 8px 32px; }

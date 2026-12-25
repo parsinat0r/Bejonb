@@ -13,6 +13,22 @@
   let focusLauncher = $state<Promise<typeof import('./routes/focus/PomodoroLauncher.svelte')>>();
   let storyOverlay = $state<Promise<typeof import('./routes/today/StudyStoryOverlay.svelte')>>();
   let settingsOverlay = $state<Promise<typeof import('./routes/settings/SettingsOverlay.svelte')>>();
+  let aiHost = $state<Promise<typeof import('./routes/ai/AssistantHost.svelte')>>();
+  let aiOpen = $state(false);
+  let aiTrigger = $state<HTMLElement | null>(null);
+
+  function openAi(trigger?: HTMLElement) {
+    aiTrigger = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    aiHost ??= import('./routes/ai/AssistantHost.svelte');
+    aiOpen = true;
+  }
+
+  function closeAi() {
+    aiOpen = false;
+    const t = aiTrigger;
+    aiTrigger = null;
+    void tick().then(() => t?.focus({ preventScroll: true }));
+  }
 
   function loadFocusUI() {
     focusLauncher ??= import('./routes/focus/PomodoroLauncher.svelte');
@@ -487,7 +503,7 @@
                 <RouteBoundary>
                   <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
                     onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals}
-                    onfocus={openFocus} onfreefocus={openFreeFocus} onsettings={showSettings} />
+                    onfocus={openFocus} onfreefocus={openFreeFocus} onsettings={showSettings} onai={openAi} />
                 </RouteBoundary>
               {:else if routeLoads[tab]}
                 {#if tab === '/plan' || tab === '/calendar'}
@@ -614,7 +630,7 @@
     </header>
     {#if nav.overlay === 'settings' && settingsOverlay}
       {#await settingsOverlay then { default: Settings }}
-        <Settings ongroups={openGroups} />
+        <Settings ongroups={openGroups} onai={openAi} />
       {:catch}
         {@render loadError(
           () => { settingsOverlay = import('./routes/settings/SettingsOverlay.svelte'); },
@@ -623,6 +639,12 @@
       {/await}
     {/if}
   </div>
+{/if}
+
+{#if aiHost && aiOpen}
+  {#await aiHost then { default: Host }}
+    <Host open={aiOpen} returnFocus={aiTrigger} onclose={closeAi} />
+  {/await}
 {/if}
 
 <style>

@@ -11,8 +11,9 @@ test.use({ serviceWorkers: 'block' });
 test('zero-key assistant, BYOK CORS guidance, and key isolation', async ({ page }) => {
   await page.goto('/today');
   await page.getByRole('button', { name: 'تنظیمات' }).click();
-  await page.getByRole('button', { name: /داده‌ها و حریم خصوصی/ }).click();
-  await page.getByRole('button', { name: /^دستیار هوش مصنوعی/ }).click();
+  const settings = page.getByRole('dialog', { name: 'تنظیمات' });
+  await settings.getByRole('button', { name: /داده‌ها و حریم خصوصی/ }).click();
+  await settings.getByRole('button', { name: /^دستیار هوش مصنوعی/ }).click();
 
   // Zero-key path works without any API key
   await page.getByLabel('پاسخ JSON دریافتی').fill(PROPOSAL_JSON);
