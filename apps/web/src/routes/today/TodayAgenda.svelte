@@ -48,11 +48,15 @@
 </section>
 
 <style>
-  .agenda, ul { display: grid; gap: var(--space-2); }
-  ul { margin: 0; padding: 0; }
+  .agenda { display: grid; gap: 12px; }
+  ul { display: grid; gap: 2px; margin: 0; padding: 0; }
   summary {
+    display: flex;
+    align-items: center;
     min-block-size: var(--target-min);
-    align-content: center;
+    padding-inline: 4px;
+    font: var(--type-title-s);
+    color: var(--md-on-surface-variant);
     cursor: pointer;
   }
   .week-agenda { display: flex; flex-wrap: wrap; gap: var(--space-2); }

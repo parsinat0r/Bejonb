@@ -148,7 +148,7 @@ The deltas below are **allocation ceilings in gzip kB**, never forecasts or a bu
 
 ### VP09 · Shared agenda and swipe rows
 
-- [ ] **Edit** `routes/today/{TaskRow,TodayAgenda}.svelte`, `routes/Today.svelte`, `lib/ui/SwipeRow.svelte`. **Refs** F today/TodayScreen.kt:1469–1681, F plan/PlanScreen.kt:1106–1207, R `p1_today_rich`. W `routes/today/TaskRow.svelte:54–133`, `lib/ui/SwipeRow.svelte:65–76,193–204`.
+- [x] **Edit** `routes/today/{TaskRow,TodayAgenda}.svelte`, `routes/Today.svelte`, `lib/ui/SwipeRow.svelte`. **Refs** F today/TodayScreen.kt:1469–1681, F plan/PlanScreen.kt:1106–1207, R `p1_today_rich`. W `routes/today/TaskRow.svelte:54–133`, `lib/ui/SwipeRow.svelte:65–76,193–204`.
 - Pass first/last styling per contiguous group. 24/6 joins, 2 gaps, container pending, low done, 8/4 inline and 8 block padding. Start rail in 8 slot with 3.5 stroke, 16-radius bends at exposed ends. P1 error, P2 tertiary, P3 primary, P4 subject accent .45, done .38. Keep textual priority and 13 Flag, 14 Repeat, 16 subject glyph, checked/unchecked 22, titleMedium and bodySmall metadata. Edit via title, 48 Play target only on rows already eligible via the existing Today focus action, keep More and accessible edit label. Distinguish Plan selection from completion.
 - **Pass** swipe and hold cancel an in-progress press. Preserve `lib/ui/sheet-model.ts:3–29` 88 action width, .9 gain, .35 velocity, 450 ms hold/8 slop and existing commit logic. Test notes, actual/estimated duration, long RTL/Latin mix, completed section, snooze, delete, undo, selection and pager isolation.
 - **Budget** I +0.15, C +0.55. **Check** `vpcheck VP09 w19-task-row-notes.spec.ts backlog-batch.spec.ts today.spec.ts` · L1/L6 long and short rows.

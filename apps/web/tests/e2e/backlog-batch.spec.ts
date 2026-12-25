@@ -17,14 +17,19 @@ const tasks = () => {
 };
 
 async function press(page: Page, task: Locator, move?: (x: number, y: number) => Promise<void>) {
-  await task.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  const bounds = (await task.boundingBox())!;
-  const x = bounds.x + bounds.width / 2;
-  const y = bounds.y + bounds.height / 2;
+  await expect(task).toBeVisible();
+  let box: Awaited<ReturnType<Locator['boundingBox']>> = null;
+  await expect.poll(async () => {
+    await task.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })).catch(() => {});
+    box = await task.boundingBox();
+    return box;
+  }).not.toBeNull();
+  const x = box!.x + box!.width / 2;
+  const y = box!.y + box!.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
   if (move) await move(x, y);
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(600);
   await page.mouse.up();
 }
 
@@ -40,7 +45,7 @@ async function pickTarget(page: Page, date = target) {
 test('moves two selected tasks to a reviewed date and restores both with one undo', async ({ page }) => {
   await seed(page, tasks());
   await week(page);
-  await press(page, page.getByText('جزوه زیست'));
+  await press(page, page.locator(`[data-plan-day="${today}"]`).getByText('جزوه زیست'));
   await expect(bar(page)).toContainText('۱ وظیفه');
   await page.getByRole('button', { name: 'انتخاب وظیفه: تمرین فیزیک' }).click();
   await expect(bar(page)).toContainText('۲ وظیفه');
@@ -118,7 +123,7 @@ test('previews per-day recovery minutes, cancels cleanly, and applies only tasks
 test('cancels drag, scroll, and pointer cancellation and clears stale selection on Back or date change', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await seed(page, tasks());
-  const task = page.getByText('جزوه زیست');
+  const task = page.locator('.tab-panel[data-active="true"] [data-today-row]').getByText('جزوه زیست');
   await press(page, task, (x, y) => page.mouse.move(x + 9, y));
   await expect(bar(page)).toHaveCount(0);
   await press(page, task, (x, y) => page.mouse.move(x, y + 34));

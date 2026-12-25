@@ -26,6 +26,15 @@
   const title = $derived(bidiIsolate(row.item.title));
   const label = $derived(row.done ? 'بازگرداندن به انجام‌نشده' : 'تکمیل وظیفه');
   const repeating = $derived(isRecurring(row.item));
+  const railColor = $derived(
+    row.item.priority === 'P1'
+      ? 'var(--md-error)'
+      : row.item.priority === 'P2'
+        ? 'var(--md-tertiary)'
+        : row.item.priority === 'P3'
+          ? 'var(--md-primary)'
+          : `color-mix(in srgb, var(${color}) 45%, transparent)`,
+  );
   const durationLabel = $derived(
     row.actualMinutes != null && row.actualMinutes > 0
       ? `ثبت‌شده ${formatDuration(row.actualMinutes)} / ${formatDuration(row.item.estimatedMinutes)}`
@@ -61,70 +70,100 @@
   </div>
 {/snippet}
 
-<li data-today-row class={{ selected }}>
+<li data-today-row class={{ selected, done: row.done }} style:--rail-color={railColor}>
   <SwipeRow open={selected === undefined && open} actionWidth={onlongpress ? 192 : 144}
     actions={selected === undefined ? actions : undefined}
     onlongpress={onlongpress ? select : undefined}
     oncommit={selected === undefined ? (direction) => direction === 'right' ? toggle() : rowAction('snooze') : undefined}
     onopen={() => { open = true; }} onclose={() => { open = false; }}>
     <div class="task">
+      <span class="rail" aria-hidden="true"></span>
       {#if selected !== undefined}
-        <button type="button" class="shell-action completion" disabled={busy} aria-pressed={selected}
+        <button type="button" class="icon-btn completion" disabled={busy} aria-pressed={selected}
           aria-label={`انتخاب وظیفه: ${row.item.title}`} onclick={select}><Icon name={selected ? 'check' : 'plus'} size={20} /></button>
       {:else}
-        <button type="button" class="shell-action completion" disabled={busy} aria-pressed={row.done}
+        <button type="button" class="icon-btn completion" disabled={busy} aria-pressed={row.done}
           aria-label={`${label}: ${row.item.title}`} onclick={toggle}>
-          {#if row.done}<Icon name="check" size={20} />{:else}<span class="pending-ring" aria-hidden="true"></span>{/if}
+          {#if row.done}<Icon name="check-circle" size={22} />{:else}<Icon name="radio-unchecked" size={22} />{/if}
         </button>
       {/if}
       <div class="task-copy">
-        <p class={{ done: row.done }}>{title}</p>
-        {#if row.item.subjectId}<small class="group" style:--group-color={`var(${color})`}>
-          <Icon name={icon} size={16} /> <bdi>{group?.name ?? 'عمومی'}</bdi>
-        </small>{/if}
+        <p class={{ 'task-title': true, 'is-done': row.done }}>{title}</p>
         <small class="meta">
-          {#if row.item.priority !== 'P4'}<span class="prio">{row.item.priority}</span>{/if}
-          {#if repeating}<span>تکراری</span>{/if}
+          {#if row.item.subjectId}<span class="group" style:--group-color={`var(${color})`}>
+            <Icon name={icon} size={14} /> <bdi>{group?.name ?? 'عمومی'}</bdi>
+          </span>{/if}
+          {#if row.item.priority !== 'P4'}<span class="prio"><Icon name="flag" size={13} />{row.item.priority}</span>{/if}
+          {#if repeating}<span class="rep"><Icon name="repeat" size={13} />تکراری</span>{/if}
           <span>{dateLabel ? dateLabel + ' · ' : ''}{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{durationLabel}</span>
         </small>
       </div>
-      <button type="button" class="shell-action" aria-label={`ویرایش وظیفه: ${row.item.title}`} disabled={busy || selected !== undefined} bind:this={editTrigger}
-        onclick={(event) => onedit(event.currentTarget, row.item)}><Icon name="edit" size={20} /></button>
+      <button type="button" class="icon-btn edit-btn" aria-label={`ویرایش وظیفه: ${row.item.title}`} disabled={busy || selected !== undefined} bind:this={editTrigger}
+        onclick={(event) => onedit(event.currentTarget, row.item)}><Icon name="edit" size={18} /></button>
     </div>
   </SwipeRow>
 </li>
 
 <style>
-  li { list-style: none; }
-  li.selected .task { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+  li {
+    list-style: none;
+    overflow: hidden;
+    border-radius: var(--radius-join-inner);
+    background: var(--md-surface-container);
+  }
+  li:first-child {
+    border-start-start-radius: var(--radius-join-outer);
+    border-start-end-radius: var(--radius-join-outer);
+  }
+  li:last-child {
+    border-end-start-radius: var(--radius-join-outer);
+    border-end-end-radius: var(--radius-join-outer);
+  }
+  li.done { background: var(--md-surface-container-low); }
+  li.selected { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
   .task {
+    position: relative;
     display: flex;
     flex: 1;
     min-inline-size: 0;
     align-items: center;
-    gap: var(--space-2);
-    padding-inline-start: var(--space-2);
-    padding-block: var(--space-2);
+    gap: 8px;
+    padding-inline: 10px 4px;
+    padding-block: 8px;
   }
-  .task-copy { flex: 1; min-inline-size: 0; }
-  p { margin: 0; overflow-wrap: anywhere; }
-  .group { display:block; overflow-wrap:anywhere; }
-  .group :global(svg) { color:var(--group-color); }
-  small { color: var(--md-on-surface-variant); }
-  .done { text-decoration: line-through; }
-  .pending-ring {
-    inline-size: 18px;
-    block-size: 18px;
+  .rail {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: 10px;
+    inline-size: 3.5px;
     border-radius: 999px;
-    border: 2px solid var(--md-outline);
+    background: var(--rail-color);
   }
-  .meta { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
-  .prio { font-weight: 700; color: var(--md-error); }
-  .completion { display: grid; place-items: center; }
-  .completion[aria-pressed='true'] {
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
+  li.done .rail { opacity: 0.38; }
+  .task-copy { flex: 1; min-inline-size: 0; display: grid; gap: 2px; }
+  .task-title { margin: 0; font: var(--type-title-m); overflow-wrap: anywhere; }
+  .is-done { text-decoration: line-through; opacity: 0.7; }
+  .group { display: inline-flex; align-items: center; gap: 3px; }
+  .group :global(svg) { color: var(--group-color); }
+  small { color: var(--md-on-surface-variant); font: var(--type-body-s); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .prio { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; color: var(--md-error); }
+  .rep { display: inline-flex; align-items: center; gap: 2px; }
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--md-on-surface-variant);
+    cursor: pointer;
   }
+  .icon-btn:focus-visible { outline: 2px solid var(--md-primary); outline-offset: -2px; }
+  .completion[aria-pressed='true'] { color: var(--md-primary); }
+  .edit-btn { opacity: 0.75; }
   .row-actions { display: flex; }
   .row-action {
     inline-size: var(--target-min);

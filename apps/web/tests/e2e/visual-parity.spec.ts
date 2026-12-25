@@ -279,4 +279,24 @@ for (const scheme of schemes) {
       await ctx.close();
     }
   });
+
+  test(`VP09 ${scheme}`, async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      timezoneId: 'Asia/Tehran',
+      locale: 'fa-IR',
+    });
+    const page = await ctx.newPage();
+    try {
+      const entryHash = await seedVpPage(page, buildRichSnapshot(), '/today');
+      const rails = await page.locator('.tab-panel[data-active="true"] [data-today-row] .rail').count();
+      expect(rails).toBeGreaterThanOrEqual(2);
+      await page.locator('.tab-panel[data-active="true"] [data-today-row]').first().scrollIntoViewIfNeeded();
+      await captureVpState(page, 'VP09', scheme, 'L1-joined-rows', entryHash);
+    } finally {
+      await ctx.close();
+    }
+  });
 }
