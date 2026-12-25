@@ -8,9 +8,17 @@ import { app } from './lib/state/app.svelte';
 const target = document.getElementById('app')!;
 
 async function start() {
+  const slowTimer = window.setTimeout(() => {
+    const status = document.createElement('p');
+    status.className = 'app-shell';
+    status.setAttribute('role', 'status');
+    status.textContent = 'در حال آماده‌سازی بجنب…';
+    target.replaceChildren(status);
+  }, 250);
   try {
     await app.boot();
   } catch {
+    window.clearTimeout(slowTimer);
     const alert = document.createElement('main');
     alert.className = 'app-shell';
     alert.setAttribute('role', 'alert');
@@ -24,6 +32,7 @@ async function start() {
     target.replaceChildren(alert);
     return;
   }
+  window.clearTimeout(slowTimer);
 
   applyPreferences(app.webPreferences);
   watchPreferences(() => app.webPreferences);

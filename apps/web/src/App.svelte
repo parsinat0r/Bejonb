@@ -306,17 +306,25 @@
     onSelect={pushTab} onAdd={todayActions.busy ? undefined : addFromDock} />
 </div>
 
+{#snippet loadError(onretry: () => void, ondismiss: () => void)}
+  <div class="editor-load-error" role="alert">
+    <span>این بخش باز نشد.</span>
+    <div class="load-error-actions">
+      <button type="button" class="shell-action" onclick={onretry}>تلاش دوباره</button>
+      <button type="button" class="shell-action" onclick={ondismiss}>بستن</button>
+    </div>
+  </div>
+{/snippet}
+
 {#if editor}
   {#await editor then { default: Editor }}
     <Editor open={editorOpen} date={editorDate} today={editorToday} item={editingItem} returnFocus={editorTrigger}
       onsave={todayActions.save} onclose={() => { editorOpen = false; }} />
   {:catch}
-    <div class="editor-load-error" role="alert">
-      <span>این بخش باز نشد.</span>
-      <button type="button" class="shell-action" onclick={() => { editor = undefined; editorOpen = false; }}>
-        بستن
-      </button>
-    </div>
+    {@render loadError(
+      () => { editor = import('./routes/today/TaskEditorSheet.svelte'); },
+      () => { editor = undefined; editorOpen = false; editorTrigger?.focus({ preventScroll: true }); },
+    )}
   {/await}
 {/if}
 
@@ -325,33 +333,63 @@
     <Scope open={rowScopeOpen} kind={rowAction.kind} recurring={isRecurring(rowAction.row.item)}
       busy={todayActions.busy} error={rowError} returnFocus={rowAction.trigger}
       onselect={applyRowAction} onclose={() => { rowScopeOpen = false; rowError = ''; }} />
+  {:catch}
+    {@render loadError(
+      () => { scopeDialog = import('./routes/today/ScopeDialog.svelte'); },
+      () => { scopeDialog = undefined; rowScopeOpen = false; rowError = ''; rowAction?.trigger?.focus({ preventScroll: true }); },
+    )}
   {/await}
 {/if}
 
 {#if groupSheet}
   {#await groupSheet then { default: GroupSheet }}
     <GroupSheet open={manager === 'groups'} returnFocus={managerTrigger} onclose={() => { manager = null; }} />
+  {:catch}
+    {@render loadError(
+      () => { groupSheet = import('./lib/ui/SubjectManagerSheet.svelte'); },
+      () => { groupSheet = undefined; manager = null; managerTrigger?.focus({ preventScroll: true }); },
+    )}
   {/await}
 {/if}
 {#if goalSheet}
   {#await goalSheet then { default: GoalSheet }}
     <GoalSheet open={manager === 'goals'} today={todayActions.today} returnFocus={managerTrigger} onclose={() => { manager = null; }} />
+  {:catch}
+    {@render loadError(
+      () => { goalSheet = import('./lib/ui/GoalEditorSheet.svelte'); },
+      () => { goalSheet = undefined; manager = null; managerTrigger?.focus({ preventScroll: true }); },
+    )}
   {/await}
 {/if}
 
 {#if focusLauncher}
   {#await focusLauncher then { default: Launcher }}
     <Launcher />
+  {:catch}
+    {@render loadError(
+      () => { focusLauncher = import('./routes/focus/PomodoroLauncher.svelte'); },
+      () => { focusLauncher = undefined; },
+    )}
   {/await}
 {/if}
 
 {#if nav.overlay === 'focus' && focusOverlay}
   {#await focusOverlay then { default: Overlay }}
     <Overlay />
+  {:catch}
+    {@render loadError(
+      () => { focusOverlay = import('./routes/focus/FocusOverlay.svelte'); },
+      () => { focusOverlay = undefined; closeOverlay(); },
+    )}
   {/await}
 {:else if nav.overlay === 'story' && storyOverlay}
   {#await storyOverlay then { default: Story }}
     <Story date={todayActions.selectedDate} today={todayActions.today} onclose={closeOverlay} />
+  {:catch}
+    {@render loadError(
+      () => { storyOverlay = import('./routes/today/StudyStoryOverlay.svelte'); },
+      () => { storyOverlay = undefined; closeOverlay(); },
+    )}
   {/await}
 {:else if nav.overlay}
   <div class="shell-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
@@ -364,6 +402,11 @@
     {#if nav.overlay === 'settings' && settingsOverlay}
       {#await settingsOverlay then { default: Settings }}
         <Settings ongroups={openGroups} />
+      {:catch}
+        {@render loadError(
+          () => { settingsOverlay = import('./routes/settings/SettingsOverlay.svelte'); },
+          () => { settingsOverlay = undefined; closeOverlay(); },
+        )}
       {/await}
     {/if}
   </div>
@@ -396,7 +439,7 @@
 
   .today-error, .editor-load-error {
     position: fixed;
-    z-index: 1;
+    z-index: 3;
     inset-block-end: 6rem;
     inset-inline: var(--space-4);
     margin: 0;
@@ -405,6 +448,7 @@
     color: var(--md-on-error-container);
     border-radius: var(--radius-control);
   }
+  .load-error-actions { display: flex; gap: var(--space-2); margin-block-start: var(--space-2); }
 
   .shell-overlay {
     position: fixed;
