@@ -49,22 +49,37 @@ export async function applyTaskCommand(
 
     const edited = { ...item, ...patch, id: itemId, createdAt: item.createdAt };
     const rows = applyScopedEdit(item, edited, occurrenceDate, scope, itemId, nowMs);
+    let completionPatch: Record<string, typeof itemCompletions[string]> | undefined;
     if (rows.length === 2) {
       const id = newId();
       if (Object.hasOwn(studyItems, id)) throw new Error('New task ID already exists');
       rows[1] = { ...rows[1]!, id };
+      if (scope === 'THIS_ONLY') {
+        const oldKey = completionKey(itemId, true, occurrenceDate);
+        const old = itemCompletions[oldKey];
+        if (old?.deletedAt === null) {
+          completionPatch = {
+            [oldKey]: { ...old, deletedAt: nowMs, updatedAt: nowMs },
+            [completionKey(id, false, occurrenceDate)]: { ...old, itemId: id, occurrenceDate: 'ONCE', deletedAt: null, updatedAt: nowMs },
+          };
+        }
+      }
     }
-    if (kind === 'snooze') {
+    const moveDate = kind === 'snooze' || (
+      rows.length === 2 && kind === 'save' && patch && Object.hasOwn(patch, 'scheduledDate')
+      && patch.scheduledDate !== item.scheduledDate && patch.scheduledDate !== occurrenceDate
+    );
+    if (moveDate) {
       const target = patch?.scheduledDate ?? null;
       if (target !== null) gregorianParts(target);
-      const moved = rows[rows.length - 1]!;
-      rows[rows.length - 1] = {
-        ...moved, scheduledDate: target,
-        originalDate: item.originalDate ?? (rows.length === 2 ? occurrenceDate : item.scheduledDate),
-      };
+      const i = rows.length - 1;
+      rows[i] = { ...rows[i]!, scheduledDate: target, originalDate: item.originalDate ?? (rows.length === 2 ? occurrenceDate : item.scheduledDate) };
     }
     affectedIds = rows.map(({ id }) => id);
-    return { studyItems: Object.fromEntries(rows.map((row) => [row.id, row])) };
+    return {
+      studyItems: Object.fromEntries(rows.map((row) => [row.id, row])),
+      ...(completionPatch ? { itemCompletions: completionPatch } : {}),
+    };
   });
   return { affectedIds, undo };
 }

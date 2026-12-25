@@ -118,6 +118,47 @@ describe('transactions for task commands', () => {
     ]);
   });
 
+  it('preserves picked destination and transfers tracked minutes on THIS_ONLY split edit with full undo (W13)', async () => {
+    await seed(true, { scheduledDate: '2026-12-20' });
+    await repo.toggleCompletion('original', '2026-12-24', false, 12);
+    const beforeItems = repo.items();
+    const beforeCompletions = repo.completions();
+
+    const result = await apply(
+      repo,
+      {
+        kind: 'save',
+        itemId: 'original',
+        occurrenceDate: '2026-12-24',
+        scope: 'THIS_ONLY',
+        patch: { scheduledDate: '2026-12-26', title: 'زیست جابه‌جاشده' },
+        nowMs: 99,
+      },
+      () => 'moved-one-off',
+    );
+
+    const moved = repo.items().find((i) => i.id === 'moved-one-off');
+    const series = repo.items().find((i) => i.id === 'original');
+    expect(series?.recurrence?.skippedDates).toEqual(['2026-12-24']);
+    expect(moved).toMatchObject({
+      scheduledDate: '2026-12-26',
+      originalDate: '2026-12-24',
+      title: 'زیست جابه‌جاشده',
+      recurrence: null,
+    });
+    expect(repo.completions()['moved-one-off|ONCE']).toMatchObject({
+      itemId: 'moved-one-off',
+      occurrenceDate: 'ONCE',
+      actualMinutes: 12,
+      deletedAt: null,
+    });
+    expect(repo.completions()['original|2026-12-24']).toBeUndefined();
+
+    await result.undo();
+    expect(repo.items()).toEqual(beforeItems);
+    expect(repo.completions()).toEqual(beforeCompletions);
+  });
+
   it('rolls back both sides of an aborted split and leaves the repository usable', async () => {
     await seed();
     const before = repo.items();

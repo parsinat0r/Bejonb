@@ -2,9 +2,12 @@ import { addDays, gregorianParts, todayIso } from '../../lib/domain/date/gregori
 import { createStudyItem, newId } from '../../lib/domain/model';
 import type { IsoDate, StudyItem } from '../../lib/domain/model';
 import { app } from '../../lib/state/app.svelte';
-import { applyTaskCommand, type EditScope } from '../../lib/domain/engine/task-actions';
+import type { EditScope } from '../../lib/domain/engine/task-actions';
 import { pushUndo, undoQueue, type UndoEntry } from '../../lib/state/undo.svelte';
 import type { TodayOccurrence } from './today-selectors';
+
+let taskActionsPromise: Promise<typeof import('../../lib/domain/engine/task-actions')> | undefined;
+const loadTaskActions = () => (taskActionsPromise ??= import('../../lib/domain/engine/task-actions'));
 
 type TaskFields = Pick<StudyItem, 'title' | 'subjectId' | 'scheduledDate' | 'scheduledTime' | 'estimatedMinutes' | 'priority' | 'recurrence'>;
 
@@ -55,6 +58,7 @@ export function createTodayActions() {
       error = '';
       try {
         if (itemId) {
+          const { applyTaskCommand } = await loadTaskActions();
           const { undo } = await applyTaskCommand(repo, {
             kind: 'save', itemId, occurrenceDate: date, scope, patch: fields, nowMs: Date.now(),
           });
@@ -74,6 +78,7 @@ export function createTodayActions() {
       busy = true;
       error = '';
       try {
+        const { applyTaskCommand } = await loadTaskActions();
         const { undo } = await applyTaskCommand(repo, {
           kind: 'complete', itemId: row.item.id, occurrenceDate: date,
           scope: 'THIS_ONLY', completed: !row.done, nowMs: Date.now(),
@@ -91,6 +96,7 @@ export function createTodayActions() {
       busy = true;
       error = '';
       try {
+        const { applyTaskCommand } = await loadTaskActions();
         const { undo } = await applyTaskCommand(repo, {
           kind, itemId: row.item.id, occurrenceDate: date, scope, nowMs: Date.now(),
           patch: kind === 'snooze' ? { scheduledDate: addDays(date, 1) } : undefined,

@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-25 (Asia/Tehran)
 - **Current milestone:** M8 complete on local Mac checks (Tasks 8.1 W1–W6, 8.2, 8.3, 8.4 + W08, 8.5 + W09, 8.6, 8.7 W7). Live M4–M8 preview redeploy & QA pending; physical iPhone checks deferred to M9 RC.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** W12 complete. Next Web P0 audit task is **W13 — Recurring edits, moves and tracked time**.
+- **Current task:** W13 complete. Next Web P0 audit task is **W14 — Boot and failed lazy sheets**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | W13 | Fixed `applyTaskCommand` (`task-actions.ts`) to preserve explicit destination dates on split saves (without overriding unchanged series anchors) and transfer active `THIS_ONLY` occurrence completion minutes to the new `ONCE` key while tombstoning the old recurring key atomically. Lazy-loaded `applyTaskCommand` in `today-actions.svelte.ts` (initial JS `54.18 kB gzip` / 55 kB, `task-actions` 1.18 KB). Added W13 test in `task-actions.test.ts` (10/10). `pnpm check` 0/0, 447/447 unit, WebKit `repeat-task.spec.ts` 4/4 (11.4 s). |
 | 2026-12-25 | W12 | Grouped `MonthGrid.svelte` into semantic 7-column week rows (`role="row"`), reduced column gap to `0.125rem`, raised `OccasionLegend`, `CalendarHeader`, and `DaySheet` controls to `var(--target-min)` (48 px). Added `tests/e2e/w12-calendar-a11y.spec.ts`. `pnpm check` 0/0 (zero `{@const}` warnings), 446/446 unit, initial JS `54.95 kB gzip` / 55 kB, WebKit `w12-calendar-a11y.spec.ts` + `calendar.spec.ts` + `ics-export.spec.ts` 6/6 (10.3 s). |
 | 2026-12-25 | W11 | Added reactive nested modal depth (`enterModal`/`leaveModal`/`modalOpen`) to `undo.svelte.ts`, tracked 1:1 in `Sheet.svelte` through close animation and unmount, paused `UndoSnackbar` while any modal is open (giving a full 6 s on close), surfaced `todayActions.error` inside `DaySheet.svelte`, and moved lazy `readAiConfig`/`writeAiConfig` into `key-store.ts` (initial JS `54.95 kB gzip` / 55 kB). Added nested modal unit test and `w11-day-sheet-undo.spec.ts`. `pnpm check` 0/0, 446/446 unit, WebKit 11/11 (20.0 s). |
 | 2026-12-25 | W10 | Replaced hardcoded `'Asia/Tehran'` with device IANA zone across `App.svelte`, `calendar-view`, `plan-view`, `analytics-view`, `CalendarSyncSheet`, `SettingsOverlay`, `BackupPanel`, `ZeroKeyPanel`, `AiAssistantSheet`, `Analytics`, and `story-data.ts`. Added `calendarView.refreshToday()` on mount/visibilitychange/60 s interval in `Calendar.svelte`. Added `tests/e2e/w10-local-dates.spec.ts` (Tehran Dec 25 + LA Dec 24 & `DTSTART:20261224T173000Z`). `pnpm check` 0/0, 445/445 unit, `calendar.spec.ts` + `ics-export.spec.ts` 5/5, `w10-local-dates.spec.ts` 2/2 (6.8 s). |
@@ -95,7 +96,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **W13 · Recurring edits, moves and tracked time** from the Full-App Audit & Polish Plan.
+Start **W14 · Boot and failed lazy sheets** from the Full-App Audit & Polish Plan.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 
