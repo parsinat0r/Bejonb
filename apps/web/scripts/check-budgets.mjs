@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
  * First-transfer and lazy-route budget backstop for the built site.
- * Complements size-limit (which enforces per-file gzip budgets) with the
- * combined first HTML + CSS + JS + preloaded font transfer and the 30 KB hard
- * ceiling for any lazy route chunk. Run after `pnpm build`.
+ * size-limit covers the initial JS and CSS. This script checks the whole
+ * first transfer and each lazy JS file against the plan's gzip budgets.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
@@ -14,6 +13,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const KB = 1000;
 const FIRST_TRANSFER_LIMIT = 200 * KB;
+const LAZY_ROUTE_LIMIT = 20 * KB;
 const LAZY_ROUTE_CEILING = 30 * KB;
 
 const TEXT_EXTENSIONS = new Set(['.html', '.css', '.js', '.mjs', '.json', '.webmanifest', '.svg']);
@@ -103,9 +103,10 @@ function main() {
 
   for (const file of lazyChunks) {
     const bytes = transferBytes(file);
-    console.log(`Lazy route ${format(bytes).padStart(10)}  ${file.slice(dist.length + 1)} (ceiling ${format(LAZY_ROUTE_CEILING)})`);
-    if (bytes > LAZY_ROUTE_CEILING) {
-      console.error(`Lazy route chunk ${file.slice(dist.length + 1)} exceeds the hard ceiling (${format(bytes)} > ${format(LAZY_ROUTE_CEILING)}).`);
+    console.log(`Lazy route ${format(bytes).padStart(10)}  ${file.slice(dist.length + 1)} (budget ${format(LAZY_ROUTE_LIMIT)})`);
+    if (bytes > LAZY_ROUTE_LIMIT) {
+      const limit = bytes > LAZY_ROUTE_CEILING ? LAZY_ROUTE_CEILING : LAZY_ROUTE_LIMIT;
+      console.error(`Lazy route chunk ${file.slice(dist.length + 1)} exceeds ${format(limit)} (${format(bytes)}).`);
       failed = true;
     }
   }

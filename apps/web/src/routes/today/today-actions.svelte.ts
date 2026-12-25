@@ -68,14 +68,14 @@ export function createTodayActions() {
         busy = false;
       }
     },
-    async toggle(row: TodayOccurrence) {
+    async toggle(row: TodayOccurrence, date = row.occurrence === 'ONCE' ? selectedDate : row.occurrence) {
       const repo = app.repository;
       if (!repo || busy || undoQueue.busy) return;
       busy = true;
       error = '';
       try {
         const { undo } = await applyTaskCommand(repo, {
-          kind: 'complete', itemId: row.item.id, occurrenceDate: row.occurrence === 'ONCE' ? selectedDate : row.occurrence,
+          kind: 'complete', itemId: row.item.id, occurrenceDate: date,
           scope: 'THIS_ONLY', completed: !row.done, nowMs: Date.now(),
         });
         pushUndo(row.done ? 'وظیفه به انجام‌نشده برگشت' : 'وظیفه انجام شد', undo);

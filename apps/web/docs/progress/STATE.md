@@ -5,7 +5,7 @@
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
 - **Current milestone:** M3 local implementation underway. M0 external gates, M1 physical iPhone acceptance, and M2 preview deployment and physical iPhone acceptance are explicitly deferred.
-- **Current task:** Task 3.1 local implementation complete. Task 3.2 is next.
+- **Current task:** Task 3.2 local implementation complete. Task 3.3 is next.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -28,6 +28,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | Task 3.2 | Plan has list, selected-month calendar and board views with four timeframes, group filters and session-persisted controls. Day caps and undo use the repository. Plan rows reuse the shared task editor and occurrence actions. Burnup shows cumulative planned and completed minutes. |
 | 2026-12-25 | Task 3.1 | Ported the pure plan, next-action and backlog projections and pinned eight Android sources. Today delegates ranking and uses the full task list for prerequisite lookup. M2 preview deployment and physical iPhone acceptance were explicitly deferred by the product owner. |
 | 2026-12-25 | Task 2.5 | Today supports group management, assignment and filtering, and a primary goal countdown. Group edits preserve IDs, and deleted groups display «عمومی» on existing tasks. Goal changes and aborted saves preserve the primary-countdown invariant. M2 deployment and device checks are tracked in `docs/qa/M2.md`. |
 | 2026-12-25 | Task 2.4 | Scoped recurring edits, deletes, completion and next-day snooze use serialized repository writes with captured inverses. Today has recurrence controls, a scope chooser, directional swipes and an accessible action tray. A shared six-second undo queue handles dismissal, expiry, overflow and safe coalescing. |
@@ -49,11 +50,21 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-Start **Task 3.2 — Build Plan modes, timeframes, filters and burnup** by writing the failing `tests/e2e/plan.spec.ts` flow for modes, frames, filters, cap editing and reload. Build the baseline and run `pnpm test:e2e plan.spec.ts` before editing the Plan route.
+Start **Task 3.3 — Recover overload and move occurrences in reviewed batches**. Write the failing candidate cases in `tests/unit/overdue-triage.test.ts` and run `TZ=Asia/Tehran pnpm test tests/unit/overdue-triage.test.ts` before implementing the triage projection.
 
 **External M0 gates explicitly deferred by the product owner.** Task 0.4’s local implementation is in the monorepo baseline (`244da78`). Cloudflare Pages preview deployment, the physical iPhone checklist and Lighthouse mobile remain pending in `docs/qa/M0.md`; M0 acceptance remains open.
 
 ## Verification status (latest run)
+
+- RED `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e plan.spec.ts --workers=2 --retries=0 --timeout=10000` → exit 1, all 5 failed because the placeholder route lacked Plan controls and empty states. A follow-up recurring editor assertion failed because it showed the series date. It passed after opening on the selected occurrence.
+- RED `pnpm test tests/unit/size-budget.test.ts` → exit 1, the checker accepted an individual file above 20 KB gzip. GREEN same command → exit 0, 1 passed. The previous aggregate Brotli check reported 21.79 KB against 20 KB. Budget enforcement now checks 20 KB gzip per lazy file and uses gzip for the initial JS and CSS limits, as written in the plan.
+- The first full WebKit run → exit 1, 41 passed and dock-to-Plan navigation failed on both attempts. The pager now scrolls after the active panel renders. GREEN `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e navigation.spec.ts plan.spec.ts --workers=2 --retries=0` → exit 0, all 12 passed in 17.5 s.
+- `pnpm check` → exit 0, 0 errors and 0 warnings. `TZ=Asia/Tehran pnpm test` → exit 0, all 326 tests passed across 26 suites.
+- `pnpm build` → exit 0, 28 PWA precache entries / 323.51 KiB. `pnpm size` → exit 0, first transfer 125.29 KB / 200 KB, initial JS 50.44 KB gzip, initial CSS 6.82 KB gzip, Plan JS 5.35 KB gzip, largest lazy JS 10.97 KB gzip / 20 KB.
+- Final `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e --workers=1 --retries=1` → exit 0, all 42 passed without retries in 1.6 min.
+- Fixture integrity → all 43 manifest entries matched pinned source bytes, Git blobs and SHA-256 hashes.
+
+### Task 3.1 verification
 
 - RED `TZ=Asia/Tehran pnpm test tests/unit/{universal-plan,next-action,backlog}.test.ts` → exit 1, all 13 new checks failed before the projection exports existed. A follow-up test filtered by `legacy completed` failed when an earlier completed prerequisite was absent from the agenda.
 - Kotlin 2.4.20 / JUnit 4.13.2 on the pinned sources → all 7 Android tests passed. Web comparisons passed for the captured day, burnup, next-action and backlog results.

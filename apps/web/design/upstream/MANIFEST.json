@@ -295,6 +295,13 @@
       "commit": "2b6c62a",
       "blob": "94487655227674e4ee988022a85bf0eed566942f",
       "sha256": "8b9277984494feab0c320a108174834bb829ec7cf42bee4b4011940ba5867821"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PlanScreen.kt",
+      "source": "app/src/main/kotlin/com/pulse/feature/plan/PlanScreen.kt",
+      "commit": "2b6c62a",
+      "blob": "6bf5eba8fe57330cf92a4069d0fc4fe866a936a4",
+      "sha256": "a8945496f8cacf89481d683a285e006915b0bc25a7154a4233258f8f0f9edb63"
     }
   ]
 }

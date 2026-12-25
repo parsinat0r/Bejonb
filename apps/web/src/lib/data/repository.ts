@@ -38,7 +38,7 @@ export interface Repository {
   moveItem(id: string, targetDate: string | null): Promise<void>;
   saveSubject(subject: Subject): Promise<void>;
   saveGoal(goal: GoalEvent): Promise<void>;
-  updateDayCap(localDate: string, cap: number): Promise<void>;
+  updateDayCap(localDate: string, cap: number | null): Promise<void>;
   logSession(session: StudySession): Promise<void>;
   saveErrorCard(card: ErrorCard): Promise<void>;
   saveMockResult(result: MockResult): Promise<void>;
@@ -439,12 +439,23 @@ function createRepository(
       }
     },
     async updateDayCap(localDate, cap) {
+      gregorianParts(localDate);
+      if (cap !== null && (!Number.isSafeInteger(cap) || cap < 0)) throw new RangeError('Invalid day cap');
       const overrides = state.snapshot.dayOverrides;
-      const override = {
-        localDate, customCapMinutes: cap, movedTasks: ownRecord(overrides, localDate)?.movedTasks ?? {},
+      const previous = ownRecord(overrides, localDate);
+      const changes = { [localDate]: {
+        localDate, customCapMinutes: cap, movedTasks: previous?.deletedAt == null ? previous?.movedTasks ?? {} : {},
         updatedAt: now(), deletedAt: null,
-      };
-      return patch({ dayOverrides: { ...overrides, [localDate]: override } });
+      } };
+      try {
+        await patch({ dayOverrides: applyRecords(overrides, changes) });
+      } catch (error) {
+        const current = state.snapshot;
+        state.snapshot = {
+          ...current, dayOverrides: rollbackChanges(current.dayOverrides, changes, previousRecords(overrides, changes)),
+        };
+        throw error;
+      }
     },
     async logSession(session) {
       const record = { ...structuredClone(session), updatedAt: now() };

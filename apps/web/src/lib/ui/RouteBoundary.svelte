@@ -1,7 +1,9 @@
-<script lang="ts">
+<script lang="ts" generics="Props extends Record<string, unknown>">
   import type { Component, Snippet } from 'svelte';
 
-  let { load, children }: { load?: () => Promise<{ default: Component }>; children?: Snippet } = $props();
+  let { load, props, children }: {
+    load?: () => Promise<{ default: Component<Props> }>; props?: Props; children?: Snippet;
+  } = $props();
 </script>
 
 {#snippet unavailable()}
@@ -19,7 +21,7 @@
     {#await load()}
       <p role="status">در حال بارگیری…</p>
     {:then { default: Route }}
-      <Route />
+      <Route {...({ ...props } as Props)} />
     {:catch}
       {@render unavailable()}
     {/await}

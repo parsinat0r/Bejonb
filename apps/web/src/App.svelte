@@ -3,6 +3,7 @@
   import { app } from './lib/state/app.svelte';
   import { closeOverlay, installNavigation, nav, openOverlay, pushTab, tabs } from './lib/state/navigation.svelte';
   import { isRecurring } from './lib/domain/engine/recurrence';
+  import { todayIso } from './lib/domain/date/gregorian';
   import type { EditScope } from './lib/domain/engine/task-actions';
   import { undoQueue } from './lib/state/undo.svelte';
   import ScopeDialog from './routes/today/ScopeDialog.svelte';
@@ -41,16 +42,27 @@
   let editorOpen = $state(false);
   let editorTrigger = $state<HTMLElement | null>(null);
   let editorDate = $state(todayActions.selectedDate);
+  let editorToday = $state(todayActions.today);
 
   let editingItem = $state.raw<StudyItem | null>(null);
 
-  function openEditor(trigger: HTMLElement, item: StudyItem | null = null) {
+  function openEditor(trigger: HTMLElement, item: StudyItem | null = null, date = todayActions.selectedDate) {
     if (editorOpen || todayActions.busy) return;
     editorTrigger = trigger;
     editingItem = item;
-    editorDate = todayActions.selectedDate;
+    editorDate = date;
+    editorToday = nav.tab === '/plan' ? todayIso(undefined, 'Asia/Tehran') : todayActions.today;
     editor ??= import('./routes/today/TaskEditorSheet.svelte');
     editorOpen = true;
+  }
+
+  async function addFromDock(trigger: HTMLElement) {
+    if (nav.tab !== '/plan') {
+      openEditor(trigger);
+      return;
+    }
+    const { planView } = await loaders['/plan']();
+    if (nav.tab === '/plan') openEditor(trigger, null, planView.selectedDate);
   }
 
   let rowScopeOpen = $state(false);
@@ -59,9 +71,9 @@
   }>();
   let rowError = $state('');
 
-  function onrowaction(kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) {
+  function onrowaction(kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement, date = todayActions.selectedDate) {
     if (rowScopeOpen || todayActions.busy) return;
-    rowAction = { kind, row, trigger, date: todayActions.selectedDate };
+    rowAction = { kind, row, trigger, date };
     rowError = '';
     if (kind === 'snooze' && !isRecurring(row.item)) void applyRowAction('ALL');
     else rowScopeOpen = true;
@@ -119,7 +131,8 @@
     todayActions.restoreDate();
     const stop = installNavigation((tab, overlay, change) => {
       if (!fromPager && (change === 'initial' || tab !== previousTab)) {
-        movePager(tab, change === 'tab');
+        // WebKit can cancel the scroll when the active panel changes the pager's layout.
+        void tick().then(() => { if (nav.tab === tab) movePager(tab, change === 'tab'); });
       }
       if (overlay && !previousOverlay) {
         const active = document.activeElement;
@@ -209,6 +222,10 @@
                 <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
                   onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals} />
               </RouteBoundary>
+            {:else if tab === '/plan'}
+              <RouteBoundary load={loaders[tab]} props={{
+                busy: todayActions.busy, openEditor, toggle: todayActions.toggle, rowAction: onrowaction,
+              }} />
             {:else}
               <RouteBoundary load={loaders[tab]} />
             {/if}
@@ -223,12 +240,12 @@
   <UndoSnackbar action={editorOpen || rowScopeOpen ? undefined : undoQueue.current} busy={todayActions.busy}
     onundo={todayActions.runUndo} />
   <Dock tab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null} fabOnRight={app.preferences.fabOnRight}
-    onSelect={pushTab} onAdd={todayActions.busy ? undefined : openEditor} />
+    onSelect={pushTab} onAdd={todayActions.busy ? undefined : addFromDock} />
 </div>
 
 {#if editor}
   {#await editor then { default: Editor }}
-    <Editor open={editorOpen} date={editorDate} today={todayActions.today} item={editingItem} returnFocus={editorTrigger}
+    <Editor open={editorOpen} date={editorDate} today={editorToday} item={editingItem} returnFocus={editorTrigger}
       onsave={todayActions.save} onclose={() => { editorOpen = false; }} />
   {:catch}
     <div class="editor-load-error" role="alert">

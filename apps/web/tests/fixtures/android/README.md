@@ -64,3 +64,8 @@ Kotlin engines' output for the planless and phased inputs mirrored by the
 three web test files. The phased Kotlin case receives the resolved legacy
 move as input, after calling the pinned date resolver. The source-to-branch
 map records the additional web rules and the universal backlog path.
+
+Task 3.2 pins `PlanScreen.kt` for toolbar and frame labels (lines 214–267 and
+479–503), board status labels (578–600) and the add-to-day action (711–720).
+The selected-month list and the cap and burnup controls follow the web plan.
+The WebKit tests use date and task fixtures built from the web backup model.

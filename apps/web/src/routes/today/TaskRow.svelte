@@ -10,8 +10,8 @@
   import type { StudyItem } from '../../lib/domain/model';
   import type { TodayOccurrence } from './today-selectors';
 
-  let { row, busy, ontoggle, onedit, onrowaction }: {
-    row: TodayOccurrence; busy: boolean; ontoggle: (row: TodayOccurrence) => void;
+  let { row, busy, dateLabel, ontoggle, onedit, onrowaction }: {
+    row: TodayOccurrence; busy: boolean; dateLabel?: string; ontoggle: (row: TodayOccurrence) => void;
     onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
   } = $props();
@@ -55,7 +55,7 @@
         {#if row.item.subjectId}<small class="group" style:--group-color={`var(${color})`}>
           <Icon name={icon} size={16} /> {group?.name ?? 'عمومی'}
         </small>{/if}
-        <small>{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{formatDuration(row.actualMinutes ?? row.item.estimatedMinutes)}</small>
+        <small>{dateLabel ? dateLabel + ' · ' : ''}{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{formatDuration(row.actualMinutes ?? row.item.estimatedMinutes)}</small>
       </div>
       <button type="button" class="shell-action" aria-label="ویرایش وظیفه" disabled={busy} bind:this={editTrigger}
         onclick={(event) => onedit(event.currentTarget, row.item)}><Icon name="edit" size={20} /></button>

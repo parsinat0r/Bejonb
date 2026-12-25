@@ -54,8 +54,10 @@
   };
   const visibleSuggestions = $derived(draft && item === null
     ? fields.filter((field) => draft?.suggested.has(field) || draft?.overridden.has(field)) : []);
+  const pickerDraft = $derived(draft && item && isRecurring(item) && !draft.overridden.has('date')
+    ? { ...draft, scheduledDate: date } : draft);
   const labels = $derived(draft ? {
-    date: dateLabel(draft.scheduledDate),
+    date: dateLabel(pickerDraft?.scheduledDate ?? null),
     time: draft.scheduledTime === null ? 'ساعت' : toPersianDigits(draft.scheduledTime),
     duration: formatDuration(draft.estimatedMinutes),
     priority: priorityLabels[draft.priority],
@@ -211,8 +213,8 @@
   onselect={save} onclose={() => { choosingScope = false; }}
   onclosed={() => { if (closeAfterScope) { closeAfterScope = false; onclose(); } }} />
 
-{#if draft}
-  <DateTimeFields field={picker} open={pickerOpen} {draft} {today} returnFocus={pickerTrigger} onpick={apply} onclose={() => { pickerOpen = false; }} />
+{#if pickerDraft}
+  <DateTimeFields field={picker} open={pickerOpen} draft={pickerDraft} {today} returnFocus={pickerTrigger} onpick={apply} onclose={() => { pickerOpen = false; }} />
 {/if}
 
 <style>
