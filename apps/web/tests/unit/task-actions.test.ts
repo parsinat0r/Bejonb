@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openRepository, type Repository } from '../../src/lib/data/repository';
 import { createStudyItem, type StudyItem } from '../../src/lib/domain/model';
 
-import { applyTaskCommand as apply, type TaskCommand as Command } from '../../src/lib/domain/engine/task-actions';
+import { applyTaskCommand as apply, scheduleReviewFollowUp, toggleReviewFlag, type TaskCommand as Command } from '../../src/lib/domain/engine/task-actions';
 
 const anchor = '2026-12-24';
 const next = '2026-12-25';
@@ -142,5 +142,47 @@ describe('transactions for task commands', () => {
     await newer.undo();
     await older.undo();
     expect(repo.items()[0]).toMatchObject({ title: 'شیمی', scheduledDate: anchor });
+  });
+
+  it('schedules a review follow-up task with 10-30 min clamp, single prefix, unchanged source date, no SM-2 card, and full undo (W05)', async () => {
+    const source = createStudyItem({
+      id: 'src',
+      title: 'مرور: فصل دوم',
+      subjectId: 'bio',
+      scheduledDate: anchor,
+      scheduledTime: '14:00',
+      estimatedMinutes: 45,
+      priority: 'P1',
+      notes: 'مهم',
+    });
+    await repo.saveItem(source);
+
+    const { followUpId, undo } = await scheduleReviewFollowUp(repo, 'src', anchor, 3, 5000, () => 'rev-1');
+    expect(followUpId).toBe('rev-1');
+    expect(repo.errorCards()).toHaveLength(0);
+
+    const updatedSrc = repo.items().find((i) => i.id === 'src')!;
+    const followUp = repo.items().find((i) => i.id === 'rev-1')!;
+    expect(updatedSrc.isReviewItem).toBe(true);
+    expect(updatedSrc.scheduledDate).toBe(anchor);
+    expect(followUp).toMatchObject({
+      id: 'rev-1',
+      title: 'مرور: فصل دوم',
+      scheduledDate: '2026-12-27',
+      scheduledTime: '14:00',
+      subjectId: 'bio',
+      notes: 'مهم',
+      estimatedMinutes: 30,
+      priority: 'P4',
+      recurrence: null,
+    });
+
+    await toggleReviewFlag(repo, 'src', false, 6000);
+    expect(repo.items().find((i) => i.id === 'src')?.deletedAt).toBeNull();
+    expect(repo.items().find((i) => i.id === 'src')?.isReviewItem).toBe(false);
+
+    const second = await scheduleReviewFollowUp(repo, 'src', anchor, 1, 7000, () => 'rev-2');
+    await second.undo();
+    expect(repo.items().find((i) => i.id === 'rev-2')).toBeUndefined();
   });
 });

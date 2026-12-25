@@ -2,7 +2,10 @@
   import { formatJalali } from '../../lib/domain/date/jalali';
   import { dueCards, reviewCount } from '../../lib/domain/engine/review-selectors';
   import type { ErrorCard, IsoDate } from '../../lib/domain/model';
+  import { REVIEW_OFFSETS, scheduleReviewFollowUp, toggleReviewFlag } from '../../lib/domain/engine/task-actions';
+  import { toPersianDigits } from '../../lib/domain/text/digits';
   import { app } from '../../lib/state/app.svelte';
+  import { pushUndo } from '../../lib/state/undo.svelte';
   import ReviewCardEditor from './ReviewCardEditor.svelte';
   import ReviewCountBadge from './ReviewCountBadge.svelte';
   import ReviewSession from './ReviewSession.svelte';
@@ -17,6 +20,27 @@
   const cards = $derived(app.errorCards);
   const count = $derived(reviewCount(cards, today));
   const due = $derived(dueCards(cards, today));
+  const reviewTasks = $derived(app.items.filter((item) => item.isReviewItem && !item.isArchived && item.deletedAt === null));
+  let schedulingId = $state<string | null>(null);
+
+  async function scheduleTask(itemId: string, offsetDays: number) {
+    const repo = app.repository;
+    if (!repo || schedulingId === itemId) return;
+    schedulingId = itemId;
+    try {
+      const { undo } = await scheduleReviewFollowUp(repo, itemId, today, offsetDays, Date.now());
+      pushUndo('وظیفه مرور زمان‌بندی شد', undo);
+    } finally {
+      if (schedulingId === itemId) schedulingId = null;
+    }
+  }
+
+  async function unpinTask(itemId: string) {
+    const repo = app.repository;
+    if (!repo) return;
+    const undo = await toggleReviewFlag(repo, itemId, false, Date.now());
+    pushUndo('از وظایف مروری برداشته شد', undo);
+  }
 
   function openNew(el: HTMLElement) {
     editing = null;
@@ -59,25 +83,53 @@
 
   {#if sessionQueue}
     <ReviewSession queue={sessionQueue} {today} onfinish={() => { sessionQueue = null; }} />
-  {:else if count.total === 0}
-    <p class="empty">هنوز کارتی در جعبه مرور نداری.</p>
-  {:else if count.due === 0}
-    <p class="empty">امروز کارتی برای مرور نیست.</p>
   {:else}
-    <ul class="card-list">
-      {#each cards as card (card.id)}
-        <li class="card-row">
-          <div class="card-info">
-            <strong>{card.question}</strong>
-            <small>{card.subject} · {formatJalali(card.dueDate, 'short')}</small>
-          </div>
-          <div class="row-actions">
-            <button type="button" class="link" onclick={(e) => openEdit(card, e.currentTarget)}>ویرایش</button>
-            <button type="button" class="link danger" onclick={() => void softDelete(card)}>حذف</button>
-          </div>
-        </li>
-      {/each}
-    </ul>
+    {#if reviewTasks.length > 0}
+      <section class="review-group" aria-label="وظایف مروری">
+        <h4>وظایف مروری</h4>
+        <ul class="card-list">
+          {#each reviewTasks as task (task.id)}
+            <li class="card-row task-review">
+              <div class="card-info">
+                <strong>{task.title}</strong>
+                <div class="offsets">
+                  {#each REVIEW_OFFSETS as days (days)}
+                    <button type="button" class="offset" disabled={schedulingId === task.id} onclick={() => void scheduleTask(task.id, days)}>
+                      +{toPersianDigits(days)} روز
+                    </button>
+                  {/each}
+                  <button type="button" class="link danger" onclick={() => void unpinTask(task.id)}>برداشتن</button>
+                </div>
+              </div>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    <section class="review-group" aria-label="کارت‌های مرور">
+      <h4>کارت‌های مرور</h4>
+      {#if count.total === 0}
+        <p class="empty">هنوز کارتی در جعبه مرور نداری.</p>
+      {:else if count.due === 0}
+        <p class="empty">امروز کارتی برای مرور نیست.</p>
+      {:else}
+        <ul class="card-list">
+          {#each cards as card (card.id)}
+            <li class="card-row">
+              <div class="card-info">
+                <strong>{card.question}</strong>
+                <small>{card.subject} · {formatJalali(card.dueDate, 'short')}</small>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="link" onclick={(e) => openEdit(card, e.currentTarget)}>ویرایش</button>
+                <button type="button" class="link danger" onclick={() => void softDelete(card)}>حذف</button>
+              </div>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
   {/if}
 </section>
 
@@ -100,4 +152,8 @@
   .row-actions { display: flex; gap: var(--space-2); flex: none; }
   .link { min-block-size: var(--target-min); border: none; background: transparent; color: var(--md-primary); font: inherit; font-size: 0.85rem; }
   .link.danger { color: var(--md-error); }
+  .review-group { display: grid; gap: var(--space-2); }
+  .review-group h4 { margin: 0; font-size: 0.9rem; color: var(--md-on-surface-variant); }
+  .offsets { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block-start: var(--space-1); }
+  .offset { min-block-size: 2rem; padding-inline: var(--space-2); border-radius: 999px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); font: inherit; font-size: 0.78rem; }
 </style>

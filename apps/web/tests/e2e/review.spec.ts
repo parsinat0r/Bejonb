@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { emptyBackup } from '../../src/lib/domain/model';
+import { createStudyItem, emptyBackup } from '../../src/lib/domain/model';
 import { seed, stored, today } from './fixtures/plan-snapshot';
 
 test.use({ timezoneId: 'Asia/Tehran', viewport: { width: 390, height: 844 } });
@@ -50,4 +50,48 @@ test('creates two due review cards, grades one session with reload persistence, 
   const live = Object.values(db.errorCards).filter((c) => c.deletedAt === null);
   expect(live).toHaveLength(2);
   expect(live.every((c) => c.dueDate > today)).toBe(true);
+});
+
+test('shows flagged review tasks separately from SM-2 cards and schedules a follow-up without creating a card (W05)', async ({ page }) => {
+  const snapshot = emptyBackup(1);
+  const flagged = createStudyItem({
+    id: 'flag-1',
+    title: 'فصل اول زیست',
+    scheduledDate: today,
+    estimatedMinutes: 45,
+    isReviewItem: true,
+    priority: 'P2',
+  });
+  snapshot.studyItems[flagged.id] = flagged;
+  snapshot.errorCards['card-1'] = {
+    id: 'card-1',
+    subject: 'عمومی',
+    question: 'کارت مرور آزمایشی',
+    note: 'پاسخ',
+    attachmentName: null,
+    easeFactor: 2.5,
+    intervalDays: 0,
+    reps: 0,
+    dueDate: today,
+    updatedAt: 1,
+    deletedAt: null,
+    subjectId: null,
+  };
+  await seed(page, snapshot, '/plan');
+  await page.getByRole('combobox', { name: 'نمای برنامه' }).selectOption('REVIEW');
+
+  const reviewTasks = page.getByRole('region', { name: 'وظایف مروری' });
+  const reviewCards = page.getByRole('region', { name: 'کارت‌های مرور' });
+  await expect(reviewTasks).toContainText('فصل اول زیست');
+  await expect(reviewCards).toContainText('کارت مرور آزمایشی');
+
+  await reviewTasks.getByRole('button', { name: '+۳ روز' }).click();
+  await expect.poll(async () => {
+    const db = await stored(page);
+    return Object.values(db.studyItems).some((item) => item.id.startsWith('rev-') && item.title === 'مرور: فصل اول زیست' && item.estimatedMinutes === 30);
+  }).toBe(true);
+
+  const db = await stored(page);
+  expect(Object.values(db.errorCards).filter((c) => c.deletedAt === null)).toHaveLength(1);
+  expect(db.studyItems['flag-1']?.scheduledDate).toBe(today);
 });
