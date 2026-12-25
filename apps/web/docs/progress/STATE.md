@@ -4,9 +4,9 @@
 > Keep this file current at every task boundary and before ending a turn.
 
 - **Updated:** 2026-12-25 (Asia/Tehran)
-- **Current milestone:** All Web **P0 (`W01–W16`)** and **P1 (`W17–W26`)** audit tasks complete! Next is optional **W27 (P2)** or **M9 Release** (`9.1–9.4`). Live preview redeploy & physical iPhone pass deferred to M9 RC.
+- **Current milestone:** All Web milestones (`M0–M8`) AND all 27 Web audit tasks (`W01–W27` — P0, P1, P2) complete on local Mac checks! Next phase is **M9 Release (`9.1–9.4`)**. Live preview redeploy & physical iPhone RC pass pending.
 - **Gate policy:** Run the [M1 Mac checks](../superpowers/plans/2026-12-23-bejonb-web-implementation-plan.md#milestone-qa) each milestone (live preview headers, Playwright `webkit-iphone` 390×844, live Lighthouse mobile, macOS Safari Responsive Design Mode and Web Inspector). The product owner runs [one physical iPhone pass at M9 RC](../qa/M9.md). Hardware checks gate release only. They never block M4–M8 coding or pass from emulation.
-- **Current task:** W26 complete (all P0 + P1 Web audit tasks done!). Next is optional **W27 · Plan burnup** or **M9 Task 9.1**.
+- **Current task:** W27 complete (all 27/27 Web audit tasks done!). Next task is **M9 Task 9.1 — Release parity gaps**.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -40,6 +40,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 | Date | Task | Result / evidence |
 |---|---|---|
+| 2026-12-25 | W27 | Added cumulative summary line (`انجام‌شده: X از Y دقیقه`) above collapsible `<details>` (`جزئیات پیشرفت`) in `Burnup.svelte` keeping sticky headers and both series. Updated `plan.spec.ts` to assert summary before expanding. `pnpm check` 0/0, 449/449 unit, WebKit `plan.spec.ts` burnup light/dark 200% 2/2 (7.6 s). Completes all 27/27 Web audit tasks (`W01–W27`). |
 | 2026-12-25 | W26 | Distinguished loading (`در حال بارگذاری عکس…`) vs missing (`عکس در این دستگاه نیست`) and added tap-to-expand lightbox with labelled `بستن` in `ReviewPhoto.svelte`. Fixed stale `bidi-preview.spec.ts:7` selector (`name: 'عنوان وظیفه'`) from W19 notes textarea. `pnpm check` 0/0, 449/449 unit, initial JS unchanged `54.99 kB gzip` / 55 kB, lazy `Plan` `16.13 KB`, WebKit `review-photo.spec.ts` + `review.spec.ts` 3/3 + `bidi-preview.spec.ts` 1/1 (7.5 s). Completes all Web P0 (`W01–W16`) and P1 (`W17–W26`) audit tasks. |
 | 2026-12-25 | W25 | Added explicit `محدوده: همه گروه‌ها` scope label, split `قابل انتقال` vs `در ۷ روز آینده جا نمی‌شه` groups in `BacklogSheet.svelte`, and styled `اعمال پیشنهادها` / `اعمال انتقال` with primary `.confirm` emphasis in `BacklogSheet.svelte` and `BatchBar.svelte`. `pnpm check` 0/0, 449/449 unit, initial JS unchanged `54.99 kB gzip` / 55 kB, lazy `Plan` `15.91 KB`, WebKit `backlog-batch.spec.ts` + `plan.spec.ts` 9/9 (34.2 s). |
 | 2026-12-25 | W24 | Computed `inbox` from group-filtered `all` (independent of timeframe) in `plan-view.svelte.ts`, rendered `صندوق` section in `PlanBoard.svelte` while excluding undated tasks from the 3 status columns, and added `شروع` / `بازگشت به برای انجام` one-off status transitions with undo in `Plan.svelte`. Added `w24-board-inbox.spec.ts`. `pnpm check` 0/0, 449/449 unit, WebKit `plan.spec.ts` 5/5 + `backlog-batch.spec.ts` 4/4 + `w24-board-inbox.spec.ts` 1/1 (7.9 s). |
@@ -109,7 +110,7 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 
 ## Next action (exact)
 
-All Web P0 (`W01–W16`) and P1 (`W17–W26`) audit tasks are done! Proceed to optional **W27 · Plan burnup** or **M9 Task 9.1**.
+Start **M9 Release (`9.1–9.4`)**: parity sweep, full accessibility/keyboard/contrast pass, Cloudflare Pages preview redeploy + Lighthouse, and final single physical iPhone RC pass.
 
 For M4 QA, deploy the calendar build to the [branch preview](https://exp-codex-monorepo.bejonb.pages.dev) and run [M4](../qa/M4.md). The latest recorded deployment (`87bebcb`) predates Tasks 4.2–4.3. Keep its [M0 evidence](../qa/M0.md) separate.
 

@@ -160,6 +160,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await mode.focus();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('combobox', { name: 'بازه زمانی' })).toBeFocused();
+    await expect(page.getByText(/انجام‌شده: .* از .* دقیقه/)).toBeVisible();
+    await page.getByText('جزئیات پیشرفت').click();
     const chart = page.getByRole('table', { name: 'پیشرفت تجمعی' });
     await expect(chart.getByRole('row')).toHaveCount(122);
     await expect(chart).not.toContainText('NaN');
