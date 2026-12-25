@@ -48,7 +48,15 @@
 </script>
 
 <Sheet {open} title="ساماندهی وظایف" returnFocus={trigger} onclose={() => { if (!busy) onclose(); }}>
-  <p class="scope-note">محدوده: همه گروه‌ها</p>
+  <div class="scope-row">
+    <p class="scope-note">محدوده: همه گروه‌ها · امروز</p>
+    {#if movable.length > 1}
+      <button type="button" class="toggle-all" disabled={busy}
+        onclick={() => { keep = picked.length === movable.length ? new Set(movable.map((r) => r.itemId)) : new Set(); }}>
+        {picked.length === movable.length ? 'لغو همه' : 'انتخاب همه'}
+      </button>
+    {/if}
+  </div>
   {#if movable.length}
     <h3 class="group-title">قابل انتقال ({toPersianDigits(movable.length)})</h3>
     <ul>
@@ -87,7 +95,9 @@
 </Sheet>
 
 <style>
-  .scope-note { margin: 0 0 var(--space-2); font-size: 0.85rem; }
+  .scope-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: var(--space-2); }
+  .scope-note { margin: 0; font-size: 0.85rem; }
+  .toggle-all { min-block-size: 36px; padding-inline: 10px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: transparent; font: var(--type-label-m); cursor: pointer; }
   .group-title { margin: var(--space-2) 0 var(--space-1); font-size: 0.92rem; }
   ul { display: grid; gap: var(--space-2); padding: 0; margin: 0; list-style: none; }
   li { padding: var(--space-2); border-block-end: 1px solid var(--md-outline-variant); overflow-wrap: anywhere; }

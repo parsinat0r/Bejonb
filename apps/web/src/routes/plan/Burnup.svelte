@@ -23,6 +23,11 @@
   {#if total > 0}
     <p class="summary">انجام‌شده: {toPersianDigits(done)} از {toPersianDigits(total)} دقیقه</p>
     {#if points.length > 1}
+      <div class="axis-meta tabular-time">
+        <span>{formatJalali(points[0]!.date, 'short')}</span>
+        <span>سقف: {toPersianDigits(maxVal)} دقیقه</span>
+        <span>{formatJalali(points.at(-1)!.date, 'short')}</span>
+      </div>
       <svg class="burnup-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="burnup-fill" x1="0" y1="0" x2="0" y2="1">
@@ -64,6 +69,7 @@
   h3 { font: var(--type-title-m); font-weight: 700; }
   p { color: var(--md-on-surface-variant); font: var(--type-body-m); }
   .summary { margin-block: 0; }
+  .axis-meta { display: flex; justify-content: space-between; font: var(--type-label-s); color: var(--md-on-surface-variant); }
   .burnup-svg { inline-size: 100%; block-size: 130px; display: block; margin-block: 4px; }
   summary { min-block-size: var(--target-min); align-content: center; font: var(--type-label-l); cursor: pointer; }
   .chart { max-block-size: 12rem; overflow: auto; }

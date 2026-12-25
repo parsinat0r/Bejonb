@@ -3,6 +3,7 @@
   import { app } from '../../lib/state/app.svelte';
   import { createPlanQuery, planView, type PlanDayGroup } from '../../lib/state/plan-view.svelte';
   import { pushUndo } from '../../lib/state/undo.svelte';
+  import { toPersianDigits } from '../../lib/domain/text/digits';
   import { formatJalali } from '../../lib/domain/date/jalali';
   import { formatDuration } from '../../lib/domain/text/duration';
   import { applyBatchMove, overdueCandidates, type BatchMove } from '../../lib/domain/engine/overdue-triage';
@@ -72,6 +73,8 @@
   let recoveryTrigger = $state<HTMLElement>();
   let recoveryRows = $state.raw<ComponentProps<typeof BacklogSheet>['rows']>([]);
   const suggestions = $derived(overdueCandidates(query.input, planView.today));
+  const overdueCount = $derived(suggestions.filter((c) => c.reason === 'OVERDUE').length);
+  const overflowCount = $derived(suggestions.filter((c) => c.reason !== 'OVERDUE').length);
   let now = $state(Date.now());
   const next = $derived(selectNextAction(query.input, now));
 
@@ -180,6 +183,18 @@
     }
   }
 
+  async function scheduleInbox(itemId: string, targetDate: IsoDate) {
+    const repo = app.repository;
+    if (!repo || busy || saving) return;
+    saving = true;
+    try {
+      const { undo } = await applyBatchMove(repo, [{ itemId, fromDate: '', toDate: targetDate, scope: 'ALL' }]);
+      pushUndo(`به ${formatJalali(targetDate, 'short')} منتقل شد`, undo, undefined, { coalesce: false });
+    } finally {
+      saving = false;
+    }
+  }
+
   async function saveCap(nextCap: number | null = capMinutes) {
     const repo = app.repository;
     if (!repo || busy || saving) return;
@@ -251,7 +266,7 @@
     {#if !selected.length && (next || suggestions.length)}
       <div class="triage-tiles">
         {#if next}
-          <button type="button" class="triage-tile next" disabled={busy} aria-label={`قدم بعدی: ${next.item.title}`}
+          <button type="button" class="triage-tile next" disabled={busy} aria-label={`ویرایش قدم بعدی: ${next.item.title}`}
             onclick={(event) => next && openEditor(event.currentTarget, next.item, next.occurrenceDate)}>
             <span class="triage-icon"><Icon name="flag" size={18} /></span>
             <span class="triage-copy"><strong>قدم بعدی</strong><small>{next.item.title}</small></span>
@@ -260,7 +275,12 @@
         {#if suggestions.length}
           <button type="button" class="triage-tile warn" disabled={busy} onclick={(event) => showRecovery(event.currentTarget)}>
             <span class="triage-icon"><Icon name="warning" size={18} /></span>
-            <span class="triage-copy"><strong>ساماندهی وظایف</strong><small>{suggestions.length} پیشنهاد</small></span>
+            <span class="triage-copy">
+              <strong>ساماندهی · همه گروه‌ها</strong>
+              <small class="tabular-time">
+                {#if overdueCount}{toPersianDigits(overdueCount)} عقب‌افتاده{/if}{#if overdueCount && overflowCount} · {/if}{#if overflowCount}{toPersianDigits(overflowCount)} بیش از ظرفیت{/if}
+              </small>
+            </span>
           </button>
         {/if}
       </div>
@@ -270,7 +290,7 @@
         : query.subjectId && query.hasFrameItems ? 'با این فیلتر وظیفه‌ای نیست' : 'برنامه این بازه خالی است'}</p>
     {/if}
     {#if planView.mode === 'KANBAN'}
-      <PlanBoard rows={query.rows} inbox={query.inbox} {row} onstatus={setStatus} />
+      <PlanBoard rows={query.rows} inbox={query.inbox} {row} onstatus={setStatus} onschedule={scheduleInbox} />
     {:else if planView.mode === 'CALENDAR'}
       <PlanCalendar groups={query.groups} {row} onadd={add} oncap={showCap} />
     {:else}

@@ -93,7 +93,7 @@ test('previews per-day recovery minutes, cancels cleanly, and applies only tasks
   await expect(editor.getByRole('textbox', { name: 'عنوان وظیفه' })).toHaveValue('جزوه زیست');
   await editor.getByRole('button', { name: 'بستن', exact: true }).click();
   await expect(editor).toHaveCount(0);
-  const button = page.getByRole('button', { name: 'ساماندهی وظایف' });
+  const button = page.getByRole('button', { name: /ساماندهی · همه گروه‌ها/ });
   const sheet = page.getByRole('dialog', { name: 'ساماندهی وظایف' });
   await button.click();
   await expect(sheet).toContainText('عقب‌افتاده');
