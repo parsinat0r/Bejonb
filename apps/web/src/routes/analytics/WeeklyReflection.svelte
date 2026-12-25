@@ -9,9 +9,17 @@
 
 <section class="panel" aria-label="بازتاب هفتگی">
   <h3>بازتاب هفتگی</h3>
-  <p class="meta">
-    {formatDuration(summary.totalFocusMinutes)} · {toPersianDigits(summary.validSessionCount)} جلسه معتبر · {toPersianDigits(summary.activeDaysCount)} روز فعال
-  </p>
+  <div class="stat-grid">
+    <div class="stat-tile">
+      <strong class="tabular-time">{toPersianDigits(summary.validSessionCount)}</strong>
+      <span>جلسه معتبر</span>
+    </div>
+    <div class="stat-tile">
+      <strong class="tabular-time">{toPersianDigits(summary.activeDaysCount)}</strong>
+      <span>روز فعال</span>
+    </div>
+  </div>
+  <p class="meta tabular-time">{formatDuration(summary.totalFocusMinutes)}</p>
   {#if summary.insights.length === 0}
     <p class="empty">برای الگوی دقیق‌تر هنوز داده کافی نیست (حداقل ۵ جلسه معتبر یا ۳ روز فعال).</p>
   {:else}
@@ -32,8 +40,12 @@
 </section>
 
 <style>
-  .panel { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-card); background: var(--md-surface-container-low); }
-  h3 { margin: 0; font-size: 0.95rem; }
-  .meta, .empty { margin: 0; font-size: 0.85rem; color: var(--md-on-surface-variant); }
-  .insights { margin: 0; padding-inline-start: var(--space-4); display: grid; gap: var(--space-1); font-size: 0.9rem; }
+  .panel { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--radius-card); border: 1px solid var(--md-outline-variant); background: var(--md-surface-container-low); }
+  h3 { margin: 0; font: var(--type-title-s); }
+  .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat-tile { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--radius-control); background: var(--md-surface-container); }
+  .stat-tile strong { font: var(--type-title-l); color: var(--md-primary); }
+  .stat-tile span { font: var(--type-label-s); color: var(--md-on-surface-variant); }
+  .meta, .empty { margin: 0; font: var(--type-body-s); color: var(--md-on-surface-variant); }
+  .insights { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; font: var(--type-body-m); }
 </style>

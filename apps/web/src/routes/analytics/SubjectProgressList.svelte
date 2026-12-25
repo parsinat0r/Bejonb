@@ -13,16 +13,23 @@
   {:else}
     <ul class="rows">
       {#each rows as row (row.subjectId ?? 'general')}
-        <li>
-          <strong>{row.title}</strong>
-          <span>
-            {formatDuration(row.completedMinutes)}
-            {#if row.plannedMinutes > 0}
-              از {formatDuration(row.plannedMinutes)} ({toPersianDigits(row.completedCount)} / {toPersianDigits(row.totalCount)})
-            {:else}
-              · برنامه‌ای نیست
-            {/if}
-          </span>
+        <li class="row">
+          <div class="row-top">
+            <strong>{row.title}</strong>
+            <span class="tabular-time">
+              {formatDuration(row.completedMinutes)}
+              {#if row.plannedMinutes > 0}
+                از {formatDuration(row.plannedMinutes)} ({toPersianDigits(row.completedCount)} / {toPersianDigits(row.totalCount)})
+              {:else}
+                · برنامه‌ای نیست
+              {/if}
+            </span>
+          </div>
+          {#if row.plannedMinutes > 0}
+            <div class="meter" aria-hidden="true">
+              <span class="meter-fill" style:--ratio={Math.min(1, row.completedMinutes / row.plannedMinutes)}></span>
+            </div>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -30,10 +37,15 @@
 </section>
 
 <style>
-  .panel { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-card); background: var(--md-surface-container-low); }
-  h3 { margin: 0; font-size: 0.95rem; }
-  .empty { margin: 0; font-size: 0.85rem; color: var(--md-on-surface-variant); }
-  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-  .rows li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); font-size: 0.88rem; }
-  .rows span { color: var(--md-on-surface-variant); }
+  .panel { display: grid; gap: 8px; }
+  h3 { margin: 0; font: var(--type-title-s); }
+  .empty { margin: 0; padding: 16px; border-radius: var(--radius-card); background: var(--md-surface-container-low); font: var(--type-body-s); color: var(--md-on-surface-variant); }
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--radius-join-gap); }
+  .row { display: grid; gap: 8px; padding: 14px 16px; border-radius: var(--radius-join-inner); background: var(--md-surface-container-low); }
+  .row:first-child { border-start-start-radius: var(--radius-card); border-start-end-radius: var(--radius-card); }
+  .row:last-child { border-end-start-radius: var(--radius-card); border-end-end-radius: var(--radius-card); }
+  .row-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font: var(--type-body-m); }
+  .row-top span { font: var(--type-label-m); color: var(--md-on-surface-variant); }
+  .meter { inline-size: 100%; block-size: 5px; border-radius: 999px; background: var(--md-surface-container-highest); overflow: hidden; }
+  .meter-fill { display: block; block-size: 100%; inline-size: calc(var(--ratio, 0) * 100%); border-radius: inherit; background: var(--md-primary); }
 </style>

@@ -25,8 +25,9 @@ test('shows honest empty state on no data, then displays grounded focus rhythm, 
   };
 
   await seed(page, snapshot, '/analytics');
-  await expect(page.getByText('تمرکز ثبت‌شده')).toBeVisible();
-  await expect(page.getByText('۳۵ دقیقه').first()).toBeVisible();
+  const panel = page.locator('.tab-panel[data-tab="/analytics"]');
+  await expect(panel.getByText('تمرکز ثبت‌شده')).toBeVisible();
+  await expect(panel.getByText('۳۵ دقیقه').first()).toBeVisible();
 
   // Heat cell detail shows exact task and focus numbers.
   await page.locator(`[data-heat-date="${today}"]`).click();

@@ -32,7 +32,7 @@ test.describe('W10 local dates across routes and export', () => {
     const context = await browser.newContext({ timezoneId: 'Asia/Tehran' });
     const page = await context.newPage();
     await seedAt(page, '/today');
-    await expect(page.getByText('25 Dec 2026')).toBeVisible();
+    await expect(page.locator('.tab-panel[data-tab="/today"]').getByText('25 Dec 2026')).toBeVisible();
     await page.getByRole('link', { name: 'تقویم' }).click();
     await expect(page.locator('[role="gridcell"][data-date="2026-12-25"]')).toHaveAttribute('aria-selected', 'true');
     await context.close();
