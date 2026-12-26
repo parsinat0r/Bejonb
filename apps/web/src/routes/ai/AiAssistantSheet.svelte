@@ -124,7 +124,7 @@
 
 <Sheet {open} title="دستیار هوش مصنوعی" {onclose}>
   <div class="ai-sheet">
-    <nav class="tabs" aria-label="حالت دستیار">
+    <nav class="tabs" data-tour="ai-mode" aria-label="حالت دستیار">
       <button type="button" class={['tab', { active: tab === 'zero-key' }]} onclick={() => switchTab('zero-key')}>بدون کلید</button>
       <button type="button" class={['tab', { active: tab === 'direct' }]} onclick={() => switchTab('direct')}>اتصال مستقیم</button>
       <button type="button" class={['tab', { active: tab === 'settings' }]} onclick={() => switchTab('settings')}>تنظیمات کلید</button>

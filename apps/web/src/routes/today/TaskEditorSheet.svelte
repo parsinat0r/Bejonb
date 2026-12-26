@@ -212,7 +212,7 @@
     {/if}
     {#if draft?.saveError}<p class="save-error" role="alert">{draft.saveError}</p>{/if}
     <div class="editor-footer-row">
-      <label class="group-pill">
+      <label class="group-pill" data-tour="subject">
         <Icon name="folder-open" size={16} />
         <span class="sr-label">گروه</span>
         <select bind:value={subject} disabled={saving} form={formId}>
@@ -221,16 +221,16 @@
           {#each groups as group (group.id)}<option value={group.id}>{group.name}</option>{/each}
         </select>
       </label>
-      <Pressable type="submit" form={formId} class="save-pill" disabled={saving || !draft?.title.trim()}>
+      <span data-tour="save"><Pressable type="submit" form={formId} class="save-pill" disabled={saving || !draft?.title.trim()}>
         <Icon name="arrow-upward" size={20} />
         <span>ذخیره</span>
-      </Pressable>
+      </Pressable></span>
     </div>
   {/snippet}
   <form id={formId} onsubmit={submit}>
     <label class="bare-field">
       <span class="field-label">عنوان وظیفه</span>
-      <input class="title-input" bind:this={titleInput} value={draft?.text ?? ''} required enterkeyhint="done" disabled={saving}
+      <input class="title-input" data-tour="title" bind:this={titleInput} value={draft?.text ?? ''} required enterkeyhint="done" disabled={saving}
         placeholder="مثلاً: مرور فصل اول زیست..."
         oninput={(event) => changeText(event.currentTarget.value)} />
     </label>
@@ -269,10 +269,10 @@
         </button>
       {/each}
     {/snippet}
-    <div class="fields">
+    <div class="fields" data-tour="when">
       {@render fieldButtons(['date', 'time', 'duration'])}
     </div>
-    <details bind:open={showDetails}>
+    <details bind:open={showDetails} data-tour="details">
       <summary>
         جزئیات <span>· اولویت {labels.priority} · {labels.recurrence}</span>
       </summary>

@@ -37,6 +37,8 @@
   let updating = $state(false);
   let updateDeferred = $state(false);
   let onboardingOpen = $state(false);
+  let tourPickerOpen = $state(false);
+  let tourPicker = $state<Promise<typeof import('../onboarding/TourPicker.svelte')>>();
   let installOpen = $state(false);
   let installHint = $state<Promise<typeof import('../onboarding/InstallHint.svelte')>>();
   let syncOpen = $state(false);
@@ -221,6 +223,7 @@
     <button
       type="button"
       class="group-head"
+      data-tour="set-today"
       aria-expanded={open === 'today'}
       onclick={(e) => void toggle('today', e.currentTarget)}
     >
@@ -310,6 +313,7 @@
     <button
       type="button"
       class="group-head"
+      data-tour="set-focus"
       aria-expanded={open === 'focus'}
       onclick={(e) => void toggle('focus', e.currentTarget)}
     >
@@ -415,6 +419,7 @@
     <button
       type="button"
       class="group-head"
+      data-tour="set-reminders"
       aria-expanded={open === 'reminders'}
       onclick={(e) => void toggle('reminders', e.currentTarget)}
     >
@@ -463,6 +468,7 @@
     <button
       type="button"
       class="group-head"
+      data-tour="set-calendar"
       aria-expanded={open === 'calendar'}
       onclick={(e) => void toggle('calendar', e.currentTarget)}
     >
@@ -526,6 +532,7 @@
     <button
       type="button"
       class="group-head"
+      data-tour="set-look"
       aria-expanded={open === 'appearance'}
       onclick={(e) => void toggle('appearance', e.currentTarget)}
     >
@@ -596,6 +603,7 @@
     <button
       type="button"
       class="group-head"
+      data-tour="set-data"
       aria-expanded={open === 'data'}
       onclick={(e) => void toggle('data', e.currentTarget)}
     >
@@ -625,6 +633,7 @@
     <button
       type="button"
       class="group-head"
+      data-tour="set-help"
       aria-expanded={open === 'about'}
       onclick={(e) => void toggle('about', e.currentTarget)}
     >
@@ -637,11 +646,23 @@
     </button>
     {#if open === 'about'}
       <div class="group-panel">
+        <button type="button" class="row-action joined-item" onclick={() => {
+          tourPicker ??= import('../onboarding/TourPicker.svelte');
+          tourPickerOpen = true;
+        }}>
+          <span class="badge p"><Icon name="menu-book" size={20} /></span>
+          <span class="copy">
+            <span class="title">راهنمای بخش‌ها</span>
+            <span class="sub">یک بخش رو انتخاب کن تا با هم مرورش کنیم.</span>
+          </span>
+          <Icon name="chevron-left" size={20} class="trail" />
+        </button>
+
         <button type="button" class="row-action joined-item" onclick={() => { onboardingOpen = true; }}>
           <span class="badge p"><Icon name="menu-book" size={20} /></span>
           <span class="copy">
-            <span class="title">راهنمای استفاده</span>
-            <span class="sub">راه‌اندازی بجنب رو دوباره ببین.</span>
+            <span class="title">دیدن دوبارهٔ راه‌اندازی</span>
+            <span class="sub">مراحل شروع بجنب رو دوباره ببین.</span>
           </span>
           <Icon name="chevron-left" size={20} class="trail" />
         </button>
@@ -710,6 +731,15 @@
   ondemo={() => { onboardingOpen = false; void toggleDemo(true); }}
   onskip={() => { onboardingOpen = false; }}
 />
+{#if tourPickerOpen && tourPicker}
+  {#await tourPicker then { default: TourPicker }}
+    <TourPicker
+      open={tourPickerOpen}
+      onselect={() => { tourPickerOpen = false; }}
+      onclose={() => { tourPickerOpen = false; }}
+    />
+  {/await}
+{/if}
 {#if installHint}
   {#await installHint then { default: InstallHint }}
     <InstallHint open={installOpen} onclose={() => { installOpen = false; void refreshInstallState(); }} />

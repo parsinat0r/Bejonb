@@ -159,7 +159,7 @@
         </label>
       {/if}
 
-      <div class={['canvas-wrap', { expanded }]}>
+      <div class={['canvas-wrap', { expanded }]} data-tour="card-preview">
         <canvas bind:this={canvas} aria-label={data.accessibleDescription}></canvas>
         <button type="button" class="expand-btn" aria-pressed={expanded} onclick={() => { expanded = !expanded; }}>
           <Icon name={expanded ? 'expand-less' : 'expand-more'} size={18} />
@@ -169,7 +169,7 @@
 
       <p class="story-caption">{data.accessibleDescription}</p>
 
-      <fieldset class="style-row">
+      <fieldset class="style-row" data-tour="card-style">
         <legend class="sr-legend">سبک کارت</legend>
         {#each STUDY_STORY_STYLES as option (option.id)}
           <label class={style === option.id ? 'style-opt is-active' : 'style-opt'}>
@@ -183,7 +183,7 @@
       {#if status}<p class="story-status" role="status">{status}</p>{/if}
     </div>
 
-    <div class="story-actions">
+    <div class="story-actions" data-tour="card-actions">
       <button type="button" class="act-btn tonal" disabled={rendering || sharing || !prepared} onclick={downloadPng}>
         <Icon name="download" size={18} />
         ذخیره

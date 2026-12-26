@@ -79,7 +79,7 @@
       </div>
     </div>
 
-    <div class="modes" role="group" aria-label="حالت تمرکز">
+    <div class="modes" data-tour="timer-mode" role="group" aria-label="حالت تمرکز">
       <button type="button" class="seg-btn" aria-pressed={mode === 'POMODORO'} onclick={() => { mode = 'POMODORO'; }}>
         پومودورو
       </button>
@@ -89,7 +89,7 @@
     </div>
 
     {#if mode === 'POMODORO'}
-      <div class="preset-tray" role="group" aria-label="الگوی پومودورو">
+      <div class="preset-tray" data-tour="timer-length" role="group" aria-label="الگوی پومودورو">
         {#each presets as preset (preset.id)}
           <button
             type="button"
@@ -160,10 +160,10 @@
         </div>
       </div>
     {:else}
-      <p class="details-note">یک بلوک {toPersianDigits(singleMinutes)} دقیقه‌ای بدون استراحت خودکار.</p>
+      <p class="details-note" data-tour="timer-length">یک بلوک {toPersianDigits(singleMinutes)} دقیقه‌ای بدون استراحت خودکار.</p>
     {/if}
 
-    <div class="ambient" role="group" aria-label="صدای محیطی">
+    <div class="ambient" data-tour="sound" role="group" aria-label="صدای محیطی">
       {#each ambientItems as item (item.id)}
         <button type="button" class="chip-btn" aria-pressed={focusView.ambient === item.id} onclick={() => pickAmbient(item.id)}>
           <Icon name={item.icon} size={16} />
@@ -190,7 +190,7 @@
   </div>
 
   {#snippet footer()}
-    <button type="button" class="start" disabled={focusView.busy} onclick={launch}>
+    <button type="button" class="start" data-tour="start" disabled={focusView.busy} onclick={launch}>
       <Icon name="play" size={20} />
       شروع
     </button>

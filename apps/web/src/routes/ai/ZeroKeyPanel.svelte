@@ -69,11 +69,11 @@
   {#if plan}
     <ProposalChecklist {plan} {busy} onapply={apply} oncancel={() => { plan = null; }} />
   {:else}
-    <p class="guide">دستور رو کپی کن، توی دستیار دلخواهت بفرست و پاسخ رو اینجا بچسبون.</p>
+    <p class="guide" data-tour="ai-review">دستور رو کپی کن، توی دستیار دلخواهت بفرست و پاسخ رو اینجا بچسبون.</p>
     <div class="step">
       <label class="field">
         <span>۱. درخواستت رو بنویس</span>
-        <textarea rows="3" bind:value={requestText} placeholder="مثلاً: برای امروز ۳ کار زیست و ریاضی بچین"></textarea>
+        <textarea rows="3" data-tour="ai-request" bind:value={requestText} placeholder="مثلاً: برای امروز ۳ کار زیست و ریاضی بچین"></textarea>
       </label>
       <button type="button" class="btn" onclick={copyPrompt}>ساخت و کپی دستور</button>
       {#if promptOut}
@@ -84,7 +84,7 @@
     <div class="step">
       <label class="field">
         <span>۲. پاسخ رو اینجا بچسبون</span>
-        <textarea dir="ltr" rows="5" bind:value={pastedJson} placeholder="JSON"></textarea>
+        <textarea dir="ltr" rows="5" data-tour="ai-paste" bind:value={pastedJson} placeholder="JSON"></textarea>
       </label>
       <button type="button" class="btn primary" onclick={parseInput}>بررسی پیشنهادها</button>
     </div>
