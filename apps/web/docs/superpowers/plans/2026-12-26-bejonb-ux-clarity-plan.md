@@ -348,7 +348,7 @@ it('requires an armed release and responds immediately to reversal', () => {
 
 ### B. Plan and card
 
-- [ ] **C09 · 14** — Seed every legacy mode × frame with group, selected date, moved repeat, undated one-off, tombstone. Assert week/month, ALL, upcoming and logbook membership. Add validated optional session fields, bounded projections and return context. No backup diff on navigation.
+- [x] **C09 · 14** — Seed every legacy mode × frame with group, selected date, moved repeat, undated one-off, tombstone. Assert week/month, ALL, upcoming and logbook membership. Add validated optional session fields, bounded projections and return context. No backup diff on navigation.
   - Files include `L/state/plan-view.svelte.ts`, +`L/domain/engine/plan-sections.ts`, `U/universal-plan`, +`U/plan-sections`, `E/{plan,w10-local-dates}`.
   - I 0, L Plan. `feat(web): project planning sections without migrating task data`
 - [ ] **C10 · 14** — Fail on first-row y, duplicate suggestions and stacked bars. Build base wireframe and context sheet with retained views, all filters, chart on demand and exact empties. Check rich, zero and 200% fixtures, navigation and stale Review fallback.

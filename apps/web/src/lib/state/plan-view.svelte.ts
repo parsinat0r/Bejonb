@@ -2,19 +2,28 @@ import { addDays, isIsoDate, todayIso, weekDates } from '../domain/date/gregoria
 import { jalaliParts, jalaliToIso, monthLength } from '../domain/date/jalali';
 import type { PlannedOccurrence } from '../domain/engine/plan-projection';
 import { daySnapshot, timeframeOccurrences, universalBurnup, type PlanFrame } from '../domain/engine/universal-plan';
+import { planSections, type PlanSection } from '../domain/engine/plan-sections';
 import type { IsoDate } from '../domain/model';
 import { app } from './app.svelte';
 
 export const planModes = ['LIST', 'CALENDAR', 'KANBAN', 'REVIEW'] as const;
 export type PlanMode = (typeof planModes)[number];
 export const planFrames = ['TODAY', 'WEEK', 'MONTH', 'ALL'] as const;
-export interface PlanViewState { mode: PlanMode; frame: PlanFrame; subjectId: string | null; selectedDate: IsoDate }
+export interface PlanViewState {
+  mode: PlanMode;
+  frame: PlanFrame;
+  subjectId: string | null;
+  selectedDate: IsoDate;
+  section?: PlanSection;
+  upcomingStart?: IsoDate;
+  logbookEnd?: IsoDate;
+}
 
 const storageKey = 'bejonb.plan.view';
 const currentDate = () => todayIso();
 
 function restore(): PlanViewState {
-  const initial: PlanViewState = { mode: 'LIST', frame: 'TODAY', subjectId: null, selectedDate: currentDate() };
+  const initial: PlanViewState = { mode: 'LIST', frame: 'TODAY', subjectId: null, selectedDate: currentDate(), section: 'day' };
   try {
     const saved: Partial<PlanViewState> | null = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
     if (!saved) return initial;
@@ -23,6 +32,9 @@ function restore(): PlanViewState {
       frame: saved.frame && planFrames.includes(saved.frame) ? saved.frame : initial.frame,
       subjectId: typeof saved.subjectId === 'string' ? saved.subjectId : null,
       selectedDate: isIsoDate(saved.selectedDate) ? saved.selectedDate : initial.selectedDate,
+      section: saved.section && planSections.includes(saved.section) ? saved.section : 'day',
+      upcomingStart: isIsoDate(saved.upcomingStart) ? saved.upcomingStart : undefined,
+      logbookEnd: isIsoDate(saved.logbookEnd) ? saved.logbookEnd : undefined,
     };
   } catch {
     return initial;
@@ -52,9 +64,22 @@ export const planView = {
   get subjectId() { return view.subjectId; },
   get selectedDate() { return view.selectedDate; },
   get today() { return today; },
+  get section(): PlanSection { return view.section ?? 'day'; },
+  get upcomingStart(): IsoDate { return view.upcomingStart ?? addDays(today, 1); },
+  get logbookEnd(): IsoDate { return view.logbookEnd ?? today; },
   setMode(mode: PlanMode) { set({ mode }); },
   setFrame(frame: PlanFrame) { set({ frame }); },
   setSubject(subjectId: string | null) { set({ subjectId }); },
+  setSection(section: PlanSection) { set({ mode: 'LIST', section }); },
+  stepUpcoming(delta: number) {
+    const min = addDays(today, 1);
+    const next = addDays(view.upcomingStart ?? min, delta * 7);
+    set({ upcomingStart: next < min ? min : next });
+  },
+  stepLogbook(delta: number) {
+    const next = addDays(view.logbookEnd ?? today, delta * 30);
+    set({ logbookEnd: next > today ? today : next });
+  },
   setDate(selectedDate: IsoDate) { if (isIsoDate(selectedDate)) set({ selectedDate }); },
   stepRange(dir: -1 | 1) {
     if (view.mode === 'CALENDAR' || view.frame === 'MONTH') {
