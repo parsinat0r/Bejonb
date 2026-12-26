@@ -8,8 +8,8 @@
   } = $props();
 </script>
 
-<fieldset class="occasion-group" {disabled}>
-  <legend>مناسبت‌ها</legend>
+<fieldset class="occasion-group" {disabled} aria-labelledby="occasion-cat-title">
+  <div id="occasion-cat-title" class="occ-title">مناسبت‌ها</div>
   <p class="sub">تعطیلی‌ها همیشه مشخصن.</p>
   <div class="list">
     {#each OCCASION_CATEGORIES as cat (cat)}
@@ -26,8 +26,8 @@
 </fieldset>
 
 <style>
-  .occasion-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
-  legend { font-weight: 600; font-size: 0.95rem; }
+  .occasion-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-1); min-inline-size: 0; max-inline-size: 100%; }
+  .occ-title { font-weight: 600; font-size: 0.95rem; }
   .sub { margin: 0; font-size: 0.85rem; color: var(--md-on-surface-variant); }
   .list { display: grid; gap: var(--space-1); }
   .cat-row {

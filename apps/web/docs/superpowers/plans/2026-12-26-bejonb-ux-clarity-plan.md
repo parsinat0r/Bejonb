@@ -287,7 +287,7 @@ PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e tests
 - [x] **C01 · 4, 5, 7** — Assert no non-Today gear, one away reset per route, two AI header paths, no extra brand band. Move actions per table. Confirm Today gear, both reset transitions and cold/Back focus. Move existing Analytics card button intact, including empty Analytics.
   - Files include `src/App.svelte`, `R/{Today,today/TodayHeader,today/WeekStrip,calendar/CalendarHeader,calendar/Calendar,plan/Plan,analytics/Analytics}.svelte`, +`L/ui/PageHeader.svelte`, `E/{navigation,today,calendar,ai,analytics,w14-lazy-failure}`.
   - I ≤0 net, L Calendar/Plan/Analytics. `refactor(web): give each tab one contextual header`
-- [ ] **C02 · 3** — Reproduce s3-switch and natural 287 px width. Assert active head top ≥ scrollport top after every switch and group width ≤ available. Apply joined wrapper and scroll contract, test 42 directed pairs and seven collapses.
+- [x] **C02 · 3** — Reproduce s3-switch and natural 287 px width. Assert active head top ≥ scrollport top after every switch and group width ≤ available. Apply joined wrapper and scroll contract, test 42 directed pairs and seven collapses.
   - Files include `R/settings/{SettingsOverlay,OccasionCategories,AccentChoice,ThemeChoice,BackupPanel}.svelte`, `E/settings`, +`E/settings-layout`.
   - I 0, L Settings. `fix(web): keep expanded settings aligned and in view`
 - [ ] **C03 · 8** — Assert no generic disclosure, zero-goal creation and saved countdown edit from Today. Wire both named Settings rows, remove redundant controls, retain filter. Verify archived groups stay hidden, delete requires confirmation and keyboard focus returns.

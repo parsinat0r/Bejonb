@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { todayIso } from '../../lib/domain/date/gregorian';
   import { notificationStatus, requestNotificationPermission } from '../../lib/services/notifications';
   import { activateUpdate, updateReady } from '../../lib/services/pwa';
@@ -122,10 +123,23 @@
       : 'بدون هدف',
   );
 
-  function toggle(section: Section) {
+  async function toggle(section: Section, head?: HTMLElement) {
     open = open === section ? null : section;
     if (open === 'focus') goalDraft = prefs.dailyFocusGoalMinutes > 0 ? String(prefs.dailyFocusGoalMinutes) : '';
     if (open === 'reminders') notifState = notificationStatus();
+    if (open && head) {
+      await tick();
+      const port = head.closest('.shell-overlay');
+      if (port) {
+        const portRect = port.getBoundingClientRect();
+        const headRect = head.getBoundingClientRect();
+        const topGap = headRect.top - portRect.top;
+        if (topGap < 8 || headRect.bottom > portRect.bottom - 8) {
+          port.scrollTop = Math.max(0, port.scrollTop + topGap - 8);
+        }
+      }
+      head.focus({ preventScroll: true });
+    }
   }
 
   async function saveGoal() {
@@ -187,7 +201,7 @@
       type="button"
       class="group-head"
       aria-expanded={open === 'today'}
-      onclick={() => toggle('today')}
+      onclick={(e) => void toggle('today', e.currentTarget)}
     >
       <span class="badge p"><Icon name="today" size={20} /></span>
       <span class="copy">
@@ -267,7 +281,7 @@
       type="button"
       class="group-head"
       aria-expanded={open === 'focus'}
-      onclick={() => toggle('focus')}
+      onclick={(e) => void toggle('focus', e.currentTarget)}
     >
       <span class="badge p"><Icon name="timer" size={20} /></span>
       <span class="copy">
@@ -372,7 +386,7 @@
       type="button"
       class="group-head"
       aria-expanded={open === 'reminders'}
-      onclick={() => toggle('reminders')}
+      onclick={(e) => void toggle('reminders', e.currentTarget)}
     >
       <span class="badge s"><Icon name="notifications-active" size={20} /></span>
       <span class="copy">
@@ -409,7 +423,7 @@
           {/if}
         </div>
         {#if notifState === 'denied' || notifState === 'unsupported'}
-          <p class="sub hint-line">اعلان‌ها در دسترس نیستن. یادآور داخل بجنب کار می‌کنه.</p>
+          <p class="sub hint-line joined-item">اعلان‌ها در دسترس نیستن. یادآور داخل بجنب کار می‌کنه.</p>
         {/if}
       </div>
     {/if}
@@ -420,7 +434,7 @@
       type="button"
       class="group-head"
       aria-expanded={open === 'calendar'}
-      onclick={() => toggle('calendar')}
+      onclick={(e) => void toggle('calendar', e.currentTarget)}
     >
       <span class="badge t"><Icon name="calendar" size={20} /></span>
       <span class="copy">
@@ -430,12 +444,14 @@
       <Icon name={open === 'calendar' ? 'expand-less' : 'expand-more'} size={20} class="trail" />
     </button>
     {#if open === 'calendar'}
-      <div class="group-panel joined-pad">
-        <OccasionCategories
-          selected={prefs.enabledOccasionCategories}
-          disabled={busy}
-          ontoggle={toggleOccasion}
-        />
+      <div class="group-panel">
+        <div class="joined-item joined-pad">
+          <OccasionCategories
+            selected={prefs.enabledOccasionCategories}
+            disabled={busy}
+            ontoggle={toggleOccasion}
+          />
+        </div>
       </div>
     {/if}
   </section>
@@ -445,7 +461,7 @@
       type="button"
       class="group-head"
       aria-expanded={open === 'appearance'}
-      onclick={() => toggle('appearance')}
+      onclick={(e) => void toggle('appearance', e.currentTarget)}
     >
       <span class="badge p"><Icon name="palette" size={20} /></span>
       <span class="copy">
@@ -515,7 +531,7 @@
       type="button"
       class="group-head"
       aria-expanded={open === 'data'}
-      onclick={() => toggle('data')}
+      onclick={(e) => void toggle('data', e.currentTarget)}
     >
       <span class="badge p"><Icon name="folder-open" size={20} /></span>
       <span class="copy">
@@ -544,7 +560,7 @@
       type="button"
       class="group-head"
       aria-expanded={open === 'about'}
-      onclick={() => toggle('about')}
+      onclick={(e) => void toggle('about', e.currentTarget)}
     >
       <span class="badge n"><Icon name="info" size={20} /></span>
       <span class="copy">
@@ -636,7 +652,7 @@
 {/if}
 
 <style>
-  .settings-body { display: grid; gap: 10px; padding-block: 8px 32px; }
+  .settings-body { display: grid; gap: 12px; padding-block: 8px 32px; overflow-anchor: none; min-inline-size: 0; max-inline-size: 100%; }
   .settings-hero {
     display: flex;
     align-items: center;
@@ -668,17 +684,20 @@
   }
   .emblem-glyph { position: relative; display: grid; place-items: center; }
   .save-error { margin: 0; padding: 10px 14px; border-radius: var(--radius-control); background: var(--md-error-container); color: var(--md-on-error-container); }
-  .group { display: grid; gap: 2px; }
+  .group { display: grid; gap: 2px; min-inline-size: 0; max-inline-size: 100%; }
   .group-head {
     inline-size: 100%;
-    display: flex;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     text-align: start;
     min-block-size: 64px;
     padding: 12px 16px;
     border: 0;
-    border-radius: var(--radius-card);
+    border-radius: 20px;
     background: var(--md-surface-container-low);
     color: inherit;
     cursor: pointer;
@@ -687,27 +706,38 @@
     border-end-start-radius: var(--radius-join-inner);
     border-end-end-radius: var(--radius-join-inner);
   }
-  .group-panel { display: grid; gap: 2px; }
+  .group-panel { display: grid; gap: 2px; min-inline-size: 0; max-inline-size: 100%; }
   .joined-item {
+    min-inline-size: 0;
+    max-inline-size: 100%;
     background: var(--md-surface-container-high);
     border-radius: var(--radius-join-inner);
   }
   .joined-item:last-child {
-    border-end-start-radius: var(--radius-join-outer);
-    border-end-end-radius: var(--radius-join-outer);
+    border-end-start-radius: 20px;
+    border-end-end-radius: 20px;
   }
   .joined-pad, .joined-inner-pad { padding: 12px 16px; }
   .row-action, .switch-row, .notif-row {
     inline-size: 100%;
-    display: flex;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     text-align: start;
     min-block-size: 60px;
     padding: 12px 16px;
     border: 0;
     color: inherit;
     cursor: pointer;
+  }
+  @media (max-width: 340px) {
+    .group-head, .row-action, .switch-row, .notif-row, .joined-pad, .joined-inner-pad {
+      padding: 10px 12px;
+      gap: 8px;
+    }
   }
   .notif-row { cursor: default; }
   .copy { flex: 1; min-inline-size: 0; display: grid; gap: 2px; }
@@ -767,17 +797,24 @@
     transform: translate(20px, -50%);
   }
   .m3-switch:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
-  .seg-group { border: 0; padding: 12px 16px; margin: 0; display: grid; gap: 8px; }
-  .seg-group legend { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); padding: 0; }
-  .seg-row, .goal-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .seg-group { border: 0; padding: 12px 16px; margin: 0; display: grid; gap: 8px; min-inline-size: 0; max-inline-size: 100%; }
+  .seg-group legend { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); padding: 0; min-inline-size: 0; }
+  .seg-row, .goal-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-inline-size: 0; }
   .joined-strip {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
     gap: 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-inline-size: 0;
     border: 1px solid var(--md-outline);
     border-radius: 999px;
     overflow: hidden;
+  }
+  @media (max-width: 340px) {
+    .seg-group { padding: 10px 12px; }
+    .joined-strip { grid-template-columns: 1fr; border-radius: 18px; }
+    .joined-strip .seg-opt + .seg-opt { border-inline-start: 0; border-block-start: 1px solid var(--md-outline); }
   }
   .seg-opt {
     position: relative;
@@ -820,10 +857,12 @@
     cursor: pointer;
   }
   .pill-btn.quiet { background: var(--md-surface-container); color: var(--md-on-surface-variant); }
-  .goal-row { display: grid; gap: 10px; padding: 12px 16px; }
-  .goal-row label { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); }
+  .goal-row { display: grid; gap: 10px; padding: 12px 16px; min-inline-size: 0; max-inline-size: 100%; }
+  .goal-row label { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); min-inline-size: 0; }
   .goal-row input {
     flex: 1 1 8rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     min-block-size: var(--target-min);
     padding-inline: 12px;
     border: 1px solid var(--md-outline-variant);

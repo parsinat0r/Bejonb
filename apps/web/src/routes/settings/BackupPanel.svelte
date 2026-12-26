@@ -102,8 +102,8 @@
 />
 
 <style>
-  .backup-panel { display: grid; gap: var(--space-3); }
-  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .backup-panel { display: grid; gap: var(--space-3); min-inline-size: 0; max-inline-size: 100%; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); min-inline-size: 0; }
   .title, .sub, .err, .ok { margin: 0; }
   .title { font-weight: 600; font-size: 0.95rem; }
   .sub { font-size: 0.85rem; color: var(--md-on-surface-variant); }
@@ -111,7 +111,7 @@
   .ok { color: var(--md-primary); font-size: 0.9rem; }
   .action {
     min-block-size: var(--target-min); padding-inline: var(--space-3);
-    border: 0; border-radius: var(--radius-control); background: var(--md-surface-container-high);
+    border: 0; border-radius: var(--radius-control); background: var(--md-surface-container-highest);
     color: inherit; font: inherit; font-weight: 500; cursor: pointer;
   }
 </style>

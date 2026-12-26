@@ -15,11 +15,11 @@
   ];
 </script>
 
-<fieldset class="choice-group" {disabled}>
-  <legend>
+<fieldset class="choice-group" {disabled} aria-labelledby="theme-choice-title">
+  <div id="theme-choice-title" class="row-title">
     <span class="badge p"><Icon name="brightness-medium" size={20} /></span>
     <span>حالت نمایش</span>
-  </legend>
+  </div>
   <p class="hint">روشنایی بجنب رو انتخاب کن.</p>
   <div class="segments">
     {#each options as opt (opt.id)}
@@ -40,8 +40,8 @@
 </fieldset>
 
 <style>
-  .choice-group { border: 0; padding: 12px 16px; margin: 0; display: grid; gap: 8px; }
-  legend { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); padding: 0; }
+  .choice-group { border: 0; padding: 12px 16px; margin: 0; display: grid; gap: 8px; min-inline-size: 0; max-inline-size: 100%; }
+  .row-title { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); padding: 0; min-inline-size: 0; }
   .badge { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 13px; flex: none; }
   .badge.p { background: var(--md-primary-container); color: var(--md-on-primary-container); }
   .hint { margin: 0; font: var(--type-body-m); color: var(--md-on-surface-variant); }
@@ -51,6 +51,12 @@
     border: 1px solid var(--md-outline);
     border-radius: 999px;
     overflow: hidden;
+    min-inline-size: 0;
+  }
+  @media (max-width: 340px) {
+    .choice-group { padding: 10px 12px; }
+    .segments { grid-template-columns: 1fr; border-radius: 18px; }
+    .segment + .segment { border-inline-start: 0; border-block-start: 1px solid var(--md-outline); }
   }
   .segment {
     position: relative;
