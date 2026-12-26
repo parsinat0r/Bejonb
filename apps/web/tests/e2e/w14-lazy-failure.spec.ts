@@ -54,7 +54,8 @@ test('keeps route load errors local when switching tabs mid-load (R18)', async (
   });
 
   try {
-    await page.goto('/plan');
+    // WebKit can delay load until we release the intentionally stalled Plan script.
+    await page.goto('/plan', { waitUntil: 'domcontentloaded' });
     await expect.poll(() => requests.length).toBe(1);
     await page.getByRole('link', { name: 'امروز', exact: true }).click();
     await expect(page).toHaveURL(/\/today$/);
