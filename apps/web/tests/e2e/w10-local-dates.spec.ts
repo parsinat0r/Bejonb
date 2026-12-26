@@ -57,10 +57,14 @@ test.describe('W10 local dates across routes and export', () => {
     await seedAt(page, '/calendar', snap);
     await expect(page.locator('[role="gridcell"][data-date="2026-12-24"]')).toHaveAttribute('aria-selected', 'true');
 
-    // Open export sheet on Dec 24 and verify DTSTART:20261224T173000Z (PST = UTC-8)
-    await page.getByRole('button', { name: 'خروجی .ics' }).click();
+    // Open export sheet from Settings on Dec 24 and verify DTSTART:20261224T173000Z (PST = UTC-8)
+    await page.getByRole('link', { name: 'امروز', exact: true }).click();
+    await page.getByRole('button', { name: 'تنظیمات', exact: true }).click();
+    const settings = page.getByRole('dialog', { name: 'تنظیمات' });
+    await settings.getByRole('button', { name: /تقویم و مناسبت‌ها/ }).click();
+    await settings.getByRole('button', { name: /افزودن به تقویم گوشی/ }).click();
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'دریافت فایل .ics' }).click();
+    await page.getByRole('button', { name: 'دریافت فایل تقویم' }).click();
     const download = await downloadPromise;
     const stream = await download.createReadStream();
     const chunks: Buffer[] = [];

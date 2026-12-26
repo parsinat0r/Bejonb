@@ -36,6 +36,9 @@
   let onboardingOpen = $state(false);
   let installOpen = $state(false);
   let installHint = $state<Promise<typeof import('../onboarding/InstallHint.svelte')>>();
+  let syncOpen = $state(false);
+  let syncTrigger = $state<HTMLElement | null>(null);
+  let syncSheet = $state<Promise<typeof import('../calendar/CalendarSyncSheet.svelte')>>();
   let installState = $state<InstallState | null>(null);
   let browserInstall = $state(canOfferInstallGuide());
   let installedWindow = $state(isStandaloneWindow());
@@ -462,6 +465,18 @@
             ontoggle={toggleOccasion}
           />
         </div>
+        <button type="button" class="row-action joined-item" onclick={(e) => {
+          syncTrigger = e.currentTarget;
+          syncSheet ??= import('../calendar/CalendarSyncSheet.svelte');
+          syncOpen = true;
+        }}>
+          <span class="badge p"><Icon name="download" size={20} /></span>
+          <span class="copy">
+            <span class="title">افزودن به تقویم گوشی</span>
+            <span class="sub">از وظایف یک روز فایل بساز و توی تقویم دلخواهت بازش کن. تغییرهای بعدی خودکار منتقل نمی‌شن.</span>
+          </span>
+          <Icon name="chevron-left" size={20} class="trail" />
+        </button>
       </div>
     {/if}
   </section>
@@ -658,6 +673,13 @@
     <InstallHint open={installOpen} onclose={() => { installOpen = false; void refreshInstallState(); }} />
   {:catch}
     <p role="alert">راهنمای نصب باز نشد.</p>
+  {/await}
+{/if}
+{#if syncSheet}
+  {#await syncSheet then { default: CalendarSyncSheet }}
+    <CalendarSyncSheet open={syncOpen} returnFocus={syncTrigger} onclose={() => { syncOpen = false; }} />
+  {:catch}
+    <p role="alert">فایل تقویم باز نشد.</p>
   {/await}
 {/if}
 

@@ -11,7 +11,7 @@
   import Sheet from '../../lib/ui/Sheet.svelte';
   import type { TodayOccurrence } from '../today/today-selectors';
 
-  let { open, day, categories, rows, busy, error = '', returnFocus, onadd, onedit, ontoggle, onrowaction, onexport, onclose }: {
+  let { open, day, categories, rows, busy, error = '', returnFocus, onadd, onedit, ontoggle, onrowaction, onclose }: {
     open: boolean;
     day: CalendarDay | null;
     categories: CategoryFilter;
@@ -23,7 +23,6 @@
     onedit: (trigger: HTMLElement, item: StudyItem, date: IsoDate) => void;
     ontoggle: (row: TodayOccurrence, date: IsoDate) => Promise<void>;
     onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement, date: IsoDate) => void;
-    onexport: (trigger: HTMLElement) => void;
     onclose: () => void;
   } = $props();
 
@@ -72,10 +71,6 @@
         <div class="day-tasks-head">
           <h3>وظایف</h3>
           <div class="day-actions">
-            <button type="button" class="day-export" onclick={(event) => onexport(event.currentTarget)}>
-              <Icon name="download" size={16} />
-              <span>خروجی .ics</span>
-            </button>
             <button type="button" class="day-add" disabled={busy} onclick={(event) => onadd(event.currentTarget, null, day.date)}>
               <Icon name="plus" size={16} />
               <span>افزودن وظیفه</span>
@@ -156,7 +151,7 @@
   .day-task.is-done { background: var(--md-surface-container-low); }
   .day-add, .day-task-del, .day-task-toggle, .day-task-title { font: inherit; background: transparent; border: none; color: inherit; cursor: pointer; }
   .day-actions { display: flex; gap: 6px; align-items: center; }
-  .day-export, .day-add {
+  .day-add {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -165,9 +160,10 @@
     border-radius: 999px;
     font: var(--type-label-l);
     cursor: pointer;
+    border: 0;
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
   }
-  .day-export { border: 1px solid var(--md-outline-variant); background: transparent; color: var(--md-on-surface); }
-  .day-add { border: 0; background: var(--md-primary-container); color: var(--md-on-primary-container); }
   .day-task-toggle { display: grid; place-items: center; min-inline-size: var(--target-min); min-block-size: var(--target-min); color: var(--md-on-surface-variant); }
   .day-task.is-done .day-task-toggle { color: var(--md-primary); }
   .day-task-title { text-align: start; font: var(--type-title-m); min-block-size: var(--target-min); }

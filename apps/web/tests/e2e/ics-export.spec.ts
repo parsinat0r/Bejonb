@@ -30,15 +30,25 @@ test('exports selected day all-day and timed tasks as a valid .ics download', as
   });
   await seed(page, snapshot, '/calendar');
 
+  // C04: No export controls in Calendar header or DaySheet.
+  await expect(page.getByRole('button', { name: /خروجی/ })).toHaveCount(0);
   await page.getByRole('grid', { name: 'جدول ماه' }).locator(`[data-date="${today}"]`).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'خروجی .ics' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: /خروجی/ })).toHaveCount(0);
+  await page.getByRole('dialog').getByRole('button', { name: 'بستن', exact: true }).click();
 
-  const syncDialog = page.getByRole('dialog', { name: 'خروجی تقویم (.ics)' });
+  // Navigate to Settings via Today gear and export the selected day.
+  await page.getByRole('link', { name: 'امروز', exact: true }).click();
+  await page.getByRole('button', { name: 'تنظیمات', exact: true }).click();
+  const settings = page.getByRole('dialog', { name: 'تنظیمات' });
+  await settings.getByRole('button', { name: /تقویم و مناسبت‌ها/ }).click();
+  await settings.getByRole('button', { name: /افزودن به تقویم گوشی/ }).click();
+
+  const syncDialog = page.getByRole('dialog', { name: 'فایل تقویم' });
   await expect(syncDialog).toBeVisible();
   await expect(syncDialog).toContainText(`bejonb-${today}.ics`);
 
   const downloadPromise = page.waitForEvent('download');
-  await syncDialog.getByRole('button', { name: 'دریافت فایل .ics' }).click();
+  await syncDialog.getByRole('button', { name: 'دریافت فایل تقویم' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe(`bejonb-${today}.ics`);
 
@@ -59,10 +69,13 @@ test('exports selected day all-day and timed tasks as a valid .ics download', as
 });
 
 test('disables export with an honest message on an empty day', async ({ page }) => {
-  await seed(page, emptyBackup(1), '/calendar');
-  await page.getByRole('button', { name: 'خروجی .ics' }).click();
+  await seed(page, emptyBackup(1), '/today');
+  await page.getByRole('button', { name: 'تنظیمات', exact: true }).click();
+  const settings = page.getByRole('dialog', { name: 'تنظیمات' });
+  await settings.getByRole('button', { name: /تقویم و مناسبت‌ها/ }).click();
+  await settings.getByRole('button', { name: /افزودن به تقویم گوشی/ }).click();
 
-  const syncDialog = page.getByRole('dialog', { name: 'خروجی تقویم (.ics)' });
-  await expect(syncDialog).toContainText('وظیفه قابل خروجی برای این روز ثبت نشده است.');
-  await expect(syncDialog.getByRole('button', { name: 'دریافت فایل .ics' })).toBeDisabled();
+  const syncDialog = page.getByRole('dialog', { name: 'فایل تقویم' });
+  await expect(syncDialog).toContainText('برای این روز وظیفه‌ای برای خروجی نداری.');
+  await expect(syncDialog.getByRole('button', { name: 'دریافت فایل تقویم' })).toBeDisabled();
 });

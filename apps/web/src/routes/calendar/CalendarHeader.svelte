@@ -4,7 +4,7 @@
   import Icon from '../../lib/ui/Icon.svelte';
   import PageHeader from '../../lib/ui/PageHeader.svelte';
 
-  let { system, year, month, isAway = false, onsystem, onshift, ontoday, onexport }: {
+  let { system, year, month, isAway = false, onsystem, onshift, ontoday }: {
     system: CalendarSystem;
     year: number;
     month: number;
@@ -12,7 +12,6 @@
     onsystem: (system: CalendarSystem) => void;
     onshift: (delta: number) => void;
     ontoday: () => void;
-    onexport: (trigger: HTMLElement) => void;
   } = $props();
 
   const systemLabels: Record<CalendarSystem, string> = {
@@ -47,13 +46,6 @@
     {/snippet}
   </PageHeader>
 
-  <div class="cal-tools">
-    <button type="button" class="cal-chip" aria-label="خروجی .ics" onclick={(event) => onexport(event.currentTarget)}>
-      <Icon name="download" size={16} />
-      <span>خروجی <span dir="ltr">.ics</span></span>
-    </button>
-  </div>
-
   <div class="cal-systems" role="group" aria-label="نظام تقویم">
     {#each (['jalali', 'gregorian', 'hijri'] as const) as item (item)}
       <button type="button" class="seg-btn" aria-pressed={system === item} onclick={() => onsystem(item)}>
@@ -76,20 +68,6 @@
 
 <style>
   .cal-head { display: grid; gap: 10px; }
-  .cal-tools { display: flex; justify-content: flex-end; gap: 6px; }
-  .cal-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    min-block-size: var(--target-min);
-    padding-inline: 12px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--md-surface-container-high);
-    color: var(--md-on-surface);
-    font: var(--type-label-l);
-    cursor: pointer;
-  }
   .cal-systems {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

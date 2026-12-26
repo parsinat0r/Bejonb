@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createStudyItem } from '../../src/lib/domain/model';
+import { dayIcsEvents } from '../../src/lib/services/day-events';
 import { buildDayIcs, shareOrDownloadIcs, type IcsEvent } from '../../src/lib/services/ics';
 
 const encoder = new TextEncoder();
@@ -129,5 +131,50 @@ describe('shareOrDownloadIcs', () => {
     expect(await shareOrDownloadIcs('bejonb-2026-12-24.ics', 'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n')).toBe('downloaded');
     expect(click).toHaveBeenCalledOnce();
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:test');
+  });
+});
+
+describe('dayIcsEvents (C04)', () => {
+  it('selects moved timed and all-day tasks for the target date and excludes other days', () => {
+    const movedTimed = createStudyItem({
+      id: 'm1',
+      title: 'زیست منتقل‌شده',
+      scheduledDate: '2026-12-24',
+      scheduledTime: '09:30',
+      estimatedMinutes: 45,
+      legacyTaskId: 101,
+    });
+    const allDay = createStudyItem({
+      id: 'a1',
+      title: 'مرور کلی',
+      scheduledDate: '2026-12-25',
+      scheduledTime: null,
+      estimatedMinutes: 30,
+    });
+    const otherDay = createStudyItem({
+      id: 'o1',
+      title: 'کار روز دیگر',
+      scheduledDate: '2026-12-26',
+      scheduledTime: '11:00',
+      estimatedMinutes: 20,
+    });
+    const events = dayIcsEvents({
+      plan: null,
+      items: [movedTimed, allDay, otherDay],
+      completions: {},
+      overrides: [{ localDate: '2026-12-24', customCapMinutes: null, movedTasks: { '101': '2026-12-25' }, updatedAt: 1, deletedAt: null }],
+      today: '2026-12-24',
+    }, '2026-12-25');
+    expect(events.map((e) => e.id).sort()).toEqual(['a1', 'm1']);
+    expect(events.find((e) => e.id === 'm1')).toMatchObject({
+      localDate: '2026-12-25',
+      startTime: '09:30',
+      durationMinutes: 45,
+    });
+    expect(events.find((e) => e.id === 'a1')).toMatchObject({
+      localDate: '2026-12-25',
+      startTime: null,
+      durationMinutes: 30,
+    });
   });
 });
