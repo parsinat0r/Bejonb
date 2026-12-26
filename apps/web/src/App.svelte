@@ -47,17 +47,11 @@
     return focusModule.focusView;
   }
 
-  async function openFocus(item: StudyItem, date: string, trigger: HTMLElement) {
+  async function openFocus(item: StudyItem | null, date: string, trigger: HTMLElement) {
     const view = await ensureFocus();
     loadFocusUI();
-    view.openFor(item, date, trigger);
-    focusOpen = view.launcherOpen;
-  }
-
-  async function openFreeFocus(trigger: HTMLElement) {
-    const view = await ensureFocus();
-    loadFocusUI();
-    view.openFree(trigger);
+    if (item) view.openFor(item, date, trigger);
+    else view.openFree(trigger);
     focusOpen = view.launcherOpen;
   }
   import type { TodayOccurrence } from './routes/today/today-selectors';
@@ -66,7 +60,6 @@
   import Dock from './lib/ui/Dock.svelte';
   import UndoSnackbar from './lib/ui/UndoSnackbar.svelte';
   import { createTodayActions } from './routes/today/today-actions.svelte';
-  import { installTouchChromeGuard } from './lib/ui/touch-chrome';
   import Icon from './lib/ui/Icon.svelte';
   import RouteBoundary from './lib/ui/RouteBoundary.svelte';
   import { clampedScrollIndex, isNearSnap, snapLeftForIndex } from './lib/ui/pager';
@@ -245,13 +238,11 @@
 
   onMount(() => {
     todayActions.restoreDate();
-    void ensureFocus().then((view) => {
-      if (view.record || app.repository?.activeFocus()) {
-        focusOverlay ??= import('./routes/focus/FocusOverlay.svelte');
-        focusMini ??= import('./routes/focus/FocusMiniBar.svelte');
-      }
-      return view.recover();
-    });
+    if (app.repository?.activeFocus() != null) {
+      focusOverlay ??= import('./routes/focus/FocusOverlay.svelte');
+      focusMini ??= import('./routes/focus/FocusMiniBar.svelte');
+      void ensureFocus().then((view) => view.recover());
+    }
 
     let pointerDown = false;
     let lockedHeight = 0;
@@ -430,7 +421,10 @@
       document.documentElement.style.setProperty('--keyboard-inset', `${inset}px`);
     };
 
-    const removeTouchGuard = installTouchChromeGuard(document);
+    let removeTouchGuard = () => {};
+    void import('./lib/ui/touch-chrome').then(({ installTouchChromeGuard }) => {
+      if (!cancelled) removeTouchGuard = installTouchChromeGuard(document);
+    }).catch(() => {});
     const guidanceTimer = window.setTimeout(() => {
       guidanceHost ??= import('./routes/onboarding/GuidanceHost.svelte');
     }, 900);
@@ -495,7 +489,7 @@
                 <RouteBoundary>
                   <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
                     onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals}
-                    onfocus={openFocus} onfreefocus={openFreeFocus} focusMinimized={focusModule?.focusView.minimized} onstory={openStory} onsettings={showSettings} onai={openAi} />
+                    onfocus={openFocus} onfreefocus={(trigger) => openFocus(null, todayActions.selectedDate, trigger)} focusMinimized={focusModule?.focusView.minimized} onstory={openStory} onsettings={showSettings} onai={openAi} />
                 </RouteBoundary>
               {:else if routeLoads[tab]}
                 {#if tab === '/plan' || tab === '/calendar'}

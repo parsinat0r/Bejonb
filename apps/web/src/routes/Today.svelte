@@ -4,12 +4,12 @@
   import { toPersianDigits } from '../lib/domain/text/digits';
   import { formatDuration } from '../lib/domain/text/duration';
   import { bidiIsolate } from '../lib/domain/text/bidi';
-  import GoalCountdown from './today/GoalCountdown.svelte';
   import { activeSubjects } from '../lib/domain/engine/goal-selectors';
   import { loggedFocusMinutes } from '../lib/domain/engine/focus-goal';
   import { effectiveAgendaItems } from '../lib/domain/engine/plan-projection';
   import { app } from '../lib/state/app.svelte';
   import Icon from '../lib/ui/Icon.svelte';
+  import GoalCountdown from './today/GoalCountdown.svelte';
   import TodayHeader from './today/TodayHeader.svelte';
   import WeekMonth from './today/WeekMonth.svelte';
   import TodayAgenda from './today/TodayAgenda.svelte';
@@ -102,8 +102,8 @@
     <section class={['hero', { complete: floorComplete }]} aria-label="نمای سریع امروز">
       <div class="hero-top">
         <div class="hero-copy">
-          <strong>{formatDuration(done)}</strong>
-          <span class="denom">از {formatDuration(total)}</span>
+          <strong>{formatDuration(done)} <small>انجام‌شده</small></strong>
+          <span class="denom">{total > 0 ? `از ${toPersianDigits(total)} دقیقه برنامه` : 'بدون برنامه'}</span>
         </div>
         <div class="progress-badge" role="progressbar" aria-label="پیشرفت وظایف" aria-valuenow={Math.round(ratio * 100)}>
           {#if ratio >= 1}
@@ -138,6 +138,11 @@
         {#if date === today && focusGoal > 0}
           <span class="fact-chip">تمرکز امروز · {toPersianDigits(focusDone)} از {toPersianDigits(focusGoal)} دقیقه</span>
         {/if}
+        <button class="hero-chip details-toggle" type="button" aria-expanded={heroExpanded} aria-controls="hero-details-region"
+          onclick={toggleHeroDetails}>
+          <span>جزئیات روز</span>
+          <Icon name={heroExpanded ? 'expand-less' : 'expand-more'} size={16} />
+        </button>
       </div>
 
       <div class="hero-actions">
@@ -150,16 +155,12 @@
           <Icon name="sparkles" size={16} />
           <span>داستان روز</span>
         </button>
-        <button class="hero-chip details-toggle" type="button" aria-expanded={heroExpanded} aria-controls="hero-details-region"
-          onclick={toggleHeroDetails}>
-          <span>جزئیات روز</span>
-          <Icon name={heroExpanded ? 'expand-less' : 'expand-more'} size={16} />
-        </button>
+
       </div>
 
       {#if heroExpanded && heroDetailsMod}
         {#await heroDetailsMod then { default: HeroDetails }}
-          <HeroDetails rows={all} subjects={groups} />
+          <HeroDetails rows={all} subjects={groups} loggedMinutes={loggedFocusMinutes(app.sessions, date)} />
         {:catch}
           <p class="details-err" role="alert">
             جزئیات باز نشد.
@@ -172,7 +173,7 @@
 
   {#if next && !focusMinimized}
     <section class="next-card">
-      <div class="steps" role="img" aria-label="نقش گام‌های حرکت"></div>
+      <div class="steps" aria-hidden="true"></div>
       <div class="next-row">
         <div class="next-copy">
           <h3>قدم بعدی</h3>
@@ -257,8 +258,7 @@
   }
   .manage-disclosure summary {
     min-block-size: var(--target-min);
-    display: flex;
-    align-items: center;
+    align-content: center;
     font: var(--type-label-l);
     color: var(--md-on-surface-variant);
     cursor: pointer;
@@ -309,8 +309,8 @@
   }
   .hero {
     display: grid;
-    gap: 12px;
-    padding: 18px;
+    gap: 6px;
+    padding: 10px 16px;
     border-radius: var(--radius-hero);
     background: linear-gradient(135deg, var(--md-primary-container), color-mix(in srgb, var(--md-primary-container) 70%, var(--md-surface-container-low)));
     color: var(--md-on-primary-container);
@@ -321,6 +321,7 @@
   }
   .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
   .hero-copy { display: grid; gap: 2px; flex: 1; min-inline-size: 0; }
+  .hero-copy small { font: var(--type-label-l); }
   .hero-copy strong { font: var(--type-headline-l); line-height: 1.25; }
   .hero-copy .denom { font: var(--type-body-l); opacity: 0.72; }
   .progress-badge {
@@ -376,7 +377,8 @@
   }
   .details-err { margin: 0; font: var(--type-body-s); display: flex; align-items: center; gap: 8px; }
   .details-err button { min-block-size: 36px; padding-inline: 12px; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; }
-  .hero-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .details-toggle { margin-inline-start: auto; }
   .hero-meta:empty { display: none; }
   .fact-chip {
     padding: 3px 10px;
@@ -430,9 +432,8 @@
     position: absolute;
     z-index: -1;
     inset-block-start: 0;
-    inset-inline: 0;
-    margin-inline: auto;
-    opacity: 0.14;
+    inset-inline: 45% 0;
+    opacity: 0.12;
   }
   h3, p { margin: 0; overflow-wrap: anywhere; }
   h3 { color: var(--md-primary); font: var(--type-label-l); }

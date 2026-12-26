@@ -114,9 +114,9 @@ Use direct interactive targets after settlement, before any action that auto-scr
 
 **Files** — R/Today, R/today/TodayHeader, R/today/TodayAgenda, R/today/TaskRow, R/today/HeroDetails. E/today, w18-today-states, w19-task-row-notes, remediation-ledger.
 
-- [ ] At 390 measure `.hero` height and count whole pending rows above the resting dock in 02. Current hero is about 271 px. Aim for ≤210 px and two whole standard rows with the supplied fixture. Treat long labels, active countdown and expanded details as content that may grow.
-- [ ] Label the large value «۳۰ دقیقه انجام‌شده» and the denominator «از ۹۰ دقیقه برنامه». Distinguish estimate from logged time in details. Move «جزئیات روز» beside the essentials summary on one line, keep Shield and Story as separate controls beneath. Use a single aligned action row if all three labels fit. Retain the ring, wave and 48 px targets. Recover extra space from header gaps before touching task content.
-- [ ] Keep the walking artwork behind the action side with a quieter text area. Add a visible disclosure chevron to «مدیریت». Keep the empty CTA in 01 and the direct group filter and assistant. Verify task metadata including P1 and times in RTL, shield, no plan, all done, group-filter empty and day change. Recheck U03 in both themes.
+- [x] At 390 measure `.hero` height and count whole pending rows above the resting dock in 02. Current hero is about 271 px. Aim for ≤210 px and two whole standard rows with the supplied fixture. Treat long labels, active countdown and expanded details as content that may grow.
+- [x] Label the large value «۳۰ دقیقه انجام‌شده» and the denominator «از ۹۰ دقیقه برنامه». Distinguish estimate from logged time in details. Move «جزئیات روز» beside the essentials summary on one line, keep Shield and Story as separate controls beneath. Use a single aligned action row if all three labels fit. Retain the ring, wave and 48 px targets. Recover extra space from header gaps before touching task content.
+- [x] Keep the walking artwork behind the action side with a quieter text area. Add a visible disclosure chevron to «مدیریت». Keep the empty CTA in 01 and the direct group filter and assistant. Verify task metadata including P1 and times in RTL, shield, no plan, all done, group-filter empty and day change. Recheck U03 in both themes.
 
 ### U07 · P1 · Make both month views readable and tappable (05–08, R09–11)
 

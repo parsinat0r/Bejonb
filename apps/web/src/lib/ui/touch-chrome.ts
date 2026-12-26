@@ -34,7 +34,6 @@ export function installTouchChromeGuard(doc: Document): () => void {
   let lastTouchAt = 0;
   let startX = 0;
   let startY = 0;
-  let moved = false;
 
   const onPointerDown = (event: PointerEvent) => {
     if (event.isPrimary === false) return;
@@ -42,7 +41,6 @@ export function installTouchChromeGuard(doc: Document): () => void {
       lastTouchAt = Date.now();
       startX = event.clientX;
       startY = event.clientY;
-      moved = false;
     } else {
       lastTouchAt = 0;
     }
@@ -51,17 +49,16 @@ export function installTouchChromeGuard(doc: Document): () => void {
   const onPointerMove = (event: PointerEvent) => {
     if (!lastTouchAt || event.isPrimary === false) return;
     if (Math.hypot(event.clientX - startX, event.clientY - startY) >= 8) {
-      moved = true;
       lastTouchAt = 0;
     }
   };
 
-  const clear = () => { lastTouchAt = 0; moved = false; };
+  const clear = () => { lastTouchAt = 0; };
 
   const onContextMenu = (event: MouseEvent) => {
     if (!event.cancelable) return;
     const rawType = (event as PointerEvent).pointerType ?? '';
-    const inferred = rawType || (!moved && lastTouchAt && Date.now() - lastTouchAt <= 1000 ? 'touch' : '');
+    const inferred = rawType || (lastTouchAt && Date.now() - lastTouchAt <= 1000 ? 'touch' : '');
     if (shouldSuppressTouchChrome(event.composedPath(), inferred)) {
       event.preventDefault();
     }
@@ -69,25 +66,31 @@ export function installTouchChromeGuard(doc: Document): () => void {
 
   const onSelectStart = (event: Event) => {
     if (!event.cancelable) return;
-    if (!lastTouchAt || moved || Date.now() - lastTouchAt > 1000) return;
+    if (!lastTouchAt || Date.now() - lastTouchAt > 1000) return;
     if (shouldSuppressTouchChrome(event.composedPath(), 'touch')) {
       event.preventDefault();
     }
   };
 
-  doc.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
-  doc.addEventListener('pointermove', onPointerMove, { capture: true, passive: true });
-  doc.addEventListener('pointercancel', clear, { capture: true, passive: true });
-  doc.addEventListener('scroll', clear, { capture: true, passive: true });
-  doc.addEventListener('contextmenu', onContextMenu, { capture: true });
-  doc.addEventListener('selectstart', onSelectStart, { capture: true });
-
+  const passive: Record<string, EventListener> = {
+    pointerdown: onPointerDown as EventListener,
+    pointermove: onPointerMove as EventListener,
+    pointercancel: clear,
+    scroll: clear,
+  };
+  const cancelable: Record<string, EventListener> = {
+    contextmenu: onContextMenu as EventListener,
+    selectstart: onSelectStart,
+  };
+  for (const [type, listener] of Object.entries(passive)) {
+    doc.addEventListener(type, listener, { capture: true, passive: true });
+  }
+  for (const [type, listener] of Object.entries(cancelable)) {
+    doc.addEventListener(type, listener, true);
+  }
   return () => {
-    doc.removeEventListener('pointerdown', onPointerDown, { capture: true });
-    doc.removeEventListener('pointermove', onPointerMove, { capture: true });
-    doc.removeEventListener('pointercancel', clear, { capture: true });
-    doc.removeEventListener('scroll', clear, { capture: true });
-    doc.removeEventListener('contextmenu', onContextMenu, { capture: true });
-    doc.removeEventListener('selectstart', onSelectStart, { capture: true });
+    for (const [type, listener] of Object.entries({ ...passive, ...cancelable })) {
+      doc.removeEventListener(type, listener, true);
+    }
   };
 }

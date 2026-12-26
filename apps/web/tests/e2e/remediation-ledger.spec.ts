@@ -21,6 +21,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await seedVpPage(page, snap);
       const hero = page.getByRole('region', { name: 'نمای سریع امروز' });
       await expect(hero).toContainText('۳۰ دقیقه');
+      await expect.poll(async () => (await hero.boundingBox())?.height ?? Infinity).toBeLessThanOrEqual(210);
+      await expect.poll(async () => {
+        const dock = await page.locator('.dock-chrome').boundingBox();
+        return await page.locator('[data-today-row]').evaluateAll((rows, dockTop) =>
+          rows.filter((row) => row.getBoundingClientRect().bottom <= dockTop).length, dock?.y ?? 0);
+      }).toBeGreaterThanOrEqual(2);
       await capture('02-today');
       await page.evaluate(() => window.scrollTo(0, 200));
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);

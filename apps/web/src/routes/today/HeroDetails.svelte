@@ -4,9 +4,10 @@
   import { buildHeroDetails } from './hero-details';
   import type { TodayOccurrence } from './today-selectors';
 
-  let { rows, subjects }: {
+  let { rows, subjects, loggedMinutes = 0 }: {
     rows: readonly TodayOccurrence[];
     subjects: readonly { id: string; name: string }[];
+    loggedMinutes?: number;
   } = $props();
 
   const details = $derived(buildHeroDetails(rows, subjects));
@@ -15,12 +16,16 @@
 <div class="hero-details" id="hero-details-region">
   <div class="detail-grid">
     <div class="detail-tile">
-      <span class="detail-label">انجام‌شده</span>
+      <span class="detail-label">برآورد انجام‌شده</span>
       <strong class="tabular-time">{formatDuration(details.doneMinutes)}</strong>
     </div>
     <div class="detail-tile">
-      <span class="detail-label">باقی‌مانده</span>
+      <span class="detail-label">برآورد باقی‌مانده</span>
       <strong class="tabular-time">{formatDuration(details.remainingMinutes)}</strong>
+    </div>
+    <div class="detail-tile wide">
+      <span class="detail-label">تمرکز ثبت‌شده</span>
+      <strong class="tabular-time">{formatDuration(loggedMinutes)}</strong>
     </div>
     {#if details.p1Count > 0}
       <div class="detail-tile wide">

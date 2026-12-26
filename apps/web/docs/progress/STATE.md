@@ -21,7 +21,9 @@ U03 passed geometry in both themes and the three-bar coexistence test. Type chec
 
 U04 reduced the single-proposal gap from 262.5 px to within 32 px in both themes and kept Apply pinned on a long list. Type check, 468 Tehran unit tests, build and size passed. The focused run passed 29/30, with a stale Calendar focus race reproduced and corrected. Calendar then passed 3/3 on the final build.
 
-U05 passed the 320 px field wrapping regression, the 200% keyboard test, existing repeat and draft flows, and final focused WebKit reruns (6/6). The focus trap skips controls within closed disclosures. Type check, 468 Tehran unit tests, production build and the enforced size check passed (57.96 kB initial JS). Next is U06. Add the hero height and two-row assertions to case 02 in `tests/e2e/remediation-ledger.spec.ts`. R18 remains tracked above.
+U05 passed the 320 px field wrapping regression, the 200% keyboard test, existing repeat and draft flows, and final focused WebKit reruns (6/6). The focus trap skips controls within closed disclosures. Type check, 468 Tehran unit tests, production build and the enforced size check passed (57.96 kB initial JS).
+
+U06 compacted the Today hero (≤210 px with 2 whole rows visible above the resting dock at 390×844), labelled «۳۰ دقیقه انجام‌شده» / «از ۹۰ دقیقه برنامه», distinguished estimate vs logged focus in `HeroDetails.svelte`, moved «جزئیات روز» into `.hero-meta`, shifted the walking artwork behind the action side, restored the native disclosure chevron on «مدیریت», lazy-loaded `touch-chrome`, and avoided eager `ensureFocus()` when no active focus exists. Restored `onScrollEnd` commit behavior for programmatic horizontal scrolls. Type check 0/0, 468 Tehran unit tests, build, size (`57.48 kB` initial JS / `8.66 kB` CSS / `144.84 KB` first transfer), and 45/45 focused WebKit E2E tests passed (`remediation-ledger`, `today`, `w18`, `w19`, `focus`, `visual-parity`). Next is U07. R18 remains tracked above.
 
 ## Locked decisions
 

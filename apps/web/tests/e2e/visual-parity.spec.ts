@@ -55,8 +55,8 @@ for (const scheme of schemes) {
       await expect(richPage.locator('html')).toHaveAttribute('data-theme', scheme);
       await expect(richPage.locator('html')).toHaveAttribute('data-accent', 'pulse');
       const hero = richPage.getByRole('region', { name: 'نمای سریع امروز' });
-      await expect(hero.getByText('۳۰ دقیقه', { exact: true })).toBeVisible();
-      await expect(hero.getByText('از ۱ ساعت و ۳۰ دقیقه')).toBeVisible();
+      await expect(hero.getByText('۳۰ دقیقه انجام‌شده', { exact: true })).toBeVisible();
+      await expect(hero.getByText('از ۹۰ دقیقه برنامه')).toBeVisible();
       const agenda = richPage.getByRole('region', { name: 'وظایف' });
       await expect(agenda.getByText('مرور فصل اول')).toBeVisible();
       await expect(agenda.getByText('خلاصه‌نویسی نکات')).toBeVisible();
