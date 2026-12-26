@@ -43,6 +43,8 @@ Remaining external/manual gates in U12 & R18: axe + VoiceOver audit, cold Today 
 
 Multi-viewport WebKit sweep passed **16/16** (`320×568`, `430×932`, `844×390` landscape, and `390×844` at `200%` font size across `/today`, `/calendar`, `/plan`, `/analytics`): zero horizontal overflow (`scrollWidth === innerWidth` on every cell) and zero console/page errors.
 
+Live Cloudflare Pages preview deployed from `8a003ce` (`apps/web/dist`): `https://203e9407.bejonb.pages.dev` (alias `https://exp-codex-monorepo-s4vs.bejonb.pages.dev`). Live `curl -sSI` verified `HTTP/2 200`, HSTS, self-only CSP, COOP, `nosniff`, `DENY`, `no-referrer`, `noindex`, and `/sw.js` `cache-control: no-cache`. Remaining gates: live Lighthouse mobile (cold Today LCP vs 1.5 s), axe + VoiceOver audit, Safari Web Inspector traces, real install check, and physical iPhone M9.4 RC pass.
+
 ## Locked decisions
 
 See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict static PWA, custom motion kernel; monorepo `theParsosa/Bejonb` with web in `apps/web/`, future desktop shell `apps/desktop/` (Tauri 2); Cloudflare Pages; drop list accepted; iOS Safari 17.4+ installed baseline; launcher name `Bejonb`; v1 local-only (profiles/racing/work-together deferred).
