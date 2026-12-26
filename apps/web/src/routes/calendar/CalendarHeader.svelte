@@ -42,7 +42,7 @@
       </button>
       <button type="button" class="cal-chip" aria-label="خروجی .ics" onclick={(event) => onexport(event.currentTarget)}>
         <Icon name="download" size={16} />
-        <span>خروجی .ics</span>
+        <span>خروجی <span dir="ltr">.ics</span></span>
       </button>
     </div>
   </div>

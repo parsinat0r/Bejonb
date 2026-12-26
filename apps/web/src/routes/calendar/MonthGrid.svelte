@@ -139,62 +139,84 @@
 
 <style>
   .cal-grid {
+    container-type: inline-size;
     display: grid;
-    gap: 4px;
-    padding: 14px;
+    gap: 2px;
+    padding: 8px;
     border: 1px solid color-mix(in srgb, var(--md-outline-variant) 40%, transparent);
     border-radius: var(--radius-card);
     background: var(--md-surface-container-low);
   }
-  .cal-weekdays, .cal-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-weekdays, .cal-cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
   .cal-weekdays span { text-align: center; font: var(--type-label-m); color: var(--md-on-surface-variant); padding-block: 4px; }
   .cal-cell {
     position: relative;
+    z-index: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 1px;
+    min-inline-size: 48px;
     min-block-size: 54px;
     padding: 4px 2px;
-    border: 1.25px solid transparent;
+    border: 0;
     border-radius: var(--radius-chip);
     background: transparent;
     color: var(--md-on-surface);
     font: inherit;
     cursor: pointer;
     touch-action: pan-y;
-    transition: background-color 160ms ease, color 160ms ease;
+    transition: color 160ms ease;
+  }
+  .cal-cell::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 2px;
+    border: 1.25px solid transparent;
+    border-radius: var(--radius-chip);
+    transition: background-color 160ms ease, border-color 160ms ease;
   }
   .cal-corners {
     display: flex;
     justify-content: space-between;
     inline-size: 100%;
-    padding-inline: 2px;
-    font-size: 0.56rem;
+    padding-inline: 4px;
+    font-size: 0.62rem;
     line-height: 1;
+    opacity: 0.8;
     font-variant-numeric: tabular-nums;
   }
   .c-start { font-family: system-ui, sans-serif; }
-  .cal-cell.today:not(.selected) {
+  .cal-cell.today:not(.selected)::before {
     background: color-mix(in srgb, var(--md-primary-container) 72%, transparent);
     border-color: color-mix(in srgb, var(--md-primary) 75%, transparent);
-    font-weight: 700;
   }
+  .cal-cell.today:not(.selected) { font-weight: 700; }
   .cal-cell.selected {
-    background: var(--md-primary);
     color: var(--md-on-primary);
     font-weight: 700;
   }
+  .cal-cell.selected::before { background: var(--md-primary); }
   .cal-cell.selected .dot.occ { background: var(--md-on-primary); }
   .cal-cell.selected .dot.task { background: var(--md-secondary-container); }
   .cal-cell.red:not(.selected), .cal-weekdays span.red { color: var(--md-error); }
-  .cal-num { font: var(--type-body-l); font-weight: 600; line-height: 1.1; }
-  .cal-hol { font-size: 0.54rem; line-height: 1; }
+  .cal-num { font: var(--type-body-l); font-weight: 700; line-height: 1.1; }
+  .cal-hol { font-size: 0.56rem; line-height: 1; }
   .cal-dots { display: flex; gap: 3px; min-block-size: 6px; align-items: center; }
   .dot { display: inline-block; }
   .dot.occ { inline-size: 4px; block-size: 4px; border-radius: 999px; background: var(--md-secondary); }
   .dot.task { inline-size: 5px; block-size: 5px; border-radius: 1px; background: var(--md-primary); }
   .cal-key { margin: 8px 0 0; display: flex; gap: 16px; justify-content: center; font: var(--type-label-m); color: var(--md-on-surface-variant); }
   .cal-key span { display: inline-flex; align-items: center; gap: 5px; }
+  @container (max-width: 335px) {
+    .cal-weekdays, .cal-pad { display: none; }
+    .cal-cells { grid-template-columns: 1fr; gap: 2px; }
+    .cal-cell { flex-direction: row; justify-content: space-between; min-block-size: 48px; padding-inline: 12px; gap: 8px; }
+    .cal-corners { inline-size: auto; gap: 8px; order: 2; }
+    .cal-num { order: 0; }
+    .cal-hol { order: 1; }
+    .cal-dots { order: 3; }
+  }
 </style>

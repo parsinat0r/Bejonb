@@ -41,6 +41,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.getByRole('link', { name: 'تقویم', exact: true }).click();
       const calendar = page.getByRole('grid', { name: 'جدول ماه' });
       await expect(calendar).toBeVisible();
+      const calDays = calendar.locator('[data-date]');
+      await visibleTarget(calDays.first());
+      await visibleTarget(calDays.nth(14));
+      await visibleTarget(calDays.last());
       await capture('05-calendar');
       await calendar.locator('[data-date="2026-12-24"]').click();
       await expect(page.locator('.day-task-toggle')).toHaveCount(3);
@@ -51,7 +55,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(mode('فهرست')).toHaveAttribute('aria-pressed', 'true');
       await capture('07-list');
       await mode('ماه').click();
-      await expect(page.locator('.plan-cal [data-plan-day]')).toHaveCount(30);
+      const planDays = page.locator('.plan-cal [data-plan-day]');
+      await expect(planDays).toHaveCount(30);
+      await visibleTarget(planDays.first());
+      await visibleTarget(planDays.nth(14));
+      await visibleTarget(planDays.last());
       await capture('08-month');
       await mode('برد').click();
       await expect(page.getByRole('region', { name: 'برای انجام' })).toBeVisible();
