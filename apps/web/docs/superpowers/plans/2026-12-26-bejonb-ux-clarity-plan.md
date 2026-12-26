@@ -305,7 +305,7 @@ PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e tests
 - [x] **C07 · 10** — Assert second pending Play starts its own estimate without launcher. Double tap, minimize, tap same then another, reload and finish. Check a single linked record, unchanged active ID and no Play on done. Share start guard with C06.
   - Files include `src/App.svelte`, `R/{Today,today/TodayAgenda,today/TaskRow,today/TaskDetails,plan/Plan,focus/FocusMiniBar}.svelte`, `L/state/focus-view.svelte.ts`, `U/focus-timer`, `E/{focus,focus-media,plan}`.
   - I ≤0.25, L Focus. No eager audio. `feat(web): start one linked focus session from pending rows`
-- [ ] **C08 · 9** — Table-test every sentence, clock boundary, shield/group, empty finished and moved task. Render above hero or empty state without flashing incorrect zero. Keep rich fixture hero ≤210 px and two standard rows visible at rest by trimming gaps/combining metadata, never shrinking taps.
+- [x] **C08 · 9** — Table-test every sentence, clock boundary, shield/group, empty finished and moved task. Render above hero or empty state without flashing incorrect zero. Keep rich fixture hero ≤210 px and two standard rows visible at rest by trimming gaps/combining metadata, never shrinking taps.
   - Files include +`R/today/day-line.ts`, `R/{Today,today/TodayAgenda}.svelte`, `R/today/today-selectors.ts`, +`U/day-line`, `E/{today,w18-today-states,remediation-ledger}`.
   - I ≤0.60, L isolate long copy/overdue helper if necessary, reserve line space and check CLS. `feat(web): explain the selected day above the hero`
 

@@ -71,7 +71,8 @@
   import type { StudyItem } from './lib/domain/model';
   import type { Overlay, Tab } from './lib/state/navigation.svelte';
   import Dock from './lib/ui/Dock.svelte';
-  import UndoSnackbar from './lib/ui/UndoSnackbar.svelte';
+  let undoBar = $state<Promise<typeof import('./lib/ui/UndoSnackbar.svelte')>>();
+  $effect(() => { if (undoQueue.current) undoBar ??= import('./lib/ui/UndoSnackbar.svelte'); });
   import { createTodayActions } from './routes/today/today-actions.svelte';
   import Icon from './lib/ui/Icon.svelte';
   import RouteBoundary from './lib/ui/RouteBoundary.svelte';
@@ -134,7 +135,7 @@
   let pagerTarget: Tab | null = null;
   let fromPager = false;
   const todayActions = createTodayActions();
-  let editor = $state<Promise<typeof import('./routes/today/TaskEditorSheet.svelte')>>();
+  let sheetHost = $state<Promise<typeof import('./routes/today/TaskSheetHost.svelte')>>();
   let editorOpen = $state(false);
   let editorTrigger = $state<HTMLElement | null>(null);
   let editorDate = $state(todayActions.selectedDate);
@@ -148,7 +149,7 @@
     editingItem = item;
     editorDate = date;
     editorToday = todayActions.today;
-    editor ??= import('./routes/today/TaskEditorSheet.svelte');
+    sheetHost ??= import('./routes/today/TaskSheetHost.svelte');
     editorOpen = true;
   }
 
@@ -167,7 +168,6 @@
   }
 
   let rowScopeOpen = $state(false);
-  let scopeDialog = $state<Promise<typeof import('./routes/today/ScopeDialog.svelte')>>();
   let rowAction = $state.raw<{
     kind: 'delete' | 'snooze'; row: TodayOccurrence; date: string; trigger: HTMLElement;
   }>();
@@ -179,7 +179,7 @@
     rowError = '';
     if (kind === 'snooze' && !isRecurring(row.item)) void applyRowAction('ALL');
     else {
-      scopeDialog ??= import('./routes/today/ScopeDialog.svelte');
+      sheetHost ??= import('./routes/today/TaskSheetHost.svelte');
       rowScopeOpen = true;
     }
   }
@@ -197,18 +197,16 @@
 
   let manager = $state<'groups' | 'goals' | null>(null);
   let managerTrigger = $state<HTMLElement | null>(null);
-  let groupSheet = $state<Promise<typeof import('./lib/ui/SubjectManagerSheet.svelte')>>();
-  let goalSheet = $state<Promise<typeof import('./lib/ui/GoalEditorSheet.svelte')>>();
 
   function openGroups(trigger: HTMLElement) {
     managerTrigger = trigger;
-    groupSheet ??= import('./lib/ui/SubjectManagerSheet.svelte');
+    sheetHost ??= import('./routes/today/TaskSheetHost.svelte');
     manager = 'groups';
   }
 
   function openGoals(trigger: HTMLElement) {
     managerTrigger = trigger;
-    goalSheet ??= import('./lib/ui/GoalEditorSheet.svelte');
+    sheetHost ??= import('./routes/today/TaskSheetHost.svelte');
     manager = 'goals';
   }
 
@@ -511,8 +509,12 @@
 
   {#if todayActions.error}<p class="today-error" role="alert">{todayActions.error}</p>{/if}
   {#if rowError && !rowScopeOpen}<p class="today-error" role="alert">{rowError}</p>{/if}
-  <UndoSnackbar action={undoQueue.modalOpen ? undefined : undoQueue.current} busy={todayActions.busy}
-    onundo={todayActions.runUndo} />
+  {#if undoBar}
+    {#await undoBar then { default: UndoSnackbar }}
+      <UndoSnackbar action={undoQueue.modalOpen ? undefined : undoQueue.current} busy={todayActions.busy}
+        onundo={todayActions.runUndo} />
+    {/await}
+  {/if}
   {#if focusMini}
     {#await focusMini then { default: MiniBar }}
       <MiniBar />
@@ -532,49 +534,15 @@
   </div>
 {/snippet}
 
-{#if editor}
-  {#await editor then { default: Editor }}
-    <Editor open={editorOpen} date={editorDate} today={editorToday} item={editingItem} returnFocus={editorTrigger}
-      onsave={todayActions.save} onclose={() => { editorOpen = false; }} />
-  {:catch}
-    {@render loadError(
-      () => { editor = import('./routes/today/TaskEditorSheet.svelte'); },
-      () => { editor = undefined; editorOpen = false; editorTrigger?.focus({ preventScroll: true }); },
-    )}
-  {/await}
-{/if}
-
-{#if rowAction && scopeDialog}
-  {#await scopeDialog then { default: Scope }}
-    <Scope open={rowScopeOpen} kind={rowAction.kind} recurring={isRecurring(rowAction.row.item)}
-      busy={todayActions.busy} error={rowError} returnFocus={rowAction.trigger}
-      onselect={applyRowAction} onclose={() => { rowScopeOpen = false; rowError = ''; }} />
-  {:catch}
-    {@render loadError(
-      () => { scopeDialog = import('./routes/today/ScopeDialog.svelte'); },
-      () => { scopeDialog = undefined; rowScopeOpen = false; rowError = ''; rowAction?.trigger?.focus({ preventScroll: true }); },
-    )}
-  {/await}
-{/if}
-
-{#if groupSheet}
-  {#await groupSheet then { default: GroupSheet }}
-    <GroupSheet open={manager === 'groups'} returnFocus={managerTrigger} onclose={() => { manager = null; }} />
-  {:catch}
-    {@render loadError(
-      () => { groupSheet = import('./lib/ui/SubjectManagerSheet.svelte'); },
-      () => { groupSheet = undefined; manager = null; managerTrigger?.focus({ preventScroll: true }); },
-    )}
-  {/await}
-{/if}
-{#if goalSheet}
-  {#await goalSheet then { default: GoalSheet }}
-    <GoalSheet open={manager === 'goals'} today={todayActions.today} returnFocus={managerTrigger} onclose={() => { manager = null; }} />
-  {:catch}
-    {@render loadError(
-      () => { goalSheet = import('./lib/ui/GoalEditorSheet.svelte'); },
-      () => { goalSheet = undefined; manager = null; managerTrigger?.focus({ preventScroll: true }); },
-    )}
+{#if sheetHost}
+  {#await sheetHost then { default: Host }}
+    <Host
+      {editorOpen} {editorDate} {editorToday} {editingItem} {editorTrigger} busy={todayActions.busy}
+      onsave={todayActions.save} oncloseEditor={() => { editorOpen = false; }}
+      {rowScopeOpen} {rowAction} {rowError}
+      onselectScope={applyRowAction} oncloseScope={() => { rowScopeOpen = false; rowError = ''; }}
+      {manager} {managerTrigger} oncloseManager={() => { manager = null; }}
+    />
   {/await}
 {/if}
 

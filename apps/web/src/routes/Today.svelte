@@ -4,17 +4,17 @@
   import { toPersianDigits } from '../lib/domain/text/digits';
   import { formatDuration } from '../lib/domain/text/duration';
   import { bidiIsolate } from '../lib/domain/text/bidi';
-  import { activeSubjects } from '../lib/domain/engine/goal-selectors';
+  import { activeSubjects, primaryGoal } from '../lib/domain/engine/goal-selectors';
   import { loggedFocusMinutes } from '../lib/domain/engine/focus-goal';
   import { effectiveAgendaItems } from '../lib/domain/engine/plan-projection';
   import { app } from '../lib/state/app.svelte';
   import Icon from '../lib/ui/Icon.svelte';
-  import GoalCountdown from './today/GoalCountdown.svelte';
   import TodayHeader from './today/TodayHeader.svelte';
   import WeekMonth from './today/WeekMonth.svelte';
   import TodayAgenda from './today/TodayAgenda.svelte';
   import { todayRankedItems, visibleToday } from './today/today-selectors';
   import type { TodayOccurrence } from './today/today-selectors';
+  import { dayLine } from './today/day-line';
 
   let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongoals, onfocus, ondirectfocus, onfreefocus, onsettings, onai, onstory, focusMinimized = false }: {
     date: IsoDate; today: IsoDate; busy: boolean;
@@ -46,13 +46,28 @@
   const groups = $derived(app.repository ? activeSubjects(app.repository) : []);
   const filter = $derived(groups.some(({ id }) => id === group) ? group : '');
   const filtered = $derived(filter ? items.filter(({ subjectId }) => subjectId === filter) : items);
-  const unfiltered = $derived(filter ? visibleToday(items, completions, date) : null);
-  const agenda = $derived(visibleToday(filtered, completions, date));
+  const unfiltered = $derived(visibleToday(items, completions, date));
+  const agenda = $derived(filter ? visibleToday(filtered, completions, date) : unfiltered);
   const all = $derived([...agenda.pending, ...agenda.completed]);
-  const unfilteredCount = $derived(unfiltered ? unfiltered.pending.length + unfiltered.completed.length : all.length);
+  const unfilteredCount = $derived(unfiltered.pending.length + unfiltered.completed.length);
   const filteredEmpty = $derived(Boolean(filter) && unfilteredCount > 0 && all.length === 0);
   const pending = $derived(floorOnly ? agenda.pending.filter(({ item }) => item.priority === 'P1') : agenda.pending);
   const completed = $derived(floorOnly ? agenda.completed.filter(({ item }) => item.priority === 'P1') : agenda.completed);
+  const dayCap = $derived(app.dayOverrides[date]?.customCapMinutes ?? app.activePlan?.dailyCapMinutes ?? 240);
+  const daySummary = $derived(dayLine({
+    isToday: date === today,
+    hour: new Date().getHours(),
+    pendingP1: unfiltered.pending.filter(({ item }) => item.priority === 'P1').length,
+    pendingOther: unfiltered.pending.filter(({ item }) => item.priority !== 'P1').length,
+    totalRows: unfilteredCount,
+    plannedMinutes: unfiltered.pending.reduce((sum, { item }) => sum + Math.max(0, item.estimatedMinutes), 0),
+    capMinutes: dayCap,
+    overdueCount: 0,
+    groupName: filter ? groups.find((g) => g.id === filter)?.name : undefined,
+    shield: floorOnly,
+    visiblePending: pending.length,
+    visibleTotal: pending.length + completed.length,
+  }));
   const total = $derived(all.reduce((sum, { item }) => sum + item.estimatedMinutes, 0));
   const done = $derived(agenda.completed.reduce((sum, { item }) => sum + item.estimatedMinutes, 0));
   const ratio = $derived(total > 0 ? Math.min(1, done / total) : 0);
@@ -86,6 +101,9 @@
       cycleIndex = 0;
     }
   });
+  const hasPrimaryGoal = $derived(Boolean(app.repository && primaryGoal(app.repository)));
+  let goalCountdownMod = $state<Promise<typeof import('./today/GoalCountdown.svelte')>>();
+  $effect(() => { if (hasPrimaryGoal) goalCountdownMod ??= import('./today/GoalCountdown.svelte'); });
   const otherDays = $derived(weekDates(date).filter((day) => day !== date && hasTasks(day)));
 
   function hasTasks(day: IsoDate): boolean {
@@ -97,6 +115,7 @@
 <div class="today-view">
   <TodayHeader {date} {today} {onselect} {onadd} {onfreefocus} {onai} {onsettings} {busy} />
   <WeekMonth {date} {today} {onselect} {hasTasks} />
+  <p class="day-line">{daySummary}</p>
 
   {#if all.length > 0 || (date === today && focusGoal > 0)}
     <section class={['hero', { complete: floorComplete }]} aria-label="نمای سریع امروز">
@@ -216,13 +235,26 @@
     zeroEssentials={floorOnly && all.length > 0 && floor.length === 0}
     onclearFilter={() => { group = ''; }} onshowAll={() => { shield = false; }} {otherDays} />
 
-  <GoalCountdown {today} {ongoals} />
+  {#if hasPrimaryGoal && goalCountdownMod}
+    {#await goalCountdownMod then { default: GoalCountdown }}
+      <GoalCountdown {today} {ongoals} />
+    {/await}
+  {/if}
 </div>
 
 <style>
   .today-view {
     display: grid;
-    gap: 10px;
+    gap: 8px;
+  }
+  .day-line {
+    margin: 0;
+    padding: 0 4px 4px;
+    font: var(--type-body-m);
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--md-on-surface-variant);
+    min-block-size: 22px;
   }
   .today-view::before {
     content: '';
