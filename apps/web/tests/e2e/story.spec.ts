@@ -25,9 +25,9 @@ test('opens study story card, renders 1080x1440 canvas, switches styles, and han
 
   await seed(page, snapshot, '/today');
   await page.getByRole('button', { name: 'فقط ضروری‌ها' }).click();
-  await page.getByRole('button', { name: 'داستان روز' }).click();
+  await page.getByRole('button', { name: 'کارت امروز' }).click();
 
-  const dialog = page.getByRole('dialog', { name: 'داستان مطالعه' });
+  const dialog = page.getByRole('dialog', { name: 'کارت امروز' });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('تمرکز ثبت‌شده: ۱ ساعت و ۳۵ دقیقه');
   await expect(dialog).toContainText('زمان وظایف انجام‌شده: ۳۰ دقیقه');
@@ -44,7 +44,7 @@ test('opens study story card, renders 1080x1440 canvas, switches styles, and han
   await dialog.getByRole('button', { name: 'بستن' }).click();
   await expect(dialog).toHaveCount(0);
   await page.getByRole('link', { name: 'آمار', exact: true }).click();
-  await page.getByRole('button', { name: 'داستان روز' }).click();
+  await page.getByRole('button', { name: 'کارت امروز' }).click();
   await expect(dialog.locator('canvas')).toHaveAttribute('aria-label', /۳ دی ۱۴۰۵/);
   await expect(dialog).toContainText('تمرکز ثبت‌شده: ۱ ساعت و ۳۵ دقیقه');
   await expect(dialog).toContainText('زمان وظایف انجام‌شده: ۳۰ دقیقه');
@@ -65,14 +65,14 @@ test('Analytics uses its displayed week for Story and local today for Add', asyn
   await page.getByRole('link', { name: 'آمار', exact: true }).click();
   const previous = page.getByRole('button', { name: 'هفته قبل' });
   await previous.click();
-  const openStory = page.getByRole('button', { name: 'داستان روز' });
+  const openStory = page.getByRole('button', { name: 'کارت امروز' });
   await openStory.click();
-  const dialog = page.getByRole('dialog', { name: 'داستان مطالعه' });
+  const dialog = page.getByRole('dialog', { name: 'کارت امروز' });
   const expected = '۲۶ آذر ۱۴۰۵';
   await expect(dialog.locator('canvas')).toHaveAttribute('aria-label', new RegExp(expected));
   await expect(dialog).toContainText('بدون برنامه');
-  await expect(dialog.getByLabel('تاریخ داستان')).toHaveValue('2026-12-17');
-  await dialog.getByLabel('تاریخ داستان').selectOption('2026-12-16');
+  await expect(dialog.getByLabel('تاریخ کارت امروز')).toHaveValue('2026-12-17');
+  await dialog.getByLabel('تاریخ کارت امروز').selectOption('2026-12-16');
   await expect(dialog.locator('canvas')).toHaveAttribute('aria-label', /۲۵ آذر ۱۴۰۵/);
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'ذخیره', exact: true }).click();
@@ -89,6 +89,6 @@ test('Analytics uses its displayed week for Story and local today for Add', asyn
     .find((item) => item.title === 'مطالعه آزاد')?.scheduledDate).toBe(today);
   await openStory.click();
   await page.clock.setFixedTime(new Date('2026-12-25T00:01:00+03:30'));
-  await expect(dialog.getByLabel('تاریخ داستان')).toHaveValue('2026-12-17');
+  await expect(dialog.getByLabel('تاریخ کارت امروز')).toHaveValue('2026-12-17');
   await expect(dialog.locator('canvas')).toHaveAttribute('aria-label', new RegExp(expected));
 });

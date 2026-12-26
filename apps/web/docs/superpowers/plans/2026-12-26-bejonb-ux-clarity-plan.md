@@ -360,7 +360,7 @@ it('requires an armed release and responds immediately to reversal', () => {
 - [x] **C12 · 14** — Assert zero writes on triage open/cancel, all choices initially clear, no-fit explanation, cap 0/null/240, one inverse for two moves and rollback after injected abort. Implement calm triage, scope guard and batch reachability. Retain board status separate from timer.
   - Files include `R/plan/{Plan,PlanDayHeader,BacklogSheet,BatchBar,PlanBoard}.svelte`, `L/domain/engine/{overdue-triage,task-actions}.ts`, `U/{overdue-triage,repository,task-actions}`, `E/{backlog-batch,w24-board-inbox,plan}`.
   - I 0, L recovery/Plan. `fix(web): preview workload changes and undo the entire selection`
-- [ ] **C13 · 15** — Fail accessible-name assertions from both callers, chooser, share and Back. Apply terminology ledger including tests, announcements, script and wrapper strings. Require zero matches from the scan below.
+- [x] **C13 · 15** — Fail accessible-name assertions from both callers, chooser, share and Back. Apply terminology ledger including tests, announcements, script and wrapper strings. Require zero matches from the scan below.
   - Files include All ledger files, `R/onboarding/tour-steps.ts`, `E/{analytics,story,remediation-ledger}`, `U/story`.
   - I ≤0.02, L card. `fix(web): name every daily card entry کارت امروز`
 - [ ] **C14 · 16** — Supply 95 logged vs 30 completed of 90, 1/4 all groups, moved item, hidden group and different week. Assert source focus, day 33%, overall 25%, no percentage for zero plan and same caller-independent data.

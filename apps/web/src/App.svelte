@@ -115,7 +115,7 @@
   const overlayTitles: Record<Exclude<Overlay, null>, string> = {
     settings: 'تنظیمات',
     focus: 'تمرکز',
-    story: 'داستان مطالعه',
+    story: 'کارت امروز',
   };
 
   let pager: HTMLDivElement;

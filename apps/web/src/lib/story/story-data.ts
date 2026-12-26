@@ -112,7 +112,7 @@ export function buildStoryData(input: StudyStoryInput): StudyStoryData {
   const totalPlanDays = input.totalPlanDays ?? 0;
 
   const accessibleDescription = [
-    `کارت داستان مطالعه بجنب برای ${jalaliDateText}.`,
+    `کارت امروزِ بجنب برای ${jalaliDateText}.`,
     `${measureLabel}: ${formatDuration(displayedStudyMinutes)}.`,
     ...(completedMinutes > 0 && focusMinutesToday > 0
       ? [measureLabel === 'تمرکز ثبت‌شده'

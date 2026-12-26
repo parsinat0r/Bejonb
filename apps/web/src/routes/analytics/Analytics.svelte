@@ -48,7 +48,7 @@
     {#snippet actions()}
       <button type="button" class="ph-btn ph-pill" onclick={(event) => openWeekStory(event.currentTarget)}>
         <Icon name="sparkles" size={16} />
-        <span>داستان روز</span>
+        <span>کارت امروز</span>
       </button>
     {/snippet}
   </PageHeader>

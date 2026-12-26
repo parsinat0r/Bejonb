@@ -82,7 +82,7 @@
       const file = new File([blob], filename, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: 'داستان مطالعه بجنب' });
+          await navigator.share({ files: [file], title: 'کارت امروزِ بجنب' });
           status = 'کارت آماده اشتراک شد.';
           return;
         } catch (err) {
@@ -128,12 +128,12 @@
 </script>
 
 <div class="story-scrim" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) onclose(); }}>
-  <div class="story-sheet" role="dialog" aria-modal="true" aria-label="داستان مطالعه">
+  <div class="story-sheet" role="dialog" aria-modal="true" aria-label="کارت امروز">
     <div class="sheet-handle" aria-hidden="true"></div>
     <header class="story-header">
       <div class="head-title">
         <span class="spark-badge" aria-hidden="true"><Icon name="sparkles" size={20} /></span>
-        <h2>داستان مطالعه</h2>
+        <h2>کارت امروز</h2>
       </div>
       <button type="button" class="close-btn" bind:this={closeButton} aria-label="بستن" onclick={onclose}>
         <Icon name="close" size={20} />
@@ -142,7 +142,7 @@
 
     <div class="story-body">
       {#if weekEnd}
-        <label class="story-date">تاریخ داستان
+        <label class="story-date">تاریخ کارت امروز
           <select bind:value={date} disabled={sharing}>
             {#each storyDays as day (day)}
               <option value={day}>{formatJalali(day, 'long')}</option>

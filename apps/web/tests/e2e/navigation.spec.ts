@@ -105,7 +105,7 @@ test('shows contextual header actions and a single away reset per route (C01)', 
   await page.getByRole('link', { name: 'آمار', exact: true }).click();
   const analyticsPanel = page.locator('.tab-panel[data-tab="/analytics"]');
   const analyticsHeader = analyticsPanel.locator('header').first();
-  await expect(analyticsHeader.getByRole('button', { name: 'داستان روز', exact: true })).toBeVisible();
+  await expect(analyticsHeader.getByRole('button', { name: 'کارت امروز', exact: true })).toBeVisible();
   await expect(analyticsPanel.locator('.summary-hero .story-btn')).toHaveCount(0);
 });
 

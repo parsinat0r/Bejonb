@@ -172,7 +172,7 @@
         </button>
         <button class="hero-chip" type="button" onclick={(event) => onstory?.(date, event.currentTarget)}>
           <Icon name="sparkles" size={16} />
-          <span>داستان روز</span>
+          <span>کارت امروز</span>
         </button>
 
       </div>

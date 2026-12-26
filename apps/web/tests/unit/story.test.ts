@@ -177,7 +177,7 @@ function fakeContext() {
 describe('story rendering (Task 7.3)', () => {
   it('wraps long text without clipping into empty lines', () => {
     const ctx = fakeContext();
-    const lines = wrapStoryText(ctx, 'این یک عنوان بسیار طولانی برای بررسی شکست خط در کارت داستان است', 220, 3);
+    const lines = wrapStoryText(ctx, 'این یک عنوان بسیار طولانی برای بررسی شکست خط در کارت امروز است', 220, 3);
     expect(lines.length).toBeGreaterThan(1);
     expect(lines.length).toBeLessThanOrEqual(3);
   });

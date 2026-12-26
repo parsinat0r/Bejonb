@@ -97,12 +97,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await review.getByRole('button', { name: 'بستن جلسه' }).click();
 
       await page.getByRole('link', { name: 'آمار', exact: true }).click();
-      await expect(button('داستان روز')).toBeVisible();
+      await expect(button('کارت امروز')).toBeVisible();
       await capture('13-analytics');
-      await button('داستان روز').click();
-      await expect(dialog('داستان مطالعه').locator('canvas')).toBeVisible();
+      await button('کارت امروز').click();
+      await expect(dialog('کارت امروز').locator('canvas')).toBeVisible();
       await capture('14-story');
-      await dialog('داستان مطالعه').getByRole('button', { name: 'بستن', exact: true }).click();
+      await dialog('کارت امروز').getByRole('button', { name: 'بستن', exact: true }).click();
 
       await page.getByRole('link', { name: 'امروز', exact: true }).click();
       await button('تنظیمات').click();
