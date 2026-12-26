@@ -20,8 +20,9 @@
 
   type Section = 'today' | 'focus' | 'calendar' | 'reminders' | 'appearance' | 'data' | 'about';
 
-  let { ongroups, onai }: {
+  let { ongroups, ongoals, onai }: {
     ongroups: (trigger: HTMLElement) => void;
+    ongoals: (trigger: HTMLElement) => void;
     onai?: (trigger?: HTMLElement) => void;
   } = $props();
 
@@ -267,8 +268,17 @@
         <button type="button" class="row-action joined-item" onclick={(e) => ongroups(e.currentTarget)}>
           <span class="badge t"><Icon name="workspaces" size={20} /></span>
           <span class="copy">
-            <span class="title">مدیریت گروه‌ها</span>
-            <span class="sub">گروه بساز یا گروه‌هات رو ویرایش کن.</span>
+            <span class="title">گروه‌ها</span>
+            <span class="sub">گروه بساز یا اسم و رنگش رو عوض کن.</span>
+          </span>
+          <Icon name="chevron-left" size={20} class="trail" />
+        </button>
+
+        <button type="button" class="row-action joined-item" onclick={(e) => ongoals(e.currentTarget)}>
+          <span class="badge s"><Icon name="flag" size={20} /></span>
+          <span class="copy">
+            <span class="title">هدف‌ها</span>
+            <span class="sub">یک تاریخ مهم انتخاب کن تا ببینی چند روز مونده.</span>
           </span>
           <Icon name="chevron-left" size={20} class="trail" />
         </button>

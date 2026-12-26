@@ -13,8 +13,10 @@ test('recovers failed lazy sheet import with retry and close (W14)', async ({ pa
   });
 
   await page.goto('/today');
-  await page.locator('.tab-panel[data-active="true"] summary').filter({ hasText: 'مدیریت' }).click();
-  await page.getByRole('button', { name: 'مدیریت گروه‌ها', exact: true }).click();
+  await page.getByRole('button', { name: 'تنظیمات', exact: true }).click();
+  const settings = page.getByRole('dialog', { name: 'تنظیمات' });
+  await settings.getByRole('button', { name: /امروز و برنامه‌ریزی/ }).click();
+  await settings.getByRole('button', { name: /^گروه‌ها/ }).click();
 
   const alert = page.getByRole('alert').filter({ hasText: 'این بخش باز نشد.' });
   await expect(alert).toBeVisible();

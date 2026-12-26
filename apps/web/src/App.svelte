@@ -473,7 +473,7 @@
               {#if tab === '/today'}
                 <RouteBoundary>
                   <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
-                    onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongroups={openGroups} ongoals={openGoals}
+                    onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongoals={openGoals}
                     onfocus={openFocus} onfreefocus={(trigger) => openFocus(null, todayActions.selectedDate, trigger)} focusMinimized={focusModule?.focusView.minimized} onstory={openStory} onsettings={showSettings} onai={openAi} />
                 </RouteBoundary>
               {:else if routeLoads[tab]}
@@ -605,7 +605,7 @@
     </header>
     {#if nav.overlay === 'settings' && settingsOverlay}
       {#await settingsOverlay then { default: Settings }}
-        <Settings ongroups={openGroups} onai={openAi} />
+        <Settings ongroups={openGroups} ongoals={openGoals} onai={openAi} />
       {:catch}
         {@render loadError(
           () => { settingsOverlay = import('./routes/settings/SettingsOverlay.svelte'); },

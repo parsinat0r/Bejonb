@@ -16,12 +16,11 @@
   import { todayRankedItems, visibleToday } from './today/today-selectors';
   import type { TodayOccurrence } from './today/today-selectors';
 
-  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongroups, ongoals, onfocus, onfreefocus, onsettings, onai, onstory, focusMinimized = false }: {
+  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongoals, onfocus, onfreefocus, onsettings, onai, onstory, focusMinimized = false }: {
     date: IsoDate; today: IsoDate; busy: boolean;
     onselect: (date: IsoDate) => void; onadd: (trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
     onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) => void;
-    ongroups: (trigger: HTMLElement) => void;
     ongoals: (trigger: HTMLElement) => void;
     ontoggle: (row: TodayOccurrence) => void;
     onfocus?: (item: StudyItem, date: IsoDate, trigger: HTMLElement) => void;
@@ -215,17 +214,7 @@
     zeroEssentials={floorOnly && all.length > 0 && floor.length === 0}
     onclearFilter={() => { group = ''; }} onshowAll={() => { shield = false; }} {otherDays} />
 
-  <GoalCountdown {today} />
-  <details class="manage-disclosure">
-    <summary>مدیریت</summary>
-    <div class="manage-body">
-      <button class="shell-action" type="button" onclick={(event) => ongoals(event.currentTarget)}>مدیریت هدف‌ها</button>
-      <button class="manage-btn" type="button" onclick={(event) => ongroups(event.currentTarget)}>
-        <Icon name="workspaces" size={16} />
-        <span>مدیریت گروه‌ها</span>
-      </button>
-    </div>
-  </details>
+  <GoalCountdown {today} {ongoals} />
 </div>
 
 <style>
@@ -245,23 +234,6 @@
       radial-gradient(circle at 55% 0%, color-mix(in srgb, var(--md-tertiary-container) 20%, transparent) 0%, transparent 65%);
   }
   :global([data-oled='true']) .today-view::before { display: none; }
-  .manage-disclosure {
-    border-radius: var(--radius-card);
-    background: var(--md-surface-container-low);
-    padding: 4px 12px;
-  }
-  .manage-disclosure summary {
-    min-block-size: var(--target-min);
-    align-content: center;
-    font: var(--type-label-l);
-    color: var(--md-on-surface-variant);
-    cursor: pointer;
-  }
-  .manage-body {
-    display: grid;
-    gap: 8px;
-    padding-block: 8px 12px;
-  }
   .filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
   .sr-filter { display: inline-flex; align-items: center; gap: 8px; min-inline-size: 0; }
   .filter-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -272,19 +244,6 @@
     border-radius: 999px;
     background: var(--md-surface-container);
     font: var(--type-label-l);
-  }
-  .manage-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-block-size: var(--target-min);
-    padding-inline: 14px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--md-surface-container);
-    color: var(--md-on-surface-variant);
-    font: var(--type-label-l);
-    cursor: pointer;
   }
   .hero {
     display: grid;
