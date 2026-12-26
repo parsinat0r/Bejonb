@@ -41,6 +41,45 @@ test('navigates through Plan and Calendar in one document and sends Back to Toda
   expect(Math.abs((await page.evaluate(() => performance.timeOrigin)) - original)).toBeLessThan(50);
 });
 
+test('closing a sheet on Plan keeps the Plan tab', async ({ page }) => {
+  await page.goto('/plan');
+  await expect(page.getByRole('heading', { name: 'برنامه‌ریز' })).toBeInViewport();
+  const fab = page.locator('.dock-chrome').getByRole('button', { name: 'افزودن وظیفه' });
+  const sheet = page.getByRole('dialog', { name: 'افزودن وظیفه' });
+
+  await fab.click();
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('button', { name: 'بستن' }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page.getByRole('link', { name: 'برنامه‌ریز' })).toHaveAttribute('aria-current', 'page');
+
+  await fab.click();
+  await expect(sheet).toBeVisible();
+  await page.goBack();
+  await expect(sheet).toHaveCount(0);
+  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page.getByRole('link', { name: 'برنامه‌ریز' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('choosing a tab from the Settings guide opens it without jumping to Today', async ({ page }) => {
+  await page.goto('/today');
+  await page.getByRole('button', { name: 'تنظیمات', exact: true }).click();
+  const settings = page.getByRole('dialog', { name: 'تنظیمات' });
+  const guide = settings.getByRole('button', { name: /راهنما و درباره بجنب/ });
+  await expect(guide).toBeVisible();
+  await guide.click();
+  await settings.getByRole('button', { name: /راهنمای بخش‌ها/ }).click();
+
+  const picker = page.getByRole('dialog', { name: 'راهنمای بخش‌ها' });
+  await expect(picker).toBeVisible();
+  const planRow = picker.locator('li').filter({ has: page.locator('strong', { hasText: /^برنامه‌ریز$/ }) });
+  await planRow.getByRole('button').click();
+
+  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page.getByRole('link', { name: 'برنامه‌ریز' })).toHaveAttribute('aria-current', 'page');
+});
+
 test('honors a direct Analytics URL and lets Back return to Today', async ({ page }) => {
   await page.goto('/analytics');
   await expect(page.getByRole('heading', { name: 'آمار' })).toBeVisible();

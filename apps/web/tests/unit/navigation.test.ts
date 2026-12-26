@@ -103,6 +103,26 @@ describe('tab and overlay navigation', () => {
     expect(port.pathname).toBe('/today');
   });
 
+  it('keeps a tab pushed while an overlay Back is still pending', () => {
+    const { entries, state, port, controller, changed } = fixture('/today');
+    let pendingPop: (() => void) | undefined;
+    const syncBack = port.back.getMockImplementation()!;
+    port.back.mockImplementation(() => { pendingPop = syncBack; });
+
+    controller.openOverlay('settings');
+    controller.closeOverlay();
+    controller.pushTab('/plan');
+    expect(state).toEqual({ tab: '/plan', overlay: null });
+    expect(port.pathname).toBe('/plan');
+
+    pendingPop?.();
+    expect(state).toEqual({ tab: '/plan', overlay: null });
+    expect(port.pathname).toBe('/plan');
+    expect(port.state).toEqual({ tab: '/plan', overlay: null });
+    expect(changed).toHaveBeenLastCalledWith('/plan', null, 'back');
+    expect(entries).toHaveLength(2);
+  });
+
   it('installs one listener and removes it when disposed', () => {
     const { port, controller, state, stop } = fixture('/today');
     controller.install(vi.fn());
