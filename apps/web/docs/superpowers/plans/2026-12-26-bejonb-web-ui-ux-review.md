@@ -130,10 +130,10 @@ Use direct interactive targets after settlement, before any action that auto-scr
 
 **Files** — R/analytics/Analytics, R/analytics/ActivityHeatmap, R/analytics/FocusRhythm, R/today/StudyStoryOverlay. E/analytics, story, bidi-preview.
 
-- [ ] Measure `.nav-disc` and `[data-heat-date]`. Source uses 36 px arrows and 18 px heat rows. Change weeks and verify the all-group total stays stable while the seven-day panel and eight-week bounds update.
-- [ ] Keep «همه وظایف گروه‌ها» with its total. Place week navigation next to «تمرکز ثبت‌شده در این ۷ روز» with explicit start and end dates and 48 px buttons. Label the heatmap's first and last week and weekday direction. Keep a short low/high key. Move scoring thresholds under «امتیاز چطور حساب می‌شه؟» with isolated numbers.
-- [ ] Eight columns of 48 px cannot fit inside this card. Render a noninteractive overview plus «جزئیات روزها» with an inline, week-selectable list of seven 48 px rows. Each reports date, completed count, minutes and level. Preserve access to every date, distinguish future from zero, and retain the current day when switching detail visibility. Replace direct cell interaction tests with equivalent per-date checks. No tiny buttons behind the overview.
-- [ ] Let the Story preview expand within the same overlay, with labelled collapse, readable equivalent text, pinned actions and restored focus. Keep the poster's chosen colors in dark mode. Verify all styles, one Back owner, one share request and a 1080 × 1440 PNG. Recheck U02.
+- [x] Measure `.nav-disc` and `[data-heat-date]`. Source uses 36 px arrows and 18 px heat rows. Change weeks and verify the all-group total stays stable while the seven-day panel and eight-week bounds update.
+- [x] Keep «همه وظایف گروه‌ها» with its total. Place week navigation next to «تمرکز ثبت‌شده در این ۷ روز» with explicit start and end dates and 48 px buttons. Label the heatmap's first and last week and weekday direction. Keep a short low/high key. Move scoring thresholds under «امتیاز چطور حساب می‌شه؟» with isolated numbers.
+- [x] Eight columns of 48 px cannot fit inside this card. Render a noninteractive overview plus «جزئیات روزها» with an inline, week-selectable list of seven 48 px rows. Each reports date, completed count, minutes and level. Preserve access to every date, distinguish future from zero, and retain the current day when switching detail visibility. Replace direct cell interaction tests with equivalent per-date checks. No tiny buttons behind the overview.
+- [x] Let the Story preview expand within the same overlay, with labelled collapse, readable equivalent text, pinned actions and restored focus. Keep the poster's chosen colors in dark mode. Verify all styles, one Back owner, one share request and a 1080 × 1440 PNG. Recheck U02.
 
 ### U09 · P2 · Separate planning choices from work (07–09, 28–29, R10–13)
 

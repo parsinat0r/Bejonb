@@ -21,6 +21,7 @@
     : []);
 
   let style = $state<StudyStoryStyle>('SOFT_PASTEL');
+  let expanded = $state(false);
   let canvas = $state<HTMLCanvasElement>();
   let rendering = $state(false);
   let sharing = $state(false);
@@ -139,37 +140,43 @@
       </button>
     </header>
 
-    {#if weekEnd}
-      <label class="story-date">تاریخ داستان
-        <select bind:value={date} disabled={sharing}>
-          {#each storyDays as day (day)}
-            <option value={day}>{formatJalali(day, 'long')}</option>
-          {/each}
-          {#if !storyDays.includes(initialDate)}
-            <option value={initialDate}>{formatJalali(initialDate, 'long')}</option>
-          {/if}
-        </select>
-      </label>
-    {/if}
-
-    <div class="canvas-wrap">
-      <canvas bind:this={canvas} aria-label={data.accessibleDescription}></canvas>
-    </div>
-
-    <p class="story-caption">{data.accessibleDescription}</p>
-
-    <fieldset class="style-row">
-      <legend class="sr-legend">سبک کارت</legend>
-      {#each STUDY_STORY_STYLES as option (option.id)}
-        <label class={style === option.id ? 'style-opt is-active' : 'style-opt'}>
-          <input type="radio" name="story-style" value={option.id} bind:group={style} />
-          <span>{option.labelFa}</span>
+    <div class="story-body">
+      {#if weekEnd}
+        <label class="story-date">تاریخ داستان
+          <select bind:value={date} disabled={sharing}>
+            {#each storyDays as day (day)}
+              <option value={day}>{formatJalali(day, 'long')}</option>
+            {/each}
+            {#if !storyDays.includes(initialDate)}
+              <option value={initialDate}>{formatJalali(initialDate, 'long')}</option>
+            {/if}
+          </select>
         </label>
-      {/each}
-    </fieldset>
+      {/if}
 
-    {#if error}<p class="story-error" role="alert">{error}</p>{/if}
-    {#if status}<p class="story-status" role="status">{status}</p>{/if}
+      <div class={['canvas-wrap', { expanded }]}>
+        <canvas bind:this={canvas} aria-label={data.accessibleDescription}></canvas>
+        <button type="button" class="expand-btn" aria-pressed={expanded} onclick={() => { expanded = !expanded; }}>
+          <Icon name={expanded ? 'expand-less' : 'expand-more'} size={18} />
+          <span>{expanded ? 'کوچک‌نمایی پیش‌نمایش' : 'بزرگ‌نمایی پیش‌نمایش'}</span>
+        </button>
+      </div>
+
+      <p class="story-caption">{data.accessibleDescription}</p>
+
+      <fieldset class="style-row">
+        <legend class="sr-legend">سبک کارت</legend>
+        {#each STUDY_STORY_STYLES as option (option.id)}
+          <label class={style === option.id ? 'style-opt is-active' : 'style-opt'}>
+            <input type="radio" name="story-style" value={option.id} bind:group={style} />
+            <span>{option.labelFa}</span>
+          </label>
+        {/each}
+      </fieldset>
+
+      {#if error}<p class="story-error" role="alert">{error}</p>{/if}
+      {#if status}<p class="story-status" role="status">{status}</p>{/if}
+    </div>
 
     <div class="story-actions">
       <button type="button" class="act-btn tonal" disabled={rendering || sharing} onclick={downloadPng}>
@@ -197,15 +204,22 @@
   .story-sheet {
     inline-size: min(100%, 480px);
     max-block-size: 92dvh;
-    overflow: auto;
+    overflow: hidden;
     display: grid;
-    align-content: start;
-    gap: 14px;
-    padding: 10px 20px max(28px, env(safe-area-inset-bottom));
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 10px 20px max(20px, env(safe-area-inset-bottom));
     border-start-start-radius: var(--radius-hero);
     border-start-end-radius: var(--radius-hero);
     background: var(--md-surface-container-low);
     color: var(--md-on-surface);
+  }
+  .story-body {
+    overflow: auto;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    min-block-size: 0;
   }
   .sheet-handle {
     justify-self: center;
@@ -220,7 +234,7 @@
   .spark-badge { inline-size: 36px; block-size: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--md-primary-container); color: var(--md-on-primary-container); }
   h2, p { margin: 0; }
   h2 { font: var(--type-title-m); }
-  .close-btn { inline-size: 40px; block-size: 40px; display: grid; place-items: center; border: none; border-radius: 50%; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+  .close-btn { inline-size: 48px; block-size: 48px; display: grid; place-items: center; border: none; border-radius: 50%; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); cursor: pointer; }
   .story-date { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
   .story-date select {
     min-block-size: var(--target-min);
@@ -232,8 +246,22 @@
     border-radius: var(--radius-chip);
     font: inherit;
   }
-  .canvas-wrap { display: grid; justify-items: center; }
-  canvas { inline-size: min(100%, 280px); block-size: auto; border-radius: var(--radius-card); box-shadow: 0 4px 20px rgb(0 0 0 / 0.16); }
+  .canvas-wrap { display: grid; justify-items: center; gap: 8px; }
+  canvas { inline-size: min(100%, 280px); block-size: auto; border-radius: var(--radius-card); box-shadow: 0 4px 20px rgb(0 0 0 / 0.16); transition: inline-size 180ms ease; }
+  .canvas-wrap.expanded canvas { inline-size: min(100%, 440px); }
+  .expand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-block-size: var(--target-min);
+    padding-inline: 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+    font: var(--type-label-m);
+    cursor: pointer;
+  }
   .story-caption { font: var(--type-body-s); color: var(--md-on-surface-variant); text-align: center; }
   .style-row {
     display: grid;

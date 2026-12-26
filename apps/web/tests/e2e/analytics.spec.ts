@@ -26,12 +26,27 @@ test('shows honest empty state on no data, then displays grounded focus rhythm, 
 
   await seed(page, snapshot, '/analytics');
   const panel = page.locator('.tab-panel[data-tab="/analytics"]');
-  await expect(panel.getByText('تمرکز ثبت‌شده')).toBeVisible();
+  await expect(panel.getByText('تمرکز ثبت‌شده در این ۷ روز')).toBeVisible();
   await expect(panel.getByText('۳۵ دقیقه').first()).toBeVisible();
 
-  // Heat cell detail shows exact task and focus numbers.
-  await page.locator(`[data-heat-date="${today}"]`).click();
-  await expect(page.getByRole('status', { name: 'جزئیات روز' })).toContainText('۳۵ دقیقه');
+  // Week navigation discs are >= 48px and shifting leaves all-group total stable.
+  const allTotal = await panel.locator('.hero-count').textContent();
+  const prevWeek = panel.getByRole('button', { name: 'هفته قبل' });
+  const prevBox = await prevWeek.boundingBox();
+  expect(prevBox?.width).toBeGreaterThanOrEqual(48);
+  expect(prevBox?.height).toBeGreaterThanOrEqual(48);
+  const rangeBefore = await panel.locator('.range-inline').textContent();
+  await prevWeek.click();
+  await expect(panel.locator('.range-inline')).not.toHaveText(rangeBefore ?? '');
+  await expect(panel.locator('.hero-count')).toHaveText(allTotal ?? '');
+  await panel.getByRole('button', { name: 'هفته بعد' }).click();
+
+  // Noninteractive overview grid + accessible 48px daily detail rows.
+  await expect(panel.locator('.heat-grid button')).toHaveCount(0);
+  await panel.locator('.day-details summary').click();
+  const detailRow = panel.locator(`[data-heat-detail="${today}"]`);
+  await expect(detailRow).toContainText('۳۵ دقیقه');
+  expect((await detailRow.boundingBox())?.height).toBeGreaterThanOrEqual(48);
 
   // Add manual mock result with Persian decimal and reject invalid >100.
   await page.getByRole('button', { name: 'ثبت نتیجه آزمون' }).click();

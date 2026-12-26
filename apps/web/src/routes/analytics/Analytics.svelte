@@ -44,15 +44,6 @@
 <section class="analytics" aria-label="آمار">
   <header class="head">
     <h2 class="route-heading">آمار</h2>
-    <div class="week-nav">
-      <button type="button" class="nav-disc" aria-label="هفته قبل" onclick={() => analyticsView.shiftWeek(-1)}>
-        <Icon name="chevron-right" size={20} />
-      </button>
-      <span class="range tabular-time">{formatJalali(analyticsView.weekStart, 'short')} تا {formatJalali(analyticsView.weekEnd, 'short')}</span>
-      <button type="button" class="nav-disc" aria-label="هفته بعد" onclick={() => analyticsView.shiftWeek(1)}>
-        <Icon name="chevron-left" size={20} />
-      </button>
-    </div>
   </header>
 
   {#if !hasAnySession && completions.length === 0}
@@ -94,7 +85,12 @@
       </button>
     </div>
 
-    <FocusRhythm bars={rhythm.last7DaysFocus} totalMinutes={rhythm.weekFocusTotalMinutes} />
+    <FocusRhythm
+      bars={rhythm.last7DaysFocus}
+      totalMinutes={rhythm.weekFocusTotalMinutes}
+      rangeLabel={`${formatJalali(analyticsView.weekStart, 'short')} تا ${formatJalali(analyticsView.weekEnd, 'short')}`}
+      onshift={(delta) => analyticsView.shiftWeek(delta)}
+    />
     <ActivityHeatmap weeks={rhythm.heatmapWeeks} />
     <WeeklyReflection summary={reflection} />
     <SubjectProgressList rows={subjects} />
@@ -106,9 +102,6 @@
 <style>
   .analytics { display: grid; gap: 14px; padding-block-end: 6rem; }
   .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-  .week-nav { display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 999px; background: var(--md-surface-container-low); }
-  .nav-disc { inline-size: 36px; block-size: 36px; display: grid; place-items: center; border: none; border-radius: 50%; background: var(--md-surface-container-high); color: var(--md-on-surface); }
-  .range { padding-inline: 6px; font: var(--type-label-m); color: var(--md-on-surface-variant); }
 
   .summary-hero {
     position: relative;
