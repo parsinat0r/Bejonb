@@ -6,8 +6,8 @@
 - **Updated:** 2026-12-26 (Asia/Tehran)
 - **Current milestone:** UX clarity C21 acceptance and remediation R18. The most recent recorded preview is U12 (`203e9407.bejonb.pages.dev`).
 - **Resume point:** Antigravity stopped at `3ae1247` with selector edits in `install.spec.ts`, `onboarding-reminder.spec.ts`, `smoke.spec.ts` and `visual-parity.spec.ts`. Its full WebKit run had 119 passes and 9 failures out of 128. Its final focused rerun passed seven of those nine. Calendar export and the Los Angeles export case still stalled after switching from Calendar to Today.
-- **Current task:** `src/App.svelte` has an uncommitted pager recovery for a dock scroll that ends at the wrong snap. The retained WebKit traces show a Today URL with the pager still at Calendar, followed by an inert Today Settings control. Type checking, both 485-test unit runs, build and size passed with the change. Browser verification awaits loopback access. See [C21 follow-up evidence](../qa/M9.md#antigravity-handoff-and-pager-recheck).
-- **Next action:** From `apps/web`, run `PLAYWRIGHT_BROWSERS_PATH=/private/tmp/bejonb-playwright-2413 pnpm test:e2e ics-export.spec.ts w10-local-dates.spec.ts navigation.spec.ts today.spec.ts --project=webkit-iphone --workers=1 --retries=0`. When green, run the full 128-case suite with an archived output folder and zero retries. Profile current cold Today before changing its critical path. The earlier R18 run measured 1.96 s simulated slow-4G LCP against 1.5 s. A separately authorized matching preview, Safari interaction traces and the physical iPhone pass are still required. Keep Android Phase B paused until Web acceptance.
+- **Current task:** `fc09cb9` passed 128/128 WebKit cases with zero retries and zero skips, 14 light/dark dialog axe scans, both 485-test unit runs, type checking, build and hard size gates. The preceding palette change passed all 96 populated-tab axe scans. On the latest build, simulated slow-4G HTTP/2 LCP medians were 1.65 s fresh and 1.80 s returning versus 1.50 s. See [the final local evidence](../qa/M9.md#install-and-focus-dialog-accessibility).
+- **Next action:** Use `/private/tmp/bejonb-c21-lighthouse-h2-2-0.trace.json` and `/private/tmp/bejonb-c21-chunk-profile.json` to attribute Today boot work before trying another eager-path split. Remeasure both profiles against 1.50 s and keep the hard budgets. The HTTP/2 priority and stylesheet probes are recorded in M9. A separately authorized matching preview, Safari interaction traces and the physical iPhone pass are still required. Keep Android Phase B paused until Web acceptance.
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
@@ -192,10 +192,6 @@ See `docs/decisions/0001-platform.md`: Svelte 5 + Vite 7 + TypeScript strict sta
 | 2026-12-23 | Task 0.2 | Theme extracted mechanically from `design/upstream/Theme.kt` (blob `fe93e634…`, 8 presets × 2 schemes × 24 roles, `surfaceContainerLowest` explicit for pulse / aliased to `var(--md-surface)` for 7 other palettes); `src/lib/theme/tokens.generated.{css,json}`, `tokens.ts#applyTheme` (OLED dark overrides only), `theme-contract.ts`; Estedad VF subset `public/fonts/estedad-variable-subset.woff2` = **67,412 bytes** (≤ 95 KB); `@font-face` with metric fallback (`size-adjust: 97%`) + single preload; icons/brand WebPs generated via sharp; `Icon.svelte` inline sprite with 32 original stroke icons; RTL shell with wordmark and walking-step mask. Evidence: `pnpm test` 4 files / 17 tests passed; `pnpm check` 0 errors/0 warnings; `pnpm build` ok (JS 40.11 kB, CSS 16.53 kB); `pnpm size` shell JS 14.55 kB brotlied / CSS 2.54 kB brotlied; `pnpm test:e2e` 1 passed (webkit-iphone). |
 | 2026-12-23 | Task 0.1 | Strict Svelte/Vite skeleton + gates. Evidence: `pnpm check` 0/0; `pnpm test` 1/1; `pnpm build` ok; `pnpm size` JS 9.65 kB brotlied, CSS 115 B; `pnpm test:e2e` 1 passed on WebKit; CI workflow added. |
 | 2026-12-23 | Task 0.0 | `docs/decisions/0001-platform.md` written; decisions confirmed by product owner. Plan header/§2/§11 updated. |
-
-## Next action (exact)
-
-Begin VP18 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2026-12-25-bejonb-web-visual-parity-plan.md): Review card 3D flip reveal and distinct grade buttons.
 
 ## Verification status (latest run)
 
@@ -514,7 +510,7 @@ Begin VP18 of the [1:1 Visual, Icon & Motion Parity Plan](../superpowers/plans/2
 - C19–C20 added modal owners and Settings replay. Full clean-profile journey coverage remains part of C21. R17 still needs installed-related-web-app detection. The WebKit and Chromium checks recorded in M9 cover the install paths exercised locally.
 - R18 release sign-off requires performance work, a separately authorized matching preview, Safari interaction traces and the physical iPhone pass.
 
-- M9 accessibility requires an axe runner. `@axe-core/playwright` is absent from `package.json`. Use an externally provisioned runner without changing project dependencies. Keep the gate pending until verified. This does not block Task 5.1.
+- The externally provisioned axe-core runner passed the 96 populated tab states and 14 default-theme dialog states. The remaining overlay, error and 200% axe matrix, the keyboard-only journey and physical VoiceOver still need acceptance. Keep the runner outside project dependencies.
 
 - Cloudflare Pages project `bejonb` uses production `https://bejonb.pages.dev`. Record outstanding Mac results in the milestone files. No iPhone, Xcode or Simulator is required for M4–M8 on the M1 Mac (7.5 GiB free).
 - Recovery proposes overdue one-offs and today’s capacity overflow. It keeps tasks that cannot fit within the seven-day window. Batch selection keeps one occurrence per series at a time, and broad recurring scopes are disabled when they would detach tracked work or reanchor to an invalid date.
