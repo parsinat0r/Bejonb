@@ -39,7 +39,9 @@ U12 automated sweep passed on `912b465`: `pnpm check` 0/0, `TZ=Asia/Tehran pnpm 
 
 Visual screenshot inspection (`R18/dark/{02,05,08,09,12,13,14,15,16,17}` and `R18/light/02`) caught an RTL word-order inversion caused by `.tabular-time` (`direction: ltr`) on Persian phrases (e.g. `از ۴ وظیفه ۱`, `دقیقه ۳۰`, `آذر تا ۳ دی ۲۷`, `روز ۱`, `عقب‌افتاده ۱`) and a duplicate date range in `FocusRhythm`. Added `.tabular-fa` (`font-variant-numeric: tabular-nums` without `direction: ltr`) and switched all Persian-phrase spans (`Analytics`, `FocusRhythm`, `ActivityHeatmap`, `WeeklyReflection`, `ReviewSession`, `Plan`, `HeroDetails`, `FocusCompleteDialog`, `FocusOverlay`). Re-verified: `pnpm check` 0/0, `TZ=Asia/Tehran pnpm test` 468/468, `pnpm build`, `pnpm size` (`57.51 kB` JS / `8.67 kB` CSS / `144.88 KB` first transfer), focused WebKit E2E **13/13** (`remediation-ledger`, `analytics`, `review`, `focus`), and visually re-confirmed `13-analytics.png`, `12-answer.png`, and `09-board.png`.
 
-Remaining external/manual gates in U12 & R18: multi-viewport manual sweep (320×568, 430×932, landscape, 200% text), axe + VoiceOver audit, cold Today LCP re-profile against 1.5 s (prior 1.96 s measurement unresolved), separately authorized Cloudflare preview deploy, Safari Web Inspector traces, and physical iPhone M9.4 RC pass. Keep Android Phase B paused until Web acceptance.
+Remaining external/manual gates in U12 & R18: axe + VoiceOver audit, cold Today LCP re-profile against 1.5 s (prior 1.96 s measurement unresolved), separately authorized Cloudflare preview deploy, Safari Web Inspector traces, and physical iPhone M9.4 RC pass. Keep Android Phase B paused until Web acceptance.
+
+Multi-viewport WebKit sweep passed **16/16** (`320×568`, `430×932`, `844×390` landscape, and `390×844` at `200%` font size across `/today`, `/calendar`, `/plan`, `/analytics`): zero horizontal overflow (`scrollWidth === innerWidth` on every cell) and zero console/page errors.
 
 ## Locked decisions
 
