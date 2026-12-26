@@ -13,6 +13,7 @@
   import { calendarView } from '../../lib/state/calendar-view.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
   import { readInstallState, writeInstallState, type InstallState } from '../../lib/data/guidance';
+  import { closeOverlay, pushTab } from '../../lib/state/navigation.svelte';
   import { canOfferInstallGuide, hasInstallConfirmation, isStandaloneWindow, watchInstallWindow } from '../../lib/services/install-prompt';
   import Onboarding from '../onboarding/Onboarding.svelte';
   import AccentChoice from './AccentChoice.svelte';
@@ -735,7 +736,16 @@
   {#await tourPicker then { default: TourPicker }}
     <TourPicker
       open={tourPickerOpen}
-      onselect={() => { tourPickerOpen = false; }}
+      onselect={(sec) => {
+        tourPickerOpen = false;
+        if (sec === 'today' || sec === 'calendar' || sec === 'plan' || sec === 'analytics') {
+          closeOverlay();
+          pushTab(`/${sec}`);
+        } else if (sec !== 'settings') {
+          closeOverlay();
+        }
+        window.setTimeout(() => { window.dispatchEvent(new CustomEvent('bejonb:replay-tour', { detail: sec })); }, 350);
+      }}
       onclose={() => { tourPickerOpen = false; }}
     />
   {/await}

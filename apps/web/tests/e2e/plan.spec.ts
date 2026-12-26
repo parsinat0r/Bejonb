@@ -9,14 +9,24 @@ test.use({ timezoneId: 'Asia/Tehran', viewport: { width: 390, height: 844 } });
 
 const modeLabel = { LIST: 'فهرست', CALENDAR: 'ماه', KANBAN: 'برد', REVIEW: 'مرور' } as const;
 const frameLabel = { TODAY: 'روز', WEEK: 'هفته', MONTH: 'ماه', ALL: 'همه' } as const;
-const selectMode = (page: Page, mode: keyof typeof modeLabel) =>
-  page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: modeLabel[mode], exact: true }).click();
-const selectFrame = (page: Page, frame: keyof typeof frameLabel) =>
-  page.getByRole('group', { name: 'بازه زمانی' }).getByRole('button', { name: frameLabel[frame], exact: true }).click();
+const openViews = async (page: Page) => {
+  await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+  return page.getByRole('dialog', { name: 'نمای برنامه' });
+};
+const selectMode = async (page: Page, mode: keyof typeof modeLabel) => {
+  const sheet = await openViews(page);
+  await sheet.getByRole('group', { name: 'نوع نمایش' }).getByRole('button', { name: modeLabel[mode], exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+};
+const selectFrame = async (page: Page, frame: keyof typeof frameLabel) => {
+  const sheet = await openViews(page);
+  await sheet.getByRole('group', { name: 'بازه زمانی' }).getByRole('button', { name: frameLabel[frame], exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+};
 const modeBtn = (page: Page, mode: keyof typeof modeLabel) =>
-  page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: modeLabel[mode], exact: true });
+  page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('group', { name: 'نوع نمایش' }).getByRole('button', { name: modeLabel[mode], exact: true });
 const frameBtn = (page: Page, frame: keyof typeof frameLabel) =>
-  page.getByRole('group', { name: 'بازه زمانی' }).getByRole('button', { name: frameLabel[frame], exact: true });
+  page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('group', { name: 'بازه زمانی' }).getByRole('button', { name: frameLabel[frame], exact: true });
 
 test('switches every Plan mode and frame, filters rows, and persists the day cap and view', async ({ page }) => {
   const snapshot = emptyBackup(1);
@@ -161,11 +171,10 @@ test('completes, edits and moves only the selected recurring occurrence', async 
 
 test('shows empty states and restores today when the session date is impossible', async ({ page }) => {
   await seed(page);
-  await expect(page.getByText('هنوز وظیفه‌ای برای برنامه نداری')).toBeVisible();
-  await expect(page.getByText('هنوز داده‌ای برای نمودار نیست')).toBeVisible();
+  await expect(page.getByText('برای امروز چیزی نچیدی.')).toBeVisible();
   await page.evaluate(() => sessionStorage.setItem('bejonb.plan.view', JSON.stringify({ mode: 'CALENDAR', frame: 'WEEK', selectedDate: '2026-02-31', subjectId: null })));
   await page.reload();
-  await expect(modeBtn(page, 'CALENDAR')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('region', { name: 'تقویم برنامه' })).toBeVisible();
   await expect(page.locator('[data-plan-day="2026-12-24"]')).toHaveCount(1);
 });
 
@@ -179,19 +188,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await seed(page, snapshot);
     await page.addStyleTag({ content: ':root { font-size: 200%; }' });
     await expect(page.locator('.tab-panel[data-tab="/plan"]')).toHaveAttribute('data-active', 'true');
-    const mode = modeBtn(page, 'LIST');
-    await expect(mode).toBeVisible();
-    await mode.focus();
-    await expect(mode).toBeFocused();
-    await expect(page.getByText(/انجام‌شده: .* از .* دقیقه/)).toBeVisible();
-    await page.getByText('جزئیات پیشرفت').click();
-    const chart = page.getByRole('table', { name: 'پیشرفت تجمعی' });
+    const views = page.getByRole('button', { name: 'نمای برنامه', exact: true });
+    await expect(views).toBeVisible();
+    await views.focus();
+    await expect(views).toBeFocused();
+    await views.click();
+    await page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('button', { name: 'پیشرفت تجمعی' }).click();
+    const burnup = page.getByRole('dialog', { name: 'پیشرفت تجمعی' });
+    await expect(burnup.getByText(/انجام‌شده: .* از .* دقیقه/)).toBeVisible();
+    await burnup.getByText('جزئیات پیشرفت').click();
+    const chart = burnup.getByRole('table', { name: 'پیشرفت تجمعی' });
     await expect(chart.getByRole('row')).toHaveCount(122);
     await expect(chart).not.toContainText('NaN');
     await expect(chart.getByRole('columnheader', { name: 'انجام‌شده' })).toBeVisible();
     const bounded = await chart.evaluate((table) => table.getBoundingClientRect().right <= innerWidth + 1
       && [...table.querySelectorAll('meter')].every((bar) => bar.getBoundingClientRect().height <= bar.parentElement!.getBoundingClientRect().height));
     expect(bounded).toBe(true);
+    await burnup.getByRole('button', { name: 'بستن', exact: true }).click();
+    await expect(burnup).toHaveCount(0);
     await page.getByRole('button', { name: 'ویرایش ظرفیت روز' }).click();
     const dialog = page.getByRole('dialog', { name: 'ظرفیت روز' });
     await expect(dialog.getByRole('slider')).toBeVisible();

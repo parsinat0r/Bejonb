@@ -62,7 +62,7 @@
     totalRows: unfilteredCount,
     plannedMinutes: unfiltered.pending.reduce((sum, { item }) => sum + Math.max(0, item.estimatedMinutes), 0),
     capMinutes: dayCap,
-    overdueCount: 0,
+    overdueCount: items.filter((i) => !i.recurrence && i.deletedAt == null && i.status !== 'DONE' && i.scheduledDate && i.scheduledDate < today).length,
     groupName: filter ? groups.find((g) => g.id === filter)?.name : undefined,
     shield: floorOnly,
     visiblePending: pending.length,

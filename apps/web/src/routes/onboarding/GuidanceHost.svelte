@@ -178,6 +178,15 @@
     await maybeStart(section, true);
   }
 
+  $effect(() => {
+    const onReplay = (event: Event) => {
+      const section = (event as CustomEvent<TourSection>).detail;
+      if (section) void replay(section);
+    };
+    window.addEventListener('bejonb:replay-tour', onReplay);
+    return () => window.removeEventListener('bejonb:replay-tour', onReplay);
+  });
+
   async function next() {
     if (!activeSection) return;
     if (stepIndex >= activeSteps.length - 1) {

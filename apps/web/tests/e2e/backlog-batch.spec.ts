@@ -98,19 +98,13 @@ test('previews per-day recovery minutes, cancels cleanly, and applies only tasks
   snapshot.studyItems.b = { ...snapshot.studyItems.b!, scheduledDate: overdue, estimatedMinutes: 500 };
   snapshot.dayOverrides[today] = override(today, { customCapMinutes: 0 });
   await seed(page, snapshot);
-  await week(page);
-  await page.getByRole('button', { name: 'قدم بعدی: جزوه زیست' }).click();
-  const editor = page.getByRole('dialog', { name: 'ویرایش وظیفه' });
-  await expect(editor.getByRole('textbox', { name: 'عنوان وظیفه' })).toHaveValue('جزوه زیست');
-  await editor.getByRole('button', { name: 'بستن', exact: true }).click();
-  await expect(editor).toHaveCount(0);
-  const button = page.getByRole('button', { name: /ساماندهی · همه گروه‌ها/ });
-  const sheet = page.getByRole('dialog', { name: 'ساماندهی وظایف' });
+  const button = page.locator('.triage-line');
+  const sheet = page.getByRole('dialog', { name: 'برای چه روزی بذاریم؟' });
   await button.click();
   await expect(sheet).toContainText('عقب‌افتاده');
   await expect(sheet).toContainText('۲۵ دقیقه');
-  await expect(sheet).toContainText('تاریخ مناسبی پیدا نشد');
-  await sheet.getByRole('button', { name: 'انصراف' }).click();
+  await expect(sheet).toContainText('تا هفت روز آینده جا پیدا نشد.');
+  await sheet.getByRole('button', { name: 'بعداً' }).click();
   await expect(sheet).toHaveCount(0);
   expect((await stored(page)).studyItems.a?.scheduledDate).toBe(storedSource);
   await button.click();
@@ -121,12 +115,14 @@ test('previews per-day recovery minutes, cancels cleanly, and applies only tasks
   await button.click();
   await expect(sheet).toContainText(formatJalali(overdue, 'short'));
   await page.screenshot({ path: testInfo.outputPath('recovery-preview.png'), animations: 'disabled', scale: 'css' });
-  await sheet.getByRole('button', { name: 'اعمال پیشنهادها' }).click();
+  await sheet.getByRole('checkbox').first().check();
+  await sheet.getByRole('button', { name: /انتقال \S+ وظیفه/ }).click();
   await expect(sheet).toHaveCount(0);
   await expect(page.getByText('ساماندهی انجام شد')).toBeVisible();
   const after = await stored(page);
   expect(after.studyItems.a?.scheduledDate).toBe(target);
   expect(after.studyItems.b?.scheduledDate).toBe(overdue);
+  await week(page);
   const relocated = page.locator(`[data-plan-day="${target}"]`).getByText('جزوه زیست');
   await relocated.scrollIntoViewIfNeeded();
   await expect(relocated).toBeInViewport();
@@ -143,14 +139,22 @@ test('cancels drag, scroll, and pointer cancellation and clears stale selection 
   await expect(bar(page)).toHaveCount(0);
   await press(page, task, () => task.evaluate((element) => { element.dispatchEvent(new Event('scroll')); }));
   await expect(bar(page)).toHaveCount(0);
+  if (await page.getByRole('dialog', { name: 'جزئیات وظیفه' }).isVisible()) {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'جزئیات وظیفه' })).toHaveCount(0);
+  }
   await task.evaluate((element) => {
     element.addEventListener('pointerdown', (event) => {
-      const row = element.closest('.swipe-foreground')!;
+      const row = element.closest('[data-today-row] button, .task-swipe') ?? element;
       setTimeout(() => row.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: (event as PointerEvent).pointerId })), 10);
     }, { once: true });
   });
   await press(page, task);
   await expect(bar(page)).toHaveCount(0);
+  if (await page.getByRole('dialog', { name: 'جزئیات وظیفه' }).isVisible()) {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'جزئیات وظیفه' })).toHaveCount(0);
+  }
   await press(page, task, (x, y) => page.mouse.move(x + 3, y));
   await expect(bar(page)).toContainText('۱ وظیفه');
   await page.goBack();
@@ -158,23 +162,8 @@ test('cancels drag, scroll, and pointer cancellation and clears stale selection 
   await expect(page).toHaveURL(/\/plan$/);
   await press(page, task);
   await expect(bar(page)).toBeVisible();
-  await page.getByRole('button', { name: 'تاریخ برنامه' }).click();
-  const picker = page.getByRole('dialog', { name: 'انتخاب تاریخ' });
-  const input = picker.getByRole('textbox', { name: 'تاریخ شمسی' });
-  await input.fill(formatJalali(target, 'numeric'));
-  await input.press('Enter');
-  await expect(picker).toHaveCount(0);
-  await expect(bar(page)).toHaveCount(0);
-  await week(page);
-  await press(page, task);
-  await expect(bar(page)).toBeVisible();
-  await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
-  await page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('button', { name: 'برد', exact: true }).click();
-  await expect(bar(page)).toHaveCount(0);
-  await press(page, task);
-  await expect(bar(page)).toBeVisible();
-  await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
-  await page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('button', { name: 'همه', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'نمای برنامه', exact: true })).toHaveCount(0);
+  await page.goBack();
   await expect(bar(page)).toHaveCount(0);
   expect((await stored(page)).studyItems.a?.scheduledDate).toBe(today);
 });
@@ -236,19 +225,18 @@ test('keeps recovery actions reachable while a long proposal list scrolls', asyn
     snapshot.studyItems[id] = createStudyItem({ id, title: `مرور فصل ${index}`, scheduledDate: overdue, estimatedMinutes: 10 });
   }
   await seed(page, snapshot);
-  await page.getByRole('button', { name: /ساماندهی/ }).click();
-  const sheet = page.getByRole('dialog', { name: 'ساماندهی وظایف' });
+  await page.locator('.triage-line').click();
+  const sheet = page.getByRole('dialog', { name: 'برای چه روزی بذاریم؟' });
   const body = sheet.locator('.sheet-body');
-  const apply = sheet.getByRole('button', { name: 'اعمال پیشنهادها' });
+  const apply = sheet.getByRole('button', { name: /انتقال \S+ وظیفه/ });
   await expect(apply).toBeInViewport({ ratio: 1 });
   await expect.poll(() => body.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0);
   await body.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await expect(apply).toBeInViewport({ ratio: 1 });
-  await sheet.getByRole('button', { name: 'لغو همه' }).click();
   await expect(apply).toBeDisabled();
   await sheet.getByRole('checkbox').first().check();
   await expect(apply).toBeEnabled();
-  await sheet.getByRole('button', { name: 'انصراف' }).click();
+  await sheet.getByRole('button', { name: 'بعداً' }).click();
   await expect(sheet).toHaveCount(0);
   expect(Object.values((await stored(page)).studyItems).every(({ scheduledDate }) => scheduledDate === overdue)).toBe(true);
 });

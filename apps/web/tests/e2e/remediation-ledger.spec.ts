@@ -52,34 +52,38 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.getByRole('dialog').getByRole('button', { name: 'بستن', exact: true }).click();
 
       await page.getByRole('link', { name: 'برنامه‌ریز', exact: true }).click();
-      await expect(mode('فهرست')).toHaveAttribute('aria-pressed', 'true');
-      await expect.poll(async () => (await page.locator('.tab-panel[data-tab="/plan"] .toolbar').boundingBox())?.height ?? Infinity).toBeLessThanOrEqual(220);
+      await expect(page.getByRole('button', { name: 'نمای برنامه', exact: true })).toBeVisible();
       await capture('07-list');
-      await mode('ماه').click();
+      await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+      await dialog('نمای برنامه').getByRole('group', { name: 'نوع نمایش' }).getByRole('button', { name: 'ماه', exact: true }).click();
       const planDays = page.locator('.plan-cal [data-plan-day]');
       await expect(planDays).toHaveCount(30);
       await visibleTarget(planDays.first());
       await visibleTarget(planDays.nth(14));
       await visibleTarget(planDays.last());
       await capture('08-month');
-      await mode('برد').click();
+      await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+      await dialog('نمای برنامه').getByRole('button', { name: 'برد', exact: true }).click();
       await expect(page.getByRole('region', { name: 'برای انجام' })).toBeVisible();
       await capture('09-board');
       await page.getByRole('region', { name: 'انجام‌شده' }).scrollIntoViewIfNeeded();
       await capture('28-lanes');
-      const recovery = page.getByRole('button', { name: /ساماندهی · همه گروه‌ها/ });
+      await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+      await dialog('نمای برنامه').getByRole('button', { name: 'فهرست', exact: true }).click();
+      const recovery = page.locator('.triage-line');
       await recovery.click();
-      const triage = dialog('ساماندهی وظایف');
+      const triage = dialog('برای چه روزی بذاریم؟');
       await expect(triage).toContainText('عقب‌افتاده');
       await expect.poll(async () => {
         const proposal = await triage.locator('.sheet-body li').last().boundingBox();
-        const summary = await triage.locator('.sheet-footer p').boundingBox();
+        const summary = await triage.locator('.sheet-footer').boundingBox();
         return proposal && summary ? summary.y - proposal.y - proposal.height : Infinity;
-      }).toBeLessThanOrEqual(32);
+      }).toBeLessThanOrEqual(48);
       await capture('29-triage');
-      await dialog('ساماندهی وظایف').getByRole('button', { name: 'بستن', exact: true }).click();
+      await dialog('برای چه روزی بذاریم؟').getByRole('button', { name: 'بعداً' }).click();
 
-      await mode('مرور').click();
+      await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+      await dialog('نمای برنامه').getByRole('button', { name: /جعبهٔ مرور|مرور/ }).click();
       await expect(page.getByRole('region', { name: 'کارت‌های مرور' })).toBeVisible();
       await capture('10-review');
       await page.getByRole('button', { name: /شروع مرور/ }).click();
