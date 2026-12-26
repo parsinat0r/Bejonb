@@ -31,7 +31,8 @@ test('opens study story card, renders 1080x1440 canvas, switches styles, and han
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('تمرکز ثبت‌شده: ۱ ساعت و ۳۵ دقیقه');
   await expect(dialog).toContainText('زمان وظایف انجام‌شده: ۳۰ دقیقه');
-  await expect(dialog).toContainText('۱ از ۱ وظیفه');
+  await expect(dialog).toContainText('وظایف روز: ۱ از ۱ (۱۰۰٪ انجام شده)');
+  await expect(dialog).toContainText('پیشرفت کل همهٔ گروه‌ها: ۱ از ۱ (۱۰۰٪)');
 
   const canvas = dialog.locator('canvas');
   await expect(canvas).toBeVisible();
@@ -48,7 +49,8 @@ test('opens study story card, renders 1080x1440 canvas, switches styles, and han
   await expect(dialog.locator('canvas')).toHaveAttribute('aria-label', /۳ دی ۱۴۰۵/);
   await expect(dialog).toContainText('تمرکز ثبت‌شده: ۱ ساعت و ۳۵ دقیقه');
   await expect(dialog).toContainText('زمان وظایف انجام‌شده: ۳۰ دقیقه');
-  await expect(dialog).toContainText('۱ از ۱ وظیفه');
+  await expect(dialog).toContainText('وظایف روز: ۱ از ۱ (۱۰۰٪ انجام شده)');
+  await expect(dialog).toContainText('پیشرفت کل همهٔ گروه‌ها: ۱ از ۱ (۱۰۰٪)');
 });
 
 test('Analytics uses its displayed week for Story and local today for Add', async ({ page }) => {

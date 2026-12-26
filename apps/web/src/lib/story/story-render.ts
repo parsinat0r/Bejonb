@@ -166,9 +166,9 @@ export async function renderStory(
   ctx.roundRect(pad + 64, barY, maxW, 24, 12);
   ctx.fill();
 
-  const ratio = data.plannedMinutes > 0
-    ? Math.min(1, data.completedMinutes / data.plannedMinutes)
-    : (data.displayedStudyMinutes > 0 ? 1 : 0);
+  const ratio = data.dayProgressPercent !== null
+    ? data.dayProgressPercent / 100
+    : 0;
   if (ratio > 0) {
     ctx.fillStyle = p.accent;
     ctx.beginPath();
@@ -178,8 +178,8 @@ export async function renderStory(
 
   ctx.fillStyle = p.muted;
   ctx.font = '500 30px Estedad, sans-serif';
-  const denomLine = data.plannedMinutes > 0
-    ? `وظایف روز: ${toPersianDigits(data.completedTasks)} از ${toPersianDigits(data.totalTasks)} · ${toPersianDigits(data.overallProgressPercent)}٪`
+  const denomLine = data.dayProgressPercent !== null
+    ? `وظایف روز: ${toPersianDigits(data.completedTasks)} از ${toPersianDigits(data.totalTasks)} · ${toPersianDigits(data.dayProgressPercent)}٪ انجام شده`
     : 'بدون برنامه ثبت‌شده برای این روز';
   ctx.fillText(denomLine, rx, barY + 46);
 

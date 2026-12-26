@@ -1,7 +1,8 @@
 import { formatJalali } from '../domain/date/jalali';
-import { todayIso } from '../domain/date/gregorian';
+import { addDays, todayIso } from '../domain/date/gregorian';
+import { subjectProgress } from '../domain/engine/analytics';
 import { visibleToday } from '../../routes/today/today-selectors';
-import type { CompletionMap, IsoDate, ItemCompletion, StudyItem, StudySession, Subject } from '../domain/model';
+import type { CompletionMap, DayOverride, IsoDate, ItemCompletion, StudyItem, StudyPlan, StudySession, Subject } from '../domain/model';
 import { formatDuration } from '../domain/text/duration';
 import { toPersianDigits } from '../domain/text/digits';
 
@@ -27,8 +28,13 @@ export interface StudyStoryData {
   completedTasks: number;
   totalTasks: number;
   isFloorComplete: boolean;
+  dayProgressPercent: number | null;
   activeDaysCount: number;
-  overallProgressPercent: number;
+  activeDaysWindowStart: IsoDate;
+  activeDaysWindowEnd: IsoDate;
+  overallCompletedTasks: number;
+  overallTotalTasks: number;
+  overallProgressPercent: number | null;
   topSubjects: Array<[name: string, minutes: number]>;
   accessibleDescription: string;
 }
@@ -37,6 +43,9 @@ export interface StudyStoryInput {
   date: IsoDate;
   today: IsoDate;
   items: readonly StudyItem[];
+  rawItems?: readonly StudyItem[];
+  plan?: StudyPlan | null;
+  overrides?: readonly DayOverride[];
   completions: readonly ItemCompletion[];
   sessions: readonly StudySession[];
   subjects: readonly Subject[];
@@ -70,13 +79,21 @@ export function buildStoryData(input: StudyStoryInput): StudyStoryData {
   const floor = all.filter(({ item }) => item.priority === 'P1');
   const isFloorComplete = floor.length > 0 && floor.every(({ done }) => done);
 
+  const activeDaysWindowEnd = input.date;
+  const activeDaysWindowStart = addDays(input.date, -6);
   const activeDates = new Set<string>();
+  for (const s of input.sessions) {
+    if (s.deletedAt !== null || s.durationMinutes <= 0) continue;
+    if (s.localDate >= activeDaysWindowStart && s.localDate <= activeDaysWindowEnd) {
+      activeDates.add(s.localDate);
+    }
+  }
   for (const c of input.completions) {
     if (c.deletedAt !== null || !c.done) continue;
     const d = c.occurrenceDate === 'ONCE'
-      ? (c.completedAt ? todayIso(new Date(c.completedAt), tz) : input.date)
+      ? (c.completedAt ? todayIso(new Date(c.completedAt), tz) : null)
       : c.occurrenceDate;
-    if (d <= input.today) activeDates.add(d);
+    if (d && d >= activeDaysWindowStart && d <= activeDaysWindowEnd) activeDates.add(d);
   }
   const activeDaysCount = activeDates.size;
 
@@ -100,9 +117,25 @@ export function buildStoryData(input: StudyStoryInput): StudyStoryData {
     .slice(0, 3)
     .map(([name, mins]): [string, number] => [name, mins]);
 
-  const overallProgressPercent = plannedMinutes > 0
-    ? Math.max(0, Math.min(100, Math.round((completedMinutes / plannedMinutes) * 100)))
-    : 0;
+  const dayProgressPercent = plannedMinutes > 0
+    ? Math.max(0, Math.min(100, Math.floor((completedMinutes / plannedMinutes) * 100)))
+    : null;
+
+  const allProgress = subjectProgress(
+    {
+      plan: input.plan ?? null,
+      items: input.rawItems ?? input.items,
+      completions: completionMap,
+      overrides: input.overrides ?? [],
+      today: input.today,
+    },
+    input.subjects,
+  );
+  const overallCompletedTasks = allProgress.reduce((sum, row) => sum + row.completedCount, 0);
+  const overallTotalTasks = allProgress.reduce((sum, row) => sum + row.totalCount, 0);
+  const overallProgressPercent = overallTotalTasks > 0
+    ? Math.max(0, Math.min(100, Math.floor((overallCompletedTasks / overallTotalTasks) * 100)))
+    : null;
 
   const jalaliDateText = formatJalali(input.date, 'long');
   const phaseTitle = plannedMinutes > 0
@@ -119,10 +152,16 @@ export function buildStoryData(input: StudyStoryInput): StudyStoryData {
         ? `زمان وظایف انجام‌شده: ${formatDuration(completedMinutes)}.`
         : `تمرکز ثبت‌شده: ${formatDuration(focusMinutesToday)}.`]
       : []),
-    plannedMinutes > 0
-      ? `پیشرفت روز: ${toPersianDigits(completedTasks)} از ${toPersianDigits(totalTasks)} وظیفه (${toPersianDigits(overallProgressPercent)}٪).`
+    dayProgressPercent !== null
+      ? `وظایف روز: ${toPersianDigits(completedTasks)} از ${toPersianDigits(totalTasks)} (${toPersianDigits(dayProgressPercent)}٪ انجام شده).`
       : 'بدون برنامه ثبت‌شده برای این روز.',
-    `روزهای فعال: ${toPersianDigits(activeDaysCount)}.`,
+    `روزهای فعال (۷ روز تا ${jalaliDateText}): ${toPersianDigits(activeDaysCount)}.`,
+    overallProgressPercent !== null
+      ? `پیشرفت کل همهٔ گروه‌ها: ${toPersianDigits(overallCompletedTasks)} از ${toPersianDigits(overallTotalTasks)} (${toPersianDigits(overallProgressPercent)}٪).`
+      : 'پیشرفت کل همهٔ گروه‌ها: —.',
+    ...(topSubjects.length > 0
+      ? [`گروه‌های برتر: ${topSubjects.map(([name, mins]) => `${name} ${formatDuration(mins)}`).join('، ')}.`]
+      : []),
   ].join(' ');
 
   return {
@@ -139,7 +178,12 @@ export function buildStoryData(input: StudyStoryInput): StudyStoryData {
     completedTasks,
     totalTasks,
     isFloorComplete,
+    dayProgressPercent,
     activeDaysCount,
+    activeDaysWindowStart,
+    activeDaysWindowEnd,
+    overallCompletedTasks,
+    overallTotalTasks,
     overallProgressPercent,
     topSubjects,
     accessibleDescription,

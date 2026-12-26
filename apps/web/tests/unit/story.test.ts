@@ -70,7 +70,51 @@ describe('buildStoryData (Task 7.3 + W07)', () => {
     expect(positiveTie.measureLabel).toBe('تمرکز ثبت‌شده');
   });
 
-  it('excludes deleted or zero-duration sessions and handles no-plan/no-day honestly', () => {
+  it('separates focus measure, day ring (33%), overall progress (25%), and 7-day active window', () => {
+    const subjects: Subject[] = [
+      { id: 's1', name: 'زیست', colorTokenIndex: 1, iconKey: '', dailyTargetMinutes: null, weeklyTargetMinutes: null, sortOrder: 0, isArchived: false, createdAt: 1, updatedAt: 1, deletedAt: null },
+      { id: 's2', name: 'شیمی', colorTokenIndex: 2, iconKey: '', dailyTargetMinutes: null, weeklyTargetMinutes: null, sortOrder: 1, isArchived: false, createdAt: 1, updatedAt: 1, deletedAt: null },
+    ];
+    const items = [
+      createStudyItem({ id: 't1', title: 'فصل ۱', subjectId: 's1', scheduledDate: '2026-12-24', estimatedMinutes: 30, status: 'DONE' }),
+      createStudyItem({ id: 't2', title: 'فصل ۲', subjectId: 's1', scheduledDate: '2026-12-24', estimatedMinutes: 60, status: 'TODO' }),
+      createStudyItem({ id: 't3', title: 'تست ۱', subjectId: 's2', scheduledDate: '2026-12-25', estimatedMinutes: 20, status: 'TODO' }),
+      createStudyItem({ id: 't4', title: 'تست ۲', subjectId: 's2', scheduledDate: '2026-12-26', estimatedMinutes: 20, status: 'TODO' }),
+    ];
+    const completions: ItemCompletion[] = [
+      { ...makeCompletion('t1', 'ONCE', 30), completedAt: Date.UTC(2026, 11, 24, 9) },
+    ];
+    const sessions: StudySession[] = [
+      makeSession({ id: 's1', localDate: '2026-12-24', durationMinutes: 95 }),
+      makeSession({ id: 's-old', localDate: '2026-12-10', durationMinutes: 30 }),
+      makeSession({ id: 's-in', localDate: '2026-12-18', durationMinutes: 20 }),
+    ];
+
+    const data = buildStoryData({
+      date: '2026-12-24',
+      today: '2026-12-24',
+      items,
+      completions,
+      sessions,
+      subjects,
+      timeZone: 'Asia/Tehran',
+    });
+
+    expect(data.measureLabel).toBe('تمرکز ثبت‌شده');
+    expect(data.displayedStudyMinutes).toBe(95);
+    expect(data.completedMinutes).toBe(30);
+    expect(data.plannedMinutes).toBe(90);
+    expect(data.dayProgressPercent).toBe(33);
+    expect(data.overallCompletedTasks).toBe(1);
+    expect(data.overallTotalTasks).toBe(4);
+    expect(data.overallProgressPercent).toBe(25);
+    expect(data.activeDaysCount).toBe(2);
+    expect(data.accessibleDescription).toContain('۳۳٪');
+    expect(data.accessibleDescription).toContain('۲۵٪');
+    expect(data.accessibleDescription).toContain('زیست');
+  });
+
+  it('excludes deleted or zero-duration sessions and leaves dayProgressPercent null for zero plan', () => {
     const data = buildStoryData({
       date: '2026-12-24',
       today: '2026-12-24',
@@ -84,7 +128,8 @@ describe('buildStoryData (Task 7.3 + W07)', () => {
     });
     expect(data.focusMinutesToday).toBe(0);
     expect(data.plannedMinutes).toBe(0);
-    expect(data.overallProgressPercent).toBe(0);
+    expect(data.dayProgressPercent).toBeNull();
+    expect(data.overallProgressPercent).toBeNull();
     expect(data.dayNumber).toBeNull();
     expect(data.phaseTitle).toBe('بدون برنامه');
     expect(data.topSubjects).toEqual([]);

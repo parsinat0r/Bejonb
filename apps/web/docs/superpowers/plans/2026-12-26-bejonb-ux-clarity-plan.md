@@ -363,7 +363,7 @@ it('requires an armed release and responds immediately to reversal', () => {
 - [x] **C13 · 15** — Fail accessible-name assertions from both callers, chooser, share and Back. Apply terminology ledger including tests, announcements, script and wrapper strings. Require zero matches from the scan below.
   - Files include All ledger files, `R/onboarding/tour-steps.ts`, `E/{analytics,story,remediation-ledger}`, `U/story`.
   - I ≤0.02, L card. `fix(web): name every daily card entry کارت امروز`
-- [ ] **C14 · 16** — Supply 95 logged vs 30 completed of 90, 1/4 all groups, moved item, hidden group and different week. Assert source focus, day 33%, overall 25%, no percentage for zero plan and same caller-independent data.
+- [x] **C14 · 16** — Supply 95 logged vs 30 completed of 90, 1/4 all groups, moved item, hidden group and different week. Assert source focus, day 33%, overall 25%, no percentage for zero plan and same caller-independent data.
   - Files include `L/story/story-data.ts`, `R/today/StudyStoryOverlay.svelte`, `R/analytics/Analytics.svelte`, `U/{story,analytics}`, `E/{story,bidi-preview}`.
   - I 0, L projection and Analytics. `fix(web): separate daily card measures and date scopes`
 - [ ] **C15 · 16** — First fail mark pixels, ring bounds and matching saved/current bitmap. Implement dated image recipe, independent of UI scheme, await assets, cover stale generation, cancellation, failure and download. Verify six style/scheme pairs offline.
