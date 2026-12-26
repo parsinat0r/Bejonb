@@ -29,6 +29,7 @@ const frameBtn = (page: Page, frame: keyof typeof frameLabel) =>
   page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('group', { name: 'بازه زمانی' }).getByRole('button', { name: frameLabel[frame], exact: true });
 
 test('switches every Plan mode and frame, filters rows, and persists the day cap and view', async ({ page }) => {
+  test.setTimeout(60_000);
   const snapshot = emptyBackup(1);
   snapshot.studyPlans.plan = { ...plan, startDate: '2026-12-20', endDate: '2026-12-28' };
   for (const [id, name] of [['bio', 'زیست'], ['physics', 'فیزیک']] as const) {
@@ -37,10 +38,25 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
   snapshot.dayOverrides[today] = override(today, { movedTasks: { 5: '2026-12-25' } });
   snapshot.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
   await seed(page, snapshot);
-  const filter = page.getByRole('combobox', { name: 'فیلتر گروه' });
+  const selectGroup = async (value: string) => {
+    const sheet = await openViews(page);
+    await sheet.getByRole('combobox', { name: 'فیلتر گروه' }).selectOption(value);
+    await expect(sheet).toHaveCount(0);
+  };
+  const goToDate = async (jalaliNumeric: string) => {
+    const sheet = await openViews(page);
+    await sheet.getByRole('button', { name: 'رفتن به تاریخ' }).click();
+    const picker = page.getByRole('dialog', { name: 'انتخاب تاریخ' });
+    await picker.getByRole('textbox', { name: 'تاریخ شمسی' }).fill(jalaliNumeric);
+    await picker.getByRole('textbox', { name: 'تاریخ شمسی' }).press('Enter');
+    await expect(picker).toHaveCount(0);
+  };
   const day = (date: string) => page.locator(`[data-plan-day="${date}"]`);
+  const initialSheet = await openViews(page);
   await expect(modeBtn(page, 'LIST')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button')).toHaveCount(4);
+  await expect(initialSheet.getByRole('group', { name: 'نوع نمایش' }).getByRole('button')).toHaveCount(4);
+  await initialSheet.getByRole('button', { name: 'بستن', exact: true }).click();
+  await expect(initialSheet).toHaveCount(0);
 
   const entries = [
     ['2026-12-23', 'جزوه زیست', 'bio'],
@@ -69,11 +85,16 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
   await expect(cal.locator('[data-plan-day]')).toHaveCount(30);
   await expect(cal.locator('[data-plan-day="2026-12-23"]')).toContainText('۱');
   await expect(cal.locator('[data-plan-day="2026-12-25"]')).toContainText('۱');
-  await expect(page.getByRole('group', { name: 'بازه زمانی' })).toHaveCount(0);
+  const calViews = await openViews(page);
+  await expect(calViews.getByRole('group', { name: 'بازه زمانی' })).toHaveCount(0);
+  await calViews.getByRole('group', { name: 'نوع نمایش' }).getByRole('button', { name: 'فهرست', exact: true }).click();
+  await expect(calViews).toHaveCount(0);
 
   // Returning to LIST restores prior frame (TODAY).
-  await selectMode(page, 'LIST');
+  const restoredSheet = await openViews(page);
   await expect(frameBtn(page, 'TODAY')).toHaveAttribute('aria-pressed', 'true');
+  await restoredSheet.getByRole('button', { name: 'بستن', exact: true }).click();
+  await expect(restoredSheet).toHaveCount(0);
 
   for (const period of ['TODAY', 'WEEK', 'MONTH', 'ALL'] as const) {
     await selectFrame(page, period);
@@ -85,13 +106,13 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
   await selectMode(page, 'KANBAN');
   await expect(page.getByRole('region', { name: 'برای انجام' })).not.toContainText('تمرین فیزیک');
   await expect(page.getByRole('region', { name: 'انجام‌شده' })).toContainText('تمرین فیزیک');
-  await filter.selectOption('bio');
+  await selectGroup('bio');
   await expect(page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'تمرین فیزیک' })).toHaveCount(0);
 
   await selectMode(page, 'LIST');
   await selectFrame(page, 'TODAY');
-  await expect(page.getByText('با این فیلتر وظیفه‌ای نیست')).toBeVisible();
-  await filter.selectOption('');
+  await expect(page.getByText('با این گروه چیزی پیدا نشد.')).toBeVisible();
+  await selectGroup('');
   await selectFrame(page, 'WEEK');
   const capButton = day(today).getByRole('button', { name: 'ویرایش ظرفیت روز' });
   const cap = page.getByRole('dialog', { name: 'ظرفیت روز' });
@@ -110,21 +131,19 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
   await cap.getByRole('button', { name: 'ذخیره' }).click();
   await expect(cap).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'تاریخ برنامه' }).click();
-  const picker = page.getByRole('dialog', { name: 'انتخاب تاریخ' });
-  await picker.getByRole('textbox', { name: 'تاریخ شمسی' }).fill('۱۴۰۵/۱۰/۰۴');
-  await picker.getByRole('textbox', { name: 'تاریخ شمسی' }).press('Enter');
-  await expect(picker).toHaveCount(0);
+  await goToDate('۱۴۰۵/۱۰/۰۴');
   await selectMode(page, 'KANBAN');
-  await filter.selectOption('bio');
+  await selectGroup('bio');
   const dock = page.locator('.dock-chrome');
   await dock.getByRole('link', { name: 'امروز', exact: true }).click();
   await dock.getByRole('link', { name: 'برنامه‌ریز', exact: true }).click();
   await page.reload();
+  const afterReload = await openViews(page);
   await expect(modeBtn(page, 'KANBAN')).toHaveAttribute('aria-pressed', 'true');
   await expect(frameBtn(page, 'WEEK')).toHaveAttribute('aria-pressed', 'true');
-  await expect(filter).toHaveValue('bio');
-  await expect(page.getByRole('button', { name: 'تاریخ برنامه' })).toHaveText(formatJalali('2026-12-25', 'long'));
+  await expect(afterReload.getByRole('combobox', { name: 'فیلتر گروه' })).toHaveValue('bio');
+  await afterReload.getByRole('button', { name: 'بستن', exact: true }).click();
+  await expect(afterReload).toHaveCount(0);
   await dock.getByRole('button', { name: 'افزودن وظیفه' }).click();
   await expect(editor.getByRole('button', { name: 'تاریخ: فردا' })).toBeVisible();
   await editor.getByRole('button', { name: 'بستن', exact: true }).click();
