@@ -105,7 +105,6 @@
   };
 
   let pager: HTMLDivElement;
-  let settingsButton = $state<HTMLElement>();
   let closeButton = $state<HTMLButtonElement>();
   let opener: HTMLElement | null = null;
   let storyDate = $state('');
@@ -225,7 +224,7 @@
   }
 
   function showSettings(trigger?: HTMLElement) {
-    opener = trigger ?? settingsButton ?? null;
+    opener = trigger ?? null;
     openOverlay('settings');
   }
 
@@ -466,20 +465,6 @@
 
 <div inert={nav.overlay !== null}>
   <main class="app-shell" lang="fa" dir="rtl">
-    {#if nav.tab !== '/today'}
-      <header class="shell-header">
-        <div class="brand">
-          <img class="brand-mark" src="/icons/logo-128.webp" alt="" width="28" height="28" />
-          <h1 class="brand-name">بجنب</h1>
-        </div>
-        <div class="shell-actions">
-          <button class="shell-icon" type="button" aria-label="تنظیمات" bind:this={settingsButton} onclick={() => showSettings()}>
-            <Icon name="settings" size={22} />
-          </button>
-        </div>
-      </header>
-    {/if}
-
     <div class="tab-pager" bind:this={pager}>
       {#each tabs as tab (tab)}
         <section class="tab-panel" data-tab={tab} data-active={nav.tab === tab} aria-hidden={nav.tab !== tab} inert={nav.tab !== tab}>
@@ -492,7 +477,11 @@
                     onfocus={openFocus} onfreefocus={(trigger) => openFocus(null, todayActions.selectedDate, trigger)} focusMinimized={focusModule?.focusView.minimized} onstory={openStory} onsettings={showSettings} onai={openAi} />
                 </RouteBoundary>
               {:else if routeLoads[tab]}
-                {#if tab === '/plan' || tab === '/calendar'}
+                {#if tab === '/plan'}
+                  <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} props={{
+                    busy: todayActions.busy, active: nav.tab === tab, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error, onai: openAi,
+                  }} />
+                {:else if tab === '/calendar'}
                   <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} props={{
                     busy: todayActions.busy, active: nav.tab === tab, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error,
                   }} />
@@ -647,7 +636,6 @@
     gap: var(--space-2);
     min-block-size: 48px;
   }
-  .shell-actions { display: flex; align-items: center; gap: 4px; }
   .shell-icon {
     display: grid;
     place-items: center;

@@ -8,7 +8,6 @@
   import type { IsoDate, StudyItem } from '../../lib/domain/model';
   import { app } from '../../lib/state/app.svelte';
   import { calendarView } from '../../lib/state/calendar-view.svelte';
-  import Icon from '../../lib/ui/Icon.svelte';
   import { visibleToday, type TodayOccurrence } from '../today/today-selectors';
   import CalendarHeader from './CalendarHeader.svelte';
   import CalendarSyncSheet from './CalendarSyncSheet.svelte';
@@ -105,6 +104,7 @@
     system={calendarView.system}
     year={calendarView.year}
     month={calendarView.month}
+    {isAway}
     onsystem={calendarView.setSystem}
     onshift={calendarView.shiftMonth}
     ontoday={calendarView.goToday}
@@ -120,12 +120,6 @@
         <span>{formatHijri(calendarView.today)}</span>
       </div>
     </div>
-    {#if isAway}
-      <button type="button" class="anchor-btn" onclick={calendarView.goToday}>
-        <Icon name="today" size={16} />
-        <span>بازگشت به امروز</span>
-      </button>
-    {/if}
   </div>
 
   <MonthGrid
@@ -186,18 +180,4 @@
     color: var(--md-on-surface-variant);
   }
   .anchor-secondary bdi { font-family: system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-  .anchor-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    min-block-size: var(--target-min);
-    padding-inline: 12px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-    font: var(--type-label-m);
-    font-weight: 600;
-    cursor: pointer;
-  }
 </style>

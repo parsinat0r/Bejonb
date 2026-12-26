@@ -8,6 +8,7 @@
   import { analyticsView } from '../../lib/state/analytics-view.svelte';
   import { pushTab } from '../../lib/state/navigation.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
+  import PageHeader from '../../lib/ui/PageHeader.svelte';
   import ActivityHeatmap from './ActivityHeatmap.svelte';
   import FocusRhythm from './FocusRhythm.svelte';
   import MockResults from './MockResults.svelte';
@@ -42,9 +43,15 @@
 </script>
 
 <section class="analytics" aria-label="آمار">
-  <header class="head">
+  <PageHeader>
     <h2 class="route-heading">آمار</h2>
-  </header>
+    {#snippet actions()}
+      <button type="button" class="ph-btn ph-pill" onclick={(event) => openWeekStory(event.currentTarget)}>
+        <Icon name="sparkles" size={16} />
+        <span>داستان روز</span>
+      </button>
+    {/snippet}
+  </PageHeader>
 
   {#if !hasAnySession && completions.length === 0}
     <div class="empty-hero" role="status">
@@ -79,10 +86,6 @@
         <span class="hero-kicker">همه وظایف گروه‌ها</span>
         <strong class="hero-count tabular-fa">{toPersianDigits(completedCount)} از {toPersianDigits(totalCount)} وظیفه</strong>
       </div>
-      <button type="button" class="story-btn" onclick={(event) => openWeekStory(event.currentTarget)}>
-        <Icon name="sparkles" size={16} />
-        <span>داستان روز</span>
-      </button>
     </div>
 
     <FocusRhythm
@@ -101,7 +104,6 @@
 
 <style>
   .analytics { display: grid; gap: 14px; padding-block-end: 6rem; }
-  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
   .summary-hero {
     position: relative;
@@ -134,22 +136,6 @@
   .hero-copy { position: relative; display: grid; gap: 2px; min-inline-size: 0; flex: 1; }
   .hero-kicker { font: var(--type-label-m); opacity: 0.85; }
   .hero-count { font: var(--type-title-l); font-weight: 700; }
-  .story-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-block-size: 48px;
-    padding-inline: 12px;
-    border: 0;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--md-surface) 45%, transparent);
-    color: var(--md-on-primary-container);
-    font: var(--type-label-m);
-    font-weight: 600;
-    cursor: pointer;
-    flex: none;
-  }
 
   .pill { min-block-size: var(--target-min); padding-inline: 18px; border-radius: 999px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); font: var(--type-label-l); }
   .pill.primary { background: var(--md-primary); color: var(--md-on-primary); border-color: transparent; font-weight: 700; }

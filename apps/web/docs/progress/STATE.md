@@ -11,6 +11,10 @@
 - **Branch:** `exp/codex-monorepo` in the Bejonb repository. Run `git log --oneline -3` for the latest commit.
 - **Working style:** Use the ponytail skill for subsequent coding tasks, as requested by the product owner.
 
+## UX clarity progress (C01–C21)
+
+- **C01** — Added `src/lib/ui/PageHeader.svelte`, removed non-Today `.shell-header` brand/gear band from `App.svelte` (and unused `.shell-actions`), moved Today AI sparkles to `TodayHeader` (removing `.ai-chip` from `.filter-bar`) with 24/32 bold date, replaced `WeekStrip` reset button with inert date range so Today has one conditional «امروز» reset, added conditional `isAway` «امروز» in `CalendarHeader` (removing `.anchor-btn` from `Calendar`), added AI sparkles to `Plan` header, and moved Analytics card button to `Analytics` header (always available, including empty state). Updated `tour-steps.ts`, `navigation.spec.ts`, and `calendar.spec.ts`. Verified: `pnpm check` 0/0, `TZ=Asia/Tehran pnpm test` 468/468, `pnpm build`, `pnpm size` (`57.42 kB` JS / `8.66 kB` CSS / `144.79 KB` first transfer), WebKit E2E **21/21**.
+
 ## UI/UX review progress
 
 U01 passed on `5e45a06`: `pnpm check`, 468 Tehran unit tests, build, size and 4 WebKit ledger cases. [Archived captures and metadata](/Users/parsosa/.codex/visualizations/2026/12/25/01a2af36-d26d-7942-a290-f016ef7898a4/ui-review-u01/README.md) include 28 screenshots in each theme. The target helper lands with its first consumer in U03.

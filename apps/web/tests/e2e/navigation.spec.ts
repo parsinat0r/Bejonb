@@ -48,23 +48,65 @@ test('honors a direct Analytics URL and lets Back return to Today', async ({ pag
   await expect(page).toHaveURL(/\/today$/);
 });
 
-test('Back and Escape dismiss Settings on the active tab and restore focus', async ({ page }) => {
-  await page.goto('/plan');
-  const settings = page.getByRole('button', { name: 'تنظیمات' });
+test('Back and Escape dismiss Settings on Today and omit gear on other tabs', async ({ page }) => {
+  await page.goto('/today');
+  const todayPanel = page.locator('.tab-panel[data-tab="/today"]');
+  const settings = todayPanel.getByRole('button', { name: 'تنظیمات', exact: true });
+  await expect(settings).toBeVisible();
   await settings.click();
   const overlay = page.getByRole('dialog', { name: 'تنظیمات' });
   await expect(overlay).toBeVisible();
   await expect(overlay.getByRole('button', { name: 'بستن' })).toBeFocused();
-  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page).toHaveURL(/\/today$/);
 
   await page.goBack();
   await expect(overlay).toHaveCount(0);
-  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page).toHaveURL(/\/today$/);
   await expect(settings).toBeFocused();
   await settings.click();
   await page.keyboard.press('Escape');
   await expect(overlay).toHaveCount(0);
   await expect(settings).toBeFocused();
+
+  for (const [tab, link] of [['/calendar', 'تقویم'], ['/plan', 'برنامه‌ریز'], ['/analytics', 'آمار']] as const) {
+    await page.getByRole('link', { name: link, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${tab}$`));
+    await expect(page.locator('.app-shell > .shell-header')).toHaveCount(0);
+    await expect(page.locator(`.tab-panel[data-tab="${tab}"]`).getByRole('button', { name: 'تنظیمات', exact: true })).toHaveCount(0);
+  }
+});
+
+test('shows contextual header actions and a single away reset per route (C01)', async ({ page }) => {
+  await page.goto('/today');
+  const todayPanel = page.locator('.tab-panel[data-tab="/today"]');
+  const todayHeader = todayPanel.locator('header').first();
+  await expect(todayHeader.getByRole('button', { name: 'دستیار هوش مصنوعی', exact: true })).toBeVisible();
+  await expect(todayPanel.locator('.filter-bar .ai-chip')).toHaveCount(0);
+  await expect(todayHeader.getByRole('button', { name: 'امروز', exact: true })).toHaveCount(0);
+
+  await todayPanel.getByRole('button', { name: 'هفته بعد', exact: true }).click();
+  await expect(todayPanel.getByRole('button', { name: 'امروز', exact: true })).toHaveCount(1);
+  await todayHeader.getByRole('button', { name: 'امروز', exact: true }).click();
+  await expect(todayPanel.getByRole('button', { name: 'امروز', exact: true })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'تقویم', exact: true }).click();
+  const calPanel = page.locator('.tab-panel[data-tab="/calendar"]');
+  const calHeader = calPanel.locator('header').first();
+  await expect(calHeader.getByRole('button', { name: /امروز/ })).toHaveCount(0);
+  await calPanel.getByRole('button', { name: 'ماه قبل', exact: true }).click();
+  await expect(calPanel.getByRole('button', { name: /امروز/ })).toHaveCount(1);
+  await calHeader.getByRole('button', { name: /امروز/ }).click();
+  await expect(calPanel.getByRole('button', { name: /امروز/ })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'برنامه‌ریز', exact: true }).click();
+  const planHeader = page.locator('.tab-panel[data-tab="/plan"] header').first();
+  await expect(planHeader.getByRole('button', { name: 'دستیار هوش مصنوعی', exact: true })).toBeVisible();
+
+  await page.getByRole('link', { name: 'آمار', exact: true }).click();
+  const analyticsPanel = page.locator('.tab-panel[data-tab="/analytics"]');
+  const analyticsHeader = analyticsPanel.locator('header').first();
+  await expect(analyticsHeader.getByRole('button', { name: 'داستان روز', exact: true })).toBeVisible();
+  await expect(analyticsPanel.locator('.summary-hero .story-btn')).toHaveCount(0);
 });
 
 test('uses scroll hysteresis and restores the dock on a direction or tab change', async ({ page }) => {

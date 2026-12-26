@@ -2,11 +2,13 @@
   import type { CalendarSystem } from '../../lib/domain/date/month-model';
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import Icon from '../../lib/ui/Icon.svelte';
+  import PageHeader from '../../lib/ui/PageHeader.svelte';
 
-  let { system, year, month, onsystem, onshift, ontoday, onexport }: {
+  let { system, year, month, isAway = false, onsystem, onshift, ontoday, onexport }: {
     system: CalendarSystem;
     year: number;
     month: number;
+    isAway?: boolean;
     onsystem: (system: CalendarSystem) => void;
     onshift: (delta: number) => void;
     ontoday: () => void;
@@ -32,19 +34,24 @@
   );
 </script>
 
-<header class="cal-head">
-  <div class="cal-title-row">
+<div class="cal-head">
+  <PageHeader>
     <h2 class="route-heading">تقویم</h2>
-    <div class="cal-actions">
-      <button type="button" class="cal-chip" onclick={ontoday}>
-        <Icon name="today" size={16} />
-        <span>امروز</span>
-      </button>
-      <button type="button" class="cal-chip" aria-label="خروجی .ics" onclick={(event) => onexport(event.currentTarget)}>
-        <Icon name="download" size={16} />
-        <span>خروجی <span dir="ltr">.ics</span></span>
-      </button>
-    </div>
+    {#snippet actions()}
+      {#if isAway}
+        <button type="button" class="ph-btn ph-pill" onclick={ontoday}>
+          <Icon name="today" size={16} />
+          <span>امروز</span>
+        </button>
+      {/if}
+    {/snippet}
+  </PageHeader>
+
+  <div class="cal-tools">
+    <button type="button" class="cal-chip" aria-label="خروجی .ics" onclick={(event) => onexport(event.currentTarget)}>
+      <Icon name="download" size={16} />
+      <span>خروجی <span dir="ltr">.ics</span></span>
+    </button>
   </div>
 
   <div class="cal-systems" role="group" aria-label="نظام تقویم">
@@ -65,12 +72,11 @@
       <Icon name="chevron-left" size={20} />
     </button>
   </div>
-</header>
+</div>
 
 <style>
   .cal-head { display: grid; gap: 10px; }
-  .cal-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .cal-actions { display: flex; gap: 6px; }
+  .cal-tools { display: flex; justify-content: flex-end; gap: 6px; }
   .cal-chip {
     display: inline-flex;
     align-items: center;

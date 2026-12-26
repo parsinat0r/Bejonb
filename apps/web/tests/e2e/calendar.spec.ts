@@ -29,11 +29,11 @@ test('switches all three calendar systems, navigates months, filters occasions, 
   await expect(anchor).toContainText('امروز، ۳ دی ۱۴۰۵');
   await expect(anchor).toContainText('24 Dec 2026');
 
-  // Navigate months and verify return-to-today jump appears.
+  // Navigate months and verify return-to-today jump appears once in the header.
   const grid = page.getByRole('grid', { name: 'جدول ماه' });
   await page.getByRole('button', { name: 'ماه قبل' }).click();
-  await expect(page.getByRole('button', { name: 'بازگشت به امروز' })).toBeVisible();
-  await page.getByRole('button', { name: 'بازگشت به امروز' }).click();
+  await expect(page.locator('.tab-panel[data-tab="/calendar"]').getByRole('button', { name: 'امروز', exact: true })).toHaveCount(1);
+  await page.locator('.tab-panel[data-tab="/calendar"] header').getByRole('button', { name: 'امروز', exact: true }).click();
 
   // Occasion category controls are owned exclusively by Settings, not Calendar (R09).
   for (const label of ['ملی و ایران باستان', 'مذهبی', 'مناسبت‌های جهانی', 'در این روز (تولد و درگذشت)']) {

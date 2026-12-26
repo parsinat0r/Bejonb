@@ -24,6 +24,7 @@
   import BacklogSheet from './BacklogSheet.svelte';
   import BatchBar from './BatchBar.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
+  import PageHeader from '../../lib/ui/PageHeader.svelte';
 
   let ReviewComp = $state.raw<Component<{ today: IsoDate; onsessionchange?: (active: boolean) => void }> | null>(null);
   let reviewLoading = $state(false);
@@ -45,12 +46,13 @@
     else reviewSessionActive = false;
   });
 
-  let { busy, active = true, openEditor, toggle, rowAction }: {
+  let { busy, active = true, openEditor, toggle, rowAction, onai }: {
     busy: boolean;
     active?: boolean;
     openEditor: (trigger: HTMLElement, item: StudyItem | null, date: IsoDate) => void;
     toggle: (row: TodayOccurrence, date: IsoDate) => void;
     rowAction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement, date: IsoDate) => void;
+    onai?: (trigger: HTMLElement) => void;
   } = $props();
 
   const query = createPlanQuery();
@@ -246,7 +248,16 @@
 {/snippet}
 
 <div class="plan">
-  <h2 class="route-heading">برنامه‌ریز</h2>
+  <PageHeader>
+    <h2 class="route-heading">برنامه‌ریز</h2>
+    {#snippet actions()}
+      {#if onai && !(planView.mode === 'REVIEW' && reviewSessionActive) && !selected.length}
+        <button type="button" class="ph-btn" aria-label="دستیار هوش مصنوعی" onclick={(event) => onai(event.currentTarget)}>
+          <Icon name="sparkles" size={20} />
+        </button>
+      {/if}
+    {/snippet}
+  </PageHeader>
   {#if !(planView.mode === 'REVIEW' && reviewSessionActive)}
     <PlanToolbar subjects={query.subjects} subjectId={query.subjectId}
       ondate={(trigger) => { dateTrigger = trigger; dateOpen = true; }} />

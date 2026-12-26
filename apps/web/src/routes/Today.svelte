@@ -95,7 +95,7 @@
 </script>
 
 <div class="today-view">
-  <TodayHeader {date} {today} {onselect} {onadd} {onfreefocus} {onsettings} {busy} />
+  <TodayHeader {date} {today} {onselect} {onadd} {onfreefocus} {onai} {onsettings} {busy} />
   <WeekMonth {date} {today} {onselect} {hasTasks} />
 
   {#if all.length > 0 || (date === today && focusGoal > 0)}
@@ -208,12 +208,6 @@
         {#each groups as entry (entry.id)}<option value={entry.id}>{entry.name}</option>{/each}
       </select>
     </label>
-    {#if onai}
-      <button type="button" class="ai-chip" aria-label="دستیار هوش مصنوعی" onclick={(event) => onai(event.currentTarget)}>
-        <Icon name="sparkles" size={16} />
-        <span>دستیار</span>
-      </button>
-    {/if}
   </div>
 
   <TodayAgenda {pending} {completed} {busy} {ontoggle} {onedit} {onrowaction} {onadd} {onselect}
@@ -269,21 +263,6 @@
     padding-block: 8px 12px;
   }
   .filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-  .ai-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-block-size: var(--target-min);
-    padding-inline: 14px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-    font: var(--type-label-l);
-    cursor: pointer;
-    transition: transform 120ms ease;
-  }
-  .ai-chip:active { transform: scale(0.97); }
   .sr-filter { display: inline-flex; align-items: center; gap: 8px; min-inline-size: 0; }
   .filter-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .sr-filter select {

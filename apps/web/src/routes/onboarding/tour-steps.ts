@@ -69,7 +69,7 @@ export const TOUR_STEPS: Record<TourSection, readonly TourStep[]> = {
     },
     {
       id: 'story',
-      selector: '.tab-panel[data-tab="/analytics"] .story-btn',
+      selector: '.tab-panel[data-tab="/analytics"] header .ph-pill',
       copy: 'از گزارش روزت یه کارت بساز و اگه خواستی به اشتراک بذار.',
     },
   ],
