@@ -11,7 +11,7 @@
   const labels = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
 </script>
 
-<nav class="week-strip" aria-label="هفته">
+<nav class="week-strip" data-tour="week" aria-label="هفته">
   <div class="week-navigation">
     <button type="button" class="nav-arrow" aria-label="هفته قبل" onclick={() => onselect(addDays(date, -7))}>
       <Icon name="chevron-right" size={20} />

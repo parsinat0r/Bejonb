@@ -28,7 +28,7 @@
 
 <div class="cal-head">
   <PageHeader>
-    <h2 class="route-heading">تقویم</h2>
+    <h2 class="route-heading" data-tour="calendar-title">تقویم</h2>
     {#snippet actions()}
       {#if isAway}
         <button type="button" class="ph-btn ph-pill" onclick={ontoday}>
@@ -39,7 +39,7 @@
     {/snippet}
   </PageHeader>
 
-  <div class="cal-nav">
+  <div class="cal-nav" data-tour="month-nav">
     <button type="button" class="nav-disc" aria-label="ماه قبل" onclick={() => onshift(-1)}>
       <Icon name="chevron-right" size={20} />
     </button>

@@ -82,17 +82,17 @@
     <ReviewSession queue={sessionQueue} {today} onfinish={finishSession} />
   {:else}
     <header class="review-head">
-      <div class="title-row">
+      <div class="title-row" data-tour="review-due">
         <span class="head-icon" aria-hidden="true"><Icon name="review" size={18} /></span>
         <h3>جعبه مرور</h3>
         <ReviewCountBadge due={count.due} total={count.total} />
       </div>
       <div class="head-actions">
-        <button type="button" class="pill" onclick={(e) => openNew(e.currentTarget)}>
+        <button type="button" class="pill" data-tour="review-add" onclick={(e) => openNew(e.currentTarget)}>
           <Icon name="plus" size={16} /> افزودن کارت
         </button>
         {#if count.due > 0}
-          <button type="button" class="pill primary" onclick={startSession}>
+          <button type="button" class="pill primary" data-tour="review-start" onclick={startSession}>
             <Icon name="play" size={16} /> شروع مرور
           </button>
         {/if}

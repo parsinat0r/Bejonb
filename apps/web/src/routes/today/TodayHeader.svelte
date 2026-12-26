@@ -33,13 +33,13 @@
       </button>
     {/if}
     {#if onai}
-      <button type="button" class="ph-btn" aria-label="دستیار هوش مصنوعی"
+      <button type="button" class="ph-btn" data-tour="today-ai" aria-label="دستیار هوش مصنوعی"
         onclick={(event) => onai(event.currentTarget)}>
         <Icon name="sparkles" size={20} />
       </button>
     {/if}
     {#if onsettings}
-      <button type="button" class="ph-btn" aria-label="تنظیمات"
+      <button type="button" class="ph-btn" data-tour="gear" aria-label="تنظیمات"
         onclick={(event) => onsettings(event.currentTarget)}>
         <Icon name="settings" size={22} />
       </button>

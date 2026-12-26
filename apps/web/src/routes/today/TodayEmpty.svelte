@@ -10,7 +10,7 @@
   const doneState = $derived(hasItems && !filteredEmpty && !zeroEssentials);
 </script>
 
-<section class="today-empty">
+<section class="today-empty" data-tour="empty">
   <span class={['empty-badge', { done: doneState }]} aria-hidden="true">
     <Icon name={doneState ? 'check-circle' : 'event-available'} size={30} />
   </span>

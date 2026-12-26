@@ -84,7 +84,7 @@
     {/each}
   </nav>
 
-  <button class="fab" type="button" aria-label="افزودن وظیفه" onclick={(event) => onAdd?.(event.currentTarget)} disabled={!onAdd}>
+  <button class="fab" data-tour="add" type="button" aria-label="افزودن وظیفه" onclick={(event) => onAdd?.(event.currentTarget)} disabled={!onAdd}>
     <Icon name="plus" size={26} />
   </button>
 </div>

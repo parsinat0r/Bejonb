@@ -94,7 +94,7 @@
     ontoday={calendarView.goToday}
   />
 
-  <div class="today-anchor" aria-label="تاریخ امروز">
+  <div class="today-anchor" data-tour="anchor" aria-label="تاریخ امروز">
     <div class="anchor-dates">
       {#if calendarView.system === 'gregorian'}
         <strong class="anchor-primary" dir="ltr">{formatGregorian(calendarView.today, 'compact-en')}</strong>

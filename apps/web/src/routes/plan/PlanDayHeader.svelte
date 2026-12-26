@@ -20,7 +20,7 @@
       <p>کل روز: {toPersianDigits(snapshot.completedMinutes)} از {toPersianDigits(snapshot.plannedMinutes)} دقیقه انجام شده{#if overCap} · اضافه ظرفیت{/if}</p>
     </div>
     <div class="actions">
-      <button class="cap-pill" type="button" aria-label={`ویرایش ظرفیت روز، ${toPersianDigits(snapshot.capMinutes)} دقیقه ظرفیت`} onclick={(event) => oncap(event.currentTarget)}>
+      <button class="cap-pill" data-tour="capacity" type="button" aria-label={`ویرایش ظرفیت روز، ${toPersianDigits(snapshot.capMinutes)} دقیقه ظرفیت`} onclick={(event) => oncap(event.currentTarget)}>
         {toPersianDigits(snapshot.capMinutes)} دقیقه ظرفیت
       </button>
       <button class="add-disc" type="button" aria-label={`افزودن وظیفه به ${day}`} onclick={(event) => onadd(event.currentTarget)}>

@@ -19,7 +19,7 @@
     <span class="total tabular-fa">{formatDuration(totalMinutes)}</span>
   </header>
   {#if onshift}
-    <div class="week-nav" role="group" aria-label="جابه‌جایی هفته">
+    <div class="week-nav" data-tour="stats-week" role="group" aria-label="جابه‌جایی هفته">
       <button type="button" class="nav-disc" aria-label="هفته قبل" onclick={() => onshift(-1)}>
         <Icon name="chevron-right" size={20} />
       </button>

@@ -20,10 +20,10 @@
     <button type="button" class="sec-btn" aria-pressed={planView.section === 'day'} onclick={() => planView.setSection('day')}>
       {isAway ? 'روز انتخابی' : 'امروز'}
     </button>
-    <button type="button" class="sec-btn" aria-pressed={planView.section === 'upcoming'} onclick={() => planView.setSection('upcoming')}>
+    <button type="button" class="sec-btn" data-tour="upcoming" aria-pressed={planView.section === 'upcoming'} onclick={() => planView.setSection('upcoming')}>
       روزهای بعد
     </button>
-    <button type="button" class="sec-btn" aria-pressed={planView.section === 'inbox'} onclick={() => planView.setSection('inbox')}>
+    <button type="button" class="sec-btn" data-tour="inbox" aria-pressed={planView.section === 'inbox'} onclick={() => planView.setSection('inbox')}>
       <span>صندوق</span>{#if inboxCount > 0}<span class="cnt">{toPersianDigits(inboxCount)}</span>{/if}
     </button>
   </div>

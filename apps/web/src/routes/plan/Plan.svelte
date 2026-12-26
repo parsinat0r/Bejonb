@@ -273,7 +273,7 @@
             <Icon name="sparkles" size={20} />
           </button>
         {/if}
-        <button type="button" class="ph-btn ph-pill" onclick={(e) => {
+        <button type="button" class="ph-btn ph-pill" data-tour="views" onclick={(e) => {
           viewsTrigger = e.currentTarget;
           ViewsMod ??= import('./PlanViews.svelte');
           viewsOpen = true;
@@ -307,7 +307,7 @@
     {/if}
   {:else}
     {#if suggestions.length && baseMode && planView.section === 'day' && planView.selectedDate === planView.today}
-      <button type="button" class="triage-line" disabled={busy} onclick={(e) => showRecovery(e.currentTarget)}>
+      <button type="button" class="triage-line" data-tour="triage" disabled={busy} onclick={(e) => showRecovery(e.currentTarget)}>
         <span class="tabular-fa">
           {#if overdueCount}{toPersianDigits(overdueCount)} وظیفه از قبل مونده{/if}{#if overdueCount && overflowCount} · {/if}{#if overflowCount}{toPersianDigits(overflowCount)} دقیقه بیش از ظرفیت{/if}
         </span>

@@ -69,7 +69,7 @@
   }
 </script>
 
-<li data-today-row class={{ selected, done: row.done }} style:--rail-color={railColor}>
+<li data-today-row data-tour={!row.done ? 'task' : undefined} class={{ selected, done: row.done }} style:--rail-color={railColor}>
   <TaskSwipe enabled={!row.done && selected === undefined}
     onlongpress={onlongpress ? select : undefined}
     oncommit={!row.done && selected === undefined ? (direction) => direction === 'right' ? toggle() : openDetails() : undefined}>
@@ -97,7 +97,7 @@
         </small>
       </button>
       {#if onplay && !row.done && selected === undefined}
-        <button type="button" class="icon-btn row-play" disabled={busy}
+        <button type="button" class="icon-btn row-play" data-tour="play" disabled={busy}
           aria-label={`شروع تمرکز برای ${row.item.title}، ${toPersianDigits(Math.max(1, row.item.estimatedMinutes))} دقیقه`}
           onclick={(e) => onplay(row.item, e.currentTarget)}><Icon name="play" size={22} /></button>
       {/if}

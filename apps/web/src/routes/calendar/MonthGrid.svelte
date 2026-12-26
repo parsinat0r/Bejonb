@@ -106,6 +106,7 @@
             role="gridcell"
             class={['cal-cell', { red: slot.day.isRedDay, today: slot.day.isToday, selected: slot.day.date === selectedDate }]}
             data-date={slot.day.date}
+            data-tour="day"
             aria-current={slot.day.isToday ? 'date' : undefined}
             aria-selected={slot.day.date === selectedDate}
             aria-label={describeDay(slot.day, filterOccasions(slot.day.occasions, categories).length, taskCounts.get(slot.day.date) ?? 0)}

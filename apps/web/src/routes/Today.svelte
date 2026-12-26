@@ -118,7 +118,7 @@
   <p class="day-line">{daySummary}</p>
 
   {#if all.length > 0 || (date === today && focusGoal > 0)}
-    <section class={['hero', { complete: floorComplete }]} aria-label="نمای سریع امروز">
+    <section class={['hero', { complete: floorComplete }]} data-tour="summary" aria-label="نمای سریع امروز">
       <div class="hero-top">
         <div class="hero-copy">
           <strong>{formatDuration(done)} <small>انجام‌شده</small></strong>

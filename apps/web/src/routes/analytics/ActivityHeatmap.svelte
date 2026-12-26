@@ -48,7 +48,7 @@
     </p>
   </details>
   <details class="day-details">
-    <summary>جزئیات روزها</summary>
+    <summary data-tour="stats-days">جزئیات روزها</summary>
     <div class="week-picker">
       <button type="button" class="wk-btn" disabled={weekIndex <= 0} aria-label="هفته قبل در نقشه" onclick={() => { selectedWeek = weekIndex - 1; }}>قبلی</button>
       <span class="wk-label tabular-fa">هفته {toPersianDigits(weekIndex + 1)} از {toPersianDigits(weeks.length)}</span>

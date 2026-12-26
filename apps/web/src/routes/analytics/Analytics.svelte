@@ -46,7 +46,7 @@
   <PageHeader>
     <h2 class="route-heading">آمار</h2>
     {#snippet actions()}
-      <button type="button" class="ph-btn ph-pill" onclick={(event) => openWeekStory(event.currentTarget)}>
+      <button type="button" class="ph-btn ph-pill" data-tour="stats-card" onclick={(event) => openWeekStory(event.currentTarget)}>
         <Icon name="sparkles" size={16} />
         <span>کارت امروز</span>
       </button>
@@ -54,13 +54,13 @@
   </PageHeader>
 
   {#if !hasAnySession && completions.length === 0}
-    <div class="empty-hero" role="status">
+    <div class="empty-hero" data-tour="stats-total" role="status">
       <span class="empty-badge" aria-hidden="true"><Icon name="analytics" size={28} /></span>
       <p>هنوز جلسه‌ای ثبت نکردی</p>
       <button type="button" class="pill primary" onclick={() => pushTab('/today')}>رفتن به امروز</button>
     </div>
   {:else}
-    <div class="summary-hero">
+    <div class="summary-hero" data-tour="stats-total">
       <svg class="hero-clover" viewBox="0 0 100 100" aria-hidden="true">
         <path
           fill="currentColor"
