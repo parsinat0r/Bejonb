@@ -18,12 +18,12 @@ test('replays 4-step onboarding, opens install hint, toggles reminder, and isola
 
   // Onboarding replay
   await settings.getByRole('button', { name: /راهنما و درباره بجنب/ }).click();
-  await settings.getByRole('button', { name: /راهنمای استفاده/ }).click();
-  const ob = page.getByRole('dialog', { name: 'خوش اومدی به بجنب' });
-  await expect(ob).toContainText('مرحله ۱ از ۴');
-  await ob.getByRole('button', { name: 'بعدی' }).click();
-  await expect(ob).toContainText('مرحله ۲ از ۴');
-  await ob.getByRole('button', { name: 'رد کردن' }).click();
+  await settings.getByRole('button', { name: /دیدن دوبارهٔ راه‌اندازی/ }).click();
+  const ob = page.getByRole('dialog', { name: 'به بجنب خوش اومدی' });
+  await expect(ob).toContainText('مرحلهٔ ۱ از ۴');
+  await ob.getByRole('button', { name: 'شروع کنیم' }).click();
+  await expect(page.getByRole('dialog', { name: 'ظاهر بجنب رو انتخاب کن' })).toContainText('مرحلهٔ ۲ از ۴');
+  await page.getByRole('dialog', { name: 'ظاهر بجنب رو انتخاب کن' }).getByRole('button', { name: 'رد کردن' }).click();
   await expect(ob).toHaveCount(0);
 
   // Install hint

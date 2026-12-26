@@ -357,7 +357,7 @@ for (const scheme of schemes) {
     try {
       const entryHash = await seedVpPage(page, buildRichSnapshot(), '/calendar');
       await expect(page.locator('.cal-grid .cal-corners').first()).toBeVisible();
-      await expect(page.locator('.cal-systems .seg-btn[aria-pressed="true"]')).toContainText('شمسی');
+      await expect(page.locator('.today-anchor')).toBeVisible();
       await captureVpState(page, 'VP12', scheme, 'L5-calendar-grid', entryHash);
     } finally {
       await ctx.close();
@@ -394,10 +394,11 @@ for (const scheme of schemes) {
     const page = await ctx.newPage();
     try {
       const entryHash = await seedVpPage(page, buildRichSnapshot(), '/plan');
-      await expect(page.locator('.triage-tiles')).toBeVisible();
+      await expect(page.locator('.triage-line')).toBeVisible();
       await expect(page.locator('.cap-meter').first()).toBeVisible();
       await captureVpState(page, 'VP14-VP15', scheme, 'L6-plan-list', entryHash);
-      await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'برد' }).click();
+      await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+      await page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('group', { name: 'نوع نمایش' }).getByRole('button', { name: 'برد' }).click();
       await expect(page.locator('.lane').first()).toBeVisible();
       await captureVpState(page, 'VP16', scheme, 'L6-plan-board', entryHash);
     } finally {

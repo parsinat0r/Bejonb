@@ -83,10 +83,14 @@ test.describe('first-visit installation guidance', () => {
 
   test('shows Safari steps after dismissing the tour and defers on reload (R17)', async ({ page }) => {
     await page.goto('/today');
-    const tour = page.getByRole('dialog', { name: 'راهنمای بخش' });
+    const setup = page.getByRole('dialog', { name: 'به بجنب خوش اومدی' });
+    const tour = page.getByRole('dialog', { name: 'از یه وظیفه شروع کن' });
     const install = page.getByRole('dialog', { name: 'بجنب رو به صفحهٔ اصلی اضافه کن' });
-    await expect(tour).toBeVisible();
+    await expect(setup).toBeVisible();
     await expect(install).toHaveCount(0);
+    await setup.getByRole('button', { name: 'رد کردن' }).click();
+    await expect(setup).toHaveCount(0);
+    await expect(tour).toBeVisible();
     await tour.getByRole('button', { name: 'رد کردن' }).click();
     await expect(tour).toHaveCount(0);
     await expect(install).toHaveCount(0);

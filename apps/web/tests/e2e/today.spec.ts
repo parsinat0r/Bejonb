@@ -99,10 +99,11 @@ test('Back dismisses quick add and native horizontal scrolling selects the Analy
   await expect(page).toHaveURL(/\/today$/);
   const pager = page.locator('.tab-pager');
   await expect(pager).toHaveCSS('scroll-snap-type', 'x mandatory');
-  await pager.evaluate((element) => element.scrollTo({
-    left: -element.clientWidth * 3,
-    behavior: 'instant',
-  }));
+  await pager.evaluate((element) => {
+    // WebKit's test driver has no native horizontal touch swipe.
+    element.dispatchEvent(new WheelEvent('wheel', { deltaX: -element.clientWidth * 3 }));
+    element.scrollTo({ left: -element.clientWidth * 3, behavior: 'instant' });
+  });
   await expect(page.getByRole('link', { name: 'آمار' })).toHaveAttribute('aria-current', 'page');
   await expect(page).toHaveURL(/\/analytics$/);
   await expect(page.getByRole('heading', { name: 'آمار' })).toBeInViewport();

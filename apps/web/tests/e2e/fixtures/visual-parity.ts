@@ -314,6 +314,7 @@ export async function sampleNativePagerSwipe(page: Page): Promise<SwipeSample> {
 
     try {
       const targetX = -pager.clientWidth;
+      pager.dispatchEvent(new WheelEvent('wheel', { deltaX: targetX }));
       pager.scrollTo({ left: targetX, behavior: 'smooth' });
       await new Promise((r) => setTimeout(r, 900));
     } finally {

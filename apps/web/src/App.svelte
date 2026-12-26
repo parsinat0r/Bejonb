@@ -219,18 +219,16 @@
     pagerTarget = tab;
     const width = pager.clientWidth;
     if (width <= 0) return;
-    const target = snapLeftForIndex(tabs.indexOf(tab), width);
+    const instant = !smooth || reducedMotion();
+    const index = tabs.indexOf(tab);
     pager.scrollTo({
-      left: target,
-      behavior: smooth && !reducedMotion() ? 'smooth' : 'instant',
+      left: snapLeftForIndex(index, width),
+      behavior: instant ? 'instant' : 'smooth',
     });
-    if (!smooth || reducedMotion()) {
+    if (instant) {
       requestAnimationFrame(() => {
         if (!pager || userScrollArmed || pagerTarget !== tab) return;
-        const w = pager.clientWidth;
-        if (w > 0 && tabs[clampedScrollIndex(pager.scrollLeft, w, tabs.length)] !== tab) {
-          pager.scrollTo({ left: snapLeftForIndex(tabs.indexOf(tab), w), behavior: 'instant' });
-        }
+        pager.scrollTo({ left: snapLeftForIndex(index, pager.clientWidth), behavior: 'instant' });
       });
     }
   }
@@ -244,6 +242,8 @@
     if (nav.overlay && event.key === 'Escape') {
       event.preventDefault();
       closeOverlay();
+    } else if (!event.defaultPrevented && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      userScrollArmed = true;
     }
   }
 
@@ -291,18 +291,26 @@
       pager.style.removeProperty('block-size');
     }
 
+    function pagerBlocked() {
+      return nav.overlay || editorOpen || rowScopeOpen || manager || document.querySelector('dialog[open]');
+    }
+
     function commitSettled() {
       if (!pager || pointerDown) return;
       const width = pager.clientWidth;
       if (width <= 0) return;
       const idx = clampedScrollIndex(pager.scrollLeft, width, tabs.length);
       const tab = tabs[idx]!;
-      if (pagerTarget && tab !== pagerTarget) return;
       pagerTarget = null;
       releaseHeight();
-      if (tab === nav.tab || editorOpen || rowScopeOpen || manager || nav.overlay || document.querySelector('dialog[open]')) return;
-      savedScroll[nav.tab] = window.scrollY;
-      mountedTabs[tab] = true;
+      const fromUser = userScrollArmed;
+      userScrollArmed = false;
+      if (tab === nav.tab || pagerBlocked()) return;
+      // WebKit can snap back after the dock animation when it scrolls a control into view.
+      if (!fromUser) {
+        movePager(nav.tab);
+        return;
+      }
       fromPager = true;
       pushTab(tab);
       fromPager = false;
@@ -337,21 +345,13 @@
     }
 
     const onScroll = () => {
-      if (pagerTarget || nav.overlay || editorOpen || rowScopeOpen || manager || document.querySelector('dialog[open]')) return;
+      if (pagerTarget || pagerBlocked()) return;
       if (lockedHeight === 0) lockHeight();
       scheduleSettle();
     };
     const onScrollEnd = () => {
       window.clearTimeout(settleTimer);
       cancelAnimationFrame(settleRaf);
-      if (pagerTarget) {
-        const w = pager.clientWidth;
-        if (w > 0 && tabs[clampedScrollIndex(pager.scrollLeft, w, tabs.length)] === pagerTarget) {
-          pagerTarget = null;
-          releaseHeight();
-        }
-        return;
-      }
       commitSettled();
     };
     clearPagerSettle = () => {
@@ -361,7 +361,8 @@
     };
     const onPointerDown = (event: Event) => {
       if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
-      pointerDown = true;
+      if (event instanceof WheelEvent && !event.deltaX && !event.shiftKey) return;
+      pointerDown = event.type !== 'wheel';
       userScrollArmed = true;
       pagerTarget = null;
     };
@@ -395,7 +396,8 @@
         if (previousOverlay === 'focus') focusModule?.focusView.handleOverlayDismissed();
         const target = opener;
         opener = null;
-        void tick().then(() => target?.focus({ preventScroll: true }));
+        // Safari may still restore history focus while dispatching popstate.
+        requestAnimationFrame(() => { if (!nav.overlay) target?.focus({ preventScroll: true }); });
       }
       previousTab = tab;
       previousOverlay = overlay;
