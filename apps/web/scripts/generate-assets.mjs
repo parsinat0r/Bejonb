@@ -56,7 +56,13 @@ async function run() {
   // Maskable safe zone: keep the mark inside the central 60% of the canvas.
   await logoOnBackground(512, 0.6, resolve(iconsDir, 'icon-maskable-512.png'));
 
-  await sharp(walkingSteps).webp({ quality: 86, alphaQuality: 100 }).toFile(resolve(brandDir, 'walking-steps.webp'));
+  const { data: mask, info } = await sharp(walkingSteps).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  // The mask is composited at 12% opacity, so rounding alpha changes the result by at most one color level.
+  for (let offset = 0; offset < mask.length; offset += 4) {
+    mask.fill(255, offset, offset + 3);
+    mask[offset + 3] = Math.round(mask[offset + 3] / 17) * 17;
+  }
+  await sharp(mask, { raw: info }).webp({ lossless: true, effort: 6 }).toFile(resolve(brandDir, 'walking-steps.webp'));
   console.log('Generated public/icons/* and public/brand/walking-steps.webp');
 }
 

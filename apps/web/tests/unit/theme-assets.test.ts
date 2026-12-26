@@ -48,6 +48,16 @@ describe('Persian type and brand assets', () => {
     }
   });
 
+  it('keeps the walking-steps mask within its alpha quantization bound', async () => {
+    const alpha = (path: string) => sharp(path).ensureAlpha().extractChannel(3).raw().toBuffer();
+    const [original, optimized] = await Promise.all([
+      alpha('docs/brand/img_walking_steps.png'),
+      alpha('public/brand/walking-steps.webp'),
+    ]);
+    expect(optimized.length).toBe(original.length);
+    expect(optimized.reduce((largest, value, i) => Math.max(largest, Math.abs(value - original[i]!)), 0)).toBeLessThanOrEqual(8);
+  });
+
   it('inlines all 79 pinned Compose Rounded symbols in index.html with exact paths and no JS sprite dictionary', () => {
     const iconSource = readFileSync('src/lib/ui/Icon.svelte', 'utf8');
     const appSource = readFileSync('src/App.svelte', 'utf8');
