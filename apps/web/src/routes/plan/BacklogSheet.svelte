@@ -11,22 +11,22 @@
     onapply: (moves: BatchMove[]) => Promise<void>;
   } = $props();
 
-  let keep = $state.raw(new Set<string>());
+  let chosen = $state.raw(new Set<string>());
   let busy = $state(false);
   let error = $state(false);
   const movable = $derived(rows.filter((row) => row.suggestedDate !== null));
   const unmovable = $derived(rows.filter((row) => row.suggestedDate === null));
-  const picked = $derived(movable.filter((row) => !keep.has(row.itemId)));
+  const picked = $derived(movable.filter((row) => chosen.has(row.itemId)));
 
   $effect(() => {
-    if (open) { keep = new Set(); error = false; }
+    if (open) { chosen = new Set(); error = false; }
   });
 
   function change(id: string, checked: boolean) {
-    const next = new Set(keep);
-    if (checked) next.delete(id);
-    else next.add(id);
-    keep = next;
+    const next = new Set(chosen);
+    if (checked) next.add(id);
+    else next.delete(id);
+    chosen = next;
   }
 
   async function apply() {
@@ -47,12 +47,12 @@
   }
 </script>
 
-<Sheet {open} fit title="ساماندهی وظایف" returnFocus={trigger} onclose={() => { if (!busy) onclose(); }}>
+<Sheet {open} fit title="برای چه روزی بذاریم؟" returnFocus={trigger} onclose={() => { if (!busy) onclose(); }}>
   <div class="scope-row">
-    <p class="scope-note">محدوده: همه گروه‌ها · امروز</p>
+    <p class="scope-note">پیشنهادها برای همهٔ گروه‌هاست.</p>
     {#if movable.length > 1}
       <button type="button" class="toggle-all" disabled={busy}
-        onclick={() => { keep = picked.length === movable.length ? new Set(movable.map((r) => r.itemId)) : new Set(); }}>
+        onclick={() => { chosen = picked.length === movable.length ? new Set() : new Set(movable.map((r) => r.itemId)); }}>
         {picked.length === movable.length ? 'لغو همه' : 'انتخاب همه'}
       </button>
     {/if}
@@ -63,7 +63,7 @@
       {#each movable as row (row.itemId)}
         <li>
           <label>
-            <input type="checkbox" checked={!keep.has(row.itemId)}
+            <input type="checkbox" checked={chosen.has(row.itemId)}
               disabled={busy} onchange={(event) => change(row.itemId, event.currentTarget.checked)} />
             <span><bdi>{row.title}</bdi> · {row.reason === 'OVERDUE' ? 'عقب‌افتاده' : 'بیش از ظرفیت'}</span>
           </label>
@@ -79,7 +79,7 @@
       {#each unmovable as row (row.itemId)}
         <li>
           <p><bdi>{row.title}</bdi> · {row.reason === 'OVERDUE' ? 'عقب‌افتاده' : 'بیش از ظرفیت'}</p>
-          <p>تاریخ مناسبی پیدا نشد</p>
+          <p>تا هفت روز آینده جا پیدا نشد.</p>
         </li>
       {/each}
     </ul>
@@ -88,8 +88,8 @@
     {#if error}<p role="alert">پیشنهادها تغییر کردند یا ذخیره انجام نشد. دوباره تلاش کن.</p>{/if}
     <p>{toPersianDigits(picked.length)} وظیفه · {formatDuration(picked.reduce((sum, row) => sum + row.minutes, 0))}</p>
     <div class="actions">
-      <button type="button" class="shell-action" disabled={busy} onclick={onclose}>انصراف</button>
-      <button type="button" class="shell-action confirm" disabled={busy || !picked.length} onclick={apply}>اعمال پیشنهادها</button>
+      <button type="button" class="shell-action" disabled={busy} onclick={onclose}>بعداً</button>
+      <button type="button" class="shell-action confirm" disabled={busy || !picked.length} onclick={apply}>انتقال {toPersianDigits(picked.length)} وظیفه</button>
     </div>
   {/snippet}
 </Sheet>
