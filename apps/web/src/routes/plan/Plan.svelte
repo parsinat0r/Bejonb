@@ -2,12 +2,13 @@
   import { type Component, type ComponentProps } from 'svelte';
   import { app } from '../../lib/state/app.svelte';
   import { createPlanQuery, planView, type PlanDayGroup } from '../../lib/state/plan-view.svelte';
+  import { inboxItems, logbookGroups, upcomingDays } from '../../lib/domain/engine/plan-sections';
   import { pushUndo } from '../../lib/state/undo.svelte';
+  import { addDays } from '../../lib/domain/date/gregorian';
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import { formatJalali } from '../../lib/domain/date/jalali';
   import { formatDuration } from '../../lib/domain/text/duration';
   import { applyBatchMove, overdueCandidates, type BatchMove } from '../../lib/domain/engine/overdue-triage';
-  import { selectNextAction } from '../../lib/domain/engine/next-action';
   import { isRecurring } from '../../lib/domain/engine/recurrence';
   import { trackSheetBack } from '../../lib/ui/sheet-history';
   import type { PlannedOccurrence } from '../../lib/domain/engine/plan-projection';
@@ -16,9 +17,6 @@
   import JalaliDialog from '../today/JalaliDialog.svelte';
   import TaskRow from '../today/TaskRow.svelte';
   import type { TodayOccurrence } from '../today/today-selectors';
-  import Burnup from './Burnup.svelte';
-  import PlanBoard from './PlanBoard.svelte';
-  import PlanCalendar from './PlanCalendar.svelte';
   import PlanList from './PlanList.svelte';
   import PlanToolbar from './PlanToolbar.svelte';
   import BacklogSheet from './BacklogSheet.svelte';
@@ -30,6 +28,13 @@
   let reviewLoading = $state(false);
   let reviewLoadError = $state(false);
   let reviewSessionActive = $state(false);
+  let BoardComp = $state.raw<Component<{ rows: PlannedOccurrence[]; inbox: PlannedOccurrence[]; row: any; onstatus: any; onschedule: any }> | null>(null);
+  let CalComp = $state.raw<Component<{ groups: PlanDayGroup[]; row: any; onadd: any; oncap: any }> | null>(null);
+  let ViewsMod = $state<Promise<typeof import('./PlanViews.svelte')>>();
+  let BurnupMod = $state<Promise<typeof import('./Burnup.svelte')>>();
+  let viewsOpen = $state(false);
+  let viewsTrigger = $state<HTMLElement | null>(null);
+  let burnupOpen = $state(false);
 
   function ensureReview() {
     if (ReviewComp || reviewLoading) return;
@@ -44,6 +49,12 @@
   $effect(() => {
     if (planView.mode === 'REVIEW') ensureReview();
     else reviewSessionActive = false;
+    if (planView.mode === 'KANBAN' && !BoardComp) {
+      import('./PlanBoard.svelte').then((m) => { BoardComp = m.default; }).catch(() => {});
+    }
+    if (planView.mode === 'CALENDAR' && !CalComp) {
+      import('./PlanCalendar.svelte').then((m) => { CalComp = m.default; }).catch(() => {});
+    }
   });
 
   let { busy, active = true, openEditor, toggle, rowAction, onai, ondirectfocus }: {
@@ -70,7 +81,7 @@
   let selectionContext = $state('');
   let moving = $state(false);
   let releaseSelection: (() => void) | undefined;
-  const context = $derived(JSON.stringify([planView.mode, planView.frame, query.subjectId, planView.selectedDate]));
+  const context = $derived(JSON.stringify([planView.mode, planView.frame, planView.section, query.subjectId, planView.selectedDate]));
 
   let recoveryOpen = $state(false);
   let recoveryTrigger = $state<HTMLElement>();
@@ -78,20 +89,24 @@
   const suggestions = $derived(overdueCandidates(query.input, planView.today));
   const overdueCount = $derived(suggestions.filter((c) => c.reason === 'OVERDUE').length);
   const overflowCount = $derived(suggestions.filter((c) => c.reason !== 'OVERDUE').length);
-  let now = $state(Date.now());
-  const next = $derived(selectNextAction(query.input, now));
+  const activeGroupName = $derived(query.subjectId ? query.subjects.find((s) => s.id === query.subjectId)?.name : null);
+  const baseMode = $derived(planView.mode === 'LIST' && planView.frame === 'TODAY');
+  const upcomingList = $derived(baseMode && planView.section === 'upcoming'
+    ? upcomingDays(query.input, planView.upcomingStart, 7, query.subjectId).filter((g) => g.rows.length > 0)
+    : []);
+  const inboxList = $derived(inboxItems(query.input, query.subjectId));
+  const logbookList = $derived(planView.mode === 'LIST' && planView.section === 'logbook'
+    ? logbookGroups(query.input, planView.logbookEnd, 30, query.subjectId, planView.logbookEnd === planView.today)
+    : []);
 
   $effect(() => {
     if (!active) return;
     planView.refreshToday();
-    now = Date.now();
-    const refresh = () => {
-      if (!document.hidden) { planView.refreshToday(); now = Date.now(); }
-    };
+    const refresh = () => { if (!document.hidden) planView.refreshToday(); };
     const afterBack = () => queueMicrotask(releaseIfClear);
     window.addEventListener('popstate', afterBack, true);
     document.addEventListener('visibilitychange', refresh);
-    const timer = window.setInterval(() => { planView.refreshToday(); now = Date.now(); }, 60_000);
+    const timer = window.setInterval(() => planView.refreshToday(), 60_000);
     return () => {
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('popstate', afterBack, true);
@@ -110,7 +125,6 @@
   }
 
   function releaseIfClear() {
-    // When a picker is closing, its own Back entry needs to pop first.
     if (!selected.length && !document.querySelector('dialog[open]')) {
       releaseSelection?.();
       releaseSelection = undefined;
@@ -241,29 +255,45 @@
   {const date = $derived(item.occurrenceDate || planView.selectedDate)}
   <TaskRow row={taskRow(item)} {busy}
     onlongpress={() => select(item)}
-    selected={selected.length ? selected.some((row) => sameRow(row, item)) : undefined}
-    dateLabel={planView.mode === 'KANBAN' ? item.occurrenceDate ? formatJalali(date, 'short') : 'صندوق ورودی' : undefined}
-    ontoggle={(row) => toggle(row, date)}
+    selected={selected.length ? selected.some((r) => sameRow(r, item)) : undefined}
+    dateLabel={planView.mode === 'KANBAN' ? item.occurrenceDate ? formatJalali(date, 'short') : 'صندوق' : undefined}
+    ontoggle={(r) => toggle(r, date)}
     onplay={ondirectfocus && item.occurrenceDate ? (task, trigger) => ondirectfocus(task, date, trigger) : undefined}
     onedit={(trigger, task) => openEditor(trigger, task, date)}
-    onrowaction={(kind, row, trigger) => rowAction(kind, row, trigger, date)} />
+    onrowaction={(kind, r, trigger) => rowAction(kind, r, trigger, date)} />
 {/snippet}
 
 <div class="plan">
   <PageHeader>
     <h2 class="route-heading">برنامه‌ریز</h2>
     {#snippet actions()}
-      {#if onai && !(planView.mode === 'REVIEW' && reviewSessionActive) && !selected.length}
-        <button type="button" class="ph-btn" aria-label="دستیار هوش مصنوعی" onclick={(event) => onai(event.currentTarget)}>
-          <Icon name="sparkles" size={20} />
+      {#if !(planView.mode === 'REVIEW' && reviewSessionActive) && !selected.length}
+        {#if onai}
+          <button type="button" class="ph-btn" aria-label="دستیار هوش مصنوعی" onclick={(e) => onai(e.currentTarget)}>
+            <Icon name="sparkles" size={20} />
+          </button>
+        {/if}
+        <button type="button" class="ph-btn ph-pill" onclick={(e) => {
+          viewsTrigger = e.currentTarget;
+          ViewsMod ??= import('./PlanViews.svelte');
+          viewsOpen = true;
+        }}>
+          <span>نمای برنامه</span>
         </button>
       {/if}
     {/snippet}
   </PageHeader>
+
   {#if !(planView.mode === 'REVIEW' && reviewSessionActive)}
-    <PlanToolbar subjects={query.subjects} subjectId={query.subjectId}
-      ondate={(trigger) => { dateTrigger = trigger; dateOpen = true; }} />
+    <PlanToolbar inboxCount={inboxList.length} />
+    {#if activeGroupName}
+      <button type="button" class="filter-chip" onclick={() => planView.setSubject(null)}>
+        <span>گروه {activeGroupName}</span>
+        <Icon name="close" size={14} />
+      </button>
+    {/if}
   {/if}
+
   {#if planView.mode === 'REVIEW'}
     {#if ReviewComp}
       <ReviewComp today={planView.today} onsessionchange={(value) => { reviewSessionActive = value; }} />
@@ -276,39 +306,66 @@
       <p role="status">در حال بارگیری جعبه مرور…</p>
     {/if}
   {:else}
-    {#if next || suggestions.length}
-      <div class="triage-tiles" inert={selected.length > 0}>
-        {#if next}
-          <button type="button" class="triage-tile next" disabled={busy} aria-label={`ویرایش قدم بعدی: ${next.item.title}`}
-            onclick={(event) => next && openEditor(event.currentTarget, next.item, next.occurrenceDate)}>
-            <span class="triage-icon"><Icon name="flag" size={18} /></span>
-            <span class="triage-copy"><strong>قدم بعدی</strong><small>{next.item.title}</small></span>
-          </button>
-        {/if}
-        {#if suggestions.length}
-          <button type="button" class={['triage-tile', 'triage-manage', { 'is-over': overflowCount > 0 }]} disabled={busy} onclick={(event) => showRecovery(event.currentTarget)}>
-            <span class="triage-icon"><Icon name={overflowCount > 0 ? 'warning' : 'tune'} size={18} /></span>
-            <span class="triage-copy">
-              <strong>ساماندهی · همه گروه‌ها</strong>
-              <small class="tabular-fa">
-                {#if overdueCount}{toPersianDigits(overdueCount)} عقب‌افتاده{/if}{#if overdueCount && overflowCount} · {/if}{#if overflowCount}{toPersianDigits(overflowCount)} بیش از ظرفیت{/if}
-              </small>
-            </span>
-          </button>
-        {/if}
-      </div>
+    {#if suggestions.length && baseMode && planView.section === 'day' && planView.selectedDate === planView.today}
+      <button type="button" class="triage-line" disabled={busy} onclick={(e) => showRecovery(e.currentTarget)}>
+        <span class="tabular-fa">
+          {#if overdueCount}{toPersianDigits(overdueCount)} وظیفه از قبل مونده{/if}{#if overdueCount && overflowCount} · {/if}{#if overflowCount}{toPersianDigits(overflowCount)} دقیقه بیش از ظرفیت{/if}
+        </span>
+        <strong>بررسی</strong>
+      </button>
     {/if}
-    {#if !query.rows.length}
-      <p role="status">{!query.hasItems ? 'هنوز وظیفه‌ای برای برنامه نداری'
-        : query.subjectId && query.hasFrameItems ? 'با این فیلتر وظیفه‌ای نیست' : 'برنامه این بازه خالی است'}</p>
-    {/if}
+
     {#if planView.mode === 'KANBAN'}
-      <PlanBoard rows={query.rows} inbox={query.inbox} {row} onstatus={setStatus} onschedule={scheduleInbox} />
+      {#if BoardComp}
+        <BoardComp rows={query.rows} inbox={query.inbox} {row} onstatus={setStatus} onschedule={scheduleInbox} />
+      {:else}<p role="status">در حال بارگیری برد…</p>{/if}
     {:else if planView.mode === 'CALENDAR'}
-      <PlanCalendar groups={query.groups} {row} onadd={add} oncap={showCap} />
+      {#if CalComp}
+        <CalComp groups={query.groups} {row} onadd={add} oncap={showCap} />
+      {:else}<p role="status">در حال بارگیری ماه…</p>{/if}
+    {:else if baseMode && planView.section === 'upcoming'}
+      {#each upcomingList as group (group.date)}
+        <section class="sec-day" data-plan-day={group.date}>
+          <h3>{formatJalali(group.date, 'long')}</h3>
+          <ul>{#each group.rows as item (item.item.id + '|' + item.occurrenceKey)}{@render row(item)}{/each}</ul>
+        </section>
+      {:else}
+        <p role="status">هفت روز پیش رو خالیه.</p>
+      {/each}
+      <div class="pager-btns">
+        {#if planView.upcomingStart > addDays(planView.today, 1)}
+          <button type="button" class="shell-action" onclick={() => planView.stepUpcoming(-1)}>۷ روز قبل</button>
+        {/if}
+        <button type="button" class="shell-action" onclick={() => planView.stepUpcoming(1)}>۷ روز بعد</button>
+      </div>
+    {:else if baseMode && planView.section === 'inbox'}
+      {#if inboxList.length}
+        <ul>{#each inboxList as item (item.item.id)}{@render row(item)}{/each}</ul>
+      {:else}
+        <p role="status">صندوقت خالیه. وظایف بدون تاریخ اینجا میان.</p>
+      {/if}
+    {:else if planView.mode === 'LIST' && planView.section === 'logbook'}
+      {#each logbookList as group (group.date || 'undated')}
+        <section class="sec-day">
+          <h3>{group.date ? formatJalali(group.date, 'long') : 'بدون تاریخ'}</h3>
+          <ul>{#each group.rows as item (item.item.id + '|' + item.occurrenceKey)}{@render row(item)}{/each}</ul>
+        </section>
+      {:else}
+        <p role="status">توی این بازه هنوز وظیفه‌ای انجام نشده.</p>
+      {/each}
+      <button type="button" class="shell-action" onclick={() => planView.stepLogbook(-1)}>۳۰ روز قبل</button>
     {:else}
+      {#if !query.rows.length}
+        <p role="status">{!query.hasItems ? 'برای امروز چیزی نچیدی.'
+          : query.subjectId && query.hasFrameItems ? 'با این گروه چیزی پیدا نشد.' : 'برای این روز برنامه‌ای نداری.'}</p>
+      {/if}
       <PlanList groups={query.groups} inbox={query.inbox} {row} onadd={add} oncap={showCap} />
-      <Burnup points={query.burnup} />
+      {#if app.webPreferences.reviewBoxEnabled}
+        <button type="button" class="review-entry" onclick={() => planView.setMode('REVIEW')}>
+          <span>جعبهٔ مرور</span>
+          <Icon name="chevron-left" size={18} />
+        </button>
+      {/if}
     {/if}
   {/if}
 </div>
@@ -317,6 +374,23 @@
   onclear={clearSelection} onapply={applyMoves} />
 <BacklogSheet open={recoveryOpen} rows={recoveryRows} trigger={recoveryTrigger}
   onclose={() => { recoveryOpen = false; }} onapply={(moves) => applyMoves(moves, true)} />
+
+{#if ViewsMod}
+  {#await ViewsMod then { default: PlanViews }}
+    <PlanViews open={viewsOpen} subjects={query.subjects} subjectId={query.subjectId} returnFocus={viewsTrigger}
+      ondate={() => { dateTrigger = viewsTrigger ?? undefined; dateOpen = true; }}
+      onburnup={() => { BurnupMod ??= import('./Burnup.svelte'); burnupOpen = true; }}
+      onclose={() => { viewsOpen = false; }} />
+  {/await}
+{/if}
+
+{#if BurnupMod}
+  {#await BurnupMod then { default: Burnup }}
+    <Sheet open={burnupOpen} fit title="پیشرفت تجمعی" returnFocus={viewsTrigger} onclose={() => { burnupOpen = false; }}>
+      <Burnup points={query.burnup} />
+    </Sheet>
+  {/await}
+{/if}
 
 <Sheet open={dateOpen} title="انتخاب تاریخ" returnFocus={dateTrigger} onclose={() => { dateOpen = false; }}>
   <JalaliDialog value={planView.selectedDate} today={planView.today} required
@@ -343,36 +417,53 @@
 </Sheet>
 
 <style>
-  .plan-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .plan { display: grid; gap: 12px; min-inline-size: 0; }
-  .triage-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
-  .triage-tile {
-    display: flex;
+  .plan { display: grid; gap: 10px; min-inline-size: 0; }
+  .plan-actions, .pager-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .filter-chip {
+    justify-self: start;
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    min-block-size: 68px;
-    padding: 12px;
+    gap: 6px;
+    min-block-size: 40px;
+    padding-inline: 12px;
     border: 0;
-    border-radius: var(--radius-control);
-    text-align: start;
+    border-radius: 999px;
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    font: var(--type-label-m);
     cursor: pointer;
   }
-  .triage-tile.next {
-    background: color-mix(in srgb, var(--md-primary-container) 75%, transparent);
-    color: var(--md-on-primary-container);
-  }
-  .triage-tile.triage-manage {
-    background: var(--md-surface-container-high);
+  .triage-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-block-size: var(--target-min);
+    padding: 8px 14px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--md-surface-container-low);
     color: var(--md-on-surface);
+    font: var(--type-body-m);
+    cursor: pointer;
   }
-  .triage-tile.triage-manage.is-over {
-    background: color-mix(in srgb, var(--md-error-container) 72%, transparent);
-    color: var(--md-on-error-container);
+  .triage-line strong { color: var(--md-primary); font: var(--type-label-l); }
+  .review-entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--target-min);
+    padding: 10px 14px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--md-surface-container-low);
+    color: var(--md-on-surface);
+    font: var(--type-label-l);
+    cursor: pointer;
   }
-  .triage-icon { display: grid; place-items: center; flex: none; }
-  .triage-copy { display: grid; gap: 2px; min-inline-size: 0; }
-  .triage-copy strong { font: var(--type-label-l); }
-  .triage-copy small { font: var(--type-body-s); opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sec-day { display: grid; gap: 6px; }
+  .sec-day h3 { margin: 0; font: var(--type-title-s); color: var(--md-on-surface-variant); }
+  ul { display: grid; gap: 2px; margin: 0; padding: 0; }
   p { margin: 0; color: var(--md-on-surface-variant); }
   input[type='range'] { inline-size: 100%; margin: 0; accent-color: var(--md-primary); min-block-size: var(--target-min); }
 </style>

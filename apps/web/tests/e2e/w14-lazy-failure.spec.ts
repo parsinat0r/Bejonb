@@ -66,7 +66,7 @@ test('keeps route load errors local when switching tabs mid-load (R18)', async (
     const error = plan.getByRole('alert').filter({ hasText: 'این بخش باز نشد.' });
     await expect(error).toBeVisible();
     await error.getByRole('button', { name: 'تلاش دوباره' }).click();
-    await expect(plan.getByRole('group', { name: 'نمای برنامه' })).toBeVisible();
+    await expect(plan.getByRole('group', { name: 'بخش‌های برنامه' })).toBeVisible();
     expect(pageErrors).toEqual([]);
   } finally {
     release();

@@ -14,12 +14,14 @@ test('shows undated inbox on default TODAY board and transitions one-off to IN_P
   });
   await seed(page, snap, '/plan');
 
-  await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'برد' }).click();
+  await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+  await page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('button', { name: 'برد', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'نمای برنامه' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'صندوق' }).getByText('ایده بی‌تاریخ')).toBeVisible();
 
   const todoCol = page.getByRole('region', { name: 'برای انجام' });
   await expect(todoCol.getByText('ایده بی‌تاریخ')).toHaveCount(0);
-  await todoCol.getByRole('button', { name: 'شروع' }).click();
+  await todoCol.getByRole('button', { name: 'شروع: تمرین جبر' }).click();
 
   await expect(page.getByRole('region', { name: 'در حال انجام' }).getByText('تمرین جبر')).toBeVisible();
   await expect.poll(async () => (await stored(page)).studyItems['todo-1']?.status).toBe('IN_PROGRESS');

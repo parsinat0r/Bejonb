@@ -10,7 +10,8 @@ test('creates two due review cards, grades one session with reload persistence, 
   init.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
   await seed(page, init, '/plan');
 
-  await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور' }).click();
+  await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+  await page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور', exact: true }).click();
   await expect(page.getByText('هنوز کارتی در جعبه مرور نداری.')).toBeVisible();
 
   // Create two due cards.
@@ -47,7 +48,8 @@ test('creates two due review cards, grades one session with reload persistence, 
   await expect(page.getByText('امروز کارتی برای مرور نیست.')).toBeVisible();
 
   await page.reload();
-  await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور' }).click();
+  await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+  await page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور', exact: true }).click();
   await expect(page.getByText('امروز کارتی برای مرور نیست.')).toBeVisible();
 
   const db = await stored(page);
@@ -83,8 +85,9 @@ test('shows flagged review tasks separately from SM-2 cards and schedules a foll
   };
   snapshot.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
   await seed(page, snapshot, '/plan');
-  await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور' }).click();
-
+  await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+  await page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'نمای برنامه' })).toHaveCount(0);
   const reviewTasks = page.getByRole('region', { name: 'وظایف مروری' });
   const reviewCards = page.getByRole('region', { name: 'کارت‌های مرور' });
   await expect(reviewTasks).toContainText('فصل اول زیست');
@@ -130,13 +133,14 @@ test('paints Review question visibly before reveal and hides Plan toolbar during
       };
       snapshot.preferences = { ...firstRunPreferences(), reviewBoxEnabled: true };
       await seed(page, snapshot, '/plan');
-      await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور' }).click();
+      await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+  await page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور', exact: true }).click();
       await page.getByRole('button', { name: 'شروع مرور' }).click();
       const session = page.getByRole('region', { name: 'جلسه مرور' });
       await expect(session).toBeVisible();
 
       // Plan filters must be hidden while a Review session owns the surface.
-      await expect(page.getByRole('group', { name: 'نمای برنامه' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'نمای برنامه', exact: true })).toHaveCount(0);
 
       // Only one card face exists at rest (no hidden sibling face covering the front).
       await expect(session.locator('.card-face')).toHaveCount(1);

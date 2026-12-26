@@ -25,7 +25,7 @@ test('reloads /today offline from the precached shell, font and icons', async ({
   await page.reload();
 
   await expect(page.getByRole('heading', { name: 'بجنب' })).toBeVisible();
-  await expect(page.locator('.brand-mark')).toBeVisible();
+  await expect(page.locator('.ph-mark').first()).toBeVisible();
   await page.locator('.dock-chrome').getByRole('button', { name: 'افزودن وظیفه' }).click();
   const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
   await editor.getByRole('textbox', { name: 'عنوان وظیفه' }).fill('مطالعهٔ آفلاین');
@@ -69,7 +69,8 @@ test('recovers active Focus and opens a due Review card after an offline relaunc
   await page.reload();
   await expect(page.getByRole('region', { name: 'نوار تمرکز فعال' })).toBeVisible();
   await page.getByRole('link', { name: 'برنامه‌ریز', exact: true }).click();
-  await page.getByRole('group', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور' }).click();
+  await page.getByRole('button', { name: 'نمای برنامه', exact: true }).click();
+  await page.getByRole('dialog', { name: 'نمای برنامه' }).getByRole('button', { name: 'مرور', exact: true }).click();
   await page.getByRole('button', { name: 'شروع مرور' }).click();
   await expect(page.getByRole('region', { name: 'جلسه مرور' })).toContainText('تفاوت میتوز و میوز چیست؟');
   expect(Object.keys((await stored(page)).studySessions)).toHaveLength(1);
