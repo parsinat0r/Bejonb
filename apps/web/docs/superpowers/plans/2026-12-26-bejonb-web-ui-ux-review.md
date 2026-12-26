@@ -161,7 +161,7 @@ Use direct interactive targets after settlement, before any action that auto-scr
 
 ### U12 · Acceptance and handoff
 
-- [ ] Run the following in order. Retain all 468 unit and 119 WebKit scenarios from this checkpoint plus new coverage. Review changed assertions, disabled tests and unexpected console errors. Preserve logs and the new capture folder before another browser run.
+- [x] Run the following in order. Retain all 468 unit and 119 WebKit scenarios from this checkpoint plus new coverage. Review changed assertions, disabled tests and unexpected console errors. Preserve logs and the new capture folder before another browser run.
 
 ```sh
 pnpm check && TZ=Asia/Tehran pnpm test && TZ=UTC pnpm test &&
