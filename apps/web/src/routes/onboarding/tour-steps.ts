@@ -4,8 +4,11 @@ export interface TourStep {
   id: string;
   selector: string;
   fallbackSelector?: string;
+  title?: string;
+  fallbackTitle?: string;
   copy: string;
   fallbackCopy?: string;
+  optional?: boolean;
 }
 
 export const TOUR_STEPS: Record<TourSection, readonly TourStep[]> = {

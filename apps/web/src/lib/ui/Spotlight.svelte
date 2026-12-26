@@ -6,31 +6,39 @@
     targetEl,
     stepIndex,
     totalSteps,
+    title = '',
     copy,
     onnext,
     onprev,
     onskip,
+    onoptout,
   }: {
     targetEl: HTMLElement | null;
     stepIndex: number;
     totalSteps: number;
+    title?: string;
     copy: string;
     onnext: () => void;
     onprev: () => void;
     onskip: () => void;
+    onoptout?: () => void;
   } = $props();
 
   let rect = $state<{ top: number; left: number; width: number; height: number } | null>(null);
   let rafId = 0;
+  let primaryBtn = $state<HTMLButtonElement>();
+  let previousFocus: HTMLElement | null = null;
 
   function measure() {
-    if (!targetEl) { rect = null; return; }
+    if (!targetEl || !targetEl.isConnected) { rect = null; return; }
     const b = targetEl.getBoundingClientRect();
     const pad = 8;
+    const vw = window.visualViewport?.width ?? window.innerWidth;
+    const vh = window.visualViewport?.height ?? window.innerHeight;
     const top = Math.max(4, b.top - pad);
     const left = Math.max(4, b.left - pad);
-    const right = Math.min(window.innerWidth - 4, b.right + pad);
-    const bottom = Math.min(window.innerHeight - 4, b.bottom + pad);
+    const right = Math.min(vw - 4, b.right + pad);
+    const bottom = Math.min(vh - 4, b.bottom + pad);
     rect = { top, left, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
   }
 
@@ -42,39 +50,54 @@
     });
   }
 
-  const placeBelow = $derived(
-    rect ? rect.top + rect.height + 180 < window.innerHeight : true,
-  );
+  const vh = $derived(typeof window !== 'undefined' ? (window.visualViewport?.height ?? window.innerHeight) : 844);
+  const placeBelow = $derived(rect ? rect.top + rect.height + 210 < vh : true);
   const cardStyle = $derived(
     rect
       ? placeBelow
-        ? `top: ${Math.min(window.innerHeight - 170, rect.top + rect.height + 12)}px;`
-        : `bottom: ${Math.min(window.innerHeight - 170, window.innerHeight - rect.top + 12)}px;`
+        ? `top: ${Math.min(vh - 200, rect.top + rect.height + 12)}px;`
+        : `bottom: ${Math.min(vh - 200, vh - rect.top + 12)}px;`
       : 'bottom: 96px;',
   );
 
   onMount(() => {
+    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     targetEl?.scrollIntoView({ block: 'center', behavior: 'instant' });
     measure();
+    primaryBtn?.focus({ preventScroll: true });
     window.addEventListener('resize', scheduleMeasure);
     window.addEventListener('scroll', scheduleMeasure, { passive: true });
+    window.visualViewport?.addEventListener('resize', scheduleMeasure);
     return () => {
       window.removeEventListener('resize', scheduleMeasure);
       window.removeEventListener('scroll', scheduleMeasure);
+      window.visualViewport?.removeEventListener('resize', scheduleMeasure);
     };
   });
 
   $effect(() => {
     void targetEl;
+    targetEl?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     scheduleMeasure();
   });
 
-  onDestroy(() => cancelAnimationFrame(rafId));
+  onDestroy(() => {
+    cancelAnimationFrame(rafId);
+    if (previousFocus && previousFocus.isConnected) {
+      previousFocus.focus({ preventScroll: true });
+    }
+  });
 </script>
 
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); onskip(); } }} />
+<svelte:window onkeydown={(e) => {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    onskip();
+  }
+}} />
 
-<div class="spotlight-layer" role="dialog" aria-modal="true" aria-label="راهنمای بخش" dir="rtl">
+<div class="spotlight-layer" role="dialog" aria-modal="true" aria-label={title || 'راهنمای بخش'} dir="rtl">
   {#if rect}
     <div class="dim" style={`inset: 0 0 auto 0; height: ${rect.top}px`}></div>
     <div class="dim" style={`top: ${rect.top}px; left: 0; width: ${rect.left}px; height: ${rect.height}px`}></div>
@@ -89,9 +112,10 @@
   {/if}
 
   <div class="tour-card" style={cardStyle}>
-    <p class="step-meta" aria-live="polite">
-      مرحله {toPersianDigits(stepIndex + 1)} از {toPersianDigits(totalSteps)}
+    <p class="step-meta tabular-fa" aria-live="polite">
+      مرحلهٔ {toPersianDigits(stepIndex + 1)} از {toPersianDigits(totalSteps)}
     </p>
+    {#if title}<h3 class="step-title">{title}</h3>{/if}
     <p class="step-copy">{copy}</p>
     <div class="tour-actions">
       <button type="button" class="t-btn ghost" onclick={onskip}>رد کردن</button>
@@ -99,11 +123,14 @@
         {#if stepIndex > 0}
           <button type="button" class="t-btn" onclick={onprev}>قبلی</button>
         {/if}
-        <button type="button" class="t-btn primary" onclick={onnext}>
+        <button type="button" class="t-btn primary" bind:this={primaryBtn} onclick={onnext}>
           {stepIndex >= totalSteps - 1 ? 'فهمیدم' : 'بعدی'}
         </button>
       </div>
     </div>
+    {#if onoptout}
+      <button type="button" class="opt-out" onclick={onoptout}>دیگه راهنماها رو نشون نده</button>
+    {/if}
   </div>
 </div>
 
@@ -121,9 +148,11 @@
     position: fixed;
     inset-inline: 16px;
     margin-inline: auto;
-    max-inline-size: 328px;
+    max-inline-size: 336px;
+    max-block-size: min(50dvh, 320px);
+    overflow: auto;
     display: grid;
-    gap: 10px;
+    gap: 8px;
     padding: 16px;
     border-radius: var(--radius-card);
     background: var(--md-surface-container-high);
@@ -131,6 +160,7 @@
     box-shadow: 0 8px 28px rgb(0 0 0 / 0.28);
   }
   .step-meta { margin: 0; font: var(--type-label-m); color: var(--md-primary); font-weight: 700; }
+  .step-title { margin: 0; font: var(--type-title-s); font-weight: 700; }
   .step-copy { margin: 0; font: var(--type-body-m); line-height: 1.5; }
   .tour-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .t-nav { display: flex; gap: 6px; }
@@ -146,4 +176,15 @@
   }
   .t-btn.ghost { border-color: transparent; background: transparent; color: var(--md-on-surface-variant); }
   .t-btn.primary { border-color: transparent; background: var(--md-primary); color: var(--md-on-primary); font-weight: 700; }
+  .opt-out {
+    justify-self: start;
+    min-block-size: 48px;
+    padding-inline: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--md-on-surface-variant);
+    font: var(--type-label-m);
+    text-decoration: underline;
+    cursor: pointer;
+  }
 </style>
