@@ -127,6 +127,7 @@
       </div>
       {#if focusView.soundError}<p class="focus-error" role="alert">{focusView.soundError}</p>{/if}
 
+      {#if focusView.notice}<p class="focus-error" role="status">{focusView.notice}</p>{/if}
       {#if focusView.error}<p class="focus-error" role="alert">{focusView.error}</p>{/if}
 
       <div class="focus-controls">

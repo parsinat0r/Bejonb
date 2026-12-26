@@ -46,13 +46,14 @@
     else reviewSessionActive = false;
   });
 
-  let { busy, active = true, openEditor, toggle, rowAction, onai }: {
+  let { busy, active = true, openEditor, toggle, rowAction, onai, ondirectfocus }: {
     busy: boolean;
     active?: boolean;
     openEditor: (trigger: HTMLElement, item: StudyItem | null, date: IsoDate) => void;
     toggle: (row: TodayOccurrence, date: IsoDate) => void;
     rowAction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement, date: IsoDate) => void;
     onai?: (trigger: HTMLElement) => void;
+    ondirectfocus?: (item: StudyItem, date: IsoDate, trigger: HTMLElement) => void;
   } = $props();
 
   const query = createPlanQuery();
@@ -243,6 +244,7 @@
     selected={selected.length ? selected.some((row) => sameRow(row, item)) : undefined}
     dateLabel={planView.mode === 'KANBAN' ? item.occurrenceDate ? formatJalali(date, 'short') : 'صندوق ورودی' : undefined}
     ontoggle={(row) => toggle(row, date)}
+    onplay={ondirectfocus && item.occurrenceDate ? (task, trigger) => ondirectfocus(task, date, trigger) : undefined}
     onedit={(trigger, task) => openEditor(trigger, task, date)}
     onrowaction={(kind, row, trigger) => rowAction(kind, row, trigger, date)} />
 {/snippet}

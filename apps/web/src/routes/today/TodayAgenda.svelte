@@ -6,11 +6,12 @@
   import TodayEmpty from './TodayEmpty.svelte';
   import type { TodayOccurrence } from './today-selectors';
 
-  let { pending, completed, shield, hasItems, filteredEmpty = false, zeroEssentials = false, otherDays, busy, ontoggle, onedit, onrowaction, onadd, onselect, onclearFilter, onshowAll }: {
+  let { pending, completed, shield, hasItems, filteredEmpty = false, zeroEssentials = false, otherDays, busy, ontoggle, onedit, onrowaction, onplay, onadd, onselect, onclearFilter, onshowAll }: {
     pending: TodayOccurrence[]; completed: TodayOccurrence[]; shield: boolean;
     hasItems: boolean; filteredEmpty?: boolean; zeroEssentials?: boolean; otherDays: IsoDate[]; busy: boolean;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
     onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) => void;
+    onplay?: (item: StudyItem, trigger: HTMLElement) => void;
     ontoggle: (row: TodayOccurrence) => void; onadd: (trigger: HTMLElement) => void; onselect: (day: IsoDate) => void;
     onclearFilter?: () => void; onshowAll?: () => void;
   } = $props();
@@ -20,7 +21,7 @@
   {#if pending.length}
     <ul>
       {#each pending as row (row.key)}
-        <TaskRow {row} {busy} {ontoggle} {onedit} {onrowaction} />
+        <TaskRow {row} {busy} {ontoggle} {onedit} {onrowaction} {onplay} />
       {/each}
     </ul>
   {:else}

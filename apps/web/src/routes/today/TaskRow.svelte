@@ -11,10 +11,11 @@
   import type { StudyItem } from '../../lib/domain/model';
   import type { TodayOccurrence } from './today-selectors';
 
-  let { row, busy, dateLabel, ontoggle, onedit, onrowaction, onlongpress, selected }: {
+  let { row, busy, dateLabel, ontoggle, onedit, onrowaction, onplay, onlongpress, selected }: {
     row: TodayOccurrence; busy: boolean; dateLabel?: string; ontoggle: (row: TodayOccurrence) => void;
     onrowaction: (kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
+    onplay?: (item: StudyItem, trigger: HTMLElement) => void;
     onlongpress?: () => void;
     selected?: boolean;
   } = $props();
@@ -95,6 +96,11 @@
           <span>{dateLabel ? dateLabel + ' · ' : ''}{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{durationLabel}</span>
         </small>
       </button>
+      {#if onplay && !row.done && selected === undefined}
+        <button type="button" class="icon-btn row-play" disabled={busy}
+          aria-label={`شروع تمرکز برای ${row.item.title}، ${toPersianDigits(Math.max(1, row.item.estimatedMinutes))} دقیقه`}
+          onclick={(e) => onplay(row.item, e.currentTarget)}><Icon name="play" size={22} /></button>
+      {/if}
       <button type="button" class="icon-btn edit-btn" aria-label={`کنش‌های ${row.item.title}`} disabled={busy || selected !== undefined} bind:this={editTrigger}
         onclick={(event) => openDetails(event.currentTarget)}><Icon name="more" size={20} /></button>
     </div>
@@ -181,5 +187,6 @@
   }
   .icon-btn:focus-visible, .task-copy:focus-visible { outline: 2px solid var(--md-primary); outline-offset: -2px; }
   .completion[aria-pressed='true'] { color: var(--md-primary); }
+  .row-play { color: var(--md-primary); }
   .edit-btn { opacity: 0.75; }
 </style>

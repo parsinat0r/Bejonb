@@ -206,6 +206,26 @@ export const focusView = {
     target = { item, occurrenceDate: date, occurrenceKey: occurrenceKey(item, date) };
     launcherOpen = true;
   },
+  async startDirect(item: StudyItem, date: IsoDate, trigger: HTMLElement) {
+    if (busy) return;
+    returnFocus = trigger;
+    const key = occurrenceKey(item, date);
+    if (record && record.finishedAt === null) {
+      notice = record.itemId === item.id && record.occurrenceKey === key ? '' : 'یه تمرکز دیگه بازه. اول اون رو تموم کن.';
+      minimized = false;
+      openOverlay('focus');
+      syncLockScreen(record);
+      return;
+    }
+    notice = '';
+    ambient = app.preferences.ambientNoiseMode;
+    soundMuted = false;
+    soundError = '';
+    previewActive = false;
+    target = { item, occurrenceDate: date, occurrenceKey: key };
+    const mins = Math.max(1, item.estimatedMinutes);
+    await this.start({ mode: 'SINGLE' }, mins);
+  },
   openFree(trigger: HTMLElement) {
     returnFocus = trigger;
     if (record) {

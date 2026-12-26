@@ -54,6 +54,19 @@
     else view.openFree(trigger);
     focusOpen = view.launcherOpen;
   }
+
+  let directBusy = false;
+  async function directFocus(item: StudyItem, date: string, trigger: HTMLElement) {
+    if (directBusy) return;
+    directBusy = true;
+    try {
+      const view = await ensureFocus();
+      loadFocusUI();
+      await view.startDirect(item, date, trigger);
+    } finally {
+      directBusy = false;
+    }
+  }
   import type { TodayOccurrence } from './routes/today/today-selectors';
   import type { StudyItem } from './lib/domain/model';
   import type { Overlay, Tab } from './lib/state/navigation.svelte';
@@ -474,12 +487,12 @@
                 <RouteBoundary>
                   <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
                     onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongoals={openGoals}
-                    onfocus={openFocus} onfreefocus={(trigger) => openFocus(null, todayActions.selectedDate, trigger)} focusMinimized={focusModule?.focusView.minimized} onstory={openStory} onsettings={showSettings} onai={openAi} />
+                    onfocus={openFocus} ondirectfocus={directFocus} onfreefocus={(trigger) => openFocus(null, todayActions.selectedDate, trigger)} focusMinimized={focusModule?.focusView.minimized} onstory={openStory} onsettings={showSettings} onai={openAi} />
                 </RouteBoundary>
               {:else if routeLoads[tab]}
                 {#if tab === '/plan'}
                   <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} props={{
-                    busy: todayActions.busy, active: nav.tab === tab, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error, onai: openAi,
+                    busy: todayActions.busy, active: nav.tab === tab, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error, onai: openAi, ondirectfocus: directFocus,
                   }} />
                 {:else if tab === '/calendar'}
                   <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} props={{

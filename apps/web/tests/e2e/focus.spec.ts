@@ -173,3 +173,32 @@ test('centers Focus aura blob with ring (<=1px), keeps Check visible/disabled be
     await expect(picker.getByRole('button', { name: label })).toBeVisible();
   }
 });
+
+test('starts a linked single focus session directly from a pending row Play button and guards active session (C07)', async ({ page }) => {
+  const snapshot = emptyBackup(1);
+  const first = createStudyItem({ id: 't-1', title: 'ریاضی', scheduledDate: today, estimatedMinutes: 20, priority: 'P1' });
+  const second = createStudyItem({ id: 't-2', title: 'فیزیک', scheduledDate: today, estimatedMinutes: 35, priority: 'P2' });
+  const done = createStudyItem({ id: 't-3', title: 'تمام‌شده', scheduledDate: today, estimatedMinutes: 15, status: 'DONE' });
+  for (const item of [first, second, done]) snapshot.studyItems[item.id] = item;
+
+  await seed(page, snapshot, '/today');
+  await expect(page.locator('[data-today-row]').filter({ hasText: 'تمام‌شده' }).getByRole('button', { name: /شروع تمرکز برای/ })).toHaveCount(0);
+
+  const secondRow = page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'فیزیک' });
+  await secondRow.getByRole('button', { name: 'شروع تمرکز برای فیزیک، ۳۵ دقیقه' }).click();
+
+  // Bypasses launcher and starts directly with 35:00.
+  await expect(page.getByRole('dialog', { name: 'شروع تمرکز' })).toHaveCount(0);
+  const overlay = page.getByRole('dialog', { name: 'تمرکز', exact: true });
+  await expect(overlay).toBeVisible();
+  await expect(overlay).toContainText('فیزیک');
+  await expect(overlay).toContainText('۳۵:۰۰');
+
+  // Minimize, then tap Play on another task — active session must NOT be overwritten.
+  await overlay.getByRole('button', { name: 'کوچک کردن' }).click();
+  const firstRow = page.locator('.tab-panel[data-active="true"] [data-today-row]').filter({ hasText: 'ریاضی' });
+  await firstRow.getByRole('button', { name: 'شروع تمرکز برای ریاضی، ۲۰ دقیقه' }).click();
+  await expect(overlay).toBeVisible();
+  await expect(overlay).toContainText('فیزیک');
+  await expect(overlay).toContainText('یه تمرکز دیگه بازه. اول اون رو تموم کن.');
+});

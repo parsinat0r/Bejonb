@@ -135,7 +135,8 @@ test('completes, edits and moves only the selected recurring occurrence', async 
   await day.getByRole('button', { name: 'تکمیل وظیفه: مرور فصل' }).click();
   await expect.poll(async () => !!(await stored(page)).itemCompletions['series|2026-12-25']?.done).toBe(true);
   expect((await stored(page)).itemCompletions['series|2026-12-24']).toBeUndefined();
-  await day.getByRole('button', { name: 'ویرایش وظیفه' }).click();
+  await day.getByRole('button', { name: /جزئیات و ویرایش مرور فصل/ }).click();
+  await page.getByRole('dialog', { name: 'جزئیات وظیفه' }).getByRole('button', { name: 'ویرایش', exact: true }).click();
   const editor = page.getByRole('dialog', { name: 'ویرایش وظیفه' });
   await expect(editor.getByRole('button', { name: 'تاریخ: فردا' })).toBeVisible();
   await editor.getByRole('textbox', { name: 'عنوان وظیفه' }).fill('مرور دوم');

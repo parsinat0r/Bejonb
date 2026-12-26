@@ -16,7 +16,7 @@
   import { todayRankedItems, visibleToday } from './today/today-selectors';
   import type { TodayOccurrence } from './today/today-selectors';
 
-  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongoals, onfocus, onfreefocus, onsettings, onai, onstory, focusMinimized = false }: {
+  let { date, today, busy, onselect, onadd, onedit, ontoggle, onrowaction, ongoals, onfocus, ondirectfocus, onfreefocus, onsettings, onai, onstory, focusMinimized = false }: {
     date: IsoDate; today: IsoDate; busy: boolean;
     onselect: (date: IsoDate) => void; onadd: (trigger: HTMLElement) => void;
     onedit: (trigger: HTMLElement, item: StudyItem) => void;
@@ -24,6 +24,7 @@
     ongoals: (trigger: HTMLElement) => void;
     ontoggle: (row: TodayOccurrence) => void;
     onfocus?: (item: StudyItem, date: IsoDate, trigger: HTMLElement) => void;
+    ondirectfocus?: (item: StudyItem, date: IsoDate, trigger: HTMLElement) => void;
     onfreefocus?: (trigger: HTMLElement) => void;
     onsettings?: (trigger: HTMLElement) => void;
     focusMinimized?: boolean;
@@ -210,6 +211,7 @@
   </div>
 
   <TodayAgenda {pending} {completed} {busy} {ontoggle} {onedit} {onrowaction} {onadd} {onselect}
+    onplay={ondirectfocus ? (item, trigger) => ondirectfocus(item, date, trigger) : undefined}
     shield={floorOnly} hasItems={all.length > 0} {filteredEmpty}
     zeroEssentials={floorOnly && all.length > 0 && floor.length === 0}
     onclearFilter={() => { group = ''; }} onshowAll={() => { shield = false; }} {otherDays} />
