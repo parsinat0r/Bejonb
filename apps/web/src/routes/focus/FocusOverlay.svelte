@@ -82,7 +82,7 @@
       <div class="focus-meta">
         <span class={isBreak ? 'phase-chip is-break' : 'phase-chip'}>{phaseLabel}</span>
         {#if record.config.mode === 'POMODORO'}
-          <span class="round-label tabular-time">دور {toPersianDigits(record.round)} از {toPersianDigits(record.config.totalRounds)}</span>
+          <span class="round-label tabular-fa">دور {toPersianDigits(record.round)} از {toPersianDigits(record.config.totalRounds)}</span>
         {/if}
       </div>
       <span class="head-spacer" aria-hidden="true"></span>

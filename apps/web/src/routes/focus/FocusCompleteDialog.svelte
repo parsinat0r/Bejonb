@@ -19,7 +19,7 @@
   <div class="done-body">
     <span class="done-badge" aria-hidden="true"><Icon name="check-circle" size={32} /></span>
     <p class="done-title">{record.title}</p>
-    <p class="done-time tabular-time">{toPersianDigits(minutes)} دقیقه مطالعه ثبت شد.</p>
+    <p class="done-time tabular-fa">{toPersianDigits(minutes)} دقیقه مطالعه ثبت شد.</p>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button type="button" class="done-close" disabled={busy} onclick={onclose}>بستن</button>
   </div>

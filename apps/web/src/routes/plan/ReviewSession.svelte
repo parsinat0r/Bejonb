@@ -101,7 +101,7 @@
   {#if current}
     <div class="meta">
       <span class="subject-chip">{current.subject}</span>
-      <span class="remaining tabular-time" aria-live="polite">باقی‌مانده: {toPersianDigits(remaining)}</span>
+      <span class="remaining tabular-fa" aria-live="polite">باقی‌مانده: {toPersianDigits(remaining)}</span>
     </div>
 
     <div class="progress-track" aria-hidden="true">
@@ -142,7 +142,7 @@
             onclick={() => void grade(item.rating)}
           >
             <strong>{item.label}</strong>
-            <small class="tabular-time">{intervalLabel(current, item.rating)}</small>
+            <small class="tabular-fa">{intervalLabel(current, item.rating)}</small>
           </button>
         {/each}
       </div>
@@ -152,8 +152,8 @@
   {:else}
     <div class="summary">
       <span class="summary-icon" aria-hidden="true"><Icon name="check-circle" size={28} /></span>
-      <p class="tabular-time">مرور شده: {toPersianDigits(reviewed)}</p>
-      <p class="tabular-time">باقی‌مانده: {toPersianDigits(remaining)}</p>
+      <p class="tabular-fa">مرور شده: {toPersianDigits(reviewed)}</p>
+      <p class="tabular-fa">باقی‌مانده: {toPersianDigits(remaining)}</p>
       <button type="button" class="flip" onclick={onfinish}>پایان جلسه</button>
     </div>
   {/if}

@@ -173,6 +173,9 @@ select {
   unicode-bidi: isolate;
   font-variant-numeric: tabular-nums;
 }
+.tabular-fa {
+  font-variant-numeric: tabular-nums;
+}
 
 .shell-action {
   min-inline-size: 48px;

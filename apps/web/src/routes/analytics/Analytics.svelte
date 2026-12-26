@@ -77,7 +77,7 @@
       </div>
       <div class="hero-copy">
         <span class="hero-kicker">همه وظایف گروه‌ها</span>
-        <strong class="hero-count tabular-time">{toPersianDigits(completedCount)} از {toPersianDigits(totalCount)} وظیفه</strong>
+        <strong class="hero-count tabular-fa">{toPersianDigits(completedCount)} از {toPersianDigits(totalCount)} وظیفه</strong>
       </div>
       <button type="button" class="story-btn" onclick={(event) => openWeekStory(event.currentTarget)}>
         <Icon name="sparkles" size={16} />

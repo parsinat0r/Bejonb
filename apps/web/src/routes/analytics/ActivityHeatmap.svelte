@@ -30,7 +30,7 @@
     </div>
   </header>
   <div class="heat-bounds">
-    <span class="tabular-time">{firstLabel} تا {lastLabel}</span>
+    <span class="tabular-fa">{firstLabel} تا {lastLabel}</span>
     <span>شنبه تا جمعه (از بالا به پایین)</span>
   </div>
   <div class="heat-grid" aria-hidden="true">
@@ -51,13 +51,13 @@
     <summary>جزئیات روزها</summary>
     <div class="week-picker">
       <button type="button" class="wk-btn" disabled={weekIndex <= 0} aria-label="هفته قبل در نقشه" onclick={() => { selectedWeek = weekIndex - 1; }}>قبلی</button>
-      <span class="wk-label tabular-time">هفته {toPersianDigits(weekIndex + 1)} از {toPersianDigits(weeks.length)}</span>
+      <span class="wk-label tabular-fa">هفته {toPersianDigits(weekIndex + 1)} از {toPersianDigits(weeks.length)}</span>
       <button type="button" class="wk-btn" disabled={weekIndex >= weeks.length - 1} aria-label="هفته بعد در نقشه" onclick={() => { selectedWeek = weekIndex + 1; }}>بعدی</button>
     </div>
     <ul class="day-list" aria-label="جزئیات هفت روز">
       {#each activeWeek as cell (cell.localDate)}
         <li class="day-row" data-heat-detail={cell.localDate}>
-          <span class="day-date tabular-time">{cell.shortJalali}</span>
+          <span class="day-date tabular-fa">{cell.shortJalali}</span>
           <span class="day-meta">
             {#if cell.isFuture}
               در پیش

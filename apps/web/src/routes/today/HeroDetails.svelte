@@ -17,20 +17,20 @@
   <div class="detail-grid">
     <div class="detail-tile">
       <span class="detail-label">برآورد انجام‌شده</span>
-      <strong class="tabular-time">{formatDuration(details.doneMinutes)}</strong>
+      <strong class="tabular-fa">{formatDuration(details.doneMinutes)}</strong>
     </div>
     <div class="detail-tile">
       <span class="detail-label">برآورد باقی‌مانده</span>
-      <strong class="tabular-time">{formatDuration(details.remainingMinutes)}</strong>
+      <strong class="tabular-fa">{formatDuration(details.remainingMinutes)}</strong>
     </div>
     <div class="detail-tile wide">
       <span class="detail-label">تمرکز ثبت‌شده</span>
-      <strong class="tabular-time">{formatDuration(loggedMinutes)}</strong>
+      <strong class="tabular-fa">{formatDuration(loggedMinutes)}</strong>
     </div>
     {#if details.p1Count > 0}
       <div class="detail-tile wide">
         <span class="detail-label">ضروری‌ها ({toPersianDigits(details.p1DoneCount)} / {toPersianDigits(details.p1Count)})</span>
-        <strong class="tabular-time">
+        <strong class="tabular-fa">
           {formatDuration(details.p1DoneMinutes)} انجام · {formatDuration(details.p1RemainingMinutes)} مانده
         </strong>
       </div>
@@ -44,7 +44,7 @@
         {#each details.groups as g (g.id)}
           <li class="group-row">
             <span class="group-name"><bdi>{g.name}</bdi></span>
-            <span class="group-vals tabular-time">
+            <span class="group-vals tabular-fa">
               {formatDuration(g.doneMinutes)} / {formatDuration(g.totalMinutes)}
             </span>
           </li>

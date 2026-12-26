@@ -19,7 +19,7 @@
       <span>روز فعال</span>
     </div>
   </div>
-  <p class="meta tabular-time">{formatDuration(summary.totalFocusMinutes)}</p>
+  <p class="meta tabular-fa">{formatDuration(summary.totalFocusMinutes)}</p>
   {#if summary.insights.length === 0}
     <p class="empty">برای الگوی دقیق‌تر هنوز داده کافی نیست (حداقل ۵ جلسه معتبر یا ۳ روز فعال).</p>
   {:else}

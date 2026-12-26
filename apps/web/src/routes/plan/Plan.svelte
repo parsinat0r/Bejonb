@@ -277,7 +277,7 @@
             <span class="triage-icon"><Icon name={overflowCount > 0 ? 'warning' : 'tune'} size={18} /></span>
             <span class="triage-copy">
               <strong>ساماندهی · همه گروه‌ها</strong>
-              <small class="tabular-time">
+              <small class="tabular-fa">
                 {#if overdueCount}{toPersianDigits(overdueCount)} عقب‌افتاده{/if}{#if overdueCount && overflowCount} · {/if}{#if overflowCount}{toPersianDigits(overflowCount)} بیش از ظرفیت{/if}
               </small>
             </span>
