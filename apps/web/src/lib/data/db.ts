@@ -95,3 +95,22 @@ export function writeDeviceRecord(db: IDBDatabase, record: DeviceRecord): Promis
     tx.onabort = () => reject(tx.error ?? new DOMException('Device write aborted', 'AbortError'));
   });
 }
+
+export function readCalendarSystem(db: IDBDatabase): Promise<string | null> {
+  return new Promise((resolve) => {
+    const tx = db.transaction('kv', 'readonly');
+    const req = tx.objectStore('kv').get('calendar-system:v1');
+    req.onsuccess = () => resolve(typeof req.result === 'string' ? req.result : null);
+    req.onerror = () => resolve(null);
+    tx.onabort = () => resolve(null);
+  });
+}
+
+export function writeCalendarSystem(db: IDBDatabase, system: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(system, 'calendar-system:v1');
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error ?? new DOMException('Calendar system write aborted', 'AbortError'));
+  });
+}

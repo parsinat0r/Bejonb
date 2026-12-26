@@ -4,6 +4,7 @@ import { jalaliParts } from '../domain/date/jalali';
 import type { CalendarSystem } from '../domain/date/month-model';
 import type { OccasionCategory } from '../domain/date/occasions';
 import type { IsoDate } from '../domain/model';
+import { openDatabase, readCalendarSystem, writeCalendarSystem } from '../data/db';
 import { app } from './app.svelte';
 
 export type CategoryFilter = ReadonlySet<OccasionCategory>;
@@ -60,10 +61,17 @@ function restore(): StoredCalendarView {
 
 let state = $state.raw(restore());
 let today = $state(currentDate());
+let hydrated = false;
 
 function save(next: StoredCalendarView) {
   state = next;
   try { sessionStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Optional session state. */ }
+}
+
+function applySystem(system: CalendarSystem) {
+  if (system === state.system) return;
+  const { year, month } = partsFor(system, state.selectedDate);
+  save({ ...state, system, year, month });
 }
 
 export const calendarView = {
@@ -73,10 +81,30 @@ export const calendarView = {
   get selectedDate() { return state.selectedDate; },
   get today() { return today; },
   get categories(): CategoryFilter { return new Set(app.webPreferences.enabledOccasionCategories); },
-  setSystem(system: CalendarSystem) {
-    if (system === state.system) return;
-    const { year, month } = partsFor(system, state.selectedDate);
-    save({ ...state, system, year, month });
+  async hydrateSystem(): Promise<void> {
+    if (hydrated || typeof indexedDB === 'undefined') return;
+    hydrated = true;
+    try {
+      const db = await openDatabase(indexedDB);
+      const saved = await readCalendarSystem(db);
+      db.close();
+      if (saved && calendarSystems.includes(saved as CalendarSystem)) {
+        applySystem(saved as CalendarSystem);
+      }
+    } catch { /* Fallback to session or Jalali. */ }
+  },
+  async setSystem(system: CalendarSystem): Promise<boolean> {
+    applySystem(system);
+    if (typeof indexedDB === 'undefined') return false;
+    try {
+      const db = await openDatabase(indexedDB);
+      await writeCalendarSystem(db, system);
+      db.close();
+      hydrated = true;
+      return true;
+    } catch {
+      return false;
+    }
   },
   shiftMonth(delta: number) {
     const total = state.year * 12 + (state.month - 1) + delta;

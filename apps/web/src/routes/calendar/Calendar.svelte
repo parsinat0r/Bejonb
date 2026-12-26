@@ -27,6 +27,7 @@
 
   $effect(() => {
     if (!active) return;
+    void calendarView.hydrateSystem();
     calendarView.refreshToday();
     const refresh = () => { if (!document.hidden) calendarView.refreshToday(); };
     const timer = window.setInterval(() => calendarView.refreshToday(), 60_000);
@@ -89,19 +90,34 @@
     year={calendarView.year}
     month={calendarView.month}
     {isAway}
-    onsystem={calendarView.setSystem}
     onshift={calendarView.shiftMonth}
     ontoday={calendarView.goToday}
   />
 
   <div class="today-anchor" aria-label="تاریخ امروز">
     <div class="anchor-dates">
-      <strong class="anchor-primary">امروز، {formatJalali(calendarView.today, 'long')}</strong>
-      <div class="anchor-secondary">
-        <bdi dir="ltr">{formatGregorian(calendarView.today, 'compact-en')}</bdi>
-        <span aria-hidden="true">·</span>
-        <span>{formatHijri(calendarView.today)}</span>
-      </div>
+      {#if calendarView.system === 'gregorian'}
+        <strong class="anchor-primary" dir="ltr">{formatGregorian(calendarView.today, 'compact-en')}</strong>
+        <div class="anchor-secondary">
+          <span>امروز، {formatJalali(calendarView.today, 'long')}</span>
+          <span aria-hidden="true">·</span>
+          <span>{formatHijri(calendarView.today)}</span>
+        </div>
+      {:else if calendarView.system === 'hijri'}
+        <strong class="anchor-primary">امروز، {formatHijri(calendarView.today)}</strong>
+        <div class="anchor-secondary">
+          <span>{formatJalali(calendarView.today, 'long')}</span>
+          <span aria-hidden="true">·</span>
+          <bdi dir="ltr">{formatGregorian(calendarView.today, 'compact-en')}</bdi>
+        </div>
+      {:else}
+        <strong class="anchor-primary">امروز، {formatJalali(calendarView.today, 'long')}</strong>
+        <div class="anchor-secondary">
+          <bdi dir="ltr">{formatGregorian(calendarView.today, 'compact-en')}</bdi>
+          <span aria-hidden="true">·</span>
+          <span>{formatHijri(calendarView.today)}</span>
+        </div>
+      {/if}
     </div>
   </div>
 
@@ -144,7 +160,10 @@
     background: var(--md-surface-container-low);
   }
   .anchor-dates { display: grid; gap: 2px; min-inline-size: 0; }
-  .anchor-primary { font: var(--type-title-s); color: var(--md-on-surface); }
+  .anchor-primary { font: var(--type-headline-s); font-size: 24px; line-height: 32px; font-weight: 700; color: var(--md-on-surface); }
+  @media (max-width: 340px) {
+    .anchor-primary { font-size: 22px; line-height: 30px; }
+  }
   .anchor-secondary {
     display: flex;
     flex-wrap: wrap;

@@ -9,6 +9,8 @@
   import type { PreferenceChange } from '../../lib/settings/preferences';
   import { effectiveScheme } from '../../lib/settings/theme-runtime.svelte';
   import { OCCASION_CATEGORIES, type OccasionCategory } from '../../lib/domain/date/occasions';
+  import type { CalendarSystem } from '../../lib/domain/date/month-model';
+  import { calendarView } from '../../lib/state/calendar-view.svelte';
   import Icon from '../../lib/ui/Icon.svelte';
   import { readInstallState, writeInstallState, type InstallState } from '../../lib/data/guidance';
   import { canOfferInstallGuide, hasInstallConfirmation, isStandaloneWindow, watchInstallWindow } from '../../lib/services/install-prompt';
@@ -39,6 +41,19 @@
   let syncOpen = $state(false);
   let syncTrigger = $state<HTMLElement | null>(null);
   let syncSheet = $state<Promise<typeof import('../calendar/CalendarSyncSheet.svelte')>>();
+  let calSysNote = $state('');
+
+  const calendarSystems = [
+    ['jalali', 'شمسی'],
+    ['gregorian', 'میلادی'],
+    ['hijri', 'قمری'],
+  ] as const;
+
+  async function pickCalendarSystem(next: CalendarSystem) {
+    calSysNote = '';
+    const ok = await calendarView.setSystem(next);
+    if (!ok) calSysNote = 'این انتخاب فقط تا وقتی برنامه بازه می‌مونه.';
+  }
   let installState = $state<InstallState | null>(null);
   let browserInstall = $state(canOfferInstallGuide());
   let installedWindow = $state(isStandaloneWindow());
@@ -131,6 +146,7 @@
     open = open === section ? null : section;
     if (open === 'focus') goalDraft = prefs.dailyFocusGoalMinutes > 0 ? String(prefs.dailyFocusGoalMinutes) : '';
     if (open === 'reminders') notifState = notificationStatus();
+    if (open === 'calendar') void calendarView.hydrateSystem();
     if (open && head) {
       await tick();
       const port = head.closest('.shell-overlay');
@@ -458,6 +474,30 @@
     </button>
     {#if open === 'calendar'}
       <div class="group-panel">
+        <fieldset class="seg-group joined-item" aria-labelledby="primary-cal-title">
+          <div id="primary-cal-title" class="row-title-inline">
+            <span class="badge t"><Icon name="calendar" size={20} /></span>
+            <span>تقویم اصلی</span>
+          </div>
+          <p class="sub">تاریخ پررنگ تقویم رو انتخاب کن.</p>
+          <div class="seg-row joined-strip">
+            {#each calendarSystems as [id, label] (id)}
+              <label class={['seg-opt', { active: calendarView.system === id }]}>
+                <input
+                  class="sr-only"
+                  type="radio"
+                  name="calendar-system"
+                  value={id}
+                  checked={calendarView.system === id}
+                  onchange={() => void pickCalendarSystem(id)}
+                />
+                {#if calendarView.system === id}<Icon name="check" size={16} />{/if}
+                <span>{label}</span>
+              </label>
+            {/each}
+          </div>
+          {#if calSysNote}<p class="sub" role="status">{calSysNote}</p>{/if}
+        </fieldset>
         <div class="joined-item joined-pad">
           <OccasionCategories
             selected={prefs.enabledOccasionCategories}
@@ -830,7 +870,7 @@
   }
   .m3-switch:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
   .seg-group { border: 0; padding: 12px 16px; margin: 0; display: grid; gap: 8px; min-inline-size: 0; max-inline-size: 100%; }
-  .seg-group legend { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); padding: 0; min-inline-size: 0; }
+  .seg-group legend, .row-title-inline { display: flex; align-items: center; gap: 12px; font: var(--type-title-m); padding: 0; min-inline-size: 0; }
   .seg-row, .goal-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-inline-size: 0; }
   .joined-strip {
     display: grid;

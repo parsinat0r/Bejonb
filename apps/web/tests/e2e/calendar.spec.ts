@@ -18,11 +18,20 @@ test('switches all three calendar systems, navigates months, filters occasions, 
 
   await expect(page.getByRole('heading', { name: 'تقویم' })).toBeVisible();
 
-  // Switch across all three calendar systems.
+  // C05: System picker is owned by Settings, not Calendar.
+  await expect(page.getByRole('group', { name: 'نظام تقویم' })).toHaveCount(0);
+
+  // Switch across all three calendar systems via Settings and confirm persistence.
+  await page.getByRole('link', { name: 'امروز', exact: true }).click();
+  await page.getByRole('button', { name: 'تنظیمات', exact: true }).click();
+  const settings = page.getByRole('dialog', { name: 'تنظیمات' });
+  await settings.getByRole('button', { name: /تقویم و مناسبت‌ها/ }).click();
   for (const label of ['میلادی', 'قمری', 'شمسی']) {
-    await page.getByRole('button', { name: label, exact: true }).click();
-    await expect(page.getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await settings.getByRole('radio', { name: label, exact: true }).click();
+    await expect(settings.getByRole('radio', { name: label, exact: true })).toBeChecked();
   }
+  await settings.getByRole('button', { name: 'بستن', exact: true }).click();
+  await page.getByRole('link', { name: 'تقویم', exact: true }).click();
 
   // Today anchor shows local Jalali, Gregorian and Hijri dates above the month grid.
   const anchor = page.getByLabel('تاریخ امروز');
@@ -40,8 +49,15 @@ test('switches all three calendar systems, navigates months, filters occasions, 
     await expect(page.getByRole('button', { name: label, exact: true })).toHaveCount(0);
   }
 
-  // Navigate to Gregorian June 2026 to reliably hit 2026-06-04 (combined holiday).
-  await page.getByRole('button', { name: 'میلادی', exact: true }).click();
+  // Switch to Gregorian via Settings, reload to prove IndexedDB persistence, then navigate to June 2026.
+  await page.getByRole('link', { name: 'امروز', exact: true }).click();
+  await page.getByRole('button', { name: 'تنظیمات', exact: true }).click();
+  await settings.getByRole('button', { name: /تقویم و مناسبت‌ها/ }).click();
+  await settings.getByRole('radio', { name: 'میلادی', exact: true }).click();
+  await settings.getByRole('button', { name: 'بستن', exact: true }).click();
+  await page.getByRole('link', { name: 'تقویم', exact: true }).click();
+  await page.reload();
+  await expect(page.getByLabel('تاریخ امروز')).toContainText('24 Dec 2026');
   for (let i = 0; i < 12; i++) {
     if ((await grid.locator('[data-date="2026-06-04"]').count()) > 0) break;
     await page.getByRole('button', { name: 'ماه قبل' }).click();
