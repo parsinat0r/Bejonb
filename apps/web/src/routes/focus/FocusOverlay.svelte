@@ -191,8 +191,8 @@
         {/if}
 
         <div class="secondary-row">
-          <button type="button" class="add-pill tabular-time" aria-label="افزودن یک دقیقه" disabled={focusView.busy || focusView.needsAck} onclick={() => focusView.add(1)}>+۱</button>
-          <button type="button" class="add-pill tabular-time" aria-label="افزودن پنج دقیقه" disabled={focusView.busy || focusView.needsAck} onclick={() => focusView.add(5)}>+۵</button>
+          <button type="button" class="add-pill tabular-time" aria-label="افزودن +۱ دقیقه" disabled={focusView.busy || focusView.needsAck} onclick={() => focusView.add(1)}>+۱</button>
+          <button type="button" class="add-pill tabular-time" aria-label="افزودن +۵ دقیقه" disabled={focusView.busy || focusView.needsAck} onclick={() => focusView.add(5)}>+۵</button>
         </div>
       </div>
     </main>

@@ -118,7 +118,7 @@
 
       {#if platform === 'ios-safari'}
         <h3>نصب روی آیفون با <bdi dir="ltr">Safari</bdi></h3>
-        <ol class="steps">
+        <ol class="install-steps">
           <li><span class="disc">۱</span><span>توی <bdi dir="ltr">Safari</bdi> روی دکمهٔ اشتراک‌گذاری (<bdi dir="ltr">Share</bdi>) بزن. اگه پیداش نکردی، منوی «بیشتر» رو باز کن.</span></li>
           <li><span class="disc">۲</span><span>پایین برو و «افزودن به صفحهٔ اصلی» (<bdi dir="ltr">Add to Home Screen</bdi>) رو انتخاب کن.</span></li>
           <li><span class="disc">۳</span><span>اگه گزینهٔ «باز کردن به‌صورت برنامه» (<bdi dir="ltr">Open as Web App</bdi>) رو دیدی، روشنش کن. اسم <bdi dir="ltr">Bejonb</bdi> رو نگه دار و روی «افزودن» (<bdi dir="ltr">Add</bdi>) بزن.</span></li>
@@ -143,7 +143,7 @@
           <p class="note" role="alert">پنجرهٔ نصب باز نشد. از منوی <bdi dir="ltr">Chrome</bdi> مراحل بالا رو دنبال کن.</p>
         {/if}
         <h4>نصب از منوی <bdi dir="ltr">Chrome</bdi></h4>
-        <ol class="steps">
+        <ol class="install-steps">
           <li><span class="disc">۱</span><span>کنار نوار آدرس روی منوی سه‌نقطه بزن.</span></li>
           <li><span class="disc">۲</span><span>«نصب و ساخت میان‌بر» (<bdi dir="ltr">Install and create shortcut</bdi>) یا «افزودن به صفحهٔ اصلی» (<bdi dir="ltr">Add to Home screen</bdi>) رو انتخاب کن.</span></li>
           <li><span class="disc">۳</span><span>روی «نصب» (<bdi dir="ltr">Install</bdi>) بزن و مراحل روی صفحه رو دنبال کن. اگه «نصب برنامه» (<bdi dir="ltr">Install app</bdi>) رو مستقیم توی منو دیدی، همون رو بزن.</span></li>
@@ -174,8 +174,8 @@
   .brand-mark { flex: none; inline-size: 40px; block-size: 40px; object-fit: contain; -webkit-user-drag: none; }
   .intro { margin: 0; font: var(--type-body-m); color: var(--md-on-surface-variant); line-height: 1.6; }
   h3, h4 { margin: 0; font: var(--type-title-s); color: var(--md-on-surface); }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .steps li { display: flex; align-items: flex-start; gap: 10px; font: var(--type-body-m); line-height: 1.55; }
+  .install-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .install-steps li { display: flex; align-items: flex-start; gap: 10px; font: var(--type-body-m); line-height: 1.55; }
   .disc {
     flex: none;
     inline-size: 28px;

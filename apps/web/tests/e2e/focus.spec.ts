@@ -164,6 +164,8 @@ test('centers Focus aura blob with ring (<=1px), keeps Check visible/disabled be
   await expect(finishBtn).toBeVisible();
   await expect(finishBtn).toBeDisabled();
   await expect(overlay).toContainText('بعد از یک دقیقه می‌تونی ثبت کنی');
+  await expect(overlay.getByRole('button', { name: 'افزودن +۱ دقیقه', exact: true })).toBeVisible();
+  await expect(overlay.getByRole('button', { name: 'افزودن +۵ دقیقه', exact: true })).toBeVisible();
 
   // In-session sound chip opens the 5-option picker.
   await overlay.getByRole('button', { name: /صدای پس‌زمینه/ }).click();

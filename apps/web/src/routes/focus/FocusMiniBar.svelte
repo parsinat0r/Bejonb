@@ -43,7 +43,7 @@
     <button
       type="button"
       class="mini-add tabular-time"
-      aria-label="افزودن یک دقیقه"
+      aria-label="افزودن +۱ دقیقه"
       disabled={focusView.busy}
       onclick={() => focusView.add(1)}
     >

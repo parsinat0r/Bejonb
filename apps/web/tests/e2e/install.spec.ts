@@ -96,6 +96,7 @@ test.describe('first-visit installation guidance', () => {
     await expect(install).toHaveCount(0);
     await expect(install).toBeVisible({ timeout: 12_000 });
     await expect(install.getByText('Add to Home Screen', { exact: true })).toBeVisible();
+    await expect(install.locator('ol')).toHaveCSS('mask-image', 'none');
     await install.getByRole('button', { name: 'بعداً', exact: true }).click();
     await expect(install).toHaveCount(0);
     await page.reload();
