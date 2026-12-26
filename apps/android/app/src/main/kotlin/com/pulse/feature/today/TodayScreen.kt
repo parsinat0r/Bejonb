@@ -2,6 +2,7 @@ package com.pulse.feature.today
 
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.BorderStroke
+import com.pulse.ui.designsystem.LocalPulseBottomContentInset
 import com.pulse.ui.designsystem.PulseShapes
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -178,7 +179,6 @@ import com.pulse.ui.designsystem.MorphBlob
 import com.pulse.ui.designsystem.PulseHaptics
 import com.pulse.ui.designsystem.RollingCounter
 import com.pulse.ui.designsystem.StatusPill
-import com.pulse.ui.designsystem.StudyStoryData
 import com.pulse.ui.designsystem.StudyStorySheet
 import com.pulse.ui.designsystem.SwipeRow
 import com.pulse.ui.designsystem.expressiveMotif
@@ -869,41 +869,14 @@ fun TodayScreen(
     }
 
     if (showStorySheet) {
-        val storyData = remember(state) {
-            val doneCount = state.occurrences.count { it.done }
-            val activeDays = state.calendarDays.values.count { it.completedCount > 0 }
-            val overallDone = state.calendarDays.values.sumOf { it.completedMinutes }
-            val overallPlanned = state.calendarDays.values.sumOf { it.plannedMinutes }
-            val overallPct = if (overallPlanned > 0) ((overallDone * 100f) / overallPlanned).toInt().coerceIn(0, 100) else 0
-            val topSubjs = state.occurrences
-                .groupBy { it.subject?.name ?: "عمومی" }
-                .mapValues { (_, list) -> list.filter { it.done }.sumOf { it.item.estimatedMinutes } }
-                .filterValues { it > 0 }
-                .entries
-                .sortedByDescending { it.value }
-                .take(3)
-                .map { it.key to it.value }
-            StudyStoryData(
-                jalaliDateText = state.jalaliHeader,
-                dayNumber = state.dayNumber,
-                totalPlanDays = state.totalPlanDays.coerceAtLeast(1),
-                phaseTitle = state.phaseTitle,
-                completedMinutes = state.completedMinutes,
-                plannedMinutes = state.totalMinutes,
-                focusMinutesToday = state.completedMinutes,
-                completedTasks = doneCount,
-                totalTasks = state.occurrences.size,
-                isFloorComplete = state.isFloorComplete,
-                activeDaysCount = activeDays,
-                overallProgressPercent = overallPct,
-                topSubjects = topSubjs,
+        val storyData = state.storyData
+        if (storyData != null) {
+            StudyStorySheet(
+                data = storyData,
+                onShowMessage = onShowMessage,
+                onDismiss = { showStorySheet = false },
             )
         }
-        StudyStorySheet(
-            data = storyData,
-            onShowMessage = onShowMessage,
-            onDismiss = { showStorySheet = false },
-        )
     }
 
     if (showAiSheet) {
@@ -1268,7 +1241,7 @@ private fun TodayHeroCard(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = "ساخت کارت خلاصه امروز برای اشتراک‌گذاری",
+                                        text = "ساخت کارت امروز",
                                         style = MaterialTheme.typography.labelLarge,
                                     )
                                 }

@@ -11,6 +11,8 @@ import com.pulse.data.preferences.PulseSettings
 import com.pulse.data.sync.PulseRepository
 import com.pulse.domain.date.JalaliCalendar
 import com.pulse.domain.engine.StudyRhythmEngine
+import com.pulse.domain.engine.StudyStoryData
+import com.pulse.domain.engine.StudyStoryEngine
 import com.pulse.domain.engine.StudyRhythmReport
 import com.pulse.domain.engine.UniversalPlanEngine
 import com.pulse.domain.engine.WeeklyInsightEngine
@@ -58,6 +60,7 @@ data class AnalyticsUiState(
     val todayDoneMinutes: Int = 0,
     val isTodayFloorComplete: Boolean = false,
     val todayTopSubjects: List<Pair<String, Int>> = emptyList(),
+    val todayStory: StudyStoryData? = null,
 ) {
     val overallFraction: Float
         get() = if (overallTotalMinutes <= 0) 0f else (overallDoneMinutes.toFloat() / overallTotalMinutes).coerceIn(0f, 1f)
@@ -145,17 +148,14 @@ class AnalyticsViewModel(
             )
         }
 
-        val oneOffItems = activeItems.filter { !it.isRecurring }
-        val totalTasks = oneOffItems.size
-        val doneTasks = oneOffItems.count { item ->
-            val key = item.scheduledDate ?: ItemCompletion.ONCE
-            base.completions[item.id to key]?.takeIf { it.deletedAt == null }?.done == true
-        }
-        val totalMin = oneOffItems.sumOf { it.estimatedMinutes }
-        val doneMin = oneOffItems.filter { item ->
-            val key = item.scheduledDate ?: ItemCompletion.ONCE
-            base.completions[item.id to key]?.takeIf { it.deletedAt == null }?.done == true
-        }.sumOf { it.estimatedMinutes }
+        val todayStory = StudyStoryEngine.build(
+            date = todayDate,
+            items = activeItems,
+            completions = base.completions,
+            sessions = base.sessions,
+            subjects = localizedSubjects,
+            plan = plan,
+        )
 
         val rhythm = StudyRhythmEngine.computeUniversalRhythm(
             today = todayDate,
@@ -167,25 +167,6 @@ class AnalyticsViewModel(
             weekStart = todayDate.minusDays(6),
             weekEnd = todayDate,
         )
-        val todayView = UniversalPlanEngine.computeDaySnapshot(
-            date = todayDate,
-            items = activeItems,
-            completions = base.completions,
-            subjects = subjectMap,
-            defaultDailyCapMinutes = plan?.dailyCapMinutes ?: 240,
-        )
-        val todayDoneTasks = todayView.scheduledItems.count { it.done }
-        val todayTopSubjects = todayView.scheduledItems
-            .groupBy { it.subject?.name ?: "عمومی" }
-            .mapNotNull { (subj, list) ->
-                val completedM = list.filter { it.done }.sumOf { it.item.estimatedMinutes }
-                val sessionM = base.sessions.filter { it.localDate == todayIso && it.subject == subj }.sumOf { it.durationMinutes }
-                val bestM = maxOf(completedM, sessionM)
-                if (bestM > 0) subj to bestM else null
-            }
-            .sortedByDescending { it.second }
-            .take(3)
-
         val planTotalDays = plan?.let { p ->
             val start = runCatching { LocalDate.parse(p.startDate) }.getOrNull()
             val end = runCatching { LocalDate.parse(p.endDate) }.getOrNull()
@@ -201,10 +182,10 @@ class AnalyticsViewModel(
             hasUsagePermission = distractionTracker.hasUsageAccess(),
             distraction = distractionTracker.queryTodaySummary(todayDate, settings.distractorPackages),
             todayStudyMinutes = todayStudy,
-            overallDoneTasks = doneTasks,
-            overallTotalTasks = totalTasks,
-            overallDoneMinutes = doneMin,
-            overallTotalMinutes = totalMin,
+            overallDoneTasks = todayStory.overallCompletedTasks,
+            overallTotalTasks = todayStory.overallTotalTasks,
+            overallDoneMinutes = todayStory.overallCompletedMinutes,
+            overallTotalMinutes = todayStory.overallPlannedMinutes,
             enableExternalScore = editionConfig.enableMedofast,
             mocks = base.mocks,
             subjects = subjectSummaries,
@@ -214,12 +195,13 @@ class AnalyticsViewModel(
             todayDayNumber = planDayIdx,
             totalPlanDays = planTotalDays,
             todayPhaseTitle = plan?.title.orEmpty(),
-            todayDoneTasks = todayDoneTasks,
-            todayTotalTasks = todayView.scheduledItems.size,
-            todayPlannedMinutes = todayView.plannedMinutes,
-            todayDoneMinutes = todayView.completedMinutes,
-            isTodayFloorComplete = todayView.isEssentialComplete,
-            todayTopSubjects = todayTopSubjects,
+            todayDoneTasks = todayStory.completedTasks,
+            todayTotalTasks = todayStory.totalTasks,
+            todayPlannedMinutes = todayStory.plannedMinutes,
+            todayDoneMinutes = todayStory.completedMinutes,
+            isTodayFloorComplete = todayStory.isFloorComplete,
+            todayTopSubjects = todayStory.topSubjects,
+            todayStory = todayStory,
         )
     }
 

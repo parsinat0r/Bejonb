@@ -25,6 +25,8 @@ import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import com.pulse.R
+import com.pulse.domain.engine.StudyStoryData
+import com.pulse.domain.engine.StudyStoryMeasure
 import com.pulse.domain.text.toPersianDigits
 import com.pulse.domain.text.toPersianDuration
 import com.pulse.domain.text.toPersianDurationCompact
@@ -38,33 +40,6 @@ import java.time.LocalDate
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-
-@Immutable
-data class StudyStoryData(
-    val jalaliDateText: String,
-    val dayNumber: Int?,
-    val totalPlanDays: Int,
-    val phaseTitle: String,
-    val completedMinutes: Int,
-    val plannedMinutes: Int,
-    val focusMinutesToday: Int,
-    val completedTasks: Int,
-    val totalTasks: Int,
-    val isFloorComplete: Boolean,
-    val activeDaysCount: Int,
-    val overallProgressPercent: Int,
-    val topSubjects: List<Pair<String, Int>>,
-) {
-    val displayedStudyMinutes: Int
-        get() = maxOf(completedMinutes, focusMinutesToday)
-
-    val dayFraction: Float
-        get() = when {
-            plannedMinutes > 0 -> (completedMinutes.toFloat() / plannedMinutes).coerceIn(0f, 1f)
-            displayedStudyMinutes > 0 -> 1f
-            else -> 0f
-        }
-}
 
 enum class StudyStoryStyle(val labelFa: String) {
     SOFT_PASTEL("پاستل روشن"),
@@ -103,9 +78,9 @@ object StudyStoryGenerator {
         val bmp = renderBitmap(context, data, palette)
         val dir = File(context.cacheDir, "story_cards").apply { mkdirs() }
         dir.listFiles()?.forEach { f ->
-            if (f.name.startsWith("pulse_story_")) runCatching { f.delete() }
+            if (f.name.startsWith("bejonb-story-")) runCatching { f.delete() }
         }
-        val outFile = File(dir, "bejonb_story_${LocalDate.now()}_${System.currentTimeMillis() % 10000}.png")
+        val outFile = File(dir, "bejonb-story-${data.localDate}.png")
         FileOutputStream(outFile).use { fos ->
             bmp.compress(Bitmap.CompressFormat.PNG, 100, fos)
         }
@@ -118,7 +93,7 @@ object StudyStoryGenerator {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         withContext(Dispatchers.Main) {
-            val chooser = Intent.createChooser(shareIntent, "اشتراک‌گذاری کارت خلاصه مطالعه").apply {
+            val chooser = Intent.createChooser(shareIntent, "کارت امروزِ بجنب").apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(chooser)
@@ -132,7 +107,7 @@ object StudyStoryGenerator {
     ): Boolean = withContext(Dispatchers.IO) {
         val bmp = renderBitmap(context, data, palette)
         try {
-            val fileName = "Pulse_Story_${LocalDate.now()}_${System.currentTimeMillis() % 10000}.png"
+            val fileName = "bejonb-story-${data.localDate}.png"
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
@@ -254,17 +229,17 @@ object StudyStoryGenerator {
         if (data.isFloorComplete) {
             val badgeTp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = boldFace
-                textSize = 25f
+                textSize = 21f
                 color = palette.accentSecondaryArgb
             }
-            val floorText = "کف کامل ✓"
+            val floorText = "ضروری‌ها انجام شد"
             val fw = badgeTp.measureText(floorText)
-            val floorRect = RectF(pad, iconCy + iconCircleR + 18f, pad + fw + 38f, iconCy + iconCircleR + 66f)
+            val floorRect = RectF(pad, iconCy + iconCircleR + 18f, pad + fw + 38f, iconCy + iconCircleR + 64f)
             val floorBg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = ColorUtils.setAlphaComponent(palette.accentSecondaryArgb, 34)
             }
             canvas.drawRoundRect(floorRect, 24f, 24f, floorBg)
-            canvas.drawText(floorText, floorRect.left + 19f, floorRect.centerY() + 9f, badgeTp)
+            canvas.drawText(floorText, floorRect.left + 19f, floorRect.centerY() + 8f, badgeTp)
         }
 
         // Right-aligned bold Jalali date + subtitle
@@ -337,39 +312,61 @@ object StudyStoryGenerator {
         } else {
             "۰ دقیقه"
         }
-        drawCenteredText(
-            canvas = canvas,
-            text = heroDuration,
-            centerX = ringCx,
-            topY = ringCy - 72f,
-            maxWidth = (ringR * 1.65f).toInt(),
-            textSize = if (heroDuration.length > 10) 56f else 68f,
-            color = palette.inkPrimaryArgb,
-            typeface = boldFace,
-        )
-        val subRingText = if (data.plannedMinutes > 0) {
-            "از ${data.plannedMinutes.toPersianDurationCompact()} برنامه امروز"
-        } else {
-            "مطالعه ثبت‌شده"
+        val durSize = if (heroDuration.length > 10) 56f else 68f
+        val durMaxW = (ringR * 1.65f).toInt()
+        val durPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = boldFace
+            textSize = durSize
+            color = palette.inkPrimaryArgb
         }
-        drawCenteredText(
-            canvas = canvas,
-            text = subRingText,
-            centerX = ringCx,
-            topY = ringCy + 16f,
-            maxWidth = (ringR * 1.5f).toInt(),
-            textSize = 31f,
-            color = palette.inkSecondaryArgb,
-            typeface = mediumFace,
-        )
-        val pctPillText = "${(data.dayFraction * 100).toInt().toPersianDigits()}٪ تکمیل"
+        val durLines = wrapStoryText(heroDuration, durPaint, durMaxW, 2)
+        var durTop = if (durLines.size > 1) ringCy - 102f else ringCy - 72f
+        durLines.forEach { line ->
+            drawCenteredText(
+                canvas = canvas,
+                text = line,
+                centerX = ringCx,
+                topY = durTop,
+                maxWidth = durMaxW,
+                textSize = durSize,
+                color = palette.inkPrimaryArgb,
+                typeface = boldFace,
+            )
+            durTop += durSize + 6f
+        }
+
+        val supportText = data.measureLabelFa
+        val supportMaxW = (ringR * 1.5f).toInt()
+        val supportPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = mediumFace
+            textSize = 31f
+            color = palette.inkSecondaryArgb
+        }
+        val supportLines = wrapStoryText(supportText, supportPaint, supportMaxW, 2)
+        var supportY = ringCy + 16f
+        supportLines.forEach { line ->
+            val lh = drawCenteredText(
+                canvas = canvas,
+                text = line,
+                centerX = ringCx,
+                topY = supportY,
+                maxWidth = supportMaxW,
+                textSize = 31f,
+                color = palette.inkSecondaryArgb,
+                typeface = mediumFace,
+            )
+            supportY += lh.coerceAtMost(40f)
+        }
+
+        val pctPillText = data.dayProgressPercent?.let { "${it.toPersianDigits()}٪ انجام شده" } ?: "بدون برنامه"
         val pctTp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = boldFace
             textSize = 27f
             color = palette.pillInkArgb
         }
         val pw = pctTp.measureText(pctPillText)
-        val pctRect = RectF(ringCx - pw / 2f - 28f, ringCy + 72f, ringCx + pw / 2f + 28f, ringCy + 122f)
+        val pillTop = maxOf(ringCy + 72f, supportY + 4f)
+        val pctRect = RectF(ringCx - pw / 2f - 28f, pillTop, ringCx + pw / 2f + 28f, pillTop + 50f)
         val pctPillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.pillBgArgb }
         canvas.drawRoundRect(pctRect, 25f, 25f, pctPillPaint)
         canvas.drawText(pctPillText, pctRect.left + 28f, pctRect.centerY() + 9f, pctTp)
@@ -383,8 +380,8 @@ object StudyStoryGenerator {
 
         val stats = listOf(
             Triple(
-                "وظایف امروز",
-                if (data.totalTasks > 0) "${data.completedTasks.toPersianDigits()} از ${data.totalTasks.toPersianDigits()}" else "آزاد",
+                "وظایف روز",
+                if (data.totalTasks > 0) "${data.completedTasks.toPersianDigits()} از ${data.totalTasks.toPersianDigits()}" else "—",
                 palette.accentPrimaryArgb,
             ),
             Triple(
@@ -394,7 +391,7 @@ object StudyStoryGenerator {
             ),
             Triple(
                 "پیشرفت کل",
-                "${data.overallProgressPercent.toPersianDigits()}٪",
+                data.overallProgressPercent?.let { "${it.toPersianDigits()}٪" } ?: "—",
                 palette.accentTertiaryArgb,
             ),
         )
@@ -444,7 +441,7 @@ object StudyStoryGenerator {
             val subjStartY = 1072f
             drawRtlText(
                 canvas = canvas,
-                text = "گروه‌های برتر امروز",
+                text = "گروه‌های برتر روز",
                 rightX = rightEdge,
                 topY = subjStartY,
                 maxWidth = 500,
@@ -463,21 +460,24 @@ object StudyStoryGenerator {
                 val y = subjStartY + 54f + idx * 78f
                 val name = subject.toPersianSubject()
                 val dur = mins.toPersianDurationCompact()
-                drawRtlText(
-                    canvas = canvas,
-                    text = name,
-                    rightX = rightEdge,
-                    topY = y,
-                    maxWidth = 580,
-                    textSize = 29f,
-                    color = palette.inkPrimaryArgb,
-                    typeface = mediumFace,
-                )
                 val durPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                     typeface = boldFace
                     textSize = 28f
                     color = palette.inkSecondaryArgb
                 }
+                val durWidth = durPaint.measureText(dur)
+                val nameMaxW = (rightEdge - pad - durWidth - 40f).coerceAtLeast(120f).toInt()
+                drawRtlText(
+                    canvas = canvas,
+                    text = name,
+                    rightX = rightEdge,
+                    topY = y,
+                    maxWidth = nameMaxW,
+                    textSize = 29f,
+                    color = palette.inkPrimaryArgb,
+                    typeface = mediumFace,
+                    ellipsize = true,
+                )
                 canvas.drawText(dur, pad, y + 29f, durPaint)
 
                 val trackRect = RectF(pad, y + 46f, rightEdge, y + 60f)
@@ -570,14 +570,16 @@ object StudyStoryGenerator {
         textSize: Float,
         color: Int,
         typeface: Typeface,
+        ellipsize: Boolean = false,
     ) {
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.typeface = typeface
             this.textSize = textSize
             this.color = color
         }
+        val resolved = if (ellipsize) fitEllipsis(text, tp, maxWidth.toFloat()) else text
         val layout = StaticLayout.Builder
-            .obtain(text, 0, text.length, tp, maxWidth.coerceAtLeast(60))
+            .obtain(resolved, 0, resolved.length, tp, maxWidth.coerceAtLeast(60))
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setTextDirection(TextDirectionHeuristics.RTL)
             .setMaxLines(1)
@@ -597,7 +599,7 @@ object StudyStoryGenerator {
         textSize: Float,
         color: Int,
         typeface: Typeface,
-    ) {
+    ): Float {
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.typeface = typeface
             this.textSize = textSize
@@ -613,5 +615,42 @@ object StudyStoryGenerator {
         canvas.translate(centerX - maxWidth / 2f, topY)
         layout.draw(canvas)
         canvas.restore()
+        return layout.height.toFloat()
+    }
+
+    private fun wrapStoryText(
+        text: String,
+        paint: TextPaint,
+        maxWidth: Int,
+        maxLines: Int,
+    ): List<String> {
+        val words = text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+        if (words.isEmpty()) return emptyList()
+        val lines = mutableListOf<String>()
+        var current = words.first()
+        for (i in 1 until words.size) {
+            val candidate = "$current ${words[i]}"
+            if (paint.measureText(candidate) <= maxWidth) {
+                current = candidate
+            } else {
+                lines += current
+                current = words[i]
+                if (lines.size == maxLines - 1) {
+                    lines += (listOf(current) + words.drop(i + 1)).joinToString(" ")
+                    return lines.take(maxLines)
+                }
+            }
+        }
+        lines += current
+        return lines.take(maxLines)
+    }
+
+    private fun fitEllipsis(text: String, paint: TextPaint, maxWidth: Float): String {
+        if (paint.measureText(text) <= maxWidth) return text
+        var out = text
+        while (out.length > 1 && paint.measureText("$out…") > maxWidth) {
+            out = out.dropLast(1)
+        }
+        return "${out.trimEnd()}…"
     }
 }

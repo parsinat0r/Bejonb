@@ -246,30 +246,45 @@ object UniversalPlanEngine {
     ): List<UniversalSubjectStat> {
         val activeItems = items.filter { it.deletedAt == null && !it.isArchived }
         val activeSessions = sessions.filter { it.deletedAt == null && it.durationMinutes > 0 }
-        return subjects
+        val activeSubjects = subjects
             .filter { it.deletedAt == null && !it.isArchived }
             .sortedBy { it.sortOrder }
-            .mapNotNull { subj ->
-                val subItems = activeItems.filter { it.subjectId == subj.id }
-                val focusMin = activeSessions.filter {
-                    it.subject == subj.name || it.subject == subj.id
-                }.sumOf { it.durationMinutes }
-                if (subItems.isEmpty() && focusMin == 0) return@mapNotNull null
-                val doneItems = subItems.filter { item ->
-                    if (item.isRecurring) {
-                        completions.entries.any { (k, v) -> k.first == item.id && v.deletedAt == null && v.done }
-                    } else {
-                        completions[item.id to ItemCompletion.ONCE]?.takeIf { it.deletedAt == null }?.done == true
-                    }
-                }
-                UniversalSubjectStat(
-                    subject = subj,
-                    totalTasks = subItems.size,
-                    completedTasks = doneItems.size,
-                    totalMinutes = subItems.sumOf { it.estimatedMinutes },
-                    completedMinutes = doneItems.sumOf { it.estimatedMinutes },
-                    focusMinutes = focusMin,
-                )
+        val activeSubjectIds = activeSubjects.mapTo(HashSet()) { it.id }
+
+        fun isDone(item: StudyItem): Boolean =
+            if (item.isRecurring) {
+                completions.any { (k, v) -> k.first == item.id && v.deletedAt == null && v.done }
+            } else {
+                completions[item.id to ItemCompletion.ONCE]?.takeIf { it.deletedAt == null }?.done == true
             }
+
+        fun statFor(subject: Subject, subItems: List<StudyItem>, focusMin: Int) = UniversalSubjectStat(
+            subject = subject,
+            totalTasks = subItems.size,
+            completedTasks = subItems.count(::isDone),
+            totalMinutes = subItems.sumOf { it.estimatedMinutes },
+            completedMinutes = subItems.filter(::isDone).sumOf { it.estimatedMinutes },
+            focusMinutes = focusMin,
+        )
+
+        val rows = activeSubjects.mapNotNull { subj ->
+            val subItems = activeItems.filter { it.subjectId == subj.id }
+            val focusMin = activeSessions.filter {
+                it.subject == subj.name || it.subject == subj.id
+            }.sumOf { it.durationMinutes }
+            if (subItems.isEmpty() && focusMin == 0) return@mapNotNull null
+            statFor(subj, subItems, focusMin)
+        }.toMutableList()
+
+        // Unassigned or archived-group items surface under «عمومی», matching the Web subject totals.
+        val unassigned = activeItems.filter { it.subjectId == null || it.subjectId !in activeSubjectIds }
+        if (unassigned.isNotEmpty()) {
+            rows += statFor(
+                subject = Subject(id = "", name = "عمومی", sortOrder = Int.MAX_VALUE),
+                subItems = unassigned,
+                focusMin = 0,
+            )
+        }
+        return rows
     }
 }

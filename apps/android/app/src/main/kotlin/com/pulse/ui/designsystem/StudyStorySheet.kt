@@ -55,10 +55,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.pulse.domain.engine.StudyStoryData
 import com.pulse.domain.text.bidiIsolate
 import com.pulse.domain.text.toPersianDigits
 import com.pulse.domain.text.toPersianDuration
@@ -120,7 +123,7 @@ fun StudyStorySheet(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "کارت خلاصه روزانه",
+                        text = "کارت امروز",
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     )
                     Text(
@@ -163,7 +166,9 @@ fun StudyStorySheet(
                             shape = CircleShape,
                             color = pillColor,
                             contentColor = inkColor,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .semantics { contentDescription = "سبک کارت امروز: ${style.labelFa}" },
                         ) {
                             Box(
                                 contentAlignment = Alignment.Center,
@@ -208,8 +213,8 @@ fun StudyStorySheet(
                             val ok = StudyStoryGenerator.saveStoryToGallery(context, data, palette)
                             busy = false
                             onShowMessage(
-                                if (ok) "کارت روزانه در گالری (Pictures/Bejonb) ذخیره شد"
-                                else "ذخیره تصویر انجام نشد",
+                                if (ok) "کارت امروز ذخیره شد."
+                                else "کارت امروز آماده نشد. دوباره تلاش کن.",
                             )
                         }
                     },
@@ -220,7 +225,7 @@ fun StudyStorySheet(
                 ) {
                     Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("ذخیره تصویر", maxLines = 1)
+                    Text("ذخیره", maxLines = 1)
                 }
                 Button(
                     enabled = !busy,
@@ -229,8 +234,11 @@ fun StudyStorySheet(
                         busy = true
                         val palette = resolvedColors.toArgbPalette()
                         scope.launch {
-                            StudyStoryGenerator.shareStoryCard(context, data, palette)
+                            val ok = runCatching {
+                                StudyStoryGenerator.shareStoryCard(context, data, palette)
+                            }.isSuccess
                             busy = false
+                            if (!ok) onShowMessage("کارت امروز آماده نشد. دوباره تلاش کن.")
                         }
                     },
                     shape = PulseShapes.Control,
@@ -365,7 +373,7 @@ private fun StudyStoryCardPreview(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.semantics { contentDescription = data.accessibleDescription },
         shape = RoundedCornerShape(26.dp),
         shadowElevation = 6.dp,
     ) {
@@ -443,7 +451,7 @@ private fun StudyStoryCardPreview(
                                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                                     ) {
                                         Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(11.dp))
-                                        Text("کف کامل", style = MaterialTheme.typography.labelSmall)
+                                        Text("ضروری‌ها انجام شد", style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                             }
@@ -519,7 +527,15 @@ private fun StudyStoryCardPreview(
                                     overflow = TextOverflow.Clip,
                                 )
                                 Text(
-                                    text = "${(data.dayFraction * 100).toInt().toPersianDigits()}٪ تکمیل",
+                                    text = data.measureLabelFa,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.inkSecondary,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    text = data.dayProgressPercent?.let {
+                                        "${it.toPersianDigits()}٪ انجام شده"
+                                    } ?: "بدون برنامه",
                                     style = MaterialTheme.typography.labelMedium.tabular,
                                     color = colors.accentPrimary,
                                 )
@@ -533,9 +549,9 @@ private fun StudyStoryCardPreview(
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         val tiles = listOf(
-                            "وظایف" to if (data.totalTasks > 0) "${data.completedTasks.toPersianDigits()} از ${data.totalTasks.toPersianDigits()}" else "آزاد",
-                            "روز فعال" to "${data.activeDaysCount.toPersianDigits()} روز",
-                            "پیشرفت کل" to "${data.overallProgressPercent.toPersianDigits()}٪",
+                            "وظایف روز" to if (data.totalTasks > 0) "${data.completedTasks.toPersianDigits()} از ${data.totalTasks.toPersianDigits()}" else "—",
+                            "روزهای فعال" to "${data.activeDaysCount.toPersianDigits()} روز",
+                            "پیشرفت کل" to (data.overallProgressPercent?.let { "${it.toPersianDigits()}٪" } ?: "—"),
                         )
                         tiles.forEachIndexed { idx, (label, value) ->
                             val shape = when (idx) {
@@ -576,7 +592,7 @@ private fun StudyStoryCardPreview(
                         val maxM = data.topSubjects.maxOf { it.second }.coerceAtLeast(1)
                         val barPalette = listOf(colors.accentPrimary, colors.accentSecondary, colors.accentTertiary)
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            data.topSubjects.take(2).forEachIndexed { idx, (subj, mins) ->
+                            data.topSubjects.take(3).forEachIndexed { idx, (subj, mins) ->
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),

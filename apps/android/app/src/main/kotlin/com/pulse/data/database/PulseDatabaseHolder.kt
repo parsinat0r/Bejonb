@@ -13,12 +13,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 class PulseDatabaseHolder(
     private val context: Context,
     private val prefs: PulsePreferences,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val modeMutex = Mutex()
+    private var appliedDemoMode: Boolean? = null
 
     val realDb: PulseDatabase by lazy {
         Room.databaseBuilder(context, PulseDatabase::class.java, "pulse.db")
@@ -35,6 +40,10 @@ class PulseDatabaseHolder(
     private val _activeDb = MutableStateFlow(realDb)
     val activeDbFlow: StateFlow<PulseDatabase> = _activeDb.asStateFlow()
 
+    /** True while seeding or swapping the active database, so UI can hold loading state. */
+    private val _isSwitching = MutableStateFlow(true)
+    val isSwitching: StateFlow<Boolean> = _isSwitching.asStateFlow()
+
     val currentDb: PulseDatabase
         get() = _activeDb.value
 
@@ -43,26 +52,33 @@ class PulseDatabaseHolder(
             prefs.settings
                 .map { it.isDemoMode }
                 .distinctUntilChanged()
-                .collect { isDemo ->
-                    if (isDemo) {
-                        DemoDataSeeder.seedIfEmpty(demoDb)
-                        _activeDb.value = demoDb
-                    } else {
-                        _activeDb.value = realDb
-                    }
+                .collect { isDemo -> applyMode(isDemo) }
+        }
+    }
+
+    private suspend fun applyMode(isDemo: Boolean) {
+        modeMutex.withLock {
+            val target = if (isDemo) demoDb else realDb
+            if (appliedDemoMode == isDemo && _activeDb.value === target) {
+                _isSwitching.value = false
+                return
+            }
+            _isSwitching.value = true
+            try {
+                if (isDemo) {
+                    withContext(Dispatchers.IO) { DemoDataSeeder.seedIfEmpty(demoDb) }
                 }
+                _activeDb.value = target
+                appliedDemoMode = isDemo
+            } finally {
+                _isSwitching.value = false
+            }
         }
     }
 
     suspend fun setDemoMode(enabled: Boolean) {
-        if (enabled) {
-            kotlinx.coroutines.withContext(Dispatchers.IO) {
-                DemoDataSeeder.seedIfEmpty(demoDb)
-            }
-            _activeDb.value = demoDb
-        } else {
-            _activeDb.value = realDb
-        }
+        _isSwitching.value = true
         prefs.setDemoMode(enabled)
+        applyMode(enabled)
     }
 }

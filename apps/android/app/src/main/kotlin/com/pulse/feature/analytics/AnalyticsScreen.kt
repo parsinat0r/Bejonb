@@ -4,6 +4,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.border
+import com.pulse.ui.designsystem.LocalPulseBottomContentInset
 import com.pulse.ui.designsystem.PulseShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -72,7 +73,6 @@ import com.pulse.domain.text.toPersianDuration
 import com.pulse.domain.text.toPersianDigits
 import com.pulse.domain.text.toPersianDurationCompact
 import com.pulse.ui.designsystem.RollingCounter
-import com.pulse.ui.designsystem.StudyStoryData
 import com.pulse.ui.designsystem.StudyStorySheet
 import com.pulse.ui.designsystem.expressiveMotif
 import com.pulse.ui.designsystem.reveal
@@ -128,7 +128,7 @@ fun AnalyticsRoute(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text("کارت خلاصه", style = MaterialTheme.typography.labelLarge)
+                        Text("کارت امروز", style = MaterialTheme.typography.labelLarge)
                     }
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Rounded.Settings, contentDescription = "تنظیمات")
@@ -423,28 +423,13 @@ fun AnalyticsRoute(
     }
 
         if (showStorySheet) {
-            val storyData = remember(state) {
-                StudyStoryData(
-                    jalaliDateText = state.todayJalaliHeader,
-                    dayNumber = state.todayDayNumber,
-                    totalPlanDays = state.totalPlanDays,
-                    phaseTitle = state.todayPhaseTitle,
-                    completedMinutes = state.todayDoneMinutes,
-                    plannedMinutes = state.todayPlannedMinutes,
-                    focusMinutesToday = state.todayStudyMinutes,
-                    completedTasks = state.todayDoneTasks,
-                    totalTasks = state.todayTotalTasks,
-                    isFloorComplete = state.isTodayFloorComplete,
-                    activeDaysCount = state.rhythm.activeDayCount,
-                    overallProgressPercent = (state.overallFraction * 100f).toInt().coerceIn(0, 100),
-                    topSubjects = state.todayTopSubjects,
+            state.todayStory?.let { storyData ->
+                StudyStorySheet(
+                    data = storyData,
+                    onShowMessage = onShowMessage,
+                    onDismiss = { showStorySheet = false },
                 )
             }
-            StudyStorySheet(
-                data = storyData,
-                onShowMessage = onShowMessage,
-                onDismiss = { showStorySheet = false },
-            )
         }
 
         if (showAddMock) {

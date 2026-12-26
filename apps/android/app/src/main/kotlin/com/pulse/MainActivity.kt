@@ -55,6 +55,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -93,6 +94,8 @@ import com.pulse.feature.today.TodayIntent
 import com.pulse.feature.today.TodayRoute
 import com.pulse.feature.today.TodayViewModel
 import com.pulse.feature.today.focusSharedKey
+import com.pulse.ui.designsystem.LocalPulseBottomContentInset
+import com.pulse.ui.designsystem.pulseBottomContentInsetDp
 import com.pulse.domain.text.bidiIsolate
 import com.pulse.domain.text.toPersianDigits
 import com.pulse.domain.text.toPersianTaskTitle
@@ -163,9 +166,12 @@ private fun PulseRoot(
     val settingsVm: SettingsViewModel = koinViewModel()
     val settingsState by settingsVm.state.collectAsStateWithLifecycle()
     val todayState by todayVm.state.collectAsStateWithLifecycle()
+    val calendarState by calendarVm.state.collectAsStateWithLifecycle()
+    val planState by planVm.state.collectAsStateWithLifecycle()
     val showReviewBox = settingsState.settings.reviewBoxEnabled
     val fabOnRight = settingsState.settings.fabOnRight
     var showGlobalTaskEditor by remember { mutableStateOf(false) }
+    var globalTaskDraftDate by remember { mutableStateOf(todayState.selectedDate) }
     var showGlobalSubjectManager by remember { mutableStateOf(false) }
     var updateDialogDismissed by remember { mutableStateOf(false) }
 
@@ -292,6 +298,12 @@ private fun PulseRoot(
                     .fillMaxSize()
                     .nestedScroll(hideOnScroll),
             ) {
+            val bottomInsetDp = pulseBottomContentInsetDp(
+                showDock = showDock,
+                showMiniBar = showMiniBar,
+                showMessage = currentMessage != null,
+            ).dp
+            CompositionLocalProvider(LocalPulseBottomContentInset provides bottomInsetDp) {
             HorizontalPager(
                 state = pagerState,
                 beyondViewportPageCount = 4,
@@ -336,6 +348,8 @@ private fun PulseRoot(
                 }
             }
 
+            }
+
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -352,7 +366,15 @@ private fun PulseRoot(
                         modifier = Modifier.requiredSize(58.dp),
                     ) {
                         Surface(
-                            onClick = { showGlobalTaskEditor = true },
+                            onClick = {
+                                globalTaskDraftDate = resolveFabDraftDate(
+                                    page = pagerState.targetPage,
+                                    todayDate = todayState.selectedDate,
+                                    calendarDate = calendarState.selectedDate,
+                                    planDate = planState.selectedDate,
+                                )
+                                showGlobalTaskEditor = true
+                            },
                             shape = CircleShape,
                             modifier = Modifier.requiredSize(58.dp),
                             color = MaterialTheme.colorScheme.primaryContainer,
@@ -482,7 +504,7 @@ private fun PulseRoot(
                 TaskEditorSheet(
                     initialItem = null,
                     subjects = todayState.subjects,
-                    defaultDate = todayState.selectedDate.toString(),
+                    defaultDate = globalTaskDraftDate.toString(),
                     reviewBoxEnabled = showReviewBox,
                     onDismiss = { showGlobalTaskEditor = false },
                     onSave = { item ->
@@ -568,4 +590,15 @@ private fun PulseRoot(
         }
     }
     }
+}
+
+internal fun resolveFabDraftDate(
+    page: Int,
+    todayDate: java.time.LocalDate,
+    calendarDate: java.time.LocalDate,
+    planDate: java.time.LocalDate,
+): java.time.LocalDate = when (page) {
+    1 -> calendarDate
+    2 -> planDate
+    else -> todayDate
 }

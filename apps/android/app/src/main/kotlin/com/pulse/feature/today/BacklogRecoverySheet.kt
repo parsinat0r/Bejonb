@@ -61,6 +61,7 @@ private sealed interface UniversalTaskChoice {
     data object Keep : UniversalTaskChoice
 }
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BacklogRecoverySheet(
@@ -76,11 +77,7 @@ fun BacklogRecoverySheet(
         (0L..6L).map { today.plusDays(it) }
     }
     val choices = remember(overdueOccurrences, todayIso) {
-        mutableStateMapOf<String, UniversalTaskChoice>().apply {
-            overdueOccurrences.forEach {
-                put(it.item.id, UniversalTaskChoice.MoveTo(todayIso))
-            }
-        }
+        mutableStateMapOf<String, UniversalTaskChoice>()
     }
     val totalMinutes = overdueOccurrences.sumOf { it.item.estimatedMinutes }
     val scheme = MaterialTheme.colorScheme
@@ -161,11 +158,13 @@ fun BacklogRecoverySheet(
                         occurrence = occ,
                         overdueDays = overdueDays,
                         shape = segmentedItemShape(idx, overdueOccurrences.size, 18.dp, 6.dp),
-                        choice = choices[occ.item.id] ?: UniversalTaskChoice.MoveTo(todayIso),
+                        choice = choices[occ.item.id],
                         candidateDates = candidateDates,
                         todayIso = todayIso,
                         tomorrowIso = tomorrowIso,
-                        onSelect = { choices[occ.item.id] = it },
+                        onSelect = { picked ->
+                            if (picked == null) choices.remove(occ.item.id) else choices[occ.item.id] = picked
+                        },
                     )
                 }
             }
@@ -210,11 +209,11 @@ private fun BacklogOccurrenceCard(
     occurrence: ResolvedStudyOccurrence,
     overdueDays: Int,
     shape: Shape,
-    choice: UniversalTaskChoice,
+    choice: UniversalTaskChoice?,
     candidateDates: List<LocalDate>,
     todayIso: String,
     tomorrowIso: String,
-    onSelect: (UniversalTaskChoice) -> Unit,
+    onSelect: (UniversalTaskChoice?) -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     var dayMenuExpanded by remember { mutableStateOf(false) }
@@ -312,11 +311,7 @@ private fun BacklogOccurrenceCard(
                     selected = choice is UniversalTaskChoice.MarkDone,
                     onClick = {
                         onSelect(
-                            if (choice is UniversalTaskChoice.MarkDone) {
-                                UniversalTaskChoice.MoveTo(todayIso)
-                            } else {
-                                UniversalTaskChoice.MarkDone
-                            },
+                            if (choice is UniversalTaskChoice.MarkDone) null else UniversalTaskChoice.MarkDone,
                         )
                     },
                     label = { Text("انجام شد", maxLines = 1) },
@@ -328,7 +323,9 @@ private fun BacklogOccurrenceCard(
                 Spacer(Modifier.width(2.dp))
                 FilterChip(
                     selected = choice is UniversalTaskChoice.Keep,
-                    onClick = { onSelect(UniversalTaskChoice.Keep) },
+                    onClick = {
+                        onSelect(if (choice is UniversalTaskChoice.Keep) null else UniversalTaskChoice.Keep)
+                    },
                     label = { Text("نگه‌دار", maxLines = 1) },
                 )
             }

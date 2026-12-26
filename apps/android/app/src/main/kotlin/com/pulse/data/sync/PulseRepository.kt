@@ -32,6 +32,7 @@ import com.pulse.domain.model.StudySession
 import com.pulse.domain.model.Subject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -51,6 +52,8 @@ class PulseRepository(
     private val onWidgetRefresh: suspend (Context) -> Unit = {},
 ) {
     private val json = Json { ignoreUnknownKeys = true }
+
+    val isSwitchingDatabase: StateFlow<Boolean> = dbHolder.isSwitching
 
     val subjects: Flow<List<Subject>> = dbHolder.activeDbFlow.flatMapLatest { db ->
         db.universalDao().observeSubjects().map { list -> list.map { it.toDomain() } }

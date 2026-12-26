@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.onStart
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import com.pulse.feature.today.UniversalBacklogDecision
 
 internal const val CAP_STEP_MINUTES = 15
 internal const val CAP_MAX_MINUTES = 600
@@ -91,6 +92,11 @@ sealed interface PlanIntent {
     data class MoveItem(val itemId: String, val targetDate: String?) : PlanIntent
     data class MoveItems(val itemIds: Set<String>, val targetDate: String?) : PlanIntent
     data object MoveOverdueToToday : PlanIntent
+    data class ApplyBacklogDecisions(val decisions: List<UniversalBacklogDecision>) : PlanIntent
+    data class UndoBacklogDecisions(
+        val moves: List<Pair<String, String?>>,
+        val completed: List<Pair<String, String>>,
+    ) : PlanIntent
     data class UndoMove(val itemId: String, val previousDate: String?) : PlanIntent
     data class UndoBatchMove(val moves: List<Pair<String, String?>>) : PlanIntent
     data class SaveItem(val item: StudyItem) : PlanIntent
@@ -115,6 +121,11 @@ sealed interface PlanEffect {
     data class ShowError(val error: AppError) : PlanEffect
     data class ShowUndo(val text: String, val itemId: String, val previousDate: String?) : PlanEffect
     data class ShowBatchUndo(val text: String, val moves: List<Pair<String, String?>>) : PlanEffect
+    data class ShowBacklogUndo(
+        val text: String,
+        val moves: List<Pair<String, String?>>,
+        val completed: List<Pair<String, String>>,
+    ) : PlanEffect
 }
 
 class PlanViewModel(
@@ -177,13 +188,36 @@ class PlanViewModel(
             localizedItems.filter { it.subjectId == filterId }
         }
 
+        val todayIso = today.toString()
+        val overdueItems = filteredItems
+            .asSequence()
+            .filter { !it.isRecurring && it.scheduledDate != null && it.scheduledDate!! < todayIso }
+            .mapNotNull { item ->
+                val dateKey = item.scheduledDate ?: return@mapNotNull null
+                val comp = data.completions[item.id to ItemCompletion.ONCE]?.takeIf { it.deletedAt == null }
+                val done = comp?.done == true || item.status == StudyItemStatus.DONE
+                if (done) return@mapNotNull null
+                ResolvedStudyOccurrence(
+                    item = item,
+                    subject = item.subjectId?.let { subjectMap[it] },
+                    occurrenceDate = dateKey,
+                    occurrenceKey = ItemCompletion.ONCE,
+                    done = false,
+                    actualMinutes = comp?.actualMinutes ?: 0,
+                )
+            }
+            .sortedWith(compareBy({ it.occurrenceDate }, { it.item.priority.level }))
+            .toList()
+
+
+        val overdueKeys = overdueItems.map { it.item.id to it.occurrenceKey }.toSet()
         val timeframeItems = UniversalPlanEngine.computeTimeframeItems(
             scope = ctrl.timeframe,
             anchorDate = ctrl.date,
             items = filteredItems,
             completions = data.completions,
             subjects = subjectMap,
-        ).sortedWith(
+        ).filterNot { (it.item.id to it.occurrenceKey) in overdueKeys }.sortedWith(
             compareBy<ResolvedStudyOccurrence>(
                 { it.occurrenceDate },
                 { it.done },
@@ -191,27 +225,6 @@ class PlanViewModel(
                 { it.item.priority.level },
             ),
         )
-
-        val todayIso = today.toString()
-        val overdueItems = filteredItems
-            .asSequence()
-            .filter { !it.isRecurring && it.scheduledDate != null && it.scheduledDate!! < todayIso }
-            .mapNotNull { item ->
-                val dateKey = item.scheduledDate ?: return@mapNotNull null
-                val comp = data.completions[item.id to dateKey]?.takeIf { it.deletedAt == null }
-                val done = comp?.done == true || item.status == StudyItemStatus.DONE
-                if (done) return@mapNotNull null
-                ResolvedStudyOccurrence(
-                    item = item,
-                    subject = item.subjectId?.let { subjectMap[it] },
-                    occurrenceDate = dateKey,
-                    occurrenceKey = dateKey,
-                    done = false,
-                    actualMinutes = comp?.actualMinutes ?: 0,
-                )
-            }
-            .sortedWith(compareBy({ it.occurrenceDate }, { it.item.priority.level }))
-            .toList()
 
         val selectedDaySnapshot = UniversalPlanEngine.computeDaySnapshot(
             date = ctrl.date,
@@ -372,6 +385,42 @@ class PlanViewModel(
                         moves = moves,
                     ),
                 )
+            }
+            is PlanIntent.ApplyBacklogDecisions -> launchGuarded {
+                val moves = mutableListOf<Pair<String, String?>>()
+                val completed = mutableListOf<Pair<String, String>>()
+                for (decision in intent.decisions) {
+                    val occ = decision.occurrence
+                    when (decision) {
+                        is UniversalBacklogDecision.Move -> {
+                            if (occ.item.scheduledDate != decision.targetDate) {
+                                repository.moveItemToDate(occ.item.id, decision.targetDate)
+                                moves += occ.item.id to occ.item.scheduledDate
+                            }
+                        }
+                        is UniversalBacklogDecision.MarkDone -> {
+                            repository.toggleItemCompletion(occ.item.id, occ.occurrenceKey, true)
+                            completed += occ.item.id to occ.occurrenceKey
+                        }
+                    }
+                }
+                if (moves.isNotEmpty() || completed.isNotEmpty()) {
+                    emitEffect(
+                        PlanEffect.ShowBacklogUndo(
+                            text = "${intent.decisions.size.toPersianDigits()} وظیفه به‌روزرسانی شد",
+                            moves = moves,
+                            completed = completed,
+                        ),
+                    )
+                }
+            }
+            is PlanIntent.UndoBacklogDecisions -> launchGuarded {
+                for ((itemId, key) in intent.completed) {
+                    repository.toggleItemCompletion(itemId, key, false)
+                }
+                for ((itemId, prevDate) in intent.moves) {
+                    repository.moveItemToDate(itemId, prevDate)
+                }
             }
             PlanIntent.MoveOverdueToToday -> launchGuarded {
                 val todayStr = LocalDate.now().toString()

@@ -16,6 +16,7 @@ import com.pulse.domain.date.JalaliCalendar
 import com.pulse.domain.engine.NextActionSelector
 import com.pulse.domain.engine.RecurrenceEngine
 import com.pulse.domain.engine.ResolvedStudyOccurrence
+import com.pulse.domain.engine.StudyStoryEngine
 import com.pulse.domain.engine.UniversalPlanEngine
 import com.pulse.domain.model.DayOverride
 import com.pulse.domain.model.ExternalCalendarEvent
@@ -23,6 +24,7 @@ import com.pulse.domain.model.GoalEvent
 import com.pulse.domain.model.ItemCompletion
 import com.pulse.domain.model.StudyItem
 import com.pulse.domain.model.StudyPlan
+import com.pulse.domain.model.StudySession
 import com.pulse.domain.model.Subject
 import com.pulse.domain.model.TaskPriority
 import com.pulse.domain.text.toPersianDigits
@@ -66,10 +68,17 @@ class TodayViewModel(
     private val nextActionCycleIndex = MutableStateFlow(0)
     private val selectedDate = MutableStateFlow(LocalDate.now())
     private val todayFlow = MutableStateFlow(LocalDate.now())
+    private val seedComplete = MutableStateFlow(false)
     private var lastFloorComplete = false
 
     init {
-        launchGuarded { repository.ensureSeededFromEdition() }
+        launchGuarded {
+            try {
+                repository.ensureSeededFromEdition()
+            } finally {
+                seedComplete.value = true
+            }
+        }
 
         viewModelScope.launch {
             while (true) {
@@ -84,7 +93,7 @@ class TodayViewModel(
         }
 
         val settingsFlow = prefs?.settings ?: flowOf(PulseSettings())
-        val baseFlow = combine(
+        val rawBaseFlow = combine(
             selectedDate,
             repository.subjects,
             repository.studyItems,
@@ -92,6 +101,9 @@ class TodayViewModel(
             repository.goalEvents,
         ) { date, subjects, items, completions, goals ->
             BaseInputs(date, subjects, items, completions, goals)
+        }
+        val baseFlow = combine(rawBaseFlow, repository.activeSessions) { base, sessions ->
+            base.copy(sessions = sessions)
         }
         val metaFlow = combine(
             repository.activePlan,
@@ -115,8 +127,13 @@ class TodayViewModel(
             EnvInputs(todayDate, sync, settings, cycleIdx)
         }
 
-        combine(baseFlow, metaFlow, envFlow) { base, meta, env ->
-            buildUiState(base, meta, env)
+        combine(
+            baseFlow,
+            metaFlow,
+            envFlow,
+            combine(seedComplete, repository.isSwitchingDatabase) { seeded, switching -> seeded && !switching },
+        ) { base, meta, env, ready ->
+            buildUiState(base, meta, env, ready)
         }.onEach { next ->
             if (next.isFloorComplete && !lastFloorComplete) {
                 emitEffect(TodayEffect.PlayFloorCelebrationHaptic)
@@ -130,6 +147,7 @@ class TodayViewModel(
         base: BaseInputs,
         meta: MetaInputs,
         env: EnvInputs,
+        isReady: Boolean = true,
     ): TodayUiState {
         val date = base.date
         val todayDate = env.todayDate
@@ -251,7 +269,8 @@ class TodayViewModel(
         val showOnboarding = !editionConfig.isPersonal &&
             !settings.hasCompletedOnboarding &&
             !settings.isDemoMode &&
-            base.items.isEmpty()
+            base.items.isEmpty() &&
+            isReady
 
         val allCalEvents = if (calendarRepository != null && settings.calendarSyncEnabled && settings.selectedCalendarIds.isNotEmpty()) {
             calendarRepository.getEventsInRange(
@@ -300,7 +319,7 @@ class TodayViewModel(
             enablePrivateSync = editionConfig.enablePrivateSync,
             timer = meta.timer,
             ambientNoiseMode = settings.ambientNoiseMode,
-            isLoading = false,
+            isLoading = !isReady,
             today = todayDate,
             hasTasksForDay = snapshot.scheduledItems.isNotEmpty(),
             weekStrip = weekStrip,
@@ -309,6 +328,14 @@ class TodayViewModel(
             calendarEventDates = calEventDates,
             settings = env.settings,
             sync = env.sync,
+            storyData = StudyStoryEngine.build(
+                date = date,
+                items = localizedItems,
+                completions = base.completions,
+                sessions = base.sessions,
+                subjects = localizedSubjects,
+                plan = meta.plan,
+            ),
         )
     }
 
@@ -555,6 +582,7 @@ class TodayViewModel(
         val items: List<StudyItem>,
         val completions: Map<Pair<String, String>, ItemCompletion>,
         val goals: List<GoalEvent>,
+        val sessions: List<StudySession> = emptyList(),
     )
 
     private data class MetaInputs(

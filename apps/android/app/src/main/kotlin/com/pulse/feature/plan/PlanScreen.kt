@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
+import com.pulse.ui.designsystem.LocalPulseBottomContentInset
 import com.pulse.ui.designsystem.PulseShapes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -89,6 +90,7 @@ import com.pulse.feature.common.GoalEditorSheet
 import com.pulse.feature.common.SubjectManagerSheet
 import com.pulse.feature.common.TaskEditorSheet
 import com.pulse.feature.common.subjectPaletteFor
+import com.pulse.feature.today.BacklogRecoverySheet
 import com.pulse.ui.designsystem.PulseDatePickerDialog
 import com.pulse.ui.designsystem.PulseHaptics
 import com.pulse.ui.designsystem.reveal
@@ -117,6 +119,9 @@ fun PlanRoute(
                 }
                 is PlanEffect.ShowBatchUndo -> onShowUndo(effect.text) {
                     viewModel.onIntent(PlanIntent.UndoBatchMove(effect.moves))
+                }
+                is PlanEffect.ShowBacklogUndo -> onShowUndo(effect.text) {
+                    viewModel.onIntent(PlanIntent.UndoBacklogDecisions(effect.moves, effect.completed))
                 }
             }
         }
@@ -154,6 +159,7 @@ fun PlanScreen(
     var showAiSheet by remember { mutableStateOf(false) }
     var selectedItemIds by remember { mutableStateOf(emptySet<String>()) }
     var showBatchDatePicker by remember { mutableStateOf(false) }
+    var showBacklogSheet by remember { mutableStateOf(false) }
 
     val effectiveViewMode = if (state.viewMode == PlanViewMode.REVIEW && !reviewBoxEnabled) {
         PlanViewMode.LIST
@@ -376,7 +382,7 @@ fun PlanScreen(
                             onClick = {
                                 PulseHaptics.tap(view)
                                 if (state.overdueItems.isNotEmpty()) {
-                                    onIntent(PlanIntent.MoveOverdueToToday)
+                                    showBacklogSheet = true
                                 } else {
                                     onIntent(PlanIntent.SetViewMode(PlanViewMode.LIST))
                                 }
@@ -634,10 +640,10 @@ fun PlanScreen(
                                         color = cs.error,
                                     )
                                 }
-                                TextButton(onClick = { onIntent(PlanIntent.MoveOverdueToToday) }) {
+                                TextButton(onClick = { showBacklogSheet = true }) {
                                     Icon(Icons.Rounded.Today, contentDescription = null, modifier = Modifier.size(15.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("همه به امروز")
+                                    Text("مدیریت")
                                 }
                             }
                         }
@@ -892,6 +898,18 @@ fun PlanScreen(
             onDismiss = { reschedulingItem = null },
             onSelectDate = { picked ->
                 onIntent(PlanIntent.MoveItem(targetItem.id, picked?.toString()))
+            },
+        )
+    }
+
+    if (showBacklogSheet && state.overdueItems.isNotEmpty()) {
+        BacklogRecoverySheet(
+            overdueOccurrences = state.overdueItems,
+            today = state.today,
+            onDismiss = { showBacklogSheet = false },
+            onApply = { decisions ->
+                onIntent(PlanIntent.ApplyBacklogDecisions(decisions))
+                showBacklogSheet = false
             },
         )
     }

@@ -11,6 +11,7 @@ import com.pulse.data.database.PulseDatabaseHolder
 import com.pulse.data.database.UniversalDao
 import com.pulse.data.preferences.PulsePreferences
 import com.pulse.data.sync.PulseRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -72,5 +73,44 @@ class TodayViewModelTest {
             vm.state.first { it.floorShieldOnly }
         }
         assertTrue(updated.floorShieldOnly)
+    }
+
+    @Test
+    fun `stays loading until edition seeding completes`() = runBlocking {
+        val context: Context = RuntimeEnvironment.getApplication()
+        val prefs = PulsePreferences(context)
+        val localHolder = PulseDatabaseHolder(context, prefs)
+        val gate = CompletableDeferred<Unit>()
+        val repo = PulseRepository(
+            context = context,
+            dbHolder = localHolder,
+            prefs = prefs,
+            planSeeder = object : PlanSeeder {
+                override suspend fun ensureSeededIfNeeded(dao: UniversalDao) {
+                    gate.await()
+                }
+            },
+            cloudSync = object : CloudSyncProvider {
+                override val isSupported = false
+                override suspend fun syncNow() = Result.success(Unit)
+                override suspend fun login(baseUrl: String, password: String) = Result.success(Unit)
+            },
+            externalScoreTracker = object : ExternalScoreTracker {
+                override val isEnabled = false
+                override suspend fun fetchLatestSummary() = Result.success<ExternalScoreSummary?>(null)
+            },
+        )
+        val localVm = TodayViewModel(context, repo)
+        localVm.state.test {
+            val first = awaitItem()
+            assertTrue(first.isLoading)
+            gate.complete(Unit)
+            var item = awaitItem()
+            while (item.isLoading) item = awaitItem()
+            assertTrue(!item.isLoading)
+            cancelAndIgnoreRemainingEvents()
+        }
+        localHolder.realDb.close()
+        localHolder.demoDb.close()
     }
 }

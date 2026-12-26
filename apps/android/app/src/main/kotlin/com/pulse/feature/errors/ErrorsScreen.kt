@@ -5,6 +5,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.foundation.BorderStroke
+import com.pulse.ui.designsystem.LocalPulseBottomContentInset
 import com.pulse.ui.designsystem.PulseShapes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -134,7 +135,7 @@ fun ErrorsRoute(
             start = 16.dp,
             end = 16.dp,
             top = if (embedded) 4.dp else 12.dp,
-            bottom = 112.dp,
+            bottom = LocalPulseBottomContentInset.current,
         ),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {

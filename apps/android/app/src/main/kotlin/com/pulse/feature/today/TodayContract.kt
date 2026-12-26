@@ -5,6 +5,7 @@ import com.pulse.data.sync.SyncStatus
 import com.pulse.domain.date.JalaliCalendar
 import com.pulse.domain.engine.RecurrenceEditScope
 import com.pulse.domain.engine.ResolvedStudyOccurrence
+import com.pulse.domain.engine.StudyStoryData
 import com.pulse.domain.model.AppError
 import com.pulse.domain.model.ExternalCalendarEvent
 import com.pulse.domain.model.GoalEvent
@@ -60,6 +61,7 @@ data class TodayUiState(
     val calendarEventDates: Set<String> = emptySet(),
     val settings: PulseSettings = PulseSettings(),
     val sync: SyncStatus = SyncStatus(),
+    val storyData: StudyStoryData? = null,
 ) {
     val isToday: Boolean get() = selectedDate == today
     val progressFraction: Float
