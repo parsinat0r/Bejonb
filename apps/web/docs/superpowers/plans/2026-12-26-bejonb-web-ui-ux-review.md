@@ -147,9 +147,9 @@ Use direct interactive targets after settlement, before any action that auto-scr
 
 **Files** — R/plan/ReviewMode, R/plan/ReviewSession. E/review, review-photo, plan, remediation-ledger.
 
-- [ ] Reveal the fixture answer. Confirm all four labels and their scheduler-derived intervals. In 12 «خوب» has the strongest fill before the user chooses. Equal intervals can be correct. Never change scheduling to manufacture differences.
-- [ ] Add «یادآوری چطور بود؟» above the grades. Give unchecked grades equal visual weight and keep their text labels. Use four equal columns when they fit and two by two at narrow widths or large type. Preserve RTL order. Keep the question legible beside the answer, and «بستن جلسه» secondary. For long cards ensure a focused reveal or grade scrolls clear of the dock.
-- [ ] Verify no grade commits on reveal, one commit per tap, failure retries the same card and photo/long answer stays readable. Retain the painted-pixel regression. Check exit and tab return without accidental grading.
+- [x] Reveal the fixture answer. Confirm all four labels and their scheduler-derived intervals. In 12 «خوب» has the strongest fill before the user chooses. Equal intervals can be correct. Never change scheduling to manufacture differences.
+- [x] Add «یادآوری چطور بود؟» above the grades. Give unchecked grades equal visual weight and keep their text labels. Use four equal columns when they fit and two by two at narrow widths or large type. Preserve RTL order. Keep the question legible beside the answer, and «بستن جلسه» secondary. For long cards ensure a focused reveal or grade scrolls clear of the dock.
+- [x] Verify no grade commits on reveal, one commit per tap, failure retries the same card and photo/long answer stays readable. Retain the painted-pixel regression. Check exit and tab return without accidental grading.
 
 ### U11 · P2 · Remove duplicate instructions and clarify the assistant (15–18, 20–22, 25–27, R14)
 

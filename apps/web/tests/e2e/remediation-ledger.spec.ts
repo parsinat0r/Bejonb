@@ -88,7 +88,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(review.locator('.card-face')).toHaveCount(1);
       await capture('11-session');
       await review.getByRole('button', { name: /نمایش پاسخ/ }).click();
-      await expect(review.getByRole('group', { name: 'ارزیابی مرور' }).getByRole('button')).toHaveCount(4);
+      await expect(review.getByText('یادآوری چطور بود؟')).toBeVisible();
+      const gradeButtons = review.getByRole('group', { name: 'ارزیابی مرور' }).getByRole('button');
+      await expect(gradeButtons).toHaveCount(4);
+      const gradeBgs = await gradeButtons.evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+      expect(new Set(gradeBgs).size).toBe(1);
       await capture('12-answer');
       await review.getByRole('button', { name: 'بستن جلسه' }).click();
 

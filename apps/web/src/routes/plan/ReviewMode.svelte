@@ -188,5 +188,5 @@
   .review-group { display: grid; gap: 8px; }
   .review-group h4 { margin: 0; font: var(--type-label-l); color: var(--md-on-surface-variant); }
   .offsets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-block-start: 4px; }
-  .offset { min-block-size: 2rem; padding-inline: 10px; border-radius: 999px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); font: var(--type-label-m); }
+  .offset { min-block-size: var(--target-min); padding-inline: 10px; border-radius: 999px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); font: var(--type-label-m); }
 </style>

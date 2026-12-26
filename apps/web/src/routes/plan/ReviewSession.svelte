@@ -132,11 +132,12 @@
         نمایش پاسخ
       </button>
     {:else}
+      <p class="grade-prompt">یادآوری چطور بود؟</p>
       <div class="grades" role="group" aria-label="ارزیابی مرور">
         {#each ratings as item (item.rating)}
           <button
             type="button"
-            class={`grade grade-${item.rating.toLowerCase()}`}
+            class="grade"
             disabled={gradingId === current.id}
             onclick={() => void grade(item.rating)}
           >
@@ -159,7 +160,7 @@
 </section>
 
 <style>
-  .session { display: grid; gap: 12px; }
+  .session { container-type: inline-size; display: grid; gap: 12px; }
   .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .subject-chip { padding: 4px 10px; border-radius: 999px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font: var(--type-label-m); font-weight: 600; }
   .remaining { font: var(--type-label-m); color: var(--md-on-surface-variant); }
@@ -186,36 +187,41 @@
   .answer { margin: 0; font: var(--type-body-l); color: var(--md-on-surface); overflow-wrap: anywhere; }
   hr { border: none; border-block-start: 1px solid var(--md-outline-variant); margin: 0; }
 
-  .grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 8px; }
+  .grade-prompt { margin: 0; font: var(--type-label-l); color: var(--md-on-surface-variant); text-align: center; }
+  .grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .grade {
     display: grid;
     place-items: center;
     gap: 2px;
-    min-block-size: 48px;
+    min-block-size: var(--target-min);
     padding: 8px 6px;
     border-radius: var(--radius-control);
-    border: 1px solid transparent;
+    border: 1px solid var(--md-outline-variant);
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
     font: var(--type-label-l);
+    cursor: pointer;
+    scroll-margin-block-end: var(--bottom-stack-space, 112px);
   }
   .grade strong { font-weight: 700; }
-  .grade small { font: var(--type-label-s); opacity: 0.85; }
-  .grade-again { border-color: var(--md-error); background: transparent; color: var(--md-error); }
-  .grade-hard { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-  .grade-good { background: var(--md-primary); color: var(--md-on-primary); }
-  .grade-easy { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+  .grade small { font: var(--type-label-s); color: var(--md-on-surface-variant); }
+  @container (max-width: 340px) {
+    .grades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 
   .flip {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-block-size: 48px;
+    min-block-size: var(--target-min);
     border: none;
     border-radius: 999px;
     background: var(--md-primary);
     color: var(--md-on-primary);
     font: var(--type-label-l);
     font-weight: 700;
+    scroll-margin-block-end: var(--bottom-stack-space, 112px);
   }
   .exit {
     min-block-size: 48px;
