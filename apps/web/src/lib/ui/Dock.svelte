@@ -140,7 +140,7 @@
     font: var(--type-label-l);
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color 180ms ease, color 180ms ease, padding 180ms ease;
+    transition: padding 180ms ease;
   }
 
   a[aria-current='page'] {

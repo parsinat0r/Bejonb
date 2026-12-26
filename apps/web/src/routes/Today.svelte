@@ -408,5 +408,5 @@
     opacity: 0.12;
   }
   h3, p { margin: 0; overflow-wrap: anywhere; }
-  h3 { color: var(--md-primary); font: var(--type-label-l); }
+  h3 { color: var(--md-on-surface-variant); font: var(--type-label-l); }
 </style>

@@ -30,7 +30,7 @@ test('preserves multiline notes, mixed title, priority/repeat labels, and actual
   await expect(row).toContainText('P1');
   await expect(row).toContainText('تکراری');
   await expect(row).toContainText('ثبت‌شده ۱۲ دقیقه / ۲۵ دقیقه');
-  await row.getByRole('button', { name: 'جزئیات و ویرایش مرور فصل Neurology - Stroke (D13)' }).click();
+  await row.getByRole('button', { name: /جزئیات و ویرایش.*Neurology.*P1.*ثبت‌شده ۱۲ دقیقه/ }).click();
   await page.getByRole('dialog', { name: 'جزئیات وظیفه' }).getByRole('button', { name: 'ویرایش', exact: true }).click();
 
   const dialog = page.getByRole('dialog');

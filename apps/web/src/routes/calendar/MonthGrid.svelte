@@ -186,7 +186,6 @@
     padding-inline: 4px;
     font-size: 0.62rem;
     line-height: 1;
-    opacity: 0.8;
     font-variant-numeric: tabular-nums;
   }
   .c-start { font-family: system-ui, sans-serif; }

@@ -85,7 +85,8 @@
         </button>
       {/if}
       <button type="button" class="task-copy" data-row-drag disabled={busy || selected !== undefined}
-        aria-label={`جزئیات و ویرایش ${row.item.title}`} onclick={(e) => openDetails(e.currentTarget)}>
+        onclick={(e) => openDetails(e.currentTarget)}>
+        <span class="action-label">جزئیات و ویرایش</span>
         <span class={{ 'task-title': true, 'is-done': row.done }}>{title}</span>
         <small class="meta">
           {#if row.item.subjectId}<span class="group" style:--group-color={`var(${color})`}>
@@ -166,6 +167,7 @@
     cursor: pointer;
   }
   .task-title { margin: 0; font: var(--type-title-m); overflow-wrap: anywhere; }
+  .action-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .is-done { text-decoration: line-through; opacity: 0.7; }
   .group { display: inline-flex; align-items: center; gap: 3px; }
   .group :global(svg) { color: var(--group-color); }
