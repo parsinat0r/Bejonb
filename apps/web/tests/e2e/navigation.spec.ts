@@ -37,7 +37,8 @@ test('navigates through Plan and Calendar in one document and sends Back to Toda
   await page.goBack();
   await expect(page).toHaveURL(/\/today$/);
   await expect(page.getByRole('link', { name: 'امروز' })).toHaveAttribute('aria-current', 'page');
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(original);
+  // WebKit can shift timeOrigin rounding by ~1 ms after keyboard activation; a document replacement shifts it by far more.
+  expect(Math.abs((await page.evaluate(() => performance.timeOrigin)) - original)).toBeLessThan(50);
 });
 
 test('honors a direct Analytics URL and lets Back return to Today', async ({ page }) => {
