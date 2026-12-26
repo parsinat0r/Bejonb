@@ -74,14 +74,9 @@
     <div class="hero-row">
       <span class="hero-badge" aria-hidden="true"><Icon name="timer" size={28} /></span>
       <div class="hero-copy">
-        <p class="hero-title">شروع جلسه تمرکز</p>
+        <p class="hero-title">{title}</p>
         <p class="hero-sub">{mode === 'POMODORO' ? `${toPersianDigits(totalRounds)} دور = ${toPersianDigits(workMinutes * totalRounds)} دقیقه تمرکز` : `بلوک تکی ${toPersianDigits(singleMinutes)} دقیقه‌ای`}</p>
       </div>
-    </div>
-
-    <div class="target-chip">
-      <Icon name={focusView.target.item ? 'flag' : 'sparkles'} size={16} />
-      <span>{title}</span>
     </div>
 
     <div class="modes" role="group" aria-label="حالت تمرکز">
@@ -210,7 +205,6 @@
   .hero-title { margin: 0; font: var(--type-title-l); }
   .hero-sub { margin: 0; font: var(--type-body-s); color: var(--md-on-surface-variant); }
 
-  .target-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--radius-chip); background: var(--md-surface-container); color: var(--md-on-surface); font: var(--type-label-l); justify-self: start; max-inline-size: 100%; overflow-wrap: anywhere; }
 
   .modes { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--md-surface-container); }
   .seg-btn { flex: 1; min-block-size: 48px; border: none; border-radius: 999px; background: transparent; color: var(--md-on-surface-variant); font: var(--type-label-l); transition: background-color 200ms, color 200ms; }

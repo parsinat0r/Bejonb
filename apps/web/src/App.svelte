@@ -611,7 +611,7 @@
       <button class="shell-icon" type="button" aria-label="بستن" bind:this={closeButton} onclick={closeOverlay}>
         <Icon name={nav.overlay === 'settings' ? 'arrow-back' : 'close'} size={22} />
       </button>
-      <h2 id="overlay-title" class="route-heading">{overlayTitles[nav.overlay]}</h2>
+      <h2 id="overlay-title" class={['route-heading', { 'sr-only': nav.overlay === 'settings' }]}>{overlayTitles[nav.overlay]}</h2>
       <span class="header-spacer" aria-hidden="true"></span>
     </header>
     {#if nav.overlay === 'settings' && settingsOverlay}
@@ -660,6 +660,7 @@
   }
   .shell-icon:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
   .header-spacer { inline-size: 48px; }
+  .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   .tab-pager {
     display: flex;

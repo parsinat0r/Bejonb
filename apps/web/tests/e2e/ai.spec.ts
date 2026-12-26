@@ -16,7 +16,7 @@ test('zero-key assistant, BYOK CORS guidance, and key isolation', async ({ page 
   await settings.getByRole('button', { name: /^دستیار هوش مصنوعی/ }).click();
 
   // Zero-key path works without any API key
-  await page.getByLabel('پاسخ JSON دریافتی').fill(PROPOSAL_JSON);
+  await page.getByLabel('۲. پاسخ رو اینجا بچسبون').fill(PROPOSAL_JSON);
   await page.getByRole('button', { name: 'بررسی پیشنهادها' }).click();
   await expect(page.getByText('یک وظیفه برای امروز آماده است')).toBeVisible();
   await page.getByRole('button', { name: /اعمال ۱ مورد/ }).click();
@@ -59,7 +59,7 @@ test('zero-key assistant, BYOK CORS guidance, and key isolation', async ({ page 
   await page.getByRole('button', { name: 'دریافت پیشنهاد' }).click();
   await expect(page.getByText(/درخواست مستقیم از مرورگر مسدود شد/)).toBeVisible();
   await page.getByRole('button', { name: 'رفتن به مسیر بدون کلید' }).click();
-  await expect(page.getByLabel('پاسخ JSON دریافتی')).toBeVisible();
+  await expect(page.getByLabel('۲. پاسخ رو اینجا بچسبون')).toBeVisible();
 
   // Key must never appear in bejonb IndexedDB snapshots
   const leaked = await page.evaluate(async () => {

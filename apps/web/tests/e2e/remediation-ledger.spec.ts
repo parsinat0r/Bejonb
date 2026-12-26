@@ -107,6 +107,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.getByRole('link', { name: 'امروز', exact: true }).click();
       await button('تنظیمات').click();
       await expect(dialog('تنظیمات').locator('.group-head')).toHaveCount(7);
+      const visibleSettingsHeadings = await dialog('تنظیمات').getByRole('heading', { name: 'تنظیمات', exact: true }).evaluateAll(
+        (els) => els.filter((el) => el.getBoundingClientRect().width > 2 && el.getBoundingClientRect().height > 2).length,
+      );
+      expect(visibleSettingsHeadings).toBe(1);
       await capture('15-settings');
       await dialog('تنظیمات').getByRole('button', { name: 'بستن', exact: true }).click();
       await button('دستیار هوش مصنوعی').click();
@@ -116,6 +120,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
       await button('تمرکز آزاد').click();
       await expect(dialog('شروع تمرکز').getByRole('button', { name: 'شروع', exact: true })).toBeInViewport();
+      await expect(dialog('شروع تمرکز').getByText('شروع جلسه تمرکز')).toHaveCount(0);
       await capture('17-launch');
     });
 

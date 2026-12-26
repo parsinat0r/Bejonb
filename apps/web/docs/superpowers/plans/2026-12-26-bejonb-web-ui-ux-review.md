@@ -155,9 +155,9 @@ Use direct interactive targets after settlement, before any action that auto-scr
 
 **Files** — `src/App.svelte`, R/settings/SettingsOverlay, R/focus/PomodoroLauncher, R/ai/AiAssistantSheet, R/ai/ZeroKeyPanel. E/settings, ai, focus, focus-media, sheet-gesture.
 
-- [ ] Count visible headings named «تنظیمات» across the shell and body. Keep one heading with the emblem, one short supporting line, Back and all seven sections. In 17 retain «شروع تمرکز» and replace «شروع جلسه تمرکز» with the task or free-session label and rounds/net work. Do not duplicate the task chip.
-- [ ] In 16 make «بدون کلید» a guided two-step flow. Use «۱. درخواستت رو بنویس» and «۲. پاسخ رو اینجا بچسبون». Explain «دستور رو کپی کن، توی دستیار دلخواهت بفرست و پاسخ رو اینجا بچسبون.» Keep paste available without a successful clipboard write. Style fields with local surface and outline roles in both themes. Isolate JSON, retain user input on errors and keep review separate from applying proposals.
-- [ ] Test clipboard denial, invalid input, valid paste, cancel and retry with no automatic network request. Verify Settings replay and return, keyboard access, launcher Start before scroll, classic and single timers, media stop, early save, discard and compact completion. Preserve the visual hierarchy of 18/20.
+- [x] Count visible headings named «تنظیمات» across the shell and body. Keep one heading with the emblem, one short supporting line, Back and all seven sections. In 17 retain «شروع تمرکز» and replace «شروع جلسه تمرکز» with the task or free-session label and rounds/net work. Do not duplicate the task chip.
+- [x] In 16 make «بدون کلید» a guided two-step flow. Use «۱. درخواستت رو بنویس» and «۲. پاسخ رو اینجا بچسبون». Explain «دستور رو کپی کن، توی دستیار دلخواهت بفرست و پاسخ رو اینجا بچسبون.» Keep paste available without a successful clipboard write. Style fields with local surface and outline roles in both themes. Isolate JSON, retain user input on errors and keep review separate from applying proposals.
+- [x] Test clipboard denial, invalid input, valid paste, cancel and retry with no automatic network request. Verify Settings replay and return, keyboard access, launcher Start before scroll, classic and single timers, media stop, early save, discard and compact completion. Preserve the visual hierarchy of 18/20.
 
 ### U12 · Acceptance and handoff
 
