@@ -165,11 +165,12 @@ test('isolates Today in the initial graph and the other tabs in three dynamic ch
   visit(entry!);
   expect([...staticImports].some((key) => /\/Today-/.test(manifest[key]!.file))).toBe(true);
   const lazyFiles = ['Calendar', 'Plan', 'Analytics'].map((route) => {
-    const key = `src/routes/${route}.svelte`;
-    expect(staticImports.has(key)).toBe(false);
-    expect(manifest[key]?.isDynamicEntry).toBe(true);
-    expect([...staticImports].some((parent) => manifest[parent]?.dynamicImports?.includes(key))).toBe(true);
-    return manifest[key]!.file;
+    const key = Object.keys(manifest).find((k) => new RegExp(`^assets/${route}-.*\\.js$`).test(manifest[k]!.file));
+    expect(key, route).toBeDefined();
+    expect(staticImports.has(key!)).toBe(false);
+    expect(manifest[key!]?.isDynamicEntry).toBe(true);
+    expect([...staticImports].some((parent) => manifest[parent]?.dynamicImports?.includes(key!))).toBe(true);
+    return manifest[key!]!.file;
   });
   expect(new Set(lazyFiles).size).toBe(3);
 });

@@ -387,7 +387,7 @@ it('requires an armed release and responds immediately to reversal', () => {
 - [x] **C20 · 2** — Assert all five dialog journeys and Settings replay list, Back, global opt-out, interruption and return focus. Wire modal targets and replay including Settings itself and unavailable Review. Verify setup wins, editor never blocked mid-entry, no AI write/send or timer start.
   - Files include `src/App.svelte`, `R/onboarding/{GuidanceHost.svelte,tour-steps.ts}`, +`R/onboarding/TourPicker.svelte`, `R/{today/TaskEditorSheet,today/TaskDetails,today/StudyStoryOverlay,settings/SettingsOverlay,ai/AiAssistantSheet,ai/ZeroKeyPanel,focus/PomodoroLauncher}.svelte`, `E/{section-tours,first-run,ai,focus,story,settings}`.
   - I ≤0.05, L picker and each dialog. `feat(web): complete dialog tours and replay from settings`
-- [ ] **C21 · 1–16** — Add geometry and cold-load assertions below against the pre-change build first. Run the entire matrix on final source. Record failures and remaining device gates honestly.
+- [x] **C21 · 1–16** — Add geometry and cold-load assertions below against the pre-change build first. Run the entire matrix on final source. Record failures and remaining device gates honestly.
   - Files include `E/{remediation-ledger,visual-parity,offline}`, `E/fixtures/{visible-target,visual-parity}.ts`, `docs/qa/M9.md`, `docs/progress/STATE.md`.
   - I 0, compare every built resource and cold waterfall. `test(web): record UX clarity acceptance across viewports`
 
