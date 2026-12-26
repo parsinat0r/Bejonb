@@ -156,7 +156,8 @@
   async function addFromDock(trigger: HTMLElement) {
     if (nav.tab === '/plan') {
       const { planView } = await loaders['/plan']();
-      if (nav.tab === '/plan') openEditor(trigger, null, planView.selectedDate);
+      const targetDate = planView.mode === 'LIST' && planView.section === 'inbox' ? '' : planView.selectedDate;
+      if (nav.tab === '/plan') openEditor(trigger, null, targetDate);
       return;
     }
     if (nav.tab === '/calendar') {

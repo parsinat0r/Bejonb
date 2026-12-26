@@ -29,6 +29,9 @@
 <Sheet {open} {returnFocus} title={titles[field]} {onclose}>
   {#if open}
     {#if field === 'date'}
+      {#if !draft.recurrence}
+        <button type="button" class="shell-action" onclick={() => onpick({ field: 'date', value: null })}>بدون تاریخ</button>
+      {/if}
       <JalaliDialog {today} value={draft.scheduledDate} onpick={(value) => onpick({ field: 'date', value })} />
     {:else if field === 'time'}
       <TimeDial value={draft.scheduledTime} onpick={(value) => onpick({ field: 'time', value })} />

@@ -102,7 +102,9 @@
       confirmDiscard = false;
       const nextDraft = item
         ? { ...item, text: item.title, suggested: new Set<DraftField>(), overridden: new Set<DraftField>(), saveError: null }
-        : draftFromText('', today, date);
+        : date
+          ? draftFromText('', today, date)
+          : overrideField(draftFromText('', today, today), { field: 'date', value: null });
       draft = nextDraft;
       initialSignature = JSON.stringify({
         title: nextDraft.title,

@@ -59,7 +59,8 @@ test('saves corrected suggestions and edits a literal title on the existing reco
   expect(created).toMatchObject({
     title: 'شیمی', estimatedMinutes: 60, scheduledDate: '2026-12-25', scheduledTime: '07:00', priority: 'P1', recurrence: null, status: 'TODO',
   });
-  await row.getByRole('button', { name: 'ویرایش وظیفه' }).click();
+  await row.getByRole('button', { name: /جزئیات و ویرایش شیمی/ }).click();
+  await page.getByRole('dialog', { name: 'جزئیات وظیفه' }).getByRole('button', { name: 'ویرایش', exact: true }).click();
   const editing = page.getByRole('dialog', { name: 'ویرایش وظیفه' });
   const editedTitle = 'پس فردا ساعت ۸ شب فیزیک ۳۰ دقیقه اختیاری';
   await editing.getByRole('textbox', { name: 'عنوان وظیفه' }).fill(editedTitle);
