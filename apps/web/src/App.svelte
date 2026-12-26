@@ -587,7 +587,7 @@
     </header>
     {#if nav.overlay === 'settings' && settingsOverlay}
       {#await settingsOverlay then { default: Settings }}
-        <Settings ongroups={openGroups} ongoals={openGoals} onai={openAi} />
+        <Settings ongroups={openGroups} ongoals={openGoals} onai={openAi} onadd={() => { closeOverlay(); void addFromDock(document.querySelector<HTMLElement>('.dock-chrome .fab') ?? document.body); }} />
       {:catch}
         {@render loadError(
           () => { settingsOverlay = import('./routes/settings/SettingsOverlay.svelte'); },
@@ -606,7 +606,7 @@
 
 {#if guidanceHost}
   {#await guidanceHost then { default: Guidance }}
-    <Guidance activeTab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null || aiOpen || Boolean(focusModule?.focusView.launcherOpen) || Boolean(undoQueue.current)} />
+    <Guidance activeTab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null || aiOpen || Boolean(focusModule?.focusView.launcherOpen) || Boolean(undoQueue.current)} oncreate={() => { void addFromDock(document.querySelector<HTMLElement>('.dock-chrome .fab') ?? document.body); }} />
   {/await}
 {/if}
 

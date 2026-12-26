@@ -22,10 +22,11 @@
 
   type Section = 'today' | 'focus' | 'calendar' | 'reminders' | 'appearance' | 'data' | 'about';
 
-  let { ongroups, ongoals, onai }: {
+  let { ongroups, ongoals, onai, onadd }: {
     ongroups: (trigger: HTMLElement) => void;
     ongoals: (trigger: HTMLElement) => void;
     onai?: (trigger?: HTMLElement) => void;
+    onadd?: () => void;
   } = $props();
 
   let open = $state<Section | null>(null);
@@ -704,7 +705,8 @@
 
 <Onboarding
   open={onboardingOpen}
-  oncreate={() => { onboardingOpen = false; }}
+  replay={true}
+  oncreate={() => { onboardingOpen = false; onadd?.(); }}
   ondemo={() => { onboardingOpen = false; void toggleDemo(true); }}
   onskip={() => { onboardingOpen = false; }}
 />

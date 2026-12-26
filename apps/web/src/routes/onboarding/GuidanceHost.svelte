@@ -1,15 +1,18 @@
 <script lang="ts">
   import { todayIso } from '../../lib/domain/date/gregorian';
-  import { clearTourState, readInstallState, readTourState, writeTourState, type TourSection } from '../../lib/data/guidance';
+  import { openDatabase } from '../../lib/data/db';
+  import { clearTourState, readInstallState, readTourState, writeSetupMarker, writeTourState, type TourSection } from '../../lib/data/guidance';
   import { canOfferInstallGuide, isEligibleForInstallGuide } from '../../lib/services/install-prompt';
   import { app } from '../../lib/state/app.svelte';
   import Spotlight from '../../lib/ui/Spotlight.svelte';
   import InstallHint from './InstallHint.svelte';
+  import { completeSetupTransaction, readSetupEvidence, resolveSetupDecision } from './setup';
   import { TOUR_STEPS } from './tour-steps';
 
-  let { activeTab, overlayOpen }: {
+  let { activeTab, overlayOpen, oncreate }: {
     activeTab: string;
     overlayOpen: boolean;
+    oncreate?: () => void;
   } = $props();
 
   let activeSection = $state<TourSection | null>(null);
@@ -19,6 +22,57 @@
   let installOpen = $state(false);
   let todayTourDone = $state(false);
   let installShown = $state(false);
+  let setupChecked = $state(false);
+  let setupOpen = $state(false);
+  let setupPage = $state(0);
+  let setupError = $state('');
+  let setupExiting = false;
+  let onboardingMod = $state<Promise<typeof import('./Onboarding.svelte')>>();
+
+  $effect(() => {
+    if (setupChecked || activeTab !== '/today' || overlayOpen) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const db = await openDatabase(globalThis.indexedDB);
+        const evidence = await readSetupEvidence(db);
+        db.close();
+        if (cancelled) return;
+        const decision = resolveSetupDecision(evidence);
+        setupChecked = true;
+        if (decision.kind === 'show' || decision.kind === 'resume') {
+          setupPage = decision.page;
+          void writeSetupMarker(decision.page, true);
+          onboardingMod ??= import('./Onboarding.svelte');
+          setupOpen = true;
+        }
+      } catch {
+        if (!cancelled) setupChecked = true;
+      }
+    })();
+    return () => { cancelled = true; };
+  });
+
+  async function finishSetup(action: 'skip' | 'create' | 'demo') {
+    if (setupExiting) return;
+    setupExiting = true;
+    setupOpen = false;
+    setupError = '';
+    try {
+      const db = await openDatabase(globalThis.indexedDB);
+      await completeSetupTransaction(db);
+      db.close();
+    } catch {
+      setupError = 'راه‌اندازی ذخیره نشد. می‌تونی از تنظیمات دوباره بازش کنی.';
+    } finally {
+      setupExiting = false;
+    }
+    if (action === 'create') {
+      window.setTimeout(() => oncreate?.(), 60);
+    } else if (action === 'demo') {
+      await app.repository?.setDemoMode(true, todayIso()).catch(() => {});
+    }
+  }
 
   $effect(() => {
     if (!todayTourDone || installShown || activeTab !== '/today' || activeSection || overlayOpen) return;
@@ -95,6 +149,7 @@
   }
 
   async function maybeStart(section: TourSection) {
+    if (!setupChecked || setupOpen) return;
     if (app.repository?.isDemoMode()) return;
     if (overlayOpen || document.hidden || document.querySelector('dialog[open]')) return;
     const saved = await readTourState(section);
@@ -163,6 +218,19 @@
   }
 </script>
 
+{#if setupOpen && onboardingMod}
+  {#await onboardingMod then { default: Onboarding }}
+    <Onboarding
+      open={setupOpen}
+      initialPage={setupPage}
+      onpagechange={(p) => { setupPage = p; void writeSetupMarker(p, true); }}
+      oncreate={() => void finishSetup('create')}
+      ondemo={() => void finishSetup('demo')}
+      onskip={() => void finishSetup('skip')}
+    />
+  {/await}
+{/if}
+{#if setupError}<p class="sr-alert" role="alert">{setupError}</p>{/if}
 {#if activeSection}
   <Spotlight
     {targetEl}
