@@ -24,6 +24,12 @@
       "sha256": "27297aefdc572a17fee3f63920c8dfcf2c387f7414081d985eadfb07e52c0301"
     },
     {
+      "dest": "docs/brand/bejonb_logo_mono.png",
+      "source": "brand/bejonb_logo_mono.png",
+      "commit": "2b6c62a",
+      "sha256": "aaa9368f14912b74cec8e8b234544db0b14d9302be83d2195d464fa826c3192a"
+    },
+    {
       "dest": "docs/brand/img_walking_steps.png",
       "source": "app/src/main/res/drawable-nodpi/img_walking_steps.png",
       "commit": "2b6c62a",

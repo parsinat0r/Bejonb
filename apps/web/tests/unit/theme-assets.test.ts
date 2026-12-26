@@ -37,6 +37,7 @@ describe('Persian type and brand assets', () => {
       'public/icons/icon-maskable-512.png': [512, 512, 'png'],
       'public/icons/logo-64.webp': [64, 64, 'webp'],
       'public/icons/logo-128.webp': [128, 128, 'webp'],
+      'public/icons/logo-mono-128.webp': [128, 128, 'webp'],
       'public/brand/walking-steps.webp': [720, 188, 'webp'],
     };
     for (const [path, [width, height, format]] of Object.entries(expected)) {

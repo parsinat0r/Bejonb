@@ -366,7 +366,7 @@ it('requires an armed release and responds immediately to reversal', () => {
 - [x] **C14 · 16** — Supply 95 logged vs 30 completed of 90, 1/4 all groups, moved item, hidden group and different week. Assert source focus, day 33%, overall 25%, no percentage for zero plan and same caller-independent data.
   - Files include `L/story/story-data.ts`, `R/today/StudyStoryOverlay.svelte`, `R/analytics/Analytics.svelte`, `U/{story,analytics}`, `E/{story,bidi-preview}`.
   - I 0, L projection and Analytics. `fix(web): separate daily card measures and date scopes`
-- [ ] **C15 · 16** — First fail mark pixels, ring bounds and matching saved/current bitmap. Implement dated image recipe, independent of UI scheme, await assets, cover stale generation, cancellation, failure and download. Verify six style/scheme pairs offline.
+- [x] **C15 · 16** — First fail mark pixels, ring bounds and matching saved/current bitmap. Implement dated image recipe, independent of UI scheme, await assets, cover stale generation, cancellation, failure and download. Verify six style/scheme pairs offline.
   - Files include `L/story/story-render.ts`, +`L/story/card-palette.ts`, `R/today/StudyStoryOverlay.svelte`, `scripts/generate-assets.mjs`, `design/upstream/MANIFEST.json`, +`docs/brand/bejonb_logo_mono.png`, +`public/icons/logo-mono-128.webp`, `U/{theme-assets,story}`, `E/{story,offline}`.
   - I 0. L renderer, precache delta, no extra first-paint image. `feat(web): render the branded 1080 by 1440 daily card`
 

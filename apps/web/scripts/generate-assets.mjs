@@ -10,6 +10,7 @@ import sharp from 'sharp';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const logo = resolve(root, 'docs/brand/bejonb_logo_color.png');
+const logoMono = resolve(root, 'docs/brand/bejonb_logo_mono.png');
 const walkingSteps = resolve(root, 'docs/brand/img_walking_steps.png');
 const iconsDir = resolve(root, 'public/icons');
 const brandDir = resolve(root, 'public/brand');
@@ -43,6 +44,10 @@ async function run() {
     .resize(128, 128, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .webp({ quality: 88, alphaQuality: 100 })
     .toFile(resolve(iconsDir, 'logo-128.webp'));
+  await sharp(logoMono)
+    .resize(128, 128, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .webp({ quality: 88, alphaQuality: 100 })
+    .toFile(resolve(iconsDir, 'logo-mono-128.webp'));
 
   // iOS home-screen icon must be opaque; 180 px is the apple-touch-icon size.
   await logoOnBackground(180, 0.72, resolve(iconsDir, 'icon-180.png'));

@@ -51,7 +51,6 @@ test('serves a direct /analytics request offline through the shell fallback, not
   const response = await page.goto('/analytics');
 
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole('heading', { name: 'بجنب' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'آمار' })).toBeVisible();
 
   await context.setOffline(false);

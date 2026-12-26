@@ -5,6 +5,7 @@ import {
   STUDY_STORY_STYLES,
   type StudyStoryStyle,
 } from '../../src/lib/story/story-data';
+import { resolveStoryPalette } from '../../src/lib/story/card-palette';
 import { renderStory, storyPng, wrapStoryText } from '../../src/lib/story/story-render';
 
 function makeSession(overrides: Partial<StudySession> & Pick<StudySession, 'id' | 'localDate' | 'durationMinutes'>): StudySession {
@@ -210,11 +211,19 @@ function fakeContext() {
     createRadialGradient: () => ({ addColorStop: vi.fn() }),
     fillRect: vi.fn(),
     beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    closePath: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    translate: vi.fn(),
+    rotate: vi.fn(),
     roundRect: vi.fn(),
     arc: vi.fn(),
     fill: vi.fn(),
     stroke: vi.fn(),
     fillText: vi.fn(),
+    drawImage: vi.fn(),
     measureText: (text: string) => ({ width: text.length * 16 }),
   } as unknown as CanvasRenderingContext2D;
 }
@@ -246,18 +255,30 @@ describe('story rendering (Task 7.3)', () => {
     });
 
     for (const style of STUDY_STORY_STYLES.map((s) => s.id as StudyStoryStyle)) {
-      await renderStory(canvas, data, style, { skipFontLoad: true });
+      await renderStory(canvas, data, style, { skipFontLoad: true, skipLogoLoad: true });
       expect(canvas.width).toBe(1080);
       expect(canvas.height).toBe(1440);
     }
 
-    const blob = await storyPng(data, 'SOFT_PASTEL', { skipFontLoad: true, canvasFactory: () => canvas });
+    const blob = await storyPng(data, 'SOFT_PASTEL', { skipFontLoad: true, skipLogoLoad: true, canvasFactory: () => canvas });
     expect(blob.type).toBe('image/png');
 
     const nullCanvas = {
       ...canvas,
       toBlob: (cb: BlobCallback) => cb(null),
     } as unknown as HTMLCanvasElement;
-    await expect(storyPng(data, 'SOFT_PASTEL', { skipFontLoad: true, canvasFactory: () => nullCanvas })).rejects.toThrow();
+    await expect(storyPng(data, 'SOFT_PASTEL', { skipFontLoad: true, skipLogoLoad: true, canvasFactory: () => nullCanvas })).rejects.toThrow();
+  });
+
+  it('keeps SOFT_PASTEL light and QUIET_NIGHT dark regardless of ambient UI scheme', () => {
+    expect(resolveStoryPalette('SOFT_PASTEL', 'pulse', 'light')).toEqual(
+      resolveStoryPalette('SOFT_PASTEL', 'pulse', 'dark'),
+    );
+    expect(resolveStoryPalette('QUIET_NIGHT', 'pulse', 'light')).toEqual(
+      resolveStoryPalette('QUIET_NIGHT', 'pulse', 'dark'),
+    );
+    expect(resolveStoryPalette('EDITORIAL_TINT', 'pulse', 'light').bgTop).not.toBe(
+      resolveStoryPalette('EDITORIAL_TINT', 'pulse', 'dark').bgTop,
+    );
   });
 });

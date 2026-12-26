@@ -25,6 +25,7 @@
   let canvas = $state<HTMLCanvasElement>();
   let rendering = $state(false);
   let sharing = $state(false);
+  let prepared = $state<{ blob: Blob; file: File; filename: string } | null>(null);
   let status = $state('');
   let error = $state('');
   let renderGen = 0;
@@ -53,77 +54,78 @@
     const target = canvas;
     const currentStyle = style;
     const currentData = data;
+    const filename = `bejonb-story-${currentData.localDate}.png`;
     if (!target) return;
     const gen = ++renderGen;
     rendering = true;
+    prepared = null;
     error = '';
     status = '';
-    void document.fonts.load('700 48px Estedad')
-      .then(() => {
-        if (gen === renderGen) return renderStory(target, currentData, currentStyle, { skipFontLoad: true });
+    void renderStory(target, currentData, currentStyle)
+      .then(async () => {
+        if (gen !== renderGen) return;
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          target.toBlob((b) => (b ? resolve(b) : reject(new Error('empty-blob'))), 'image/png');
+        });
+        if (gen !== renderGen) return;
+        prepared = { blob, file: new File([blob], filename, { type: 'image/png' }), filename };
+        rendering = false;
       })
-      .then(() => { if (gen === renderGen) rendering = false; })
       .catch(() => {
         if (gen === renderGen) {
           rendering = false;
-          error = 'ساخت کارت ناموفق بود. دوباره تلاش کن.';
+          prepared = null;
+          error = 'کارت امروز آماده نشد. دوباره تلاش کن.';
         }
       });
     return () => { renderGen++; };
   });
 
+  function triggerDownload(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status = 'کارت امروز ذخیره شد.';
+  }
+
   async function shareOrSave() {
-    if (!canvas || rendering || sharing) return;
-    const filename = `bejonb-story-${date}.png`;
+    if (!prepared || rendering || sharing) return;
+    const { blob, file, filename } = prepared;
     sharing = true;
     status = '';
     error = '';
     try {
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas!.toBlob((b) => (b ? resolve(b) : reject(new Error('empty-blob'))), 'image/png');
-      });
-      const file = new File([blob], filename, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: 'کارت امروزِ بجنب' });
-          status = 'کارت آماده اشتراک شد.';
+          status = 'کارت امروز آمادهٔ اشتراک شد.';
           return;
         } catch (err) {
-          if (err instanceof DOMException && err.name === 'AbortError') return;
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            status = 'اشتراک‌گذاری لغو شد.';
+            return;
+          }
         }
       }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      status = 'کارت به صورت تصویر ذخیره شد.';
+      triggerDownload(blob, filename);
     } catch {
-      error = 'ذخیره یا اشتراک کارت ناموفق بود. دوباره تلاش کن.';
+      error = 'کارت امروز آماده نشد. دوباره تلاش کن.';
     } finally {
       sharing = false;
     }
   }
-  async function downloadPng() {
-    if (!canvas || rendering || sharing) return;
-    const filename = `bejonb-story-${date}.png`;
+  function downloadPng() {
+    if (!prepared || rendering || sharing) return;
     sharing = true;
     status = '';
     error = '';
     try {
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas!.toBlob((b) => (b ? resolve(b) : reject(new Error('empty-blob'))), 'image/png');
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      status = 'کارت به صورت تصویر ذخیره شد.';
+      triggerDownload(prepared.blob, prepared.filename);
     } catch {
-      error = 'ذخیره کارت ناموفق بود. دوباره تلاش کن.';
+      error = 'کارت امروز آماده نشد. دوباره تلاش کن.';
     } finally {
       sharing = false;
     }
@@ -182,11 +184,11 @@
     </div>
 
     <div class="story-actions">
-      <button type="button" class="act-btn tonal" disabled={rendering || sharing} onclick={downloadPng}>
+      <button type="button" class="act-btn tonal" disabled={rendering || sharing || !prepared} onclick={downloadPng}>
         <Icon name="download" size={18} />
         ذخیره
       </button>
-      <button type="button" class="act-btn primary" disabled={rendering || sharing} onclick={shareOrSave}>
+      <button type="button" class="act-btn primary" disabled={rendering || sharing || !prepared} onclick={shareOrSave}>
         <Icon name="share" size={18} />
         {rendering ? 'در حال ساخت…' : sharing ? 'در حال آماده‌سازی…' : 'اشتراک'}
       </button>
