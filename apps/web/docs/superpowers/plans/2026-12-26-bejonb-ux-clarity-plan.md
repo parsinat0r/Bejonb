@@ -372,7 +372,7 @@ it('requires an armed release and responds immediately to reversal', () => {
 
 ### C. First use and guidance
 
-- [ ] **C16 · 6** — Test raw absence vs persisted empty, imported snapshot, old decisions, active session, demo and read failure. Implement fresh/returning arbitration and transactional exit preserving other device keys. Returning E2E profile explicitly opts out, fresh profile bypasses fixture.
+- [x] **C16 · 6** — Test raw absence vs persisted empty, imported snapshot, old decisions, active session, demo and read failure. Implement fresh/returning arbitration and transactional exit preserving other device keys. Returning E2E profile explicitly opts out, fresh profile bypasses fixture.
   - Files include `L/data/{db,repository,guidance}.ts`, `L/demo/seed.ts`, `L/state/app.svelte.ts`, +`R/onboarding/setup.ts`, `U/{guidance,repository,backup-codec}`, `E/fixtures/guidance.ts`, `E/backup`.
   - I ≤0.10, L setup. `fix(web): distinguish first launch from existing local workspaces`
 - [ ] **C17 · 6** — Fail fresh welcome, live theme controls, skip step two, resume and replay create. Bind the four pages, editor handoff and demo isolation. Verify no prompt competition, denied writes, dark/light and keyboard, offline.

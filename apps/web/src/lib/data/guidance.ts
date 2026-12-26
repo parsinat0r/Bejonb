@@ -125,3 +125,42 @@ export async function readInstallState(idb?: IDBFactory): Promise<InstallState |
 export async function writeInstallState(state: InstallState, idb?: IDBFactory): Promise<boolean> {
   return writeKey('install:v1', state, idb);
 }
+
+export interface SetupMarker {
+  version: 1;
+  page: number;
+  inProgress: boolean;
+  updatedAt: number;
+}
+
+export async function readSetupMarker(idb?: IDBFactory): Promise<SetupMarker | null> {
+  const raw = await readKey<unknown>('setup:v1', idb);
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Partial<SetupMarker>;
+  if (r.version !== 1 || typeof r.page !== 'number' || typeof r.inProgress !== 'boolean' || typeof r.updatedAt !== 'number') {
+    return null;
+  }
+  return { version: 1, page: Math.max(0, Math.min(3, Math.floor(r.page))), inProgress: r.inProgress, updatedAt: r.updatedAt };
+}
+
+export async function writeSetupMarker(page: number, inProgress: boolean, idb?: IDBFactory): Promise<boolean> {
+  return writeKey('setup:v1', {
+    version: 1,
+    page: Math.max(0, Math.min(3, Math.floor(page))),
+    inProgress,
+    updatedAt: Date.now(),
+  } satisfies SetupMarker, idb);
+}
+
+export async function clearSetupMarker(idb?: IDBFactory): Promise<void> {
+  await deleteKey('setup:v1', idb);
+}
+
+export async function readTourAutoEnabled(idb?: IDBFactory): Promise<boolean> {
+  const raw = await readKey<unknown>('tour-auto:v1', idb);
+  return raw === false ? false : true;
+}
+
+export async function writeTourAutoEnabled(enabled: boolean, idb?: IDBFactory): Promise<boolean> {
+  return writeKey('tour-auto:v1', Boolean(enabled), idb);
+}
