@@ -65,11 +65,10 @@ const scope = (page: Page) => page.getByRole('dialog', { name: /کدوم مور�
 
 test('vertical and short drags snap back, a full swipe completes and undo restores', async ({ page }) => {
   const row = await addRepeating(page);
-  const control = row.getByRole('button', { name: 'کنش‌های ردیف' });
   await drag(page, row, 12, 105);
-  await expect(control).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('dialog', { name: 'جزئیات وظیفه' })).toHaveCount(0);
   await drag(page, row, 25, 0, true);
-  await expect(control).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('dialog', { name: 'جزئیات وظیفه' })).toHaveCount(0);
   expect(Object.values((await snapshot(page)).itemCompletions)).toHaveLength(0);
   await drag(page, row, 145, 0, true);
   await expect(page.getByText('تکمیل‌شده‌ها (۱)')).toBeVisible();
@@ -84,7 +83,8 @@ test('vertical and short drags snap back, a full swipe completes and undo restor
 test('scoped edit and delete use each choice and Back cancels without writing', async ({ page }) => {
   const row = await addRepeating(page);
   await page.locator('[data-week-date="2026-12-25"]').click();
-  await row.getByRole('button', { name: 'ویرایش وظیفه' }).click();
+  await row.getByRole('button', { name: /کنش‌های شیمی/ }).click();
+  await page.getByRole('dialog', { name: 'جزئیات وظیفه' }).getByRole('button', { name: 'ویرایش', exact: true }).click();
   const editor = page.getByRole('dialog', { name: 'ویرایش وظیفه' });
   await editor.getByRole('textbox', { name: 'عنوان وظیفه' }).fill('زیست');
   await editor.getByRole('button', { name: 'ذخیره' }).click();
@@ -102,16 +102,16 @@ test('scoped edit and delete use each choice and Back cancels without writing', 
   await page.getByRole('button', { name: 'بازگردانی' }).click();
   await expect(row).toBeVisible();
 
-  await row.getByRole('button', { name: 'کنش‌های ردیف' }).click();
-  await row.getByRole('button', { name: 'حذف وظیفه', exact: true }).click();
+  await row.getByRole('button', { name: /کنش‌های شیمی/ }).click();
+  await page.getByRole('dialog', { name: 'جزئیات وظیفه' }).getByRole('button', { name: 'حذف وظیفه', exact: true }).click();
   await scope(page).getByRole('button', { name: 'فقط همین یک بار' }).click();
   await expect(row).toHaveCount(0);
   expect(Object.values((await snapshot(page)).studyItems)[0]?.recurrence?.skippedDates).toEqual(['2026-12-25']);
   await page.getByRole('button', { name: 'بازگردانی' }).click();
   await expect(row).toBeVisible();
 
-  await row.getByRole('button', { name: 'کنش‌های ردیف' }).click();
-  await row.getByRole('button', { name: 'حذف وظیفه', exact: true }).click();
+  await row.getByRole('button', { name: /کنش‌های شیمی/ }).click();
+  await page.getByRole('dialog', { name: 'جزئیات وظیفه' }).getByRole('button', { name: 'حذف وظیفه', exact: true }).click();
   await scope(page).getByRole('button', { name: 'همه‌ی موارد' }).click();
   await expect(row).toHaveCount(0);
   expect(Object.values((await snapshot(page)).studyItems)[0]?.deletedAt).toEqual(expect.any(Number));
@@ -121,6 +121,11 @@ test('reduced motion keeps both swipe directions and failed saves show no comple
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const row = await addRepeating(page);
   await drag(page, row, -145, 0, true);
+  // C06: Left swipe opens TaskDetails without writing; explicitly choose move.
+  const details = page.getByRole('dialog', { name: 'جزئیات وظیفه' });
+  await expect(details).toBeVisible();
+  expect(Object.values((await snapshot(page)).studyItems)[0]?.recurrence?.skippedDates).toEqual([]);
+  await details.getByRole('button', { name: 'انتقال به روز بعد', exact: true }).click();
   await scope(page).getByRole('button', { name: 'فقط همین یک بار' }).click();
   await expect(row).toHaveCount(0);
   expect(Object.values((await snapshot(page)).studyItems)).toMatchObject([

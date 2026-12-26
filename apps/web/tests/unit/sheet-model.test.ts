@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { nextTabIndex } from '../../src/lib/ui/focus-trap';
-import { settleTarget, sheetDismiss, swipeRowOffset, swipeRowOpen } from '../../src/lib/ui/sheet-model';
+import { settleTarget, sheetDismiss, swipeRowOffset, swipeRowOpen, taskOffset, taskRelease } from '../../src/lib/ui/sheet-model';
 
 describe('sheet gesture thresholds', () => {
   it.each([
@@ -32,6 +32,18 @@ describe('row reveal thresholds', () => {
     expect(swipeRowOffset(88, -30)).toBe(61);
     expect(swipeRowOffset(88, 30)).toBeGreaterThan(112);
     expect(swipeRowOffset(88, 30)).toBeLessThan(115);
+  });
+});
+
+describe('physical task swipe thresholds (C06)', () => {
+  it('requires an armed release and responds immediately to reversal', () => {
+    expect(taskRelease(87.99)).toBeNull();
+    expect(taskRelease(88)).toBe('complete');
+    expect(taskRelease(-88)).toBe('details');
+    expect(taskRelease(-118.8, true)).toBeNull();
+    expect(taskRelease(taskOffset(taskOffset(0, 300), -40))).toBeNull();
+    expect(taskRelease(taskOffset(0, 97))).toBeNull();
+    expect(taskRelease(taskOffset(0, 98))).toBe('complete');
   });
 });
 

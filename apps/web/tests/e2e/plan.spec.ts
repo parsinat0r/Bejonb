@@ -147,8 +147,8 @@ test('completes, edits and moves only the selected recurring occurrence', async 
   expect(items.find((item) => item.title === 'مرور دوم')?.scheduledDate).toBe('2026-12-25');
 
   const anchor = page.locator('[data-plan-day="2026-12-24"]');
-  await anchor.getByRole('button', { name: 'کنش‌های ردیف' }).click();
-  await anchor.getByRole('button', { name: 'انتقال به روز بعد' }).click();
+  await anchor.getByRole('button', { name: /کنش‌های مرور فصل/ }).click();
+  await page.getByRole('dialog', { name: 'جزئیات وظیفه' }).getByRole('button', { name: 'انتقال به روز بعد' }).click();
   await page.getByRole('button', { name: 'فقط همین یک بار' }).click();
   await expect(anchor.getByText('مرور فصل', { exact: false })).toHaveCount(0);
   await expect(day.getByText('مرور فصل', { exact: false })).toBeVisible();

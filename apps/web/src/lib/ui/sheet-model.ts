@@ -28,3 +28,9 @@ export function swipeRowOffset(start: number, drag: number): number {
   const offset = Math.max(0, start + drag * 0.9);
   return offset <= 112 ? offset : 112 + rubberBand(offset - 112, ROW_ACTION_WIDTH);
 }
+
+export const taskOffset = (x: number, delta: number) =>
+  Math.max(-118.8, Math.min(118.8, x + 0.9 * delta));
+
+export const taskRelease = (x: number, cancelled = false): 'complete' | 'details' | null =>
+  cancelled || Math.abs(x) < 88 ? null : x > 0 ? 'complete' : 'details';

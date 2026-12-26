@@ -7,7 +7,7 @@
   import { toPersianDigits } from '../../lib/domain/text/digits';
   import { formatDuration } from '../../lib/domain/text/duration';
   import Icon from '../../lib/ui/Icon.svelte';
-  import SwipeRow from '../../lib/ui/SwipeRow.svelte';
+  import TaskSwipe from './TaskSwipe.svelte';
   import type { StudyItem } from '../../lib/domain/model';
   import type { TodayOccurrence } from './today-selectors';
 
@@ -18,7 +18,9 @@
     onlongpress?: () => void;
     selected?: boolean;
   } = $props();
-  let open = $state(false);
+  let detailsOpen = $state(false);
+  let detailsMod = $state<Promise<typeof import('./TaskDetails.svelte')>>();
+  let detailsTrigger = $state<HTMLElement | null>(null);
   let editTrigger: HTMLButtonElement;
   const group = $derived(subjectFor(app.subjects, row.item.subjectId));
   const color = $derived(subjectColors[(group?.colorTokenIndex ?? 0) % subjectColors.length]?.[1] ?? '--md-primary');
@@ -41,41 +43,35 @@
       : formatDuration(row.item.estimatedMinutes),
   );
 
+  function openDetails(trigger?: HTMLElement) {
+    if (busy || selected !== undefined) return;
+    detailsTrigger = trigger ?? editTrigger;
+    detailsMod ??= import('./TaskDetails.svelte');
+    detailsOpen = true;
+  }
+
   function select() {
     if (busy) return;
-    open = false;
+    detailsOpen = false;
     onlongpress?.();
   }
 
   function toggle() {
     if (busy) return;
-    open = false;
+    detailsOpen = false;
     ontoggle(row);
   }
-  function rowAction(kind: 'delete' | 'snooze') {
+  function rowAction(kind: 'delete' | 'snooze', trigger?: HTMLElement) {
     if (busy) return;
-    open = false;
-    onrowaction(kind, row, editTrigger);
+    detailsOpen = false;
+    onrowaction(kind, row, trigger ?? editTrigger);
   }
 </script>
 
-{#snippet actions()}
-  <div class="row-actions">
-    <button class="row-action" type="button" aria-label={label} disabled={busy} onclick={toggle}><Icon name="check" size={20} /></button>
-    <button class="row-action" type="button" aria-label="انتقال به روز بعد" disabled={busy} onclick={() => rowAction('snooze')}><Icon name="calendar" size={20} /></button>
-    <button class="row-action" type="button" aria-label="حذف وظیفه" disabled={busy} onclick={() => rowAction('delete')}><Icon name="trash" size={20} /></button>
-    {#if onlongpress}
-      <button class="row-action" type="button" aria-label={`انتخاب وظیفه: ${row.item.title}`} disabled={busy} onclick={select}><Icon name="plus" size={20} /></button>
-    {/if}
-  </div>
-{/snippet}
-
 <li data-today-row class={{ selected, done: row.done }} style:--rail-color={railColor}>
-  <SwipeRow open={selected === undefined && open} actionWidth={onlongpress ? 192 : 144}
-    actions={selected === undefined ? actions : undefined}
+  <TaskSwipe enabled={!row.done && selected === undefined}
     onlongpress={onlongpress ? select : undefined}
-    oncommit={selected === undefined ? (direction) => direction === 'right' ? toggle() : rowAction('snooze') : undefined}
-    onopen={() => { open = true; }} onclose={() => { open = false; }}>
+    oncommit={!row.done && selected === undefined ? (direction) => direction === 'right' ? toggle() : openDetails() : undefined}>
     <div class="task">
       <span class="rail" aria-hidden="true"></span>
       {#if selected !== undefined}
@@ -87,8 +83,9 @@
           {#if row.done}<Icon name="check-circle" size={22} />{:else}<Icon name="radio-unchecked" size={22} />{/if}
         </button>
       {/if}
-      <div class="task-copy">
-        <p class={{ 'task-title': true, 'is-done': row.done }}>{title}</p>
+      <button type="button" class="task-copy" data-row-drag disabled={busy || selected !== undefined}
+        aria-label={`جزئیات و ویرایش ${row.item.title}`} onclick={(e) => openDetails(e.currentTarget)}>
+        <span class={{ 'task-title': true, 'is-done': row.done }}>{title}</span>
         <small class="meta">
           {#if row.item.subjectId}<span class="group" style:--group-color={`var(${color})`}>
             <Icon name={icon} size={14} /> <bdi>{group?.name ?? 'عمومی'}</bdi>
@@ -97,12 +94,20 @@
           {#if repeating}<span class="rep"><Icon name="repeat" size={13} />تکراری</span>{/if}
           <span>{dateLabel ? dateLabel + ' · ' : ''}{row.item.scheduledTime ? `${toPersianDigits(row.item.scheduledTime)} · ` : ''}{durationLabel}</span>
         </small>
-      </div>
-      <button type="button" class="icon-btn edit-btn" aria-label={`ویرایش وظیفه: ${row.item.title}`} disabled={busy || selected !== undefined} bind:this={editTrigger}
-        onclick={(event) => onedit(event.currentTarget, row.item)}><Icon name="edit" size={18} /></button>
+      </button>
+      <button type="button" class="icon-btn edit-btn" aria-label={`کنش‌های ${row.item.title}`} disabled={busy || selected !== undefined} bind:this={editTrigger}
+        onclick={(event) => openDetails(event.currentTarget)}><Icon name="more" size={20} /></button>
     </div>
-  </SwipeRow>
+  </TaskSwipe>
 </li>
+
+{#if detailsMod}
+  {#await detailsMod then { default: TaskDetails }}
+    <TaskDetails open={detailsOpen} {row} groupName={group?.name ?? 'عمومی'} {busy} returnFocus={detailsTrigger}
+      {onedit} ontoggle={toggle} onmove={(t) => rowAction('snooze', t)} ondelete={(t) => rowAction('delete', t)}
+      onselect={onlongpress ? select : undefined} onclose={() => { detailsOpen = false; }} />
+  {/await}
+{/if}
 
 <style>
   li {
@@ -127,9 +132,9 @@
     flex: 1;
     min-inline-size: 0;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     padding-inline: 10px 4px;
-    padding-block: 8px;
+    padding-block: 6px;
   }
   .rail {
     position: absolute;
@@ -140,7 +145,20 @@
     background: var(--rail-color);
   }
   li.done .rail { opacity: 0.38; }
-  .task-copy { flex: 1; min-inline-size: 0; display: grid; gap: 2px; }
+  .task-copy {
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: 48px;
+    display: grid;
+    gap: 2px;
+    align-content: center;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    text-align: start;
+    cursor: pointer;
+  }
   .task-title { margin: 0; font: var(--type-title-m); overflow-wrap: anywhere; }
   .is-done { text-decoration: line-through; opacity: 0.7; }
   .group { display: inline-flex; align-items: center; gap: 3px; }
@@ -161,16 +179,7 @@
     color: var(--md-on-surface-variant);
     cursor: pointer;
   }
-  .icon-btn:focus-visible { outline: 2px solid var(--md-primary); outline-offset: -2px; }
+  .icon-btn:focus-visible, .task-copy:focus-visible { outline: 2px solid var(--md-primary); outline-offset: -2px; }
   .completion[aria-pressed='true'] { color: var(--md-primary); }
   .edit-btn { opacity: 0.75; }
-  .row-actions { display: flex; }
-  .row-action {
-    inline-size: var(--target-min);
-    min-block-size: var(--target-min);
-    border: 0;
-    background: transparent;
-    display: grid;
-    place-items: center;
-  }
 </style>
