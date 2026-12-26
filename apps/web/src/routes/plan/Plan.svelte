@@ -273,8 +273,8 @@
           </button>
         {/if}
         {#if suggestions.length}
-          <button type="button" class="triage-tile warn" disabled={busy} onclick={(event) => showRecovery(event.currentTarget)}>
-            <span class="triage-icon"><Icon name="warning" size={18} /></span>
+          <button type="button" class={['triage-tile', 'triage-manage', { 'is-over': overflowCount > 0 }]} disabled={busy} onclick={(event) => showRecovery(event.currentTarget)}>
+            <span class="triage-icon"><Icon name={overflowCount > 0 ? 'warning' : 'tune'} size={18} /></span>
             <span class="triage-copy">
               <strong>ساماندهی · همه گروه‌ها</strong>
               <small class="tabular-time">
@@ -348,7 +348,11 @@
     background: color-mix(in srgb, var(--md-primary-container) 75%, transparent);
     color: var(--md-on-primary-container);
   }
-  .triage-tile.warn {
+  .triage-tile.triage-manage {
+    background: var(--md-surface-container-high);
+    color: var(--md-on-surface);
+  }
+  .triage-tile.triage-manage.is-over {
     background: color-mix(in srgb, var(--md-error-container) 72%, transparent);
     color: var(--md-on-error-container);
   }

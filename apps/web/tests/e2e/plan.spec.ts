@@ -40,7 +40,7 @@ test('switches every Plan mode and frame, filters rows, and persists the day cap
   const editor = page.getByRole('dialog', { name: 'افزودن وظیفه' });
   await selectFrame(page, 'WEEK');
   for (const [date, title, subject] of entries) {
-    await day(date).getByRole('button', { name: 'افزودن وظیفه به این روز' }).click();
+    await day(date).getByRole('button', { name: /افزودن وظیفه به / }).click();
     await editor.getByRole('textbox', { name: 'عنوان وظیفه' }).fill(title);
     await editor.getByRole('combobox', { name: 'گروه', exact: true }).selectOption(subject);
     await editor.getByRole('button', { name: 'ذخیره' }).click();

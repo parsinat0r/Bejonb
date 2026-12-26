@@ -53,6 +53,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
       await page.getByRole('link', { name: 'برنامه‌ریز', exact: true }).click();
       await expect(mode('فهرست')).toHaveAttribute('aria-pressed', 'true');
+      await expect.poll(async () => (await page.locator('.tab-panel[data-tab="/plan"] .toolbar').boundingBox())?.height ?? Infinity).toBeLessThanOrEqual(220);
       await capture('07-list');
       await mode('ماه').click();
       const planDays = page.locator('.plan-cal [data-plan-day]');

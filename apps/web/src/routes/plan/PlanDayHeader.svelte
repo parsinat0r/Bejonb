@@ -23,7 +23,7 @@
       <button class="cap-pill" type="button" aria-label={`ویرایش ظرفیت روز، ${toPersianDigits(snapshot.capMinutes)} دقیقه ظرفیت`} onclick={(event) => oncap(event.currentTarget)}>
         {toPersianDigits(snapshot.capMinutes)} دقیقه ظرفیت
       </button>
-      <button class="add-disc" type="button" aria-label="افزودن وظیفه به این روز" onclick={(event) => onadd(event.currentTarget)}>
+      <button class="add-disc" type="button" aria-label={`افزودن وظیفه به ${day}`} onclick={(event) => onadd(event.currentTarget)}>
         <Icon name="plus" size={20} />
       </button>
     </div>

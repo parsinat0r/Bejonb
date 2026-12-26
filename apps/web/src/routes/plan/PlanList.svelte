@@ -26,7 +26,7 @@
   {:else}
     <div class="empty-day-row" data-plan-day={group.date}>
       <span>{formatJalali(group.date, 'short')}</span>
-      <button type="button" class="quick-add-day" aria-label="افزودن وظیفه به این روز" onclick={(e) => onadd(e.currentTarget, group.date)}>
+      <button type="button" class="quick-add-day" aria-label={`افزودن وظیفه به ${formatJalali(group.date, 'long')}`} onclick={(e) => onadd(e.currentTarget, group.date)}>
         <Icon name="plus" size={16} />
         <span>افزودن</span>
       </button>
@@ -43,7 +43,7 @@
 <style>
   .day { display: grid; gap: var(--space-2); padding-block: var(--space-3); border-block-end: 1px solid var(--md-outline-variant); }
   .empty-day-row { display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; padding-inline: 4px; border-block-end: 1px solid color-mix(in srgb, var(--md-outline-variant) 50%, transparent); font: var(--type-label-l); color: var(--md-on-surface-variant); }
-  .quick-add-day { display: inline-flex; align-items: center; gap: 4px; min-block-size: 44px; padding-inline: 12px; border: 0; border-radius: 999px; background: var(--md-surface-container); color: var(--md-primary); font: var(--type-label-m); cursor: pointer; }
+  .quick-add-day { display: inline-flex; align-items: center; gap: 4px; min-block-size: var(--target-min); padding-inline: 12px; border: 0; border-radius: 999px; background: var(--md-surface-container); color: var(--md-primary); font: var(--type-label-m); cursor: pointer; }
   h3, ul { margin: 0; }
   ul { display: grid; gap: var(--space-2); padding: 0; }
 </style>

@@ -155,7 +155,7 @@
     display: grid;
     place-items: center;
     flex: none;
-    min-inline-size: 44px;
+    min-inline-size: 48px;
     min-block-size: 48px;
     border: 0;
     border-radius: 50%;
@@ -212,7 +212,7 @@
   }
   .frame-btn {
     flex: 1;
-    min-block-size: 40px;
+    min-block-size: 48px;
     padding-inline: 6px;
     border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
     border-radius: 999px;
@@ -228,7 +228,7 @@
     font-weight: 700;
   }
   .today-reset {
-    min-block-size: 40px;
+    min-block-size: 48px;
     padding-inline: 12px;
     border: 0;
     border-radius: 999px;

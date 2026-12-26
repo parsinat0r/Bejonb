@@ -139,9 +139,9 @@ Use direct interactive targets after settlement, before any action that auto-scr
 
 **Files** — R/plan/Plan, PlanToolbar, PlanDayHeader, PlanBoard and PlanList in the same folder. E/plan, w24-board-inbox, backlog-batch.
 
-- [ ] Measure the combined mode/date/range block at 390 (≤220 px). In 09 and 28 inspect the distance from each «شروع» to its own card versus the following card. Check how a user distinguishes the two plus actions in 07 when the selected day changes.
-- [ ] Keep mode first, then date/group, then applicable range. Show «قدم بعدی» as the lead action. Use a neutral secondary surface for «ساماندهی» with a compact overdue count. Reserve error emphasis for actual overload. Keep all-group scope visible, and label the day Add with its date. Keep the lane action inside its own task boundary with a task-specific accessible name. Retain the full 48 px hit area.
-- [ ] Verify first task above dock in List and Board, current-day agenda below Month, saved range on return, long group, empty lane, Inbox scheduling, Start and Undo. Confirm the day Add and FAB use the intended dates. Recheck triage with a filtered group.
+- [x] Measure the combined mode/date/range block at 390 (≤220 px). In 09 and 28 inspect the distance from each «شروع» to its own card versus the following card. Check how a user distinguishes the two plus actions in 07 when the selected day changes.
+- [x] Keep mode first, then date/group, then applicable range. Show «قدم بعدی» as the lead action. Use a neutral secondary surface for «ساماندهی» with a compact overdue count. Reserve error emphasis for actual overload. Keep all-group scope visible, and label the day Add with its date. Keep the lane action inside its own task boundary with a task-specific accessible name. Retain the full 48 px hit area.
+- [x] Verify first task above dock in List and Board, current-day agenda below Month, saved range on return, long group, empty lane, Inbox scheduling, Start and Undo. Confirm the day Add and FAB use the intended dates. Recheck triage with a filtered group.
 
 ### U10 · P2 · Make grading a deliberate choice (10–12, 23 diagnostic)
 

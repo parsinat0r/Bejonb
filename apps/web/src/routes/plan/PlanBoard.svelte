@@ -31,8 +31,8 @@
             <ul>{@render row(item)}</ul>
             {#if onschedule}
               <div class="item-actions">
-                <button type="button" class="status-btn" onclick={() => onschedule(item.item.id, planView.today)}>امروز</button>
-                <button type="button" class="status-btn subtle" onclick={() => onschedule(item.item.id, addDays(planView.today, 1))}>فردا</button>
+                <button type="button" class="status-btn" aria-label={`انتقال ${item.item.title} به امروز`} onclick={() => onschedule(item.item.id, planView.today)}>امروز</button>
+                <button type="button" class="status-btn subtle" aria-label={`انتقال ${item.item.title} به فردا`} onclick={() => onschedule(item.item.id, addDays(planView.today, 1))}>فردا</button>
               </div>
             {/if}
           </div>
@@ -60,6 +60,7 @@
                   <button
                     type="button"
                     class="status-btn"
+                    aria-label={status === 'TODO' ? `شروع: ${item.item.title}` : `بازگشت به برای انجام: ${item.item.title}`}
                     onclick={() => onstatus(item.item, status === 'TODO' ? 'IN_PROGRESS' : 'TODO')}
                   >
                     {status === 'TODO' ? 'شروع' : 'بازگشت به برای انجام'}
@@ -105,12 +106,19 @@
     color: var(--md-on-surface-variant);
     font: var(--type-label-m);
   }
-  .lane-items { display: grid; gap: 6px; margin-block-start: 6px; }
+  .lane-items { display: grid; gap: 10px; margin-block-start: 6px; }
   ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-  .board-item { display: grid; gap: 4px; }
+  .board-item {
+    display: grid;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid color-mix(in srgb, var(--md-outline-variant) 42%, transparent);
+    border-radius: var(--radius-control);
+    background: var(--md-surface-container);
+  }
   .item-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .status-btn {
-    min-block-size: 40px;
+    min-block-size: var(--target-min);
     padding-inline: 14px;
     border: 0;
     border-radius: 999px;
@@ -120,7 +128,7 @@
     cursor: pointer;
   }
   .status-btn.subtle {
-    background: var(--md-surface-container);
+    background: var(--md-surface-container-high);
     color: var(--md-on-surface);
   }
   .empty-lane { margin: 6px 0 0; font: var(--type-body-m); color: var(--md-on-surface-variant); }
