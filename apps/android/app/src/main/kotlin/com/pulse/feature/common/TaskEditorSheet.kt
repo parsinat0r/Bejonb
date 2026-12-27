@@ -115,7 +115,8 @@ private enum class QuickExpandPanel {
 fun TaskEditorSheet(
     initialItem: StudyItem?,
     subjects: List<Subject>,
-    defaultDate: String = LocalDate.now().toString(),
+    defaultDate: String? = LocalDate.now().toString(),
+    preselectedSubjectId: String? = null,
     reviewBoxEnabled: Boolean = false,
     onDismiss: () -> Unit,
     onSave: (StudyItem) -> Unit,
@@ -186,6 +187,12 @@ fun TaskEditorSheet(
 
     val liveParsed = remember(title, isEditing) {
         if (isEditing) null else PersianTaskNlpParser.parse(title)
+    }
+
+    LaunchedEffect(preselectedSubjectId) {
+        if (!preselectedSubjectId.isNullOrBlank()) {
+            selectedSubjectId = preselectedSubjectId
+        }
     }
 
     LaunchedEffect(liveParsed) {

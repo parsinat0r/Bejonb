@@ -62,6 +62,8 @@ sealed interface SettingsIntent {
     data class SetReviewBoxEnabled(val enabled: Boolean) : SettingsIntent
     data class SetFabOnRight(val onRight: Boolean) : SettingsIntent
     data class SetDailyStudyGoal(val minutes: Int) : SettingsIntent
+    data class SetPrimaryCalendarSystem(val system: String) : SettingsIntent
+    data class SetTourAutoEnabled(val enabled: Boolean) : SettingsIntent
     data object RefreshCalendars : SettingsIntent
     data class ToggleCalendarSync(val enabled: Boolean) : SettingsIntent
     data class ToggleSelectedCalendarId(val calendarId: Long) : SettingsIntent
@@ -232,7 +234,20 @@ class SettingsViewModel(
                 prefs.setFabOnRight(intent.onRight)
             }
             is SettingsIntent.SetDailyStudyGoal -> launchGuarded {
-                emitEffect(SettingsEffect.ShowMessage("هدف روزانه به‌روزرسانی شد"))
+                val clamped = intent.minutes.coerceIn(0, 720)
+                prefs.setDailyFocusGoalMinutes(clamped)
+                val msg = if (clamped == 0) {
+                    "هدف روزانهٔ تمرکز برداشته شد"
+                } else {
+                    "هدف روزانهٔ تمرکز روی ${clamped.toPersianDigits()} دقیقه تنظیم شد"
+                }
+                emitEffect(SettingsEffect.ShowMessage(msg))
+            }
+            is SettingsIntent.SetPrimaryCalendarSystem -> launchGuarded {
+                prefs.setPrimaryCalendarSystem(intent.system)
+            }
+            is SettingsIntent.SetTourAutoEnabled -> launchGuarded {
+                prefs.setTourAutoEnabled(intent.enabled)
             }
             SettingsIntent.RefreshCalendars -> launchGuarded {
                 val calRepo = calendarRepository ?: return@launchGuarded

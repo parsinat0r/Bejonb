@@ -138,6 +138,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -332,7 +333,7 @@ fun TodayScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = LocalPulseBottomContentInset.current),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             item(key = "header") {
@@ -1340,81 +1341,48 @@ private fun TodayInsightBar(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    val greeting = remember {
-        val h = LocalTime.now().hour
-        when {
-            h in 5..11 -> "صبح بخیر"
-            h in 12..16 -> "ظهر بخیر"
-            h in 17..19 -> "عصر بخیر"
-            else -> "شب بخیر"
-        }
-    }
     val openFloor = remember(pendingOccurrences) { pendingOccurrences.count { it.item.priority == TaskPriority.ESSENTIAL } }
     val openOther = remember(pendingOccurrences, openFloor) { (pendingOccurrences.size - openFloor).coerceAtLeast(0) }
+    val pendingMinutes = remember(pendingOccurrences) { pendingOccurrences.sumOf { it.item.estimatedMinutes.coerceAtLeast(0) } }
     val backlogCount = state.overdueOccurrences.size
+    val dayLineText = remember(
+        state.isToday,
+        state.hasTasksForDay,
+        openFloor,
+        openOther,
+        pendingMinutes,
+        state.dailyCapMinutes,
+        backlogCount,
+        state.floorShieldOnly,
+        pendingOccurrences.size,
+    ) {
+        TodayDayLine.format(
+            hour = LocalTime.now().hour,
+            isToday = state.isToday,
+            hasAnyTasksForDay = state.hasTasksForDay,
+            essentialPending = openFloor,
+            otherPending = openOther,
+            pendingEstimatedMinutes = pendingMinutes,
+            dailyCapMinutes = state.dailyCapMinutes,
+            overdueCount = if (!state.floorShieldOnly) backlogCount else 0,
+            filterSubjectName = null,
+            essentialsOnlyFilter = state.floorShieldOnly,
+            visibleTaskCount = pendingOccurrences.size,
+            hasHiddenPending = state.hasTasksForDay && pendingOccurrences.isEmpty(),
+        )
+    }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = PulseShapes.Control,
         color = Color.Transparent,
     ) {
-        FlowRow(
+        Text(
+            text = dayLineText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = cs.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (pendingOccurrences.isEmpty() && backlogCount == 0) {
-                val msg = when {
-                    state.hasTasksForDay && state.isToday -> "عالی پیش رفتی؛ تمام وظایف امروز تیک خورد."
-                    state.hasTasksForDay -> "تمام وظایف این روز انجام شده است."
-                    else -> null
-                }
-                val line = listOfNotNull(greeting.takeIf { state.isToday }, msg).joinToString(" · ")
-                if (line.isNotEmpty()) {
-                    Text(
-                        text = line,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = cs.onSurfaceVariant,
-                    )
-                }
-            } else {
-                Text(
-                    text = if (state.isToday) "$greeting، امروز" else "در این روز",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = cs.onSurface,
-                )
-                if (openFloor > 0) {
-                    InsightCountPill(
-                        count = openFloor,
-                        label = "ضروری",
-                        containerColor = cs.primaryContainer,
-                        contentColor = cs.onPrimaryContainer,
-                    )
-                }
-                if (openOther > 0) {
-                    InsightCountPill(
-                        count = openOther,
-                        label = "وظیفه دیگر",
-                        containerColor = cs.secondaryContainer,
-                        contentColor = cs.onSecondaryContainer,
-                    )
-                }
-                if (backlogCount > 0) {
-                    InsightCountPill(
-                        count = backlogCount,
-                        label = "جامانده",
-                        containerColor = cs.tertiaryContainer,
-                        contentColor = cs.onTertiaryContainer,
-                    )
-                }
-                Text(
-                    text = "داری.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = cs.onSurfaceVariant,
-                )
-            }
-        }
+        )
     }
 }
 
@@ -1675,7 +1643,7 @@ private fun TodayHeaderRow(
         ) {
             Text(
                 text = state.jalaliHeader,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -58,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pulse.domain.date.OccasionCategory
 import com.pulse.domain.text.bidiIsolate
 import com.pulse.domain.text.toPersianDuration
+import com.pulse.feature.common.SubjectManagerSheet
 import com.pulse.feature.common.TaskEditorSheet
 import com.pulse.ui.designsystem.JalaliMonthCalendar
 import com.pulse.ui.designsystem.segmentedItemShape
@@ -85,6 +86,9 @@ fun CalendarScreen(
 ) {
     val cs = MaterialTheme.colorScheme
     var showAddTask by remember { mutableStateOf(false) }
+    var showNewSubjectSheet by remember { mutableStateOf(false) }
+    var preselectedSubjectId by remember { mutableStateOf<String?>(null) }
+    val bottomContentInset = LocalPulseBottomContentInset.current
     Box(modifier = Modifier.fillMaxSize()) {
         // Warm seamless ambient backdrop matching Today's atmosphere
         Box(
@@ -119,7 +123,7 @@ fun CalendarScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomContentInset),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item(key = "header") {
@@ -151,9 +155,6 @@ fun CalendarScreen(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             )
                         }
-                    }
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Rounded.Settings, contentDescription = "تنظیمات")
                     }
                 }
             }
@@ -435,12 +436,30 @@ fun CalendarScreen(
             initialItem = null,
             subjects = state.subjects,
             defaultDate = state.selectedDate.toString(),
-            onDismiss = { showAddTask = false },
+            preselectedSubjectId = preselectedSubjectId,
+            onDismiss = {
+                showAddTask = false
+                preselectedSubjectId = null
+            },
             onSave = { item ->
                 onIntent(CalendarIntent.SaveTask(item))
                 showAddTask = false
+                preselectedSubjectId = null
             },
-            onRequestNewSubject = {},
+            onRequestNewSubject = { showNewSubjectSheet = true },
+        )
+    }
+
+    if (showNewSubjectSheet) {
+        SubjectManagerSheet(
+            initialSubject = null,
+            existingCount = state.subjects.size,
+            onDismiss = { showNewSubjectSheet = false },
+            onSave = { subject ->
+                onIntent(CalendarIntent.SaveSubject(subject))
+                preselectedSubjectId = subject.id
+                showNewSubjectSheet = false
+            },
         )
     }
 }

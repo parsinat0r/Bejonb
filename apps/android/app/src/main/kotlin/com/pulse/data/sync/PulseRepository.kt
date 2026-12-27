@@ -147,10 +147,18 @@ class PulseRepository(
         val existing = dao.getStudyItemById(itemId)?.toDomain() ?: return
         dao.upsertStudyItem(existing.copy(status = status, updatedAt = now).toEntity())
         if (!existing.isRecurring) {
-            toggleItemCompletion(itemId, ItemCompletion.ONCE, completed = status == StudyItemStatus.DONE)
-        } else {
-            enqueueSync(now)
+            val prev = dao.getCompletion(itemId, ItemCompletion.ONCE)?.toDomain()
+            val next = com.pulse.feature.plan.buildUpdatedCompletion(
+                previous = prev,
+                itemId = itemId,
+                occurrenceKey = ItemCompletion.ONCE,
+                completed = status == StudyItemStatus.DONE,
+                addedMinutes = 0,
+                nowMs = now,
+            )
+            dao.upsertCompletion(next.toEntity())
         }
+        enqueueSync(now)
     }
 
     suspend fun toggleItemCompletion(
@@ -162,20 +170,26 @@ class PulseRepository(
         val now = System.currentTimeMillis()
         val dao = dbHolder.currentDb.universalDao()
         val prev = dao.getCompletion(itemId, occurrenceKey)?.toDomain()
-        val next = ItemCompletion(
+        val next = com.pulse.feature.plan.buildUpdatedCompletion(
+            previous = prev,
             itemId = itemId,
-            occurrenceDate = occurrenceKey,
-            done = completed,
-            actualMinutes = ((prev?.actualMinutes ?: 0) + addedMinutes).takeIf { it > 0 },
-            completedAt = if (completed) now else null,
-            updatedAt = now,
-            deletedAt = null,
+            occurrenceKey = occurrenceKey,
+            completed = completed,
+            addedMinutes = addedMinutes,
+            nowMs = now,
         )
         dao.upsertCompletion(next.toEntity())
         if (occurrenceKey == ItemCompletion.ONCE) {
             dao.getStudyItemById(itemId)?.let { entity ->
-                val nextStatus = if (completed) StudyItemStatus.DONE else StudyItemStatus.TODO
-                dao.upsertStudyItem(entity.copy(status = nextStatus.name, updatedAt = now))
+                val currentStatus = runCatching { StudyItemStatus.valueOf(entity.status) }
+                    .getOrDefault(StudyItemStatus.TODO)
+                val nextStatus = com.pulse.feature.plan.resolveItemStatusAfterCompletionToggle(
+                    currentStatus = currentStatus,
+                    completed = completed,
+                )
+                if (nextStatus != currentStatus) {
+                    dao.upsertStudyItem(entity.copy(status = nextStatus.name, updatedAt = now))
+                }
             }
         }
         enqueueSync(now)

@@ -339,16 +339,8 @@ class PlanViewModel(
             }
             is PlanIntent.AdvanceKanbanStatus -> launchGuarded {
                 val item = repository.studyItems.first().firstOrNull { it.id == intent.itemId } ?: return@launchGuarded
-                val nextStatus = when (item.status) {
-                    StudyItemStatus.TODO -> StudyItemStatus.IN_PROGRESS
-                    StudyItemStatus.IN_PROGRESS -> StudyItemStatus.DONE
-                    StudyItemStatus.DONE -> StudyItemStatus.TODO
-                }
+                val nextStatus = item.status.nextBoardStatus()
                 repository.updateItemStatus(item.id, nextStatus)
-                if (!item.isRecurring) {
-                    val key = item.scheduledDate ?: "inbox"
-                    repository.toggleItemCompletion(item.id, key, nextStatus == StudyItemStatus.DONE)
-                }
             }
             is PlanIntent.MoveItem -> launchGuarded {
                 val item = repository.studyItems.first().firstOrNull { it.id == intent.itemId } ?: return@launchGuarded

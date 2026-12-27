@@ -17,7 +17,7 @@ Underlying gates: `apps/web/docs/superpowers/plans/2026-12-26-bejonb-polish-reme
 
 ## Current status
 
-Phase: **Milestone 1 committed: all six live-walkthrough findings fixed (A08 card parity, A06 overdue dedupe + neutral recovery, A05/A09 loading gate + bottom insets). Remaining A01–A11 parity work continues.**
+Phase: **Milestone 2 in progress: A01 canonical status/group handoff, A02 headers/day-line/insets, A03/A04 preference & ICS exporter foundations, A07 score validator, A09 onboarding copy, and A10 complete 10-section tour manifest implemented. Full UI wiring for A03/A04/A05/A06/A10/A11 continues.**
 
 ## Confirmed live-walkthrough findings and root causes
 
@@ -32,16 +32,16 @@ Phase: **Milestone 1 committed: all six live-walkthrough findings fixed (A08 car
 
 ## A01–A11 checklist
 
-- [ ] **A01** Canonical status, atomic scoped edits, source date, group handoff, undated inbox draft, durable feedback (`BoardStatusTest`, `EntryPointsTest`)
-- [ ] **A02** Compact headings, gear only Today, Today timer→sparkles→gear, 24sp dates, conditional single return, day table/filters/midnight (`HeaderParityTest`)
-- [ ] **A03** Seven Settings groups joined 20/6dp anchored accordion, goals/groups in Today settings, primary goal countdown/edit (`SettingsGroupsTest`)
-- [ ] **A04** Settings-only calendar system (3 engines actual month bounds) + one-day ICS export, native sync kept separate (`CalendarDayActionsTest`, `DayIcsExporterTest`)
+- [~] **A01** Canonical status, atomic scoped edits, source date, group handoff, undated inbox draft, durable feedback — fixed `updateItemStatus`/`toggleItemCompletion` `IN_PROGRESS` clobber, removed duplicate `AdvanceKanbanStatus` write, preserved `completedAt`/`actualMinutes`, wired `CalendarScreen` & `MainActivity` group creation returning persisted ID, allowed `defaultDate: String?` in `TaskEditorSheet`, Analytics FAB uses actual local today (`BoardStatusTest`, `EntryPointsTest`)
+- [~] **A02** Compact headings, gear only Today, Today timer→sparkles→gear, 24sp dates, conditional single return, day table/filters/midnight — removed Settings gear from Calendar/Plan/Analytics, compacted titles («برنامه‌ریز»/«آمار»), 24sp bold Today header date, added pure `TodayDayLine` matching full authored sentence table + `HeaderParityTest`, unified `LocalPulseBottomContentInset` across all 4 tabs + `ErrorReviewSession`
+- [~] **A03** Seven Settings groups joined 20/6dp anchored accordion, goals/groups in Today settings, primary goal countdown/edit — persisted `dailyFocusGoalMinutes` (was message-only!), added `primaryCalendarSystem`/`tourAutoEnabled` in DataStore (`PulsePreferences`, `SettingsViewModel`); remaining: accordion UI regrouping into 7 exact groups
+- [~] **A04** Settings-only calendar system (3 engines actual month bounds) + one-day ICS export, native sync kept separate — added `DayIcsExporter` + `DayIcsExporterTest` and `primaryCalendarSystem` pref; remaining: Settings UI picker + file-export sheet + Calendar month grid engine switching
 - [ ] **A05** Physical RTL swipes 88dp scaled, cancel on interruption, TalkBack, Focus linked/direct controls, active-session guard, recovery/exactly-once, insets (`FocusControlsTest`, `TaskSwipeTest`)
 - [ ] **A06** Planner Today/Upcoming/Inbox agenda, neutral opt-in triage, no duplicate overdue, capacity/backlog semantics, modes/logbook/state restore (`PlanModesTest`, `BacklogRecoveryTest`)
-- [ ] **A07** Review enabled-only durable photo/grade/exact intervals, Analytics scopes/chart a11y, Persistent score validation (۷۲٫۵ accepted, >100 rejected) (`ReviewPhotoTest`, `AnalyticsSummaryTest`)
+- [~] **A07** Review enabled-only durable photo/grade/exact intervals, Analytics scopes/chart a11y, persistent score validation — added `ExamScoreValidator` + `ExamScoreValidatorTest` (Persian/Arabic/ASCII normalization, 0..100 finite validation); remaining: wire validator into Analytics UI dialog, `ReviewPhotoTest`
 - [~] **A08** «کارت امروز» naming everywhere, approved intact logo, shared parity, 3 styles, zero-plan, long durations, share/gallery — core done (`StoryParityTest`); remaining: visual pixel audit of all style pairs, cancellation status, final export sheet labels
-- [ ] **A09** Exact 4-page onboarding copy incl. optional «اعلان‌های تمرکز»/«تقویم گوشی», skip/back/replay, demo isolation/no false empty (`EntryPointsTest`)
-- [ ] **A10** Ten section tours exact copy/branches, layout-coordinate anchoring, dialogs/Back/lifecycle, per-section local DataStore excluded from backup, replay/global off (`SectionTourTest`)
+- [~] **A09** Exact 4-page onboarding copy incl. optional «اعلان‌های تمرکز»/«تقویم گوشی», skip/back/replay, demo isolation/no false empty — updated page 3 & 4 exact Persian copy in `WelcomeOnboardingSheet.kt`, loading gate already in place (`EntryPointsTest`)
+- [~] **A10** Ten section tours exact copy/branches, layout-coordinate anchoring, dialogs/Back/lifecycle, per-section local DataStore excluded from backup, replay/global off — added complete 10-section `SectionTourSteps` manifest + `SectionTourTest` and `tourAutoEnabled` pref; remaining: `SectionTourHost` Compose overlay + per-section DataStore keys
 - [ ] **A11** Widget + Quick Tile parity, canonical dates, active timer guard, quick entry (`NativeShortcutTest`)
 
 ## B/D/C cross-reference coverage

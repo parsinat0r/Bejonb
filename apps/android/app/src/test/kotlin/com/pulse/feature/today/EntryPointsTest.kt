@@ -20,8 +20,12 @@ class EntryPointsTest {
     }
 
     @Test
-    fun `fab falls back to today selected date`() {
-        assertEquals(picked, resolveFabDraftDate(0, picked, today, today))
-        assertEquals(picked, resolveFabDraftDate(3, picked, today, today))
+    fun `fab uses today selected date on today tab`() {
+        assertEquals(picked, resolveFabDraftDate(0, picked, today, today, actualToday = today))
+    }
+
+    @Test
+    fun `fab uses actual local today on analytics tab even when today tab is shifted`() {
+        assertEquals(today, resolveFabDraftDate(3, picked, picked, picked, actualToday = today))
     }
 }

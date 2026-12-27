@@ -93,7 +93,7 @@ internal fun ErrorReviewSession(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp)),
+            .padding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = com.pulse.ui.designsystem.LocalPulseBottomContentInset.current)),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

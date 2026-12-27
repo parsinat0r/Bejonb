@@ -186,9 +186,9 @@ fun PlanScreen(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "برنامه‌ریز و ساماندهی",
+                    text = "برنامه‌ریز",
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 val overdueSuffix = if (state.overdueItems.isNotEmpty()) {
                     " · ${state.overdueItems.size.toPersianDigits()} عقب‌افتاده"
@@ -201,13 +201,8 @@ fun PlanScreen(
                     color = cs.onSurfaceVariant,
                 )
             }
-            Row {
-                IconButton(onClick = { showAiSheet = true }) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = "دستیار هوش مصنوعی")
-                }
-                IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "تنظیمات")
-                }
+            IconButton(onClick = { showAiSheet = true }) {
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = "دستیار هوش مصنوعی")
             }
         }
     }
@@ -344,7 +339,7 @@ fun PlanScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = LocalPulseBottomContentInset.current),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item(key = "header") {

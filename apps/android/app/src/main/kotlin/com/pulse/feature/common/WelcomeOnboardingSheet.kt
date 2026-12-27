@@ -373,9 +373,9 @@ private fun OnboardingFeaturesPermissionsStep(
     onRequestCalendar: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    Text("ابزارها و دسترسی‌ها", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    Text("کدوم ابزارها به کارت میاد؟", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
     Text(
-        text = "هر کدام را بخواهی فعال کن؛ بعداً در تنظیمات قابل تغییر است",
+        text = "همه‌شون اختیاری‌ان. هر وقت خواستی از تنظیمات روشنشون کن.",
         style = MaterialTheme.typography.bodySmall,
         color = cs.onSurfaceVariant,
         textAlign = TextAlign.Center,
@@ -396,8 +396,8 @@ private fun OnboardingFeaturesPermissionsStep(
             ) {
                 Icon(Icons.Rounded.Notifications, contentDescription = null, tint = cs.primary)
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("اعلان‌های تایمر و یادآور", style = MaterialTheme.typography.titleSmall)
-                    Text("نمایش زمان‌سنج روی صفحه قفل", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    Text("اعلان‌های تمرکز", style = MaterialTheme.typography.titleSmall)
+                    Text("اگه اجازه بدی، زمان باقی‌مونده رو روی صفحهٔ قفل می‌بینی.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                 }
                 if (notifGranted) {
                     Icon(Icons.Rounded.Check, contentDescription = null, tint = cs.primary)
@@ -421,8 +421,8 @@ private fun OnboardingFeaturesPermissionsStep(
             ) {
                 Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = cs.secondary)
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("اتصال تقویم گوشی و گوگل", style = MaterialTheme.typography.titleSmall)
-                    Text("نمایش کلاس‌ها و جلسات در تقویم بجنب", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    Text("تقویم گوشی", style = MaterialTheme.typography.titleSmall)
+                    Text("تقویم‌هایی رو که می‌خوای کنار وظایفت ببینی انتخاب کن.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                 }
                 if (calGranted) {
                     Icon(Icons.Rounded.Check, contentDescription = null, tint = cs.secondary)
@@ -446,8 +446,8 @@ private fun OnboardingFeaturesPermissionsStep(
             ) {
                 Icon(Icons.Rounded.Style, contentDescription = null, tint = cs.tertiary)
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("جعبه مرور هوشمند", style = MaterialTheme.typography.titleSmall)
-                    Text("افزودن وظایف مروری با تکرار زمان‌بندی‌شده", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    Text("جعبهٔ مرور", style = MaterialTheme.typography.titleSmall)
+                    Text("سؤال و جواب بساز تا سر وقت مرورشون کنی.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                 }
                 Switch(checked = reviewBoxEnabled, onCheckedChange = onToggleReviewBox)
             }
@@ -477,9 +477,9 @@ private fun OnboardingReadyStep(
             modifier = Modifier.size(38.dp),
         )
     }
-    Text("همه‌چیز آماده است!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+    Text("همه‌چیز آماده‌ست", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
     Text(
-        text = "چطور دوست داری شروع کنی؟",
+        text = "دوست داری چطور شروع کنی؟",
         style = MaterialTheme.typography.bodyMedium,
         color = cs.onSurfaceVariant,
     )

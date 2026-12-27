@@ -51,6 +51,7 @@ sealed interface CalendarIntent {
     data class ToggleCategory(val category: OccasionCategory) : CalendarIntent
     data class ToggleTaskDone(val itemId: String, val occurrenceKey: String, val done: Boolean) : CalendarIntent
     data class SaveTask(val item: StudyItem) : CalendarIntent
+    data class SaveSubject(val subject: Subject) : CalendarIntent
 }
 
 sealed interface CalendarEffect
@@ -156,6 +157,9 @@ class CalendarViewModel(
             }
             is CalendarIntent.SaveTask -> launchGuarded {
                 repository.upsertStudyItem(intent.item)
+            }
+            is CalendarIntent.SaveSubject -> launchGuarded {
+                repository.upsertSubject(intent.subject)
             }
         }
     }

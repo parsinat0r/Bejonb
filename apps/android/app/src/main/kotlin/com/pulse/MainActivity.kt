@@ -173,6 +173,7 @@ private fun PulseRoot(
     var showGlobalTaskEditor by remember { mutableStateOf(false) }
     var globalTaskDraftDate by remember { mutableStateOf(todayState.selectedDate) }
     var showGlobalSubjectManager by remember { mutableStateOf(false) }
+    var globalPreselectedSubjectId by remember { mutableStateOf<String?>(null) }
     var updateDialogDismissed by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -505,11 +506,16 @@ private fun PulseRoot(
                     initialItem = null,
                     subjects = todayState.subjects,
                     defaultDate = globalTaskDraftDate.toString(),
+                    preselectedSubjectId = globalPreselectedSubjectId,
                     reviewBoxEnabled = showReviewBox,
-                    onDismiss = { showGlobalTaskEditor = false },
+                    onDismiss = {
+                        showGlobalTaskEditor = false
+                        globalPreselectedSubjectId = null
+                    },
                     onSave = { item ->
                         todayVm.onIntent(TodayIntent.SaveStudyItem(item))
                         postMessage(PulseMessage("وظیفه ذخیره شد"))
+                        globalPreselectedSubjectId = null
                     },
                     onDuplicate = { copy -> todayVm.onIntent(TodayIntent.SaveStudyItem(copy)) },
                     onDelete = { id -> todayVm.onIntent(TodayIntent.DeleteStudyItem(id)) },
@@ -522,7 +528,11 @@ private fun PulseRoot(
                     initialSubject = null,
                     existingCount = todayState.subjects.size,
                     onDismiss = { showGlobalSubjectManager = false },
-                    onSave = { subject -> todayVm.onIntent(TodayIntent.SaveSubject(subject)) },
+                    onSave = { subject ->
+                        todayVm.onIntent(TodayIntent.SaveSubject(subject))
+                        globalPreselectedSubjectId = subject.id
+                        showGlobalSubjectManager = false
+                    },
                 )
             }
 
@@ -597,8 +607,10 @@ internal fun resolveFabDraftDate(
     todayDate: java.time.LocalDate,
     calendarDate: java.time.LocalDate,
     planDate: java.time.LocalDate,
+    actualToday: java.time.LocalDate = java.time.LocalDate.now(),
 ): java.time.LocalDate = when (page) {
     1 -> calendarDate
     2 -> planDate
+    3 -> actualToday
     else -> todayDate
 }

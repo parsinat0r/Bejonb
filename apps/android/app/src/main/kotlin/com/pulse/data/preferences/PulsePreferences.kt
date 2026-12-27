@@ -40,6 +40,9 @@ data class PulseSettings(
     val enabledOccasionCategories: Set<String> = DEFAULT_OCCASION_CATEGORIES,
     val reviewBoxEnabled: Boolean = false,
     val fabOnRight: Boolean = true,
+    val primaryCalendarSystem: String = "jalali", // jalali | gregorian | hijri
+    val dailyFocusGoalMinutes: Int = 0, // 0 = off, 1..720
+    val tourAutoEnabled: Boolean = true,
 ) {
     companion object {
         val DEFAULT_OCCASION_CATEGORIES = setOf(
@@ -85,6 +88,9 @@ class PulsePreferences(private val context: Context) {
         val ENABLED_OCCASION_CATEGORIES = stringSetPreferencesKey("enabled_occasion_categories")
         val REVIEW_BOX_ENABLED = booleanPreferencesKey("review_box_enabled")
         val FAB_ON_RIGHT = booleanPreferencesKey("fab_on_right")
+        val PRIMARY_CALENDAR_SYSTEM = stringPreferencesKey("primary_calendar_system")
+        val DAILY_FOCUS_GOAL_MINUTES = intPreferencesKey("daily_focus_goal_minutes")
+        val TOUR_AUTO_ENABLED = booleanPreferencesKey("tour_auto_enabled")
     }
 
     val settings: Flow<PulseSettings> = context.dataStore.data.map { prefs ->
@@ -117,6 +123,11 @@ class PulsePreferences(private val context: Context) {
             enabledOccasionCategories = prefs[Keys.ENABLED_OCCASION_CATEGORIES] ?: PulseSettings.DEFAULT_OCCASION_CATEGORIES,
             reviewBoxEnabled = prefs[Keys.REVIEW_BOX_ENABLED] ?: false,
             fabOnRight = prefs[Keys.FAB_ON_RIGHT] ?: true,
+            primaryCalendarSystem = prefs[Keys.PRIMARY_CALENDAR_SYSTEM]?.takeIf {
+                it in setOf("jalali", "gregorian", "hijri")
+            } ?: "jalali",
+            dailyFocusGoalMinutes = (prefs[Keys.DAILY_FOCUS_GOAL_MINUTES] ?: 0).coerceIn(0, 720),
+            tourAutoEnabled = prefs[Keys.TOUR_AUTO_ENABLED] ?: true,
         )
     }
 
@@ -213,6 +224,19 @@ class PulsePreferences(private val context: Context) {
 
     suspend fun setFabOnRight(onRight: Boolean) {
         context.dataStore.edit { it[Keys.FAB_ON_RIGHT] = onRight }
+    }
+
+    suspend fun setPrimaryCalendarSystem(system: String) {
+        val valid = if (system in setOf("jalali", "gregorian", "hijri")) system else "jalali"
+        context.dataStore.edit { it[Keys.PRIMARY_CALENDAR_SYSTEM] = valid }
+    }
+
+    suspend fun setDailyFocusGoalMinutes(minutes: Int) {
+        context.dataStore.edit { it[Keys.DAILY_FOCUS_GOAL_MINUTES] = minutes.coerceIn(0, 720) }
+    }
+
+    suspend fun setTourAutoEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.TOUR_AUTO_ENABLED] = enabled }
     }
 
     /** Restores safe, non-secret user preferences from a backup snapshot in a single edit. */
