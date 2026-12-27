@@ -220,10 +220,15 @@ class AnalyticsViewModel(
             }
             AnalyticsIntent.RequestUsageAccess -> distractionTracker.openUsageAccessSettings()
             is AnalyticsIntent.AddManualMock -> launchGuarded {
+                val safeTitle = intent.title.trim()
+                if (safeTitle.isEmpty() || !intent.scorePercent.isFinite() || intent.scorePercent < 0.0 || intent.scorePercent > 100.0) {
+                    emitEffect(AnalyticsEffect.ShowMessage("عنوان یا درصد آزمون معتبر نیست."))
+                    return@launchGuarded
+                }
                 repository.saveMockResult(
                     MockResult(
                         id = UUID.randomUUID().toString(),
-                        title = intent.title,
+                        title = safeTitle,
                         localDate = LocalDate.now().toString(),
                         scorePercent = intent.scorePercent,
                         updatedAt = System.currentTimeMillis(),

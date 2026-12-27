@@ -427,20 +427,41 @@ fun AnalyticsRoute(
         if (showAddMock) {
         var title by remember { mutableStateOf("") }
         var score by remember { mutableStateOf("") }
+        val validation = ExamScoreValidator.validate(title, score)
+        val scoreError = (validation as? ExamScoreValidator.Result.Invalid)
+            ?.messageFa
+            ?.takeIf { score.isNotBlank() || title.isNotBlank() }
         AlertDialog(
             onDismissRequest = { showAddMock = false },
             title = { Text("ثبت نتیجه آزمون آزمایشی") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("عنوان آزمون") })
-                    OutlinedTextField(value = score, onValueChange = { score = it }, label = { Text("درصد (مثلاً 72.5)") })
+                    OutlinedTextField(
+                        value = title,
+                        onValueChange = { title = it },
+                        label = { Text("عنوان آزمون") },
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
+                        value = score,
+                        onValueChange = { score = it },
+                        label = { Text("درصد، مثلاً ۷۲٫۵") },
+                        isError = score.isNotBlank() && validation is ExamScoreValidator.Result.Invalid,
+                        supportingText = if (scoreError != null && score.isNotBlank()) {
+                            { Text(scoreError) }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                    )
                 }
             },
             confirmButton = {
                 Button(
-                    enabled = title.isNotBlank() && score.toDoubleOrNull() != null,
+                    enabled = validation is ExamScoreValidator.Result.Valid,
                     onClick = {
-                        viewModel.onIntent(AnalyticsIntent.AddManualMock(title.trim(), score.toDouble()))
+                        val valid = validation as? ExamScoreValidator.Result.Valid ?: return@Button
+                        viewModel.onIntent(AnalyticsIntent.AddManualMock(valid.title, valid.scorePercent))
                         showAddMock = false
                     },
                 ) { Text("ثبت") }

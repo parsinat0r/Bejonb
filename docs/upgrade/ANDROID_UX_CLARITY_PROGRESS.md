@@ -17,7 +17,7 @@ Underlying gates: `apps/web/docs/superpowers/plans/2026-12-26-bejonb-polish-reme
 
 ## Current status
 
-Phase: **Milestone 2 in progress: A01 canonical status/group handoff, A02 headers/day-line/insets, A03/A04 preference & ICS exporter foundations, A07 score validator, A09 onboarding copy, and A10 complete 10-section tour manifest implemented. Full UI wiring for A03/A04/A05/A06/A10/A11 continues.**
+Phase: **Milestone 3 committed: A07 ExamScoreValidator wired into Analytics UI + ViewModel, A08 legacy term scan clean, and A03/A04 Settings controls (daily focus goal editor, primary calendar system picker, auto-tour toggle, single-day `.ics` export) wired.**
 
 ## Confirmed live-walkthrough findings and root causes
 

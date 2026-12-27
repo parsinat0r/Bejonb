@@ -12,7 +12,10 @@ import com.pulse.data.ai.ByokAiClient
 import com.pulse.data.backup.BackupManager
 import com.pulse.data.backup.BackupStats
 import com.pulse.data.backup.RestoreMode
+import com.pulse.data.calendar.DayIcsExporter
 import com.pulse.data.calendar.DeviceCalendarRepository
+import com.pulse.domain.engine.UniversalPlanEngine
+import java.time.LocalDate
 import com.pulse.data.preferences.PulsePreferences
 import com.pulse.data.preferences.PulseSettings
 import com.pulse.data.sync.PulseRepository
@@ -55,6 +58,7 @@ sealed interface SettingsIntent {
     data object SyncNow : SettingsIntent
     data class ImportPlanUri(val uri: Uri) : SettingsIntent
     data class ExportBackupUri(val uri: Uri) : SettingsIntent
+    data class ExportDayIcsUri(val date: LocalDate, val uri: Uri) : SettingsIntent
     data class ImportBackupUri(val uri: Uri) : SettingsIntent
     data object ConfirmBackupRestore : SettingsIntent
     data object DismissBackupPreview : SettingsIntent
@@ -179,6 +183,32 @@ class SettingsViewModel(
                     ?: return@launchGuarded
                 val manifest = repository.importPlanJson(text)
                 emitEffect(SettingsEffect.ShowMessage("برنامه جدید با کد ${manifest.checksum.bidiIsolate()} بارگذاری شد"))
+            }
+            is SettingsIntent.ExportDayIcsUri -> launchGuarded {
+                val items = repository.studyItems.first()
+                val completions = repository.completionsMap.first()
+                val subjects = repository.subjects.first().associateBy { it.id }
+                val snap = UniversalPlanEngine.computeDaySnapshot(
+                    date = intent.date,
+                    items = items,
+                    completions = completions,
+                    subjects = subjects,
+                )
+                val ics = DayIcsExporter.buildIcs(
+                    date = intent.date,
+                    occurrences = snap.scheduledItems,
+                )
+                val wrote = runCatching {
+                    context.contentResolver.openOutputStream(intent.uri)?.use { out ->
+                        out.write(ics.toByteArray(Charsets.UTF_8))
+                        true
+                    } ?: false
+                }.getOrDefault(false)
+                if (wrote) {
+                    emitEffect(SettingsEffect.ShowMessage("فایل تقویم برای ${intent.date} ذخیره شد"))
+                } else {
+                    emitEffect(SettingsEffect.ShowMessage("ذخیره فایل تقویم انجام نشد. دوباره تلاش کن"))
+                }
             }
             is SettingsIntent.ExportBackupUri -> launchGuarded {
                 val bm = backupManager ?: return@launchGuarded

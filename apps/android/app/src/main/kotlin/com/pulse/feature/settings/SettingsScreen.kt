@@ -155,6 +155,10 @@ fun SettingsScreen(
     val backupExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) viewModel.onIntent(SettingsIntent.ExportBackupUri(uri))
     }
+    var icsExportDate by remember { mutableStateOf(java.time.LocalDate.now()) }
+    val icsExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) { uri ->
+        if (uri != null) viewModel.onIntent(SettingsIntent.ExportDayIcsUri(icsExportDate, uri))
+    }
     val backupImporter = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.onIntent(SettingsIntent.ImportBackupUri(uri))
     }
@@ -315,6 +319,71 @@ fun SettingsScreen(
 
             item(key = "sound-reminders") {
                 SegmentedGroup(title = "صداها و یادآور مطالعه") {
+                    SegmentedBlock {
+                        var goalDraft by remember(state.settings.dailyFocusGoalMinutes) {
+                            mutableStateOf(
+                                if (state.settings.dailyFocusGoalMinutes > 0) {
+                                    state.settings.dailyFocusGoalMinutes.toString()
+                                } else {
+                                    ""
+                                },
+                            )
+                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = "هدف روزانهٔ تمرکز",
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                            )
+                            Text(
+                                text = "دقیقه در روز (۰ تا ۷۲۰). برای برداشتن هدف، مقدار رو خالی یا ۰ بذار.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = cs.onSurfaceVariant,
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                OutlinedTextField(
+                                    value = goalDraft,
+                                    onValueChange = { raw ->
+                                        goalDraft = raw.filter { it.isDigit() || it in '۰'..'۹' || it in '٠'..'٩' }.take(3)
+                                    },
+                                    label = { Text("دقیقه") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Button(
+                                    onClick = {
+                                        val normalized = goalDraft.map { ch ->
+                                            when (ch) {
+                                                in '۰'..'۹' -> '0' + (ch - '۰')
+                                                in '٠'..'٩' -> '0' + (ch - '٠')
+                                                else -> ch
+                                            }
+                                        }.joinToString("").toIntOrNull() ?: 0
+                                        viewModel.onIntent(SettingsIntent.SetDailyStudyGoal(normalized.coerceIn(0, 720)))
+                                    },
+                                ) {
+                                    Text("ذخیرهٔ هدف")
+                                }
+                            }
+                            if (state.settings.dailyFocusGoalMinutes > 0) {
+                                TextButton(
+                                    onClick = { viewModel.onIntent(SettingsIntent.SetDailyStudyGoal(0)) },
+                                ) {
+                                    Text("برداشتن هدف")
+                                }
+                            }
+                        }
+                    }
+
                     SegmentedSwitchRow(
                         title = "افکت‌های صوتی تمرکز و تیک",
                         subtitle = "زنگ پایان تایمر و صدای قلم هنگام تیک‌زدن وظایف",
@@ -571,6 +640,49 @@ fun SettingsScreen(
                         checked = state.settings.fabOnRight,
                         onCheckedChange = { viewModel.onIntent(SettingsIntent.SetFabOnRight(it)) },
                     )
+                    SegmentedSwitchRow(
+                        title = "راهنمای خودکار بخش‌ها",
+                        subtitle = "در اولین بازدید از هر بخش، راهنمای کوتاه نمایش داده می‌شه",
+                        icon = Icons.Rounded.AutoAwesome,
+                        iconContainerColor = cs.secondaryContainer,
+                        iconContentColor = cs.onSecondaryContainer,
+                        checked = state.settings.tourAutoEnabled,
+                        onCheckedChange = { viewModel.onIntent(SettingsIntent.SetTourAutoEnabled(it)) },
+                    )
+                    SegmentedBlock {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = "تقویم اصلی",
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                            )
+                            Text(
+                                text = "تاریخ پررنگ تقویم رو انتخاب کن.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = cs.onSurfaceVariant,
+                            )
+                            val systems = listOf(
+                                "jalali" to "شمسی",
+                                "gregorian" to "میلادی",
+                                "hijri" to "قمری",
+                            )
+                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                systems.forEachIndexed { idx, (key, label) ->
+                                    SegmentedButton(
+                                        selected = state.settings.primaryCalendarSystem == key,
+                                        onClick = { viewModel.onIntent(SettingsIntent.SetPrimaryCalendarSystem(key)) },
+                                        shape = SegmentedButtonDefaults.itemShape(idx, systems.size),
+                                    ) {
+                                        Text(label)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     SegmentedActionRow(
                         title = "دیدن دوباره خوشامدگویی و راه‌اندازی",
                         subtitle = "مرور سریع معرفی و انتخاب ظاهر اولیه برنامه",
@@ -613,6 +725,18 @@ fun SettingsScreen(
                         onClick = {
                             viewModel.onIntent(SettingsIntent.RefreshCalendars)
                             showCalendarSyncSheet = true
+                        },
+                    )
+                    SegmentedActionRow(
+                        title = "افزودن به تقویم گوشی",
+                        subtitle = "از وظایف یک روز فایل تقویم بساز و توی تقویم دلخواهت بازش کن. تغییرهای بعدی خودکار منتقل نمی‌شن.",
+                        icon = Icons.Rounded.UploadFile,
+                        iconContainerColor = cs.secondaryContainer,
+                        iconContentColor = cs.onSecondaryContainer,
+                        onClick = {
+                            val today = java.time.LocalDate.now()
+                            icsExportDate = today
+                            icsExporter.launch(com.pulse.data.calendar.DayIcsExporter.fileNameFor(today))
                         },
                     )
                     SegmentedActionRow(
