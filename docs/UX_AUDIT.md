@@ -1,7 +1,7 @@
-# Pulse Android — UI/UX Audit & 10x Plan
+# Bejonb Android — UI/UX Audit & 10x Plan
 
 - Date: 2026-12-08 · Base commit: `2cdcd15`
-- Scope: every screen in `app/src/main/kotlin/com/pulse/**` + design system
+- Scope: every screen in `app/src/main/kotlin/com/bejonb/**` + design system
 - Progress tracking: tick `[x]` as each step lands (resume point after a disconnect)
 
 ---

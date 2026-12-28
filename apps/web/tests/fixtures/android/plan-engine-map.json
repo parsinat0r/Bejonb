@@ -1,0 +1,55 @@
+{
+  "commit": "2b6c62a",
+  "branches": [
+    {
+      "kotlin": "UniversalPlanEngine.kt:59-90",
+      "typescript": "plan-projection.ts joinPlan/resolveOccurrence; universal-plan.ts resolveDates/compareDay",
+      "behavior": "Expand active records, join by occurrence key, then order pending first by priority, manual order and creation. Web adds plan membership, ID deduplication and a stable ID tie-break."
+    },
+    {
+      "kotlin": "UniversalPlanEngine.kt:91-115",
+      "typescript": "universal-plan.ts overdueOccurrences/timeframeOccurrences",
+      "behavior": "Overdue contains pending scheduled one-offs only. ALL retains one row per item, including inbox rows with an empty date."
+    },
+    {
+      "kotlin": "UniversalPlanEngine.kt:117-134; TodayViewModel.kt:146-154",
+      "typescript": "universal-plan.ts daySnapshot; plan-projection.ts capForDate",
+      "behavior": "Planned and completed totals use estimates; actual minutes stay on each occurrence. Use day override, plan cap, then 240, with a web lower bound of zero."
+    },
+    {
+      "kotlin": "UniversalPlanEngine.kt:137-204",
+      "typescript": "universal-plan.ts timeframeOccurrences/resolveDates",
+      "behavior": "Today, Saturday-first week and Jalali month. ALL retains Android's single row per item and scheduled-date order. A recurring summary uses the selected anchor if it occurs, or falls back to the effective scheduled date and ignores ineligible completion keys."
+    },
+    {
+      "kotlin": "UniversalPlanEngine.kt:207-238",
+      "typescript": "universal-plan.ts universalBurnup",
+      "behavior": "Independently fall back for malformed bounds, clamp the day difference to 0–120 and accumulate dated occurrences."
+    },
+    {
+      "kotlin": "UniversalPlanEngine.kt:241-273",
+      "typescript": "universal-plan.ts subjectStats",
+      "behavior": "Count each task once and mark a series complete for statistics when any genuine occurrence is done. Group by subject ID, including unassigned work, because the web input carries neither subject records nor focus sessions."
+    },
+    {
+      "kotlin": "DailyPlanEngine.kt:119-136",
+      "typescript": "plan-projection.ts effectiveDate/overridesByDay",
+      "behavior": "Follow legacy numeric move keys through live overrides and stop when a date repeats. The effective date is projected on a temporary record."
+    },
+    {
+      "kotlin": "NextActionSelector.kt:20-66",
+      "typescript": "next-action.ts scheduledSeconds/rank/selectTodayAction/selectNextAction",
+      "behavior": "Today guard, live pending candidates, reached clock time, timed-before-untimed and deterministic priority/order/creation/ID. The plan projection also ranks overdue then in-progress then other today work and excludes unresolved dependencies."
+    },
+    {
+      "kotlin": "SmartBacklogPlanner.kt:123-171",
+      "typescript": "backlog.ts distribute",
+      "behavior": "Use the universal seven-day algorithm, priority/order/ID, zero-duration retention and least-loaded future fallback. The obsolete manifest allocator at lines 31–121 has no web runtime port."
+    },
+    {
+      "kotlin": "BacklogRecoverySheet.kt:57-83,121-144,185-192,286-331",
+      "typescript": "backlog.ts proposeBacklog",
+      "behavior": "Expose move, mark done and keep, with seven suggested dates and 60/120/240-minute presets for multiple overdue tasks. The eventual date picker may accept a custom date. This projection writes nothing."
+    }
+  ]
+}

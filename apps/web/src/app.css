@@ -1,0 +1,294 @@
+@import './lib/theme/tokens.generated.css';
+
+@font-face {
+  font-family: 'Estedad';
+  src: url('/fonts/estedad-variable-subset.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Local metric-compatible fallback: Estedad's line box is 102.5% / 50% of the em
+   and Tahoma measures ~3% wider on the reference Persian line (size-adjust: 97%). */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: local('Vazirmatn'), local('Tahoma');
+  size-adjust: 97%;
+  ascent-override: 102.5%;
+  descent-override: 50%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --md-error: var(--md-tertiary);
+  --md-error-container: var(--md-tertiary-container);
+  --md-on-error-container: var(--md-on-tertiary-container);
+  /* M3 Expressive / Bejonb Android typography scale (size / leading / weight) */
+  --type-display-l: 700 3.25rem/3.75rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-display-m: 700 2.625rem/3.125rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-display-s: 700 2.125rem/2.625rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-headline-l: 700 1.75rem/2.25rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-headline-m: 700 1.5rem/2rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-headline-s: 600 1.25rem/1.75rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-title-l: 600 1.125rem/1.625rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-title-m: 500 0.9375rem/1.375rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-title-s: 600 0.8125rem/1.125rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-body-l: 400 0.9375rem/1.5rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-body-m: 400 0.8125rem/1.25rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-body-s: 400 0.75rem/1rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-label-l: 600 0.8125rem/1.125rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-label-m: 500 0.6875rem/1rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  --type-label-s: 500 0.625rem/0.875rem Estedad, Vazirmatn, Tahoma, sans-serif;
+  /* Expressive shape radii (BejonbShapes.kt) */
+  --radius-chip: 14px;
+  --radius-control: 18px;
+  --radius-card: 24px;
+  --radius-hero: 28px;
+  --radius-join-outer: 24px;
+  --radius-join-inner: 6px;
+  --join-gap: 2px;
+  font-family: Estedad, Vazirmatn, Tahoma, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--md-background);
+  color: var(--md-on-background);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+html {
+  --dock-bottom: max(16px, env(safe-area-inset-bottom), var(--keyboard-inset, 0px));
+  --dock-height: 64px;
+  --bottom-mini-start: calc(var(--dock-bottom) + var(--dock-height) + 8px);
+  --bottom-batch-start: calc(var(--bottom-mini-start) + var(--bottom-mini, 0px));
+  --bottom-undo-start: calc(var(--bottom-batch-start) + var(--bottom-batch, 0px));
+  --bottom-reserve: calc(var(--bottom-undo-start) + var(--bottom-undo, 0px));
+  scroll-padding-block-end: max(calc(92px + var(--dock-bottom)), var(--bottom-reserve));
+}
+
+body {
+  background: var(--md-background);
+  color: var(--md-on-background);
+  font-family: Estedad, Vazirmatn, Tahoma, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  block-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--radius-control);
+  background: var(--md-surface-container);
+}
+
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.icon-sprite {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[dir='rtl'] .icon.rtl-mirror {
+  transform: scaleX(-1);
+}
+
+@media (any-pointer: coarse) {
+  button,
+  [role='button'],
+  .dock-chrome a,
+  .calendar-handle,
+  [data-ui-chrome],
+  [data-today-row],
+  button *,
+  [role='button'] *,
+  .dock-chrome a *,
+  [data-ui-chrome] * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .brand-mark,
+  img.decorative {
+    -webkit-user-drag: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable='true'],
+  [contenteditable=''],
+  [data-selectable],
+  [data-selectable] * {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 100dvh;
+  padding-block-start: max(12px, env(safe-area-inset-top));
+  padding-block-end: max(calc(96px + var(--dock-bottom)), var(--bottom-reserve));
+  padding-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  background: var(--md-background);
+  color: var(--md-on-background);
+}
+
+.tabular-time {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+.tabular-fa {
+  font-variant-numeric: tabular-nums;
+}
+
+.shell-action {
+  min-inline-size: 48px;
+  min-block-size: 48px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+}
+
+.shell-action:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+.route-heading {
+  margin: 0;
+  font: var(--type-headline-s);
+  letter-spacing: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.brand-mark {
+  inline-size: 36px;
+  block-size: 36px;
+}
+
+.brand-name {
+  margin: 0;
+  font: var(--type-headline-s);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.steps {
+  --steps-mask: url('/brand/walking-steps.webp');
+  inline-size: min(100%, 360px);
+  block-size: 94px;
+  background-color: var(--md-primary);
+  -webkit-mask: var(--steps-mask) center / contain no-repeat;
+  mask: var(--steps-mask) center / contain no-repeat;
+}
+
+.todo-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--radius-card);
+  background: var(--md-surface-container-low, var(--md-surface));
+  color: var(--md-on-surface);
+  font-size: 0.95rem;
+}
+
+.todo-preview .icon {
+  color: var(--md-primary);
+}
+
+.press-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.press-count {
+  margin: 0;
+  color: var(--md-on-surface-variant);
+  font-size: 0.95rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[data-calm-motion='true'] *,
+[data-calm-motion='true'] *::before,
+[data-calm-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+.task-picker, .task-picker label { display: grid; gap: var(--space-2); }
+  .task-picker input:not([type='range'], [type='checkbox']), .task-picker select, .task-picker textarea {
+    inline-size: 100%;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--md-outline);
+    border-radius: var(--radius-control);
+    background: var(--md-surface);
+  }
+  .task-picker .invalid { margin: 0; color: var(--md-error); }
+  .picker-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .task-picker .confirm {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+  }
+  .picker-actions button[aria-pressed='true'] {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+  }

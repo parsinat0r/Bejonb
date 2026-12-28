@@ -1,0 +1,38 @@
+name: Lighthouse mobile
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Deployed Cloudflare Pages preview URL
+        required: true
+        type: string
+  deployment_status:
+
+jobs:
+  lighthouse:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve audited URL
+        id: target
+        env:
+          MANUAL_URL: ${{ inputs.url }}
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url }}
+        run: |
+          url="${MANUAL_URL:-$DEPLOYMENT_URL}"
+          if [ -z "$url" ]; then
+            echo "No deployment URL available" >&2
+            exit 1
+          fi
+          echo "url=$url/today" >> "$GITHUB_OUTPUT"
+      - name: Run Lighthouse mobile against the deployed preview
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: ${{ steps.target.outputs.url }}
+          uploadArtifacts: true
+          temporaryPublicStorage: true

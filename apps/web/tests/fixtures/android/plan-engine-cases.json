@@ -1,0 +1,78 @@
+{
+  "commit": "2b6c62a",
+  "today": "2026-12-15",
+  "days": [
+    {
+      "plannedMinutes": 20,
+      "completedMinutes": 0,
+      "capMinutes": 240,
+      "ids": [
+        "habit"
+      ],
+      "overdue": [
+        "old"
+      ]
+    },
+    {
+      "plannedMinutes": 20,
+      "completedMinutes": 0,
+      "capMinutes": 55,
+      "ids": [
+        "habit"
+      ],
+      "overdue": [
+        "old"
+      ]
+    },
+    {
+      "plannedMinutes": 55,
+      "completedMinutes": 0,
+      "capMinutes": 90,
+      "ids": [
+        "habit",
+        "moved"
+      ],
+      "overdue": [
+        "old"
+      ]
+    }
+  ],
+  "burnup": [
+    {
+      "date": "2026-12-14",
+      "plannedMinutes": 60,
+      "completedMinutes": 20
+    },
+    {
+      "date": "2026-12-15",
+      "plannedMinutes": 80,
+      "completedMinutes": 20
+    },
+    {
+      "date": "2026-12-16",
+      "plannedMinutes": 135,
+      "completedMinutes": 20
+    }
+  ],
+  "next": [
+    "ready",
+    "untimed"
+  ],
+  "backlog": {
+    "60": {
+      "p1": "2026-12-15",
+      "p2": "2026-12-16",
+      "low": "2026-12-16"
+    },
+    "120": {
+      "p1": "2026-12-15",
+      "p2": "2026-12-15",
+      "low": "2026-12-16"
+    },
+    "240": {
+      "p1": "2026-12-15",
+      "p2": "2026-12-15",
+      "low": "2026-12-15"
+    }
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "sourceRepo": "theParsosa/Bejonb",
+  "commit": "2b6c62a",
+  "entries": [
+    {
+      "dest": "design/upstream/Theme.kt",
+      "source": "app/src/main/kotlin/com/bejonb/ui/designsystem/Theme.kt",
+      "commit": "2b6c62a",
+      "blob": "fe93e6340d57f0a3c242c60622d5813e104942f9",
+      "sha256": "002245d377c985a873db32a50dcb72866d71fbca71cac83546b8d112041cec25"
+    },
+    {
+      "dest": "design/upstream/estedad_vf.ttf",
+      "source": "app/src/main/res/font/estedad_vf.ttf",
+      "commit": "2b6c62a",
+      "blob": "e645fcbefaaea2b9cc150bbcaf3461675de9ad11",
+      "sha256": "4fe3ee65105cf3853675363550cc0516e12d69a258350838cb1a9f53a4ad41ca"
+    },
+    {
+      "dest": "docs/brand/bejonb_logo_color.png",
+      "source": "docs/brand/bejonb_logo_color.png",
+      "commit": "2b6c62a",
+      "blob": "471e6ce7cfeb2109cc42b82435c2c6b501f0f226",
+      "sha256": "27297aefdc572a17fee3f63920c8dfcf2c387f7414081d985eadfb07e52c0301"
+    },
+    {
+      "dest": "docs/brand/bejonb_logo_mono.png",
+      "source": "brand/bejonb_logo_mono.png",
+      "commit": "2b6c62a",
+      "sha256": "aaa9368f14912b74cec8e8b234544db0b14d9302be83d2195d464fa826c3192a"
+    },
+    {
+      "dest": "docs/brand/img_walking_steps.png",
+      "source": "app/src/main/res/drawable-nodpi/img_walking_steps.png",
+      "commit": "2b6c62a",
+      "blob": "7f4023f69574d8588400f81e136d25abfa09282d",
+      "sha256": "912e7d36ae05c510bd4ac3070b00da32cc6c293fd9966bbc0ccdeccefb9e0522"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UniversalModels.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/model/UniversalModels.kt",
+      "commit": "2b6c62a",
+      "blob": "c7c48e041dafbaf479681833878c671b1a30c8e2",
+      "sha256": "09b3619c85ca8a4d3d7bdc090a539cb85d65cf58710c3c2e0111a439a507f575"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PlanModels.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/model/PlanModels.kt",
+      "commit": "2b6c62a",
+      "blob": "87d5a3de704b210798522a1407feda7dfdd400be",
+      "sha256": "28312f0499ef24aa754a9e6a01f8b52bd62ffd214f14be6ab3e9efaf6c10c98f"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UserModels.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/model/UserModels.kt",
+      "commit": "2b6c62a",
+      "blob": "516cef16b85f13cccca77265757aff454dde22e6",
+      "sha256": "416c86a7ced3ac5cb8b21b6ac872060daa5929ca91f398fd418582e7e0e369cc"
+    },
+    {
+      "dest": "tests/fixtures/android/source/StateMergeEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/engine/StateMergeEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "60487ef1359ef909c1f749c8296b97e6f49eb9b5",
+      "sha256": "ea87979e5a9ffe57d59ba486eafa2bef2c5f46b6a1ab0f411df5ce858b5a60f0"
+    },
+    {
+      "dest": "tests/fixtures/android/source/BejonbPreferences.kt",
+      "source": "app/src/main/kotlin/com/bejonb/data/preferences/BejonbPreferences.kt",
+      "commit": "2b6c62a",
+      "blob": "e2a17659c0a52f5bf34c0f065fff386721a601ce",
+      "sha256": "1bb1a06571373dbd9588c418be67bbaa7ea45b04e1fcf617c60a4f6aa232cf4b"
+    },
+    {
+      "dest": "tests/fixtures/android/source/JalaliDate.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/date/JalaliDate.kt",
+      "commit": "2b6c62a",
+      "blob": "3703117ab94223ad90ab313202c601c31f0042b2",
+      "sha256": "13475b30c6b73793b55496934c70717df7d60c89d534eec90d3a0c7fe140f4f3"
+    },
+    {
+      "dest": "tests/fixtures/android/source/HijriCalendar.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/date/HijriCalendar.kt",
+      "commit": "2b6c62a",
+      "blob": "fc727114862125e89cc5fc952c1056cc0ca84ef9",
+      "sha256": "d1a8ae62f7d85995a7fc7f00cee218bc45567ade03e0b1f125c54f29c24449a5"
+    },
+    {
+      "dest": "tests/fixtures/android/source/BidiText.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/text/BidiText.kt",
+      "commit": "2b6c62a",
+      "blob": "14f2d7a1f1ff8db1fcbcdc3ef36c7103564ebea4",
+      "sha256": "49efab3d7ac8059ea984f8fa0adcf12c94586ab45e78341e4f46b4b42efc0c4f"
+    },
+    {
+      "dest": "tests/fixtures/android/source/DurationFormatting.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/text/DurationFormatting.kt",
+      "commit": "2b6c62a",
+      "blob": "c728b2addb16e48cafb55cbb75d8c25850d1aa49",
+      "sha256": "929a38e3f624fe468e1de0a641f05b4a24a16f91220ac16f217e6121f19c0d5c"
+    },
+    {
+      "dest": "tests/fixtures/android/source/JalaliDateTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/date/JalaliDateTest.kt",
+      "commit": "2b6c62a",
+      "blob": "1ccc7be3cfeb7134c448af106e8a39d103a359ce",
+      "sha256": "1ffe36d5491b27b59a778d2493c3d8ca5ee9aa37da904105fd2a7691ca08cd10"
+    },
+    {
+      "dest": "tests/fixtures/android/source/CalendarOccasionsTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/date/CalendarOccasionsTest.kt",
+      "commit": "2b6c62a",
+      "blob": "88ba941db25647de3f01b672e3554648daade8b8",
+      "sha256": "f5f496b38c235011733994264670e61676f772bf3ca86380ec20525fbdbe95e7"
+    },
+    {
+      "dest": "tests/fixtures/android/source/BidiTextTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/text/BidiTextTest.kt",
+      "commit": "2b6c62a",
+      "blob": "9aa7ac10a7bee5bff8ec207dd13b1538abbf371d",
+      "sha256": "5e96d2b340bc95325119f471b026512d120a1fdc8661a660c006f1a9327266ea"
+    },
+    {
+      "dest": "tests/fixtures/android/source/DurationFormattingTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/text/DurationFormattingTest.kt",
+      "commit": "2b6c62a",
+      "blob": "eccb2aec9056d433e57da3d867e35b9961f508ef",
+      "sha256": "6f4b428a9052809731196b71be3c7fa7b053ce834eb6e3fd238b11771e4266f9"
+    },
+    {
+      "dest": "tests/fixtures/android/source/BejonbRepository.kt",
+      "source": "app/src/main/kotlin/com/bejonb/data/sync/BejonbRepository.kt",
+      "commit": "2b6c62a",
+      "blob": "1cfab969a40bfd194ecf5d7c769a29ae26c1a91e",
+      "sha256": "a648973e6af5ba1b5077d95d04c039cac4571ec4c51bbfe7cda073c78e06ee02"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UniversalDao.kt",
+      "source": "app/src/main/kotlin/com/bejonb/data/database/UniversalDao.kt",
+      "commit": "2b6c62a",
+      "blob": "5d1e3113f9feec5697496b3d77eea43ef536d8a5",
+      "sha256": "aaac66d3f70adfa38d5ce6596191247f1516f0522cc5ec5bd9139b0e90e68c07"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UserDao.kt",
+      "source": "app/src/main/kotlin/com/bejonb/data/database/UserDao.kt",
+      "commit": "2b6c62a",
+      "blob": "bc2dff2533996d2705975d380c0c10cfdeff474d",
+      "sha256": "396617683b3231fb9affd4c1eeb3adfa2ffceab5175c266c1877a2f958907ea8"
+    },
+    {
+      "dest": "tests/fixtures/android/source/MainActivity.kt",
+      "source": "app/src/main/kotlin/com/bejonb/MainActivity.kt",
+      "commit": "2b6c62a",
+      "blob": "d538f6b585d69103cd5a879a91131e9a5e0a036b",
+      "sha256": "12c52a436abcdc8c79a3d82a4eba22b677d56e2f9bf8c236e4f6a1cd88f520aa"
+    },
+    {
+      "dest": "tests/fixtures/android/source/strings.xml",
+      "source": "app/src/main/res/values/strings.xml",
+      "commit": "2b6c62a",
+      "blob": "cd74cb451d8e1e0dc3a5febee976bb9d0767d062",
+      "sha256": "dbfed665ed05b43c9e583e30dc04e1225e1ceb4a94ef505557eb119c67ee7fbc"
+    },
+    {
+      "dest": "tests/fixtures/android/source/SwipeRow.kt",
+      "source": "app/src/main/kotlin/com/bejonb/ui/designsystem/SwipeRow.kt",
+      "commit": "2b6c62a",
+      "blob": "964cfe9fe9216305b9aab7d8ede0bb7f398422c1",
+      "sha256": "cb17000dd4639bfab98ff29a9d7a3c2a4804f9e4022bc2084d185190d4dfc0d0"
+    },
+    {
+      "dest": "tests/fixtures/android/source/MotionPrimitives.kt",
+      "source": "app/src/main/kotlin/com/bejonb/ui/designsystem/MotionPrimitives.kt",
+      "commit": "2b6c62a",
+      "blob": "8ba282169a90e418d00dfa422c7b5aa8595d7b99",
+      "sha256": "c00b2a090f4f7264071d33d2120905ddbe48b98ebf7859db5180411914ecc828"
+    },
+    {
+      "dest": "tests/fixtures/android/source/TaskEditorSheet.kt",
+      "source": "app/src/main/kotlin/com/bejonb/feature/common/TaskEditorSheet.kt",
+      "commit": "2b6c62a",
+      "blob": "85dcde18807f45550013144dcf52747f38705b34",
+      "sha256": "bd76586333dff45863f7844ebd5c812ee93acaf928d16649610ee19fbc23d916"
+    },
+    {
+      "dest": "tests/fixtures/android/source/TodayScreen.kt",
+      "source": "app/src/main/kotlin/com/bejonb/feature/today/TodayScreen.kt",
+      "commit": "2b6c62a",
+      "blob": "0e0730a26f9fa13d44fb40229dffddb539f97ecb",
+      "sha256": "46b300b0304a2fcac266c661953fefe4cc9134c20a5f4e9bbb1817edd4ab0e8f"
+    },
+    {
+      "dest": "tests/fixtures/android/source/TodayViewModel.kt",
+      "source": "app/src/main/kotlin/com/bejonb/feature/today/TodayViewModel.kt",
+      "commit": "2b6c62a",
+      "blob": "24a7b4a3229e9c069bef49291c3f48520e1ebc42",
+      "sha256": "0c3c4a60b1262416e132fd0c5f198d94805ccce730f8047d7b8341414a4a7d34"
+    },
+    {
+      "dest": "tests/fixtures/android/source/JalaliMonthCalendar.kt",
+      "source": "app/src/main/kotlin/com/bejonb/ui/designsystem/JalaliMonthCalendar.kt",
+      "commit": "2b6c62a",
+      "blob": "e4fdd31fcb3115fedb07f1319ccc5c1df0e7a773",
+      "sha256": "7ca30a7bba7521705e3593404c145a5ea7ebdc9679039717a764d76dda8ea5fc"
+    },
+    {
+      "dest": "tests/fixtures/android/source/RecurrenceEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/engine/RecurrenceEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "c0fc5c8e2a04596183bfcebed68034c2fac1d3e1",
+      "sha256": "4df6f8862a46b0ad8000a75dc2e0bbd555f623adc41c8deb44c16b17b9541512"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PersianTaskNlpParser.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/text/PersianTaskNlpParser.kt",
+      "commit": "2b6c62a",
+      "blob": "858f63a1aa1d06968af6152099337a5f1cdc3227",
+      "sha256": "7052605524e14d1b0bec7656f04a45f25302b14dd50873a07aa979065800c53f"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PersianTaskNlpParserTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/text/PersianTaskNlpParserTest.kt",
+      "commit": "2b6c62a",
+      "blob": "7d6f9f7d1f523a626de7be69478da14c1dbb86f2",
+      "sha256": "2243374041dd042d88fcf501e629c0a80c90be18c8e30d50c6adc3f72fdfbd75"
+    },
+    {
+      "dest": "tests/fixtures/android/source/BejonbPickers.kt",
+      "source": "app/src/main/kotlin/com/bejonb/ui/designsystem/BejonbPickers.kt",
+      "commit": "2b6c62a",
+      "blob": "4bc1846865e5783cdf99e485d26d2b13e8c902cd",
+      "sha256": "cc1bc67a7ab2de1c209ae92899ba8efcca07cbdd3214f3285609664448bb24a6"
+    },
+    {
+      "dest": "tests/fixtures/android/source/RecurrenceEngineTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/engine/RecurrenceEngineTest.kt",
+      "commit": "2b6c62a",
+      "blob": "fe27ed4cae458e49f1adcae0b5c926f1e4582cf4",
+      "sha256": "0182e8a5541d5393eaa1ee7588512cd8ca541b3763eeff3404a4753f4c32f254"
+    },
+    {
+      "dest": "tests/fixtures/android/source/SubjectTokenColors.kt",
+      "source": "app/src/main/kotlin/com/bejonb/feature/common/SubjectTokenColors.kt",
+      "commit": "2b6c62a",
+      "blob": "bc93910ffebf680da809ebb21071723f05e6bd4f",
+      "sha256": "568b275b171f42358e237b880245f11affcc1491facb873e180156493f59734b"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UniversalPlanEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/engine/UniversalPlanEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "e3a1fa0a803a6cd53091200e2eb8d63f0993fdda",
+      "sha256": "406a8463f4e03d78e7d853344d4e5b2bdc57e328210f2e7de31aedcac12d5e64"
+    },
+    {
+      "dest": "tests/fixtures/android/source/NextActionSelector.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/engine/NextActionSelector.kt",
+      "commit": "2b6c62a",
+      "blob": "8b3e559dc5f376a9c2291d76955959c27ae24610",
+      "sha256": "ee0a5ea94b1d76dd57ea59460d0ea882a7a74c90c60f32293eaf4cb651785100"
+    },
+    {
+      "dest": "tests/fixtures/android/source/SmartBacklogPlanner.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/engine/SmartBacklogPlanner.kt",
+      "commit": "2b6c62a",
+      "blob": "4cf84cbc476c7c243254e1b8dd77178af5ce06ca",
+      "sha256": "c1cfa6e4adfc08d49b65b41681ccd4beac90ab80dfb474ca3e9ccbb707940426"
+    },
+    {
+      "dest": "tests/fixtures/android/source/DailyPlanEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/engine/DailyPlanEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "289afec4d313374b674aa691a3e02468764ccd33",
+      "sha256": "5dcc47c91d52526635f0f9ad419288cc667bb4843e3f2f1b095e3b9a471923b6"
+    },
+    {
+      "dest": "tests/fixtures/android/source/UniversalPlanEngineTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/engine/UniversalPlanEngineTest.kt",
+      "commit": "2b6c62a",
+      "blob": "a5bcd428fbc3906aca5f5fedaa5c128d73590293",
+      "sha256": "496c498d1fb6b0ada03e5c46e8f85538354f526c9af9084e861312d1578091fc"
+    },
+    {
+      "dest": "tests/fixtures/android/source/NextActionSelectorTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/engine/NextActionSelectorTest.kt",
+      "commit": "2b6c62a",
+      "blob": "da27836f199310bf0f04dcbb0809470049f92cfa",
+      "sha256": "14b64252be8c9258371fde7cd547d56395c4886fdc90ef20f610aacf0dfa8905"
+    },
+    {
+      "dest": "tests/fixtures/android/source/SmartBacklogPlannerTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/engine/SmartBacklogPlannerTest.kt",
+      "commit": "2b6c62a",
+      "blob": "d09fd9f81f6608d8d956157a85cc87df6c88cf30",
+      "sha256": "62068c1faf4bd1d7a4a5ecaf6e5913c2b6975cb33ffffb3a7a43147bc44a6bc6"
+    },
+    {
+      "dest": "tests/fixtures/android/source/BacklogRecoverySheet.kt",
+      "source": "app/src/main/kotlin/com/bejonb/feature/today/BacklogRecoverySheet.kt",
+      "commit": "2b6c62a",
+      "blob": "94487655227674e4ee988022a85bf0eed566942f",
+      "sha256": "8b9277984494feab0c320a108174834bb829ec7cf42bee4b4011940ba5867821"
+    },
+    {
+      "dest": "tests/fixtures/android/source/PlanScreen.kt",
+      "source": "app/src/main/kotlin/com/bejonb/feature/plan/PlanScreen.kt",
+      "commit": "2b6c62a",
+      "blob": "6bf5eba8fe57330cf92a4069d0fc4fe866a936a4",
+      "sha256": "a8945496f8cacf89481d683a285e006915b0bc25a7154a4233258f8f0f9edb63"
+    },
+    {
+      "dest": "tests/fixtures/android/source/CalendarOccasions.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/date/CalendarOccasions.kt",
+      "commit": "2b6c62a",
+      "blob": "a12b89618e46ef867e14f3a1c69214f716a07a75",
+      "sha256": "96640f0a60a28aff46bd421ef449253f589cab90beee9f155331da99a9f4a502"
+    },
+    {
+      "dest": "tests/fixtures/android/source/IranianHolidays.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/date/IranianHolidays.kt",
+      "commit": "2b6c62a",
+      "blob": "43bfae6319e1b6397f2055fdd39b0656a711a314",
+      "sha256": "1c21c2cefd0f31a4c6483ab38c6cfdb054864fe8511e8ab265d51af11e04b16e"
+    },
+    {
+      "dest": "tests/fixtures/android/source/StudyRhythmAndHolidayTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/engine/StudyRhythmAndHolidayTest.kt",
+      "commit": "2b6c62a",
+      "blob": "ebc1a98f0c6a2ff433dfcb8d7001c7f617c8923b",
+      "sha256": "c3b301f79a1d9ad5f82c01b7abb911f0341db372ba656630d16aae81333b7eaf"
+    },
+    {
+      "dest": "tests/fixtures/android/source/FocusSessionRecovery.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/engine/FocusSessionRecovery.kt",
+      "commit": "2b6c62a",
+      "blob": "388e05d66b6720b983467f9511b6049b1735dff5",
+      "sha256": "7b2aeaf0f081112ab5bcd313514709bd26d6d41650881a8f97b60f201693d6ce"
+    },
+    {
+      "dest": "public/audio/amb_brown.m4a",
+      "source": "app/src/main/res/raw/amb_brown.m4a",
+      "commit": "2b6c62a",
+      "blob": "a7e1a5cd4ae008ea165fb38a6b5c4323377df742",
+      "sha256": "4b49d309cc6b7981f6d137d72736cfc77b7ca3d0e243a3db9175462312a74b25"
+    },
+    {
+      "dest": "public/audio/amb_rain.m4a",
+      "source": "app/src/main/res/raw/amb_rain.m4a",
+      "commit": "2b6c62a",
+      "blob": "1e72277e4f897af1e2b02103b438a3e8054affc9",
+      "sha256": "5c8eceb4bb5fec69265a3d7424ad4c4c3e48ef9d29568f9da58ed2e982a867d5"
+    },
+    {
+      "dest": "public/audio/amb_white.m4a",
+      "source": "app/src/main/res/raw/amb_white.m4a",
+      "commit": "2b6c62a",
+      "blob": "d38f126670495695ce687eb8426f5d7b79c2d8cb",
+      "sha256": "a894b16bfeda8be58a1c70580289bb399daca78782a10bf36399e044acc7541c"
+    },
+    {
+      "dest": "public/audio/amb_wind.m4a",
+      "source": "app/src/main/res/raw/amb_wind.m4a",
+      "commit": "2b6c62a",
+      "blob": "07e3624760f100a3e0db3139c57781ce23c65088",
+      "sha256": "853d26aad683f2deee31944765331a5036609cd31eab5b0078e61eb7fa412aa7"
+    },
+    {
+      "dest": "public/audio/sfx_finish_bell.m4a",
+      "source": "app/src/main/res/raw/sfx_finish_bell.m4a",
+      "commit": "2b6c62a",
+      "blob": "524ed8fa3c85956d4051c583f07b1f4f910ea4d0",
+      "sha256": "27ca0fc81106228325566db464d4e0d5dd9c1b4a56bd74222941691e49d37aff"
+    },
+    {
+      "dest": "public/audio/sfx_finish_chime.m4a",
+      "source": "app/src/main/res/raw/sfx_finish_chime.m4a",
+      "commit": "2b6c62a",
+      "blob": "1838f89668a8ac9f2d1d81bf7d45fe4b77e015bf",
+      "sha256": "b0e9fa9af163e986cbb8168600571d229eac4ed2f75bc5600a88cad32832956f"
+    },
+    {
+      "dest": "public/audio/sfx_finish_ping.m4a",
+      "source": "app/src/main/res/raw/sfx_finish_ping.m4a",
+      "commit": "2b6c62a",
+      "blob": "3e1d524a318d34050e09d6fa6a56bd5237922936",
+      "sha256": "bef67109fa63acdb4cf9d9eb500d1ac0c4fc8b10a0e2776f9515c280d2ea5734"
+    },
+    {
+      "dest": "tests/fixtures/android/source/Sm2Scheduler.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/engine/Sm2Scheduler.kt",
+      "commit": "2b6c62a",
+      "blob": "80d31b8420d78315d79dbf16a3474cc5f709e70a",
+      "sha256": "9e53fb6e1ff5925a94759c7d4bf740a0636272ca4709547c87a76ee06f34a4dd"
+    },
+    {
+      "dest": "tests/fixtures/android/source/Sm2SchedulerTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/engine/Sm2SchedulerTest.kt",
+      "commit": "2b6c62a",
+      "blob": "f74a7114c9685d6587b407993450137631014446",
+      "sha256": "c848f38895864e7cb6a0b3934114f9bbd9a2e669c467357b7f84f7d034058544"
+    },
+    {
+      "dest": "tests/fixtures/android/source/StudyRhythmEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/engine/StudyRhythmEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "d9e72e02941878089214b13fe967b6c615a1b05a",
+      "sha256": "5782b6523556b0dcc5c38b90d4025f27bdac0ed8ac94e6b0e758083efebd8983"
+    },
+    {
+      "dest": "tests/fixtures/android/source/WeeklyInsightEngine.kt",
+      "source": "core/domain/src/main/kotlin/com/bejonb/domain/engine/WeeklyInsightEngine.kt",
+      "commit": "2b6c62a",
+      "blob": "e6c1af773240b0eb97aafe3637bfda4bf57bde1a",
+      "sha256": "8e07d328845f016ac6931176716eab9631a4bb0bcae501025e764f0fced69177"
+    },
+    {
+      "dest": "tests/fixtures/android/source/WeeklyInsightEngineTest.kt",
+      "source": "core/domain/src/test/kotlin/com/bejonb/domain/engine/WeeklyInsightEngineTest.kt",
+      "commit": "2b6c62a",
+      "blob": "ffed7b1d4fe054a1ba0b63ddab940a52857d84ab",
+      "sha256": "0077a696da64013c5b9d835cb5c81a1d518efbf4d9cb0e4e7a600ddc7edc37e5"
+    }
+  ]
+}

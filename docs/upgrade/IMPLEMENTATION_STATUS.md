@@ -1,4 +1,4 @@
-# Pulse Upgrade Implementation Status
+# Bejonb Upgrade Implementation Status
 
 Tracking execution against `WORKER_UPGRADE_SPEC.md` (baseline `cdf82d6`, `v0.9.0-beta.5`).
 
@@ -53,14 +53,14 @@ Status: COMPLETE
 - Updated `FocusTimerService` and `FocusAlarmReceiver` to persist/restore state, reject stale `sessionId` actions, deduplicate completion logs via deterministic IDs, and avoid racing `stop()`.
 
 ### Files modified
-- `core/domain/src/main/kotlin/com/pulse/domain/engine/FocusSessionRecovery.kt` (new)
-- `core/domain/src/test/kotlin/com/pulse/domain/engine/FocusSessionRecoveryTest.kt` (new)
-- `app/src/main/kotlin/com/pulse/system/FocusTimerStore.kt` (new)
-- `app/src/main/kotlin/com/pulse/system/FocusAlarmReceiver.kt`
-- `app/src/main/kotlin/com/pulse/system/FocusTimerService.kt`
+- `core/domain/src/main/kotlin/com/bejonb/domain/engine/FocusSessionRecovery.kt` (new)
+- `core/domain/src/test/kotlin/com/bejonb/domain/engine/FocusSessionRecoveryTest.kt` (new)
+- `app/src/main/kotlin/com/bejonb/system/FocusTimerStore.kt` (new)
+- `app/src/main/kotlin/com/bejonb/system/FocusAlarmReceiver.kt`
+- `app/src/main/kotlin/com/bejonb/system/FocusTimerService.kt`
 
 ### Database changes
-- None (active session stored in dedicated transition-only SharedPreferences `pulse_active_focus_session`).
+- None (active session stored in dedicated transition-only SharedPreferences `bejonb_active_focus_session`).
 
 ### Automated verification
 - PASS: `./gradlew :core:domain:test :app:testPublicDebugUnitTest :app:lintPublicDebug --no-configuration-cache` (`BUILD SUCCESSFUL in 1m 33s`)
@@ -87,8 +87,8 @@ Status: COMPLETE
 - Guarded `ReminderWorker.doWork()` behind `prefs.settings.first().reviewBoxEnabled`.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/system/StudyReminderReceiver.kt`
-- `app/src/main/kotlin/com/pulse/system/ReminderWorker.kt`
+- `app/src/main/kotlin/com/bejonb/system/StudyReminderReceiver.kt`
+- `app/src/main/kotlin/com/bejonb/system/ReminderWorker.kt`
 
 ### Database changes
 - None
@@ -115,12 +115,12 @@ Status: COMPLETE (schema v3 safe preferences; image attachment zip optional futu
 ### Changes
 - Added `decodeValidated(...)` with empty-file and `16 MB` size guards and friendly Persian «تو» error messages.
 - Added `previewJson(inputStream)` so Settings can display backup stats before applying destructive restores.
-- Reconciled `PulseWidgetUpdater.updateAll(ctx)` and `StudyReminderScheduler.sync(...)` after successful transactional restore.
-- Updated `AppModule` Koin binding to inject `Context` and `PulsePreferences` into `BackupManager`.
+- Reconciled `BejonbWidgetUpdater.updateAll(ctx)` and `StudyReminderScheduler.sync(...)` after successful transactional restore.
+- Updated `AppModule` Koin binding to inject `Context` and `BejonbPreferences` into `BackupManager`.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/data/backup/BackupManager.kt`
-- `app/src/main/kotlin/com/pulse/di/AppModule.kt`
+- `app/src/main/kotlin/com/bejonb/data/backup/BackupManager.kt`
+- `app/src/main/kotlin/com/bejonb/di/AppModule.kt`
 
 ### Database changes
 - None
@@ -146,8 +146,8 @@ Status: COMPLETE (JSON preview + merge restore; attachment archive deferred)
 - Updated export/import error copy to friendly Persian «تو» phrasing.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/feature/settings/SettingsViewModel.kt`
-- `app/src/main/kotlin/com/pulse/feature/settings/SettingsScreen.kt`
+- `app/src/main/kotlin/com/bejonb/feature/settings/SettingsViewModel.kt`
+- `app/src/main/kotlin/com/bejonb/feature/settings/SettingsScreen.kt`
 
 ---
 
@@ -164,8 +164,8 @@ Status: COMPLETE
 - Added `TemporalRegressionTest` covering Jalali leap years (1399, 1403, 1404–1406, 1408), invalid Esfand 30 / Mehr 31 rejection, day-31 monthly recurrence clamping across Mehr/Esfand/Farvardin, and contiguous Esfand→Farvardin year transitions.
 
 ### Files modified
-- `core/domain/src/main/kotlin/com/pulse/domain/date/JalaliDate.kt`
-- `core/domain/src/test/kotlin/com/pulse/domain/date/TemporalRegressionTest.kt` (new)
+- `core/domain/src/main/kotlin/com/bejonb/domain/date/JalaliDate.kt`
+- `core/domain/src/test/kotlin/com/bejonb/domain/date/TemporalRegressionTest.kt` (new)
 
 ### Database changes
 - None
@@ -194,8 +194,8 @@ Status: COMPLETE
 - Updated `TodayViewModel.metaFlow` to strip `remainingSeconds` and apply `distinctUntilChanged()`, so `TodayViewModel` and `TodayScreen` only update on real timer lifecycle/phase changes — never on 1Hz countdown ticks.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/feature/today/FocusTimerScreen.kt`
-- `app/src/main/kotlin/com/pulse/feature/today/TodayViewModel.kt`
+- `app/src/main/kotlin/com/bejonb/feature/today/FocusTimerScreen.kt`
+- `app/src/main/kotlin/com/bejonb/feature/today/TodayViewModel.kt`
 
 ### Database changes
 - None
@@ -225,11 +225,11 @@ Status: COMPLETE
 - Updated `UpNextCard` copy to «قدم بعدی», added «عوض کن» (`TextButton`, `48dp` min height) when multiple eligible tasks exist, and updated the primary button to «شروع تمرکز» (`48dp`).
 
 ### Files modified
-- `core/domain/src/main/kotlin/com/pulse/domain/engine/NextActionSelector.kt` (new)
-- `core/domain/src/test/kotlin/com/pulse/domain/engine/NextActionSelectorTest.kt` (new)
-- `app/src/main/kotlin/com/pulse/feature/today/TodayContract.kt`
-- `app/src/main/kotlin/com/pulse/feature/today/TodayViewModel.kt`
-- `app/src/main/kotlin/com/pulse/feature/today/TodayScreen.kt`
+- `core/domain/src/main/kotlin/com/bejonb/domain/engine/NextActionSelector.kt` (new)
+- `core/domain/src/test/kotlin/com/bejonb/domain/engine/NextActionSelectorTest.kt` (new)
+- `app/src/main/kotlin/com/bejonb/feature/today/TodayContract.kt`
+- `app/src/main/kotlin/com/bejonb/feature/today/TodayViewModel.kt`
+- `app/src/main/kotlin/com/bejonb/feature/today/TodayScreen.kt`
 
 ### Automated verification
 - PASS: `./gradlew :core:domain:test :app:testPublicDebugUnitTest :app:lintPublicDebug --no-configuration-cache` (`BUILD SUCCESSFUL in 1m 36s`)
@@ -244,7 +244,7 @@ Status: IN_PROGRESS
 - Removed silent auto-completion of linked tasks when a non-Pomodoro focus timer finishes in `FocusTimerService.finishAndLog()`. Completing a focus timer now records focus history without silently checking off the user's task.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/system/FocusTimerService.kt`
+- `app/src/main/kotlin/com/bejonb/system/FocusTimerService.kt`
 
 ### Automated verification
 - PASS (same combined run above)
@@ -260,7 +260,7 @@ Status: IN_PROGRESS
 - Updated leftover study-specific header «برنامه مطالعه این روز» to universal «برنامه‌های این روز» and tightened the empty-occasions message to «برای این روز مناسبتی ثبت نشده.».
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/feature/calendar/CalendarScreen.kt`
+- `app/src/main/kotlin/com/bejonb/feature/calendar/CalendarScreen.kt`
 
 ---
 
@@ -274,10 +274,10 @@ Status: COMPLETE
 - Updated «ساعت مطالعه» to «ساعت تمرکز» in `AnalyticsScreen`.
 
 ### Files modified
-- `core/domain/src/main/kotlin/com/pulse/domain/engine/WeeklyInsightEngine.kt` (new)
-- `core/domain/src/test/kotlin/com/pulse/domain/engine/WeeklyInsightEngineTest.kt` (new)
-- `app/src/main/kotlin/com/pulse/feature/analytics/AnalyticsViewModel.kt`
-- `app/src/main/kotlin/com/pulse/feature/analytics/AnalyticsScreen.kt`
+- `core/domain/src/main/kotlin/com/bejonb/domain/engine/WeeklyInsightEngine.kt` (new)
+- `core/domain/src/test/kotlin/com/bejonb/domain/engine/WeeklyInsightEngineTest.kt` (new)
+- `app/src/main/kotlin/com/bejonb/feature/analytics/AnalyticsViewModel.kt`
+- `app/src/main/kotlin/com/bejonb/feature/analytics/AnalyticsScreen.kt`
 
 ---
 
@@ -291,8 +291,8 @@ Status: COMPLETE
 - Added `AppUpdateCheckerTest` verifying `beta.10 > beta.9`, `1.0.0 > 1.0.0-rc.2`, `1.0.0-rc.1 > 0.9.0-beta.5`, and `-preview` suffix equality.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/data/update/AppUpdateChecker.kt`
-- `app/src/test/kotlin/com/pulse/data/update/AppUpdateCheckerTest.kt` (new)
+- `app/src/main/kotlin/com/bejonb/data/update/AppUpdateChecker.kt`
+- `app/src/test/kotlin/com/bejonb/data/update/AppUpdateCheckerTest.kt` (new)
 
 ---
 
@@ -305,8 +305,8 @@ Status: COMPLETE (partial — ambiguity UI clarification deferred)
 - Added regression tests covering numeric titles, `پس‌فردا` / `پس فردا`, `نیم ساعت`, `یک ساعت و نیم`, mixed Persian/English text, and Arabic digits (`١٥:٣٠`).
 
 ### Files modified
-- `core/domain/src/main/kotlin/com/pulse/domain/text/PersianTaskNlpParser.kt`
-- `core/domain/src/test/kotlin/com/pulse/domain/text/PersianTaskNlpParserTest.kt`
+- `core/domain/src/main/kotlin/com/bejonb/domain/text/PersianTaskNlpParser.kt`
+- `core/domain/src/test/kotlin/com/bejonb/domain/text/PersianTaskNlpParserTest.kt`
 
 ---
 
@@ -318,7 +318,7 @@ Status: IN_PROGRESS
 - Added clear, inline context-disclosure copy above the send/build action in `AiAssistantSheet`, explicitly stating that only task titles, groups, and schedule are shared — never API keys or attachments — and no action executes without approval.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/feature/ai/AiAssistantSheet.kt`
+- `app/src/main/kotlin/com/bejonb/feature/ai/AiAssistantSheet.kt`
 
 ---
 
@@ -332,9 +332,9 @@ Status: COMPLETE
 - Added optional «برای امروز چقدر وقت داری؟» chips (`۱ ساعت` / `۲ ساعت` / `۴ ساعت`) inside `BacklogRecoverySheet` so users preview the split before explicitly tapping apply.
 
 ### Files modified
-- `core/domain/src/main/kotlin/com/pulse/domain/engine/SmartBacklogPlanner.kt`
-- `core/domain/src/test/kotlin/com/pulse/domain/engine/SmartBacklogPlannerTest.kt`
-- `app/src/main/kotlin/com/pulse/feature/today/BacklogRecoverySheet.kt`
+- `core/domain/src/main/kotlin/com/bejonb/domain/engine/SmartBacklogPlanner.kt`
+- `core/domain/src/test/kotlin/com/bejonb/domain/engine/SmartBacklogPlannerTest.kt`
+- `app/src/main/kotlin/com/bejonb/feature/today/BacklogRecoverySheet.kt`
 
 ---
 
@@ -346,7 +346,7 @@ Status: IN_PROGRESS
 - Added `hasSubmitted` guard and disabled save button during submission in `TaskEditorSheet` to prevent duplicate task creation on rapid double-taps.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/feature/common/TaskEditorSheet.kt`
+- `app/src/main/kotlin/com/bejonb/feature/common/TaskEditorSheet.kt`
 
 ---
 
@@ -360,8 +360,8 @@ Status: COMPLETE
 - Saved permanent execution checklist in `docs/upgrade/WORKER_UPGRADE_SPEC_CHECKLIST.md`.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/feature/plan/PlanViewModel.kt`
-- `app/src/main/kotlin/com/pulse/feature/plan/PlanScreen.kt`
+- `app/src/main/kotlin/com/bejonb/feature/plan/PlanViewModel.kt`
+- `app/src/main/kotlin/com/bejonb/feature/plan/PlanScreen.kt`
 - `docs/upgrade/WORKER_UPGRADE_SPEC_CHECKLIST.md` (new)
 
 ---
@@ -371,12 +371,12 @@ Status: COMPLETE
 Status: COMPLETE
 
 ### Changes
-- `PulseWidget.kt`: refreshed all widgets via `PulseWidgetUpdater.updateAll(context)` after `ToggleTaskWidgetAction`, added empty-state message & tap-to-open on `PulseMediumWidget`, and applied `bidiIsolate()` to dynamic task/goal titles.
-- `PulseQuickTileService.kt`: synced tile state/label on pause & resume (added `tile_paused`), reused `NextActionSelector` when launching focus from the tile, and generalized `tile_default_title` to «جلسه تمرکز».
+- `BejonbWidget.kt`: refreshed all widgets via `BejonbWidgetUpdater.updateAll(context)` after `ToggleTaskWidgetAction`, added empty-state message & tap-to-open on `BejonbMediumWidget`, and applied `bidiIsolate()` to dynamic task/goal titles.
+- `BejonbQuickTileService.kt`: synced tile state/label on pause & resume (added `tile_paused`), reused `NextActionSelector` when launching focus from the tile, and generalized `tile_default_title` to «جلسه تمرکز».
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/widget/PulseWidget.kt`
-- `app/src/main/kotlin/com/pulse/system/PulseQuickTileService.kt`
+- `app/src/main/kotlin/com/bejonb/widget/BejonbWidget.kt`
+- `app/src/main/kotlin/com/bejonb/system/BejonbQuickTileService.kt`
 - `app/src/main/res/values/strings.xml`
 
 ---
@@ -390,7 +390,7 @@ Status: COMPLETE (optional bare-hour ambiguity prompt deferred)
 - Dismissing any chip clears that field and sets its `manual*` flag so live NLP does not re-introduce it during editing.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/feature/common/TaskEditorSheet.kt`
+- `app/src/main/kotlin/com/bejonb/feature/common/TaskEditorSheet.kt`
 
 ---
 
@@ -401,7 +401,7 @@ Status: COMPLETE (automated inspection)
 ### Findings
 - Merged `publicDebug` manifest contains only minimal, documented permissions (`INTERNET`, `POST_NOTIFICATIONS`, `REQUEST_INSTALL_PACKAGES`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `READ_CALENDAR`, `WRITE_CALENDAR`, `PACKAGE_USAGE_STATS`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE`).
 - Zero analytics SDKs, location, camera, microphone, or contacts permissions.
-- Confirmed zero hardcoded `Color(0x` values under `app/src/main/kotlin/com/pulse/feature/`.
+- Confirmed zero hardcoded `Color(0x` values under `app/src/main/kotlin/com/bejonb/feature/`.
 
 ---
 
@@ -414,8 +414,8 @@ Status: COMPLETE
 - Always rendered the `برنامه‌های این روز` header in `CalendarScreen` with a `48dp` `+` action that opens `TaskEditorSheet` prefilled with `state.selectedDate`.
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/feature/calendar/CalendarViewModel.kt`
-- `app/src/main/kotlin/com/pulse/feature/calendar/CalendarScreen.kt`
+- `app/src/main/kotlin/com/bejonb/feature/calendar/CalendarViewModel.kt`
+- `app/src/main/kotlin/com/bejonb/feature/calendar/CalendarScreen.kt`
 
 ---
 
@@ -428,9 +428,9 @@ Status: COMPLETE
 - Exposed `FocusTimerService.pendingRecovery` (`RequiresUserRecovery` state) with `resumeRecovery` / `dismissRecovery` helpers and surfaced an explicit `AlertDialog` in `TodayScreen` («یه جلسه‌ی تمرکز نیمه‌کاره داری» — «ادامه بده» / «نادیده بگیر»).
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/feature/today/FocusTimerScreen.kt`
-- `app/src/main/kotlin/com/pulse/system/FocusTimerService.kt`
-- `app/src/main/kotlin/com/pulse/feature/today/TodayScreen.kt`
+- `app/src/main/kotlin/com/bejonb/feature/today/FocusTimerScreen.kt`
+- `app/src/main/kotlin/com/bejonb/system/FocusTimerService.kt`
+- `app/src/main/kotlin/com/bejonb/feature/today/TodayScreen.kt`
 
 ---
 
@@ -443,7 +443,7 @@ Status: COMPLETE
 - Updated onboarding greeting and example to friendly universal Persian «تو» phrasing («به پالس خوش اومدی», «مرور گزارش فردا ۷ صبح», «شروع کنیم»).
 
 ### Files modified
-- `app/src/main/kotlin/com/pulse/feature/common/WelcomeOnboardingSheet.kt`
+- `app/src/main/kotlin/com/bejonb/feature/common/WelcomeOnboardingSheet.kt`
 
 ---
 
@@ -458,10 +458,10 @@ Status: COMPLETE
 - Added «این بار رد کن» button in `TaskEditorSheet` footer for recurring tasks, preserved `skippedDates`/`endDate`/`intervalDays` in `buildItemFromForm`, and wired `SkipOccurrence` / `UndoSkipOccurrence` in `TodayContract`, `TodayViewModel`, and `TodayScreen`.
 
 ### Files modified
-- `core/domain/src/main/kotlin/com/pulse/domain/model/UniversalModels.kt`
-- `core/domain/src/main/kotlin/com/pulse/domain/engine/RecurrenceEngine.kt`
-- `core/domain/src/test/kotlin/com/pulse/domain/date/TemporalRegressionTest.kt`
-- `app/src/main/kotlin/com/pulse/feature/common/TaskEditorSheet.kt`
-- `app/src/main/kotlin/com/pulse/feature/today/TodayContract.kt`
-- `app/src/main/kotlin/com/pulse/feature/today/TodayViewModel.kt`
-- `app/src/main/kotlin/com/pulse/feature/today/TodayScreen.kt`
+- `core/domain/src/main/kotlin/com/bejonb/domain/model/UniversalModels.kt`
+- `core/domain/src/main/kotlin/com/bejonb/domain/engine/RecurrenceEngine.kt`
+- `core/domain/src/test/kotlin/com/bejonb/domain/date/TemporalRegressionTest.kt`
+- `app/src/main/kotlin/com/bejonb/feature/common/TaskEditorSheet.kt`
+- `app/src/main/kotlin/com/bejonb/feature/today/TodayContract.kt`
+- `app/src/main/kotlin/com/bejonb/feature/today/TodayViewModel.kt`
+- `app/src/main/kotlin/com/bejonb/feature/today/TodayScreen.kt`

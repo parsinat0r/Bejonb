@@ -1,0 +1,49 @@
+{
+  "source": {
+    "commit": "2b6c62a",
+    "files": [
+      "core/domain/src/main/kotlin/com/bejonb/domain/engine/FocusSessionRecovery.kt",
+      "app/src/main/kotlin/com/bejonb/system/FocusTimerStore.kt"
+    ]
+  },
+  "defaults": {
+    "workMinutes": 25,
+    "shortBreakMinutes": 5,
+    "longBreakMinutes": 15,
+    "totalRounds": 4
+  },
+  "deterministicLogIds": [
+    {
+      "sessionId": "focus-abc",
+      "mode": "SINGLE",
+      "round": 1,
+      "phase": "WORK",
+      "expected": "focus_focus-abc"
+    },
+    {
+      "sessionId": "focus-abc",
+      "mode": "POMODORO",
+      "round": 1,
+      "phase": "WORK",
+      "expected": "focus_focus-abc_r1_WORK"
+    },
+    {
+      "sessionId": "focus-abc",
+      "mode": "POMODORO",
+      "round": 2,
+      "phase": "SHORT_BREAK",
+      "expected": "focus_focus-abc_r2_SHORT_BREAK"
+    },
+    {
+      "sessionId": "focus-abc",
+      "mode": "POMODORO",
+      "round": 4,
+      "phase": "LONG_BREAK",
+      "expected": "focus_focus-abc_r4_LONG_BREAK"
+    }
+  ],
+  "earlyFinishSeconds": {
+    "refused": 59,
+    "permitted": 60
+  }
+}

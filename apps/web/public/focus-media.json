@@ -1,0 +1,13 @@
+{
+  "ambient": {
+    "brown": "/audio/amb_brown.m4a",
+    "rain": "/audio/amb_rain.m4a",
+    "white": "/audio/amb_white.m4a",
+    "wind": "/audio/amb_wind.m4a"
+  },
+  "chime": {
+    "bell": "/audio/sfx_finish_bell.m4a",
+    "chime": "/audio/sfx_finish_chime.m4a",
+    "ping": "/audio/sfx_finish_ping.m4a"
+  }
+}
