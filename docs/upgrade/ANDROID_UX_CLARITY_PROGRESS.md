@@ -96,7 +96,17 @@ Phase: **Milestone 3 committed: A07 ExamScoreValidator wired into Analytics UI +
 
 ## Before/after screenshots
 
-To be stored outside Git (e.g. `/private/var/folders/.../opencode/shots/` or session temp), not in repo.
+Stored outside Git in `/Users/parsosa/.gemini/antigravity/brain/c88bbade-cdc3-44a8-94dc-1a26eb9e3fc0/scratch/shots/`:
+- `01_today.png` — live Today screen (24sp bold header `۷ دی ۱۴۰۵`, timer → sparkles → gear, new day-line summary `شب بخیر، امروز هنوز چیزی توی برنامه‌ت نیست.`, clean empty state, floating dock + right FAB)
+- `02_calendar.png` — live Calendar screen (no redundant gear icon, tri-calendar masthead, month grid)
+- `03_plan.png` — live Plan screen (no redundant gear icon, compact `برنامه‌ریز` header + AI sparkles)
+- `04_analytics.png` — live Analytics screen (no redundant gear icon, compact `آمار` header + `کارت امروز` button; visual catch: 0% hero ring uses maroon outline instead of neutral track)
+- `05_settings.png`, `06_settings_mid.png`, `07_settings_low.png`, `08_settings_calendar.png` — live Settings screen showing `هدف روزانهٔ تمرکز`, `راهنمای خودکار بخش‌ها`, `تقویم اصلی`, `افزودن به تقویم گوشی`, backup/restore, and occasion filters
+- `09_calendar_selected.png`, `10_calendar_fab_editor.png` — live Task Editor opened from Today (clean bottom-anchored sheet, zero crashes)
+
+Logcat check: zero `FATAL`, `AndroidRuntime`, or app exceptions during installation and navigation across all 4 tabs and Settings.
+
+Note: USB connection dropped before the final Calendar `۸ دی` → global FAB tap check (`11_cal_day8.png` / `12_cal_fab_day8.png` empty). Re-run once phone reconnects.
 
 ## Known issues / limitations
 
