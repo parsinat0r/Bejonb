@@ -8,12 +8,23 @@
 
 ![بجنب! فردا خودش کلی کار داره. نمای «امروز» در نسخهٔ وب بجنب](docs/assets/bejonb-poster.png)
 
-**[باز کردن نسخهٔ وب](https://bejonb.pages.dev/today) · [دانلود نسخهٔ آزمایشی اندروید](https://github.com/theParsosa/Bejonb/releases/tag/v1.0.0-rc.3)**
+<p align="center">
+  <a href="https://github.com/parsinat0r/Bejonb/releases/download/v1.0.0-rc.5/Bejonb-v1.0.0-rc.5.apk">
+    <img src="https://img.shields.io/badge/دانلود%20مستقیم%20اندروید%20(APK)-v1.0.0--rc.5-0E7F78?style=for-the-badge&logo=android&logoColor=white" alt="دانلود مستقیم نسخه اندروید" />
+  </a>
+  &nbsp;
+  <a href="https://bejonb.pages.dev/">
+    <img src="https://img.shields.io/badge/نسخه%20وب%20(PWA)-bejonb.pages.dev-243150?style=for-the-badge&logo=googlechrome&logoColor=white" alt="باز کردن نسخه وب" />
+  </a>
+</p>
 
-[![GitHub release](https://img.shields.io/github/v/release/theParsosa/Bejonb?include_prereleases&color=243150)](https://github.com/theParsosa/Bejonb/releases)
+> **لینک دانلود مستقیم (بدون نیاز به باز کردن `Assets`):**  
+> **[⬇️ دانلود مستقیم فایل `Bejonb-v1.0.0-rc.5.apk` (۵.۴ مگابایت)](https://github.com/parsinat0r/Bejonb/releases/download/v1.0.0-rc.5/Bejonb-v1.0.0-rc.5.apk)**
+
+[![GitHub release](https://img.shields.io/github/v/release/parsinat0r/Bejonb?include_prereleases&color=243150)](https://github.com/parsinat0r/Bejonb/releases)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-243150)
 [![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-243150)](LICENSE)
-[![Web CI](https://github.com/theParsosa/Bejonb/actions/workflows/web-ci.yml/badge.svg)](https://github.com/theParsosa/Bejonb/actions/workflows/web-ci.yml)
+[![Web CI](https://github.com/parsinat0r/Bejonb/actions/workflows/web-ci.yml/badge.svg)](https://github.com/parsinat0r/Bejonb/actions/workflows/web-ci.yml)
 
 <div dir="rtl">
 
@@ -25,11 +36,9 @@
 
 ### نصب روی اندروید
 
-۱. [صفحهٔ انتشارها](https://github.com/theParsosa/Bejonb/releases) رو باز کن و توضیحات تازه‌ترین نسخهٔ آزمایشی رو بخون.
+۱. روی دکمه یا لینک **[⬇️ دانلود مستقیم `Bejonb-v1.0.0-rc.5.apk`](https://github.com/parsinat0r/Bejonb/releases/download/v1.0.0-rc.5/Bejonb-v1.0.0-rc.5.apk)** بزن تا دانلود بلافاصله شروع بشه (نیازی به باز کردن بخش `Assets` نیست؛ ولی اگر خواستی همه نسخه‌ها رو ببینی، [صفحهٔ انتشارها](https://github.com/parsinat0r/Bejonb/releases) در دسترسه).
 
-۲. از بخش **Assets** فایل با پسوند `.apk` رو دانلود کن. فایل‌های **Source code** برای نصب روی گوشی نیستن.
-
-۳. فایل رو روی گوشی یا تبلت با اندروید ۸ یا بالاتر باز کن و مراحل نصب رو دنبال کن.
+۲. فایل دانلودشده رو روی گوشی یا تبلت با اندروید ۸ یا بالاتر باز کن و مراحل نصب رو دنبال کن.
 
 **اگر نسخهٔ قبلی رو داری، اول از تنظیمات پشتیبان بگیر.** از نسخهٔ `1.0.0-rc.3` شناسهٔ برنامه `com.bejonb.app` شده. اندروید این نسخه رو جدا نصب می‌کنه و داده‌ها خودکار منتقل نمی‌شن. تا وقتی اطلاعاتت رو در نسخهٔ جدید بررسی نکردی، نسخهٔ قبلی رو نگه دار.
 
@@ -44,7 +53,7 @@
 
 ## بازخورد نسخهٔ آزمایشی
 
-اگر به مشکلی برخوردی، توی [گزارش مشکل](https://github.com/theParsosa/Bejonb/issues/new) مدل دستگاه، نسخهٔ برنامه یا نام و نسخهٔ مرورگر، قدم‌هایی که برداشتی، نتیجهٔ مورد انتظار و اتفاقی که افتاد رو بنویس. قبل از فرستادن تصویر، اطلاعات شخصی رو بپوشون.
+اگر به مشکلی برخوردی، توی [گزارش مشکل](https://github.com/parsinat0r/Bejonb/issues/new) مدل دستگاه، نسخهٔ برنامه یا نام و نسخهٔ مرورگر، قدم‌هایی که برداشتی، نتیجهٔ مورد انتظار و اتفاقی که افتاد رو بنویس. قبل از فرستادن تصویر، اطلاعات شخصی رو بپوشون.
 
 ## هویت بصری
 
