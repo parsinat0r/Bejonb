@@ -56,10 +56,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.pulse.domain.date.CalendarMonthEngine
+import com.pulse.domain.date.CalendarMonthKey
 import com.pulse.domain.date.HijriCalendar
 import com.pulse.domain.date.IranianHolidays
 import com.pulse.domain.date.JalaliCalendar
 import com.pulse.domain.date.JalaliDate
+import com.pulse.domain.date.PrimaryCalendarSystem
 import com.pulse.domain.text.toPersianDigits
 import com.pulse.domain.text.toPersianDuration
 import java.time.DayOfWeek
@@ -92,9 +95,11 @@ fun JalaliMonthCalendar(
     showTriCalendarDigits: Boolean = false,
     showCardContainer: Boolean = true,
     showTodayJumpButton: Boolean = true,
+    primaryCalendarSystem: String = "jalali",
 ) {
     val cs = MaterialTheme.colorScheme
     val view = LocalView.current
+    val system = remember(primaryCalendarSystem) { PrimaryCalendarSystem.fromKey(primaryCalendarSystem) }
 
     val selectedLocal = remember(selectedDateKey) {
         runCatching { LocalDate.parse(selectedDateKey) }.getOrElse { LocalDate.now() }
@@ -102,42 +107,36 @@ fun JalaliMonthCalendar(
     val todayLocal = remember(todayDateKey) {
         runCatching { LocalDate.parse(todayDateKey) }.getOrElse { LocalDate.now() }
     }
-    val initialJalali = remember(selectedLocal) { JalaliCalendar.fromLocalDate(selectedLocal) }
-    val todayJalali = remember(todayLocal) { JalaliCalendar.fromLocalDate(todayLocal) }
+    val initialMonthKey = remember(selectedLocal, system) { CalendarMonthEngine.monthKeyFor(selectedLocal, system) }
+    val todayMonthKey = remember(todayLocal, system) { CalendarMonthEngine.monthKeyFor(todayLocal, system) }
 
-    var displayedYear by remember { mutableIntStateOf(initialJalali.year) }
-    var displayedMonth by remember { mutableIntStateOf(initialJalali.month) }
+    var displayedYear by remember(system) { mutableIntStateOf(initialMonthKey.year) }
+    var displayedMonth by remember(system) { mutableIntStateOf(initialMonthKey.month) }
     var slideDirection by remember { mutableIntStateOf(1) }
 
-    LaunchedEffect(selectedDateKey) {
-        val j = JalaliCalendar.fromLocalDate(selectedLocal)
+    LaunchedEffect(selectedDateKey, system) {
+        val target = CalendarMonthEngine.monthKeyFor(selectedLocal, system)
         val oldKey = displayedYear * 12 + displayedMonth
-        val newKey = j.year * 12 + j.month
+        val newKey = target.sortableIndex
         if (oldKey != newKey) {
             slideDirection = if (newKey > oldKey) 1 else -1
-            displayedYear = j.year
-            displayedMonth = j.month
+            displayedYear = target.year
+            displayedMonth = target.month
         }
     }
 
     fun stepMonth(delta: Int) {
         PulseHaptics.tap(view)
         slideDirection = if (delta >= 0) 1 else -1
-        var m = displayedMonth + delta
-        var y = displayedYear
-        while (m > 12) {
-            m -= 12
-            y += 1
-        }
-        while (m < 1) {
-            m += 12
-            y -= 1
-        }
-        displayedYear = y
-        displayedMonth = m
+        val next = CalendarMonthKey(system, displayedYear, displayedMonth).step(delta)
+        displayedYear = next.year
+        displayedMonth = next.month
     }
 
-    val isViewingTodayMonth = displayedYear == todayJalali.year && displayedMonth == todayJalali.month
+    val displayedGrid = remember(system, displayedYear, displayedMonth) {
+        CalendarMonthEngine.buildMonth(CalendarMonthKey(system, displayedYear, displayedMonth))
+    }
+    val isViewingTodayMonth = displayedYear == todayMonthKey.year && displayedMonth == todayMonthKey.month
     val showTodayJump = !isViewingTodayMonth || selectedDateKey != todayDateKey
 
     Surface(
@@ -183,8 +182,15 @@ fun JalaliMonthCalendar(
                         )
                     }
                     Text(
-                        text = "${JalaliDate.monthName(displayedMonth)} ${displayedYear.toPersianDigits()}",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        text = if (displayedGrid.isLatinTitle) "\u2066${displayedGrid.title}\u2069" else displayedGrid.title,
+                        style = if (displayedGrid.isLatinTitle) {
+                            MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = FontFamily.SansSerif,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        } else {
+                            MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        },
                         color = cs.onSurface,
                     )
                     FilledTonalIconButton(
@@ -208,10 +214,10 @@ fun JalaliMonthCalendar(
                         onClick = {
                             PulseHaptics.tap(view)
                             val oldKey = displayedYear * 12 + displayedMonth
-                            val newKey = todayJalali.year * 12 + todayJalali.month
+                            val newKey = todayMonthKey.sortableIndex
                             slideDirection = if (newKey >= oldKey) 1 else -1
-                            displayedYear = todayJalali.year
-                            displayedMonth = todayJalali.month
+                            displayedYear = todayMonthKey.year
+                            displayedMonth = todayMonthKey.month
                             onSelectDate(todayDateKey)
                         },
                     ) {
@@ -244,7 +250,7 @@ fun JalaliMonthCalendar(
             }
 
             // Animated Month Grid
-            val monthKey = displayedYear * 100 + displayedMonth
+            val monthKey = Triple(system, displayedYear, displayedMonth)
             AnimatedContent(
                 targetState = monthKey,
                 transitionSpec = {
@@ -255,15 +261,13 @@ fun JalaliMonthCalendar(
                         )
                         .using(SizeTransform(clip = false))
                 },
-                label = "jalali_month_grid",
-            ) { key ->
-                val y = key / 100
-                val m = key % 100
-                val daysInMonth = remember(y, m) { JalaliCalendar.monthLength(y, m) }
-                val startOffset = remember(y, m) {
-                    val firstLocal = JalaliCalendar.toLocalDate(y, m, 1)
-                    (firstLocal.dayOfWeek.value + 1) % 7
+                label = "calendar_month_grid",
+            ) { (sys, y, m) ->
+                val grid = remember(sys, y, m) {
+                    CalendarMonthEngine.buildMonth(CalendarMonthKey(sys, y, m))
                 }
+                val daysInMonth = grid.daysInMonth
+                val startOffset = grid.startOffsetSaturdayFirst
                 val totalCells = startOffset + daysInMonth
                 val rowCount = (totalCells + 6) / 7
 
@@ -286,8 +290,8 @@ fun JalaliMonthCalendar(
                                             .height(44.dp),
                                     )
                                 } else {
-                                    val cellLocal = remember(y, m, dayNum) {
-                                        JalaliCalendar.toLocalDate(y, m, dayNum)
+                                    val cellLocal = remember(grid.startLocalDate, dayNum) {
+                                        grid.startLocalDate.plusDays((dayNum - 1).toLong())
                                     }
                                     val cellDateKey = remember(cellLocal) {
                                         cellLocal.format(DateTimeFormatter.ISO_LOCAL_DATE)
@@ -296,11 +300,44 @@ fun JalaliMonthCalendar(
                                     val isToday = cellDateKey == todayDateKey
                                     val isRedDay = remember(cellLocal) { IranianHolidays.isRedDay(cellLocal) }
                                     val marker = markersByDate[cellDateKey]
+                                    val jDay = remember(cellLocal, sys, showTriCalendarDigits) {
+                                        if (showTriCalendarDigits && sys != PrimaryCalendarSystem.JALALI) {
+                                            JalaliCalendar.fromLocalDate(cellLocal).day
+                                        } else {
+                                            null
+                                        }
+                                    }
+                                    val hDay = remember(cellLocal, sys, showTriCalendarDigits) {
+                                        if (showTriCalendarDigits && sys != PrimaryCalendarSystem.HIJRI) {
+                                            HijriCalendar.fromLocalDate(cellLocal).day
+                                        } else {
+                                            null
+                                        }
+                                    }
+                                    val (startSub, endSub, startSubLatin) = when (sys) {
+                                        PrimaryCalendarSystem.JALALI -> Triple(
+                                            cellLocal.dayOfMonth.toString(),
+                                            hDay?.toPersianDigits(),
+                                            true,
+                                        )
+                                        PrimaryCalendarSystem.GREGORIAN -> Triple(
+                                            jDay?.toPersianDigits(),
+                                            hDay?.toPersianDigits(),
+                                            false,
+                                        )
+                                        PrimaryCalendarSystem.HIJRI -> Triple(
+                                            cellLocal.dayOfMonth.toString(),
+                                            jDay?.toPersianDigits(),
+                                            true,
+                                        )
+                                    }
 
                                     CalendarDayCell(
                                         dayNumber = dayNum,
-                                        gregorianDay = cellLocal.dayOfMonth,
-                                        hijriDay = if (showTriCalendarDigits) HijriCalendar.fromLocalDate(cellLocal).day else null,
+                                        isLatinPrimary = sys == PrimaryCalendarSystem.GREGORIAN,
+                                        startSubLabel = if (showTriCalendarDigits) startSub else null,
+                                        endSubLabel = if (showTriCalendarDigits) endSub else null,
+                                        startSubIsLatin = startSubLatin,
                                         isSelected = isSelected,
                                         isToday = isToday,
                                         isRedDay = isRedDay,
@@ -386,8 +423,10 @@ fun JalaliMonthCalendar(
 @Composable
 private fun CalendarDayCell(
     dayNumber: Int,
-    gregorianDay: Int = 0,
-    hijriDay: Int? = null,
+    isLatinPrimary: Boolean = false,
+    startSubLabel: String? = null,
+    endSubLabel: String? = null,
+    startSubIsLatin: Boolean = false,
     isSelected: Boolean,
     isToday: Boolean,
     isRedDay: Boolean,
@@ -450,25 +489,28 @@ private fun CalendarDayCell(
                 .fillMaxSize()
                 .padding(vertical = 3.dp, horizontal = 4.dp),
         ) {
-            if (showTriCalendarDigits && hijriDay != null) {
-                // Corner placement mirrors the header strip: Gregorian at start (under «میلادی»), Hijri at end (under «قمری»).
+            if (showTriCalendarDigits && (startSubLabel != null || endSubLabel != null)) {
                 val subStyle = MaterialTheme.typography.labelSmall.copy(
                     fontSize = androidx.compose.ui.unit.TextUnit(9f, androidx.compose.ui.unit.TextUnitType.Sp),
                 )
-                Text(
-                    text = gregorianDay.toString(),
-                    style = subStyle.copy(fontFamily = FontFamily.SansSerif),
-                    color = contentColor.copy(alpha = 0.6f),
-                    maxLines = 1,
-                    modifier = Modifier.align(Alignment.TopStart),
-                )
-                Text(
-                    text = hijriDay.toPersianDigits(),
-                    style = subStyle,
-                    color = contentColor.copy(alpha = 0.6f),
-                    maxLines = 1,
-                    modifier = Modifier.align(Alignment.TopEnd),
-                )
+                if (startSubLabel != null) {
+                    Text(
+                        text = startSubLabel,
+                        style = if (startSubIsLatin) subStyle.copy(fontFamily = FontFamily.SansSerif) else subStyle,
+                        color = contentColor.copy(alpha = 0.6f),
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.TopStart),
+                    )
+                }
+                if (endSubLabel != null) {
+                    Text(
+                        text = endSubLabel,
+                        style = subStyle,
+                        color = contentColor.copy(alpha = 0.6f),
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.TopEnd),
+                    )
+                }
             }
             Column(
                 modifier = Modifier.padding(top = if (showTriCalendarDigits) 8.dp else 0.dp),
@@ -476,8 +518,9 @@ private fun CalendarDayCell(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = dayNumber.toPersianDigits(),
+                    text = if (isLatinPrimary) dayNumber.toString() else dayNumber.toPersianDigits(),
                     style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = if (isLatinPrimary) FontFamily.SansSerif else MaterialTheme.typography.bodyMedium.fontFamily,
                         fontWeight = if (isSelected || isToday || isExam) FontWeight.Bold else FontWeight.Medium,
                     ),
                     color = contentColor,

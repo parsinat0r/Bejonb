@@ -21,6 +21,8 @@ data class HijriDate(
             "جمادی‌الاول", "جمادی‌الثانی", "رجب", "شعبان",
             "رمضان", "شوال", "ذی‌القعده", "ذی‌الحجه",
         )
+
+        fun monthName(month: Int): String = HIJRI_MONTHS[(month - 1).coerceIn(0, 11)]
     }
 }
 
@@ -53,6 +55,37 @@ object HijriCalendar {
         val mAdj = m + 12 * a - 3
         return d + (153 * mAdj + 2) / 5 + 365 * yAdj + yAdj / 4 - yAdj / 100 + yAdj / 400 - 32045
     }
+
+    /** Exact inverse of [fromLocalDate] for the Kuwaiti tabular Hijri calendar. */
+    fun toLocalDate(hy: Int, hm: Int, hd: Int): LocalDate {
+        val jd = floor((11 * hy + 3) / 30.0).toInt() +
+            354 * hy +
+            30 * hm -
+            floor((hm - 1) / 2.0).toInt() +
+            hd + 1948440 - 385
+        return fromJulianDay(jd)
+    }
+
+    fun monthLength(hy: Int, hm: Int): Int {
+        val start = toLocalDate(hy, hm, 1)
+        val (ny, nm) = if (hm == 12) (hy + 1) to 1 else hy to (hm + 1)
+        val nextStart = toLocalDate(ny, nm, 1)
+        return (nextStart.toEpochDay() - start.toEpochDay()).toInt().coerceIn(29, 30)
+    }
+
+    private fun fromJulianDay(jd: Int): LocalDate {
+        val l = jd + 68569
+        val n = (4 * l) / 146097
+        val l2 = l - (146097 * n + 3) / 4
+        val i = (4000 * (l2 + 1)) / 1461001
+        val l3 = l2 - (1461 * i) / 4 + 31
+        val j = (80 * l3) / 2447
+        val day = l3 - (2447 * j) / 80
+        val l4 = j / 11
+        val month = j + 2 - 12 * l4
+        val year = 100 * (n - 49) + i + l4
+        return LocalDate.of(year, month, day)
+    }
 }
 
 object GregorianPersianFormatter {
@@ -65,6 +98,13 @@ object GregorianPersianFormatter {
         "Jan", "Feb", "Mar", "Apr", "May", "Jun",
         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     )
+
+    private val MONTHS_FULL_EN = listOf(
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
+    )
+
+    fun monthNameEn(month: Int): String = MONTHS_FULL_EN[(month - 1).coerceIn(0, 11)]
 
     fun formatPersian(date: LocalDate): String {
         val m = MONTHS_FA.getOrElse(date.monthValue - 1) { "" }

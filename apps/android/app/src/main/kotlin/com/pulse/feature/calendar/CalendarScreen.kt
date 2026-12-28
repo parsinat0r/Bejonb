@@ -258,6 +258,7 @@ fun CalendarScreen(
                 showTriCalendarDigits = true,
                 showFooterSummary = false,
                 showTodayJumpButton = false,
+                primaryCalendarSystem = state.primaryCalendarSystem,
                 onSelectDate = { iso -> onIntent(CalendarIntent.SelectDate(LocalDate.parse(iso))) },
             )
         }
