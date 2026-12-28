@@ -17,7 +17,7 @@ Underlying gates: `apps/web/docs/superpowers/plans/2026-12-26-bejonb-polish-reme
 
 ## Current status
 
-Phase: **Milestone 5 committed: A10 per-section local-only DataStore walkthrough persistence (`tour_v1_<section>_status` / `step`) wired across `PulsePreferences`, `SettingsViewModel`, `TourPickerSheet` (`ادامهٔ راهنما`), and `SectionTourSheet`.**
+Phase: **Milestone 6 committed: A03 `SettingsGroupId` + `SettingsAccordionSection` (7 exact Persian headings, joined 20/6dp corners) + `SettingsGroupsTest` added and verified.**
 
 ## Confirmed live-walkthrough findings and root causes
 
