@@ -190,7 +190,7 @@ object CalendarOccasions {
         (2 to 2) to listOf(world("روز جهانی تالاب‌ها", "World Wetlands Day")),
         (2 to 4) to listOf(world("روز جهانی مبارزه با سرطان", "World Cancer Day")),
         (2 to 5) to listOf(world("روز جهانی نوتلا", "World Nutella Day")),
-        (2 to 10) to listOf(world("روز جهانی حبوبات", "World Bejonbs Day")),
+        (2 to 10) to listOf(world("روز جهانی حبوبات", "World Pulses Day")),
         (2 to 11) to listOf(world("روز جهانی زنان و دختران در علم")),
         (2 to 13) to listOf(world("روز جهانی رادیو", "World Radio Day")),
         (2 to 14) to listOf(world("روز جهانی عشق (ولنتاین)", "Valentine's Day")),

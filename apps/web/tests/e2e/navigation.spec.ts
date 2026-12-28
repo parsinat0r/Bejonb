@@ -191,6 +191,51 @@ test('loads the stored FAB side before showing the dock', async ({ page }) => {
   expect((await fab.boundingBox())!.x).toBeLessThan(dock!.x);
 });
 
+test('keeps all four dock destinations contained without overlap at 320px and 200% text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/today');
+  const nav = page.getByRole('navigation', { name: 'ناوبری اصلی' });
+  await expect(nav).toBeVisible();
+  await page.addStyleTag({ content: ':root { font-size: 200%; }' });
+
+  for (const theme of ['light', 'dark'] as const) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+    for (const fabOnRight of [true, false]) {
+      await page.evaluate((right) => {
+        document.querySelector('.dock-chrome')?.classList.toggle('fab-right', right);
+      }, fabOnRight);
+      for (const label of ['امروز', 'تقویم', 'برنامه‌ریز', 'آمار']) {
+        await nav.getByRole('link', { name: label, exact: true }).click();
+        await expect(nav.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page');
+        const check = await nav.evaluate((el) => {
+          const navRect = el.getBoundingClientRect();
+          const links = Array.from(el.querySelectorAll('a')).map((a) => ({
+            label: a.textContent?.trim() ?? '',
+            rect: a.getBoundingClientRect(),
+          }));
+          const overflowsNav = links.some(
+            ({ rect }) => rect.left < navRect.left - 0.5 || rect.right > navRect.right + 0.5,
+          );
+          let overlaps = false;
+          for (let i = 0; i < links.length; i++) {
+            for (let j = i + 1; j < links.length; j++) {
+              const a = links[i]!.rect;
+              const b = links[j]!.rect;
+              if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) {
+                overlaps = true;
+              }
+            }
+          }
+          return { overflowsNav, overlaps, navOverflow: el.scrollWidth > el.clientWidth + 1 };
+        });
+        expect(check.overflowsNav, `${theme} fabRight=${fabOnRight} ${label} overflows nav`).toBe(false);
+        expect(check.overlaps, `${theme} fabRight=${fabOnRight} ${label} overlaps sibling`).toBe(false);
+        expect(check.navOverflow, `${theme} fabRight=${fabOnRight} ${label} nav scrollWidth`).toBe(false);
+      }
+    }
+  }
+});
+
 test('isolates Today in the initial graph and the other tabs in three dynamic chunks', async () => {
   type Chunk = { file: string; isEntry?: boolean; isDynamicEntry?: boolean; imports?: string[]; dynamicImports?: string[] };
   const manifest: Record<string, Chunk> = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'));

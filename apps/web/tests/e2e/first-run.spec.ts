@@ -29,3 +29,16 @@ test('fresh launch presents skippable 4-step setup with live theme choices (C17)
   await page.waitForTimeout(1500);
   await expect(page.getByRole('dialog', { name: 'به بجنب خوش اومدی' })).toHaveCount(0);
 });
+
+test('delayed setup skip still starts the Today tour after idle without reload', async ({ page }) => {
+  await page.goto('/today');
+  const dialog = page.getByRole('dialog', { name: 'به بجنب خوش اومدی' });
+  await expect(dialog).toBeVisible({ timeout: 10000 });
+  // Wait past the 800ms tour delay while setup is still open.
+  await page.waitForTimeout(3000);
+  await dialog.getByRole('button', { name: 'رد کردن' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // Today tour must start on its own after idle without a reload.
+  await expect(page.locator('.spotlight-layer[role="dialog"]')).toBeVisible({ timeout: 5000 });
+});

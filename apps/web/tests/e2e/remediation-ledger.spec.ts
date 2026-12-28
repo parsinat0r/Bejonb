@@ -121,6 +121,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('dialog').getByText(/بدون کلید/).first()).toBeVisible();
       await capture('16-ai');
       await page.getByRole('dialog').getByRole('button', { name: 'بستن', exact: true }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
 
       await button('تمرکز آزاد').click();
       await expect(dialog('شروع تمرکز').getByRole('button', { name: 'شروع', exact: true })).toBeInViewport();
