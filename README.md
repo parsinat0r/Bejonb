@@ -10,6 +10,19 @@
 
 ![پوستر معرفی بجنب](docs/assets/bejonb-poster.png)
 
+<p align="center">
+  <a href="https://github.com/parsinat0r/Bejonb/releases/download/v1.0.0-rc.5/Bejonb-v1.0.0-rc.5.apk">
+    <img src="https://img.shields.io/badge/دانلود%20مستقیم%20اندروید%20(APK)-v1.0.0--rc.5-0E7F78?style=for-the-badge&logo=android&logoColor=white" alt="دانلود مستقیم نسخه اندروید" />
+  </a>
+  &nbsp;
+  <a href="https://bejonb.pages.dev/">
+    <img src="https://img.shields.io/badge/نسخه%20وب%20(PWA)-bejonb.pages.dev-243150?style=for-the-badge&logo=googlechrome&logoColor=white" alt="باز کردن نسخه وب" />
+  </a>
+</p>
+
+> **لینک دانلود مستقیم (بدون نیاز به باز کردن Assets):**  
+> **[⬇️ دانلود مستقیم فایل `Bejonb-v1.0.0-rc.5.apk` (۵.۴ مگابایت)](https://github.com/parsinat0r/Bejonb/releases/download/v1.0.0-rc.5/Bejonb-v1.0.0-rc.5.apk)**
+
 > **نسخه آزمایشی عمومی (`1.0.0-rc.5`)**  
 > این نسخه برای آزمایش امکانات، کشف باگ‌ها و دریافت پیشنهادهای شما پیش از انتشار نسخه `1.0.0` منتشر شده است. نظر یا پیشنهادتان را در بخش [Issues](https://github.com/parsinat0r/Bejonb/issues) ثبت کنید.
 
@@ -45,7 +58,7 @@ flowchart LR
 
 ## نصب نسخه بتا روی اندروید
 
-1. وارد بخش [Releases](https://github.com/parsinat0r/Bejonb/releases) شوید و فایل `Bejonb-v*.apk` را دانلود کنید.
+1. روی دکمه **[⬇️ دانلود مستقیم `Bejonb-v1.0.0-rc.5.apk`](https://github.com/parsinat0r/Bejonb/releases/download/v1.0.0-rc.5/Bejonb-v1.0.0-rc.5.apk)** بزنید تا دانلود بلافاصله شروع شود (یا از صفحه [Releases](https://github.com/parsinat0r/Bejonb/releases) فایل را بگیرید).
 2. فایل را روی گوشی اندروید ۸ به بالا نصب کنید.
 3. از آن پس برنامه به‌صورت خودکار (یا از بخش **تنظیمات ← به‌روزرسانی برنامه**) نسخه‌های جدید را بررسی، دانلود و نصب می‌کند.
 
