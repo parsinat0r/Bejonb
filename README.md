@@ -69,7 +69,7 @@ flowchart LR
 
 ## مشارکت‌کنندگان (Contributors)
 
-- **Parsa Khoshsima** ([@parsinat0r](https://github.com/parsinat0r)) — طراح محصول و توسعه‌دهنده اصلی
+- **PARSINATOR** ([@parsinat0r](https://github.com/parsinat0r)) — طراح محصول و توسعه‌دهنده اصلی
 - **Antigravity (Google DeepMind)** — مهندسی نرم‌افزار، معماری و طراحی رابط کاربری
 
 </div>
