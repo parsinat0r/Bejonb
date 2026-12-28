@@ -1,0 +1,17 @@
+Copyright (c) 2026 Parsa Khoshsima (theParsosa). All rights reserved.
+
+Bejonb (بجنب) — including its source code, design, brand assets, and
+documentation — is proprietary software.
+
+No permission is granted to any person or entity to copy, modify, publish,
+distribute, sublicense, sell, or create derivative works of this software
+or any portion of it, in whole or in part, without prior written permission
+from the copyright holder.
+
+Viewing this repository (if publicly visible) is permitted solely for
+personal inspection and running official releases.
+
+Third-party open-source components, fonts, and icons bundled with or used
+by Bejonb remain subject to their respective licenses. See:
+- apps/web/public/licenses/THIRD_PARTY_NOTICES.txt
+- apps/web/public/licenses/compose-rounded.txt
