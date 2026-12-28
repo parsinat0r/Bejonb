@@ -146,25 +146,29 @@ class SettingsViewModel(
             kotlinx.coroutines.flow.flowOf(Triple(AiProviderConfig(), false, false))
         }
         combine(prefs.settings, repository.activePlan, calendarsFlow, aiFlow, updateStateFlow) { s, plan, cals, ai, upd ->
-            SettingsUiState(
-                settings = s,
-                planVersion = plan?.version ?: 1,
-                planChecksum = "",
-                isLoggedIn = s.sessionCookie.isNotBlank(),
-                enablePrivateSync = editionConfig.enablePrivateSync,
-                isPersonalEdition = editionConfig.isPersonal,
-                hasCalendarReadPermission = calendarRepository?.hasReadPermission() == true,
-                deviceCalendars = cals,
-                aiConfig = ai.first,
-                hasAiKey = ai.second,
-                isTestingAi = ai.third,
-                isCheckingUpdate = upd.checking,
-                availableUpdate = upd.available,
-                isDownloadingUpdate = upd.downloading,
-                downloadProgress = upd.progress,
-                updateStatusText = upd.statusText,
-            )
-        }.onEach { updateState { it } }.launchIn(viewModelScope)
+            SettingsCombinedSlice(s, plan?.version ?: 1, cals, ai, upd)
+        }.onEach { slice ->
+            updateState {
+                copy(
+                    settings = slice.settings,
+                    planVersion = slice.planVersion,
+                    planChecksum = "",
+                    isLoggedIn = slice.settings.sessionCookie.isNotBlank(),
+                    enablePrivateSync = editionConfig.enablePrivateSync,
+                    isPersonalEdition = editionConfig.isPersonal,
+                    hasCalendarReadPermission = calendarRepository?.hasReadPermission() == true,
+                    deviceCalendars = slice.calendars,
+                    aiConfig = slice.ai.first,
+                    hasAiKey = slice.ai.second,
+                    isTestingAi = slice.ai.third,
+                    isCheckingUpdate = slice.update.checking,
+                    availableUpdate = slice.update.available,
+                    isDownloadingUpdate = slice.update.downloading,
+                    downloadProgress = slice.update.progress,
+                    updateStatusText = slice.update.statusText,
+                )
+            }
+        }.launchIn(viewModelScope)
     }
 
     override fun onIntent(intent: SettingsIntent) {
@@ -435,6 +439,14 @@ class SettingsViewModel(
                 }
             }
     }
+
+    private data class SettingsCombinedSlice(
+        val settings: PulseSettings,
+        val planVersion: Int,
+        val calendars: List<DeviceCalendarInfo>,
+        val ai: Triple<AiProviderConfig, Boolean, Boolean>,
+        val update: UpdateUiSlice,
+    )
 
     private data class UpdateUiSlice(
         val checking: Boolean = false,

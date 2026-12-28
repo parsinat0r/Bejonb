@@ -42,6 +42,10 @@ enum class SettingsGroupId(val key: String, val titleFa: String) {
     HELP("help", "راهنما و دربارهٔ بجنب"),
 }
 
+/** Toggles an accordion section so at most one group is expanded at a time. */
+fun toggleSettingsGroup(current: SettingsGroupId?, clicked: SettingsGroupId): SettingsGroupId? =
+    if (current == clicked) null else clicked
+
 @Composable
 fun SettingsAccordionSection(
     group: SettingsGroupId,

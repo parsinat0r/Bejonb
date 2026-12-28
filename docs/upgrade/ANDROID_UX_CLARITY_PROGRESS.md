@@ -17,7 +17,7 @@ Underlying gates: `apps/web/docs/superpowers/plans/2026-12-26-bejonb-polish-reme
 
 ## Current status
 
-Phase: **Milestone 6 committed: A03 `SettingsGroupId` + `SettingsAccordionSection` (7 exact Persian headings, joined 20/6dp corners) + `SettingsGroupsTest` added and verified.**
+Phase: **Milestone 7 committed: A03 7-group Settings accordion wired into SettingsScreen + SettingsViewModel combine state-preservation fix verified.**
 
 ## Confirmed live-walkthrough findings and root causes
 
@@ -34,7 +34,7 @@ Phase: **Milestone 6 committed: A03 `SettingsGroupId` + `SettingsAccordionSectio
 
 - [~] **A01** Canonical status, atomic scoped edits, source date, group handoff, undated inbox draft, durable feedback — fixed `updateItemStatus`/`toggleItemCompletion` `IN_PROGRESS` clobber, removed duplicate `AdvanceKanbanStatus` write, preserved `completedAt`/`actualMinutes`, wired `CalendarScreen` & `MainActivity` group creation returning persisted ID, allowed `defaultDate: String?` in `TaskEditorSheet`, Analytics FAB uses actual local today (`BoardStatusTest`, `EntryPointsTest`)
 - [~] **A02** Compact headings, gear only Today, Today timer→sparkles→gear, 24sp dates, conditional single return, day table/filters/midnight — removed Settings gear from Calendar/Plan/Analytics, compacted titles («برنامه‌ریز»/«آمار»), 24sp bold Today header date, added pure `TodayDayLine` matching full authored sentence table + `HeaderParityTest`, unified `LocalPulseBottomContentInset` across all 4 tabs + `ErrorReviewSession`
-- [~] **A03** Seven Settings groups joined 20/6dp anchored accordion, goals/groups in Today settings, primary goal countdown/edit — persisted `dailyFocusGoalMinutes` (was message-only!), added `primaryCalendarSystem`/`tourAutoEnabled` in DataStore (`PulsePreferences`, `SettingsViewModel`); remaining: accordion UI regrouping into 7 exact groups
+- [x] **A03** Seven Settings groups joined 20/6dp anchored accordion, goals/groups in Today settings, primary goal countdown/edit — persisted `dailyFocusGoalMinutes`, `primaryCalendarSystem`, `tourAutoEnabled` in DataStore (`PulsePreferences`, `SettingsViewModel`), fixed `SettingsViewModel` `combine` state wipe (preserving `tourProgress` and `pendingBackupPreview`), wired `SettingsAccordionSection` with all 7 exact Persian headings and single-expanded anchored scrolling (`SettingsGroupsTest`)
 - [~] **A04** Settings-only calendar system (3 engines actual month bounds) + one-day ICS export, native sync kept separate — added `DayIcsExporter` + `DayIcsExporterTest` and `primaryCalendarSystem` pref; remaining: Settings UI picker + file-export sheet + Calendar month grid engine switching
 - [ ] **A05** Physical RTL swipes 88dp scaled, cancel on interruption, TalkBack, Focus linked/direct controls, active-session guard, recovery/exactly-once, insets (`FocusControlsTest`, `TaskSwipeTest`)
 - [ ] **A06** Planner Today/Upcoming/Inbox agenda, neutral opt-in triage, no duplicate overdue, capacity/backlog semantics, modes/logbook/state restore (`PlanModesTest`, `BacklogRecoveryTest`)

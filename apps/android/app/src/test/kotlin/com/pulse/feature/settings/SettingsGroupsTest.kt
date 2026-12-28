@@ -21,4 +21,11 @@ class SettingsGroupsTest {
             titles,
         )
     }
+
+    @Test
+    fun `toggleSettingsGroup switches active group and collapses when clicked again`() {
+        assertEquals(SettingsGroupId.CALENDAR, toggleSettingsGroup(SettingsGroupId.TODAY, SettingsGroupId.CALENDAR))
+        assertEquals(null, toggleSettingsGroup(SettingsGroupId.CALENDAR, SettingsGroupId.CALENDAR))
+        assertEquals(SettingsGroupId.LOOK, toggleSettingsGroup(null, SettingsGroupId.LOOK))
+    }
 }
