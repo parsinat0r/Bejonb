@@ -165,7 +165,7 @@
 
   $effect(() => {
     const section = sectionForTab(activeTab);
-    if (!section || overlayOpen) {
+    if (!section || overlayOpen || !setupChecked || setupOpen) {
       activeSection = null;
       return;
     }
