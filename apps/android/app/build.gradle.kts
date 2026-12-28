@@ -13,8 +13,8 @@ android {
         applicationId = "com.bejonb.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10002
-        versionName = "1.0.0-rc.2"
+        versionCode = 10005
+        versionName = "1.0.0-rc.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

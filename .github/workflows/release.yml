@@ -52,9 +52,16 @@ jobs:
       - name: Prepare Release APK
         id: prep
         run: |
+          APP_VERSION="$(grep -m1 'versionName = ' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')"
           VERSION_TAG="${GITHUB_REF_NAME}"
-          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
-            VERSION_TAG="v$(grep -m1 'versionName = ' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            EXPECTED_VERSION="${VERSION_TAG#v}"
+            if [[ "${APP_VERSION}" != "${EXPECTED_VERSION}" ]]; then
+              echo "::error::Tag ${VERSION_TAG} does not match app/build.gradle.kts versionName (${APP_VERSION})."
+              exit 1
+            fi
+          else
+            VERSION_TAG="v${APP_VERSION}"
           fi
           mkdir -p dist
           cp app/build/outputs/apk/public/release/app-public-release.apk "dist/Bejonb-${VERSION_TAG}.apk"
@@ -82,5 +89,5 @@ jobs:
             لطفاً باگ‌ها، پیشنهادها و ویژگی‌های مورد نظرتان را در بخش Issues ثبت کنید.
 
             ### Contributors
-            - **Parsa Khoshsima** (@theParsosa)
+            - **Parsa Khoshsima** (@parsinat0r)
             - **Antigravity (Google DeepMind)**

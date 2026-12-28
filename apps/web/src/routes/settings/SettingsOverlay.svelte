@@ -721,11 +721,11 @@
           {/if}
         </div>
 
-        <a class="row-action joined-item" href="https://github.com/theParsosa" target="_blank" rel="noopener noreferrer">
+        <a class="row-action joined-item" href="https://github.com/parsinat0r" target="_blank" rel="noopener noreferrer">
           <span class="badge p"><Icon name="code" size={20} /></span>
           <span class="copy">
             <span class="title">توسعه‌دهنده</span>
-            <span class="sub">ساخته‌شده توسط <bdi dir="ltr">theParsosa</bdi> در <bdi dir="ltr">GitHub</bdi></span>
+            <span class="sub">ساخته‌شده توسط <bdi dir="ltr">parsinat0r</bdi> در <bdi dir="ltr">GitHub</bdi></span>
           </span>
           <Icon name="chevron-left" size={20} class="trail" />
         </a>

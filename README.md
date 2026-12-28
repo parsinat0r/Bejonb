@@ -4,14 +4,14 @@
 
 **برنامه‌ریز روزانه، تایمر تمرکز و تقویم سه‌گانه فارسی با دستیار هوشمند**
 
-[![GitHub Release](https://img.shields.io/github/v/release/theParsosa/Bejonb?include_prereleases&label=نسخه%20فعلی&color=0E7F78)](https://github.com/theParsosa/Bejonb/releases)
-[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-141619)](https://github.com/theParsosa/Bejonb/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/parsinat0r/Bejonb?include_prereleases&label=نسخه%20فعلی&color=0E7F78)](https://github.com/parsinat0r/Bejonb/releases)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-141619)](https://github.com/parsinat0r/Bejonb/releases)
 [![Language](https://img.shields.io/badge/Kotlin-Compose%20Material%203-0E7F78)](#معماری-فنی)
 
 ![پوستر معرفی بجنب](docs/assets/bejonb-poster.png)
 
-> **نسخه آزمایشی عمومی (`1.0.0-rc.2`)**  
-> این نسخه برای آزمایش امکانات، کشف باگ‌ها و دریافت پیشنهادهای شما پیش از انتشار نسخه `1.0.0` منتشر شده است. نظر یا پیشنهادتان را در بخش [Issues](https://github.com/theParsosa/Bejonb/issues) ثبت کنید.
+> **نسخه آزمایشی عمومی (`1.0.0-rc.5`)**  
+> این نسخه برای آزمایش امکانات، کشف باگ‌ها و دریافت پیشنهادهای شما پیش از انتشار نسخه `1.0.0` منتشر شده است. نظر یا پیشنهادتان را در بخش [Issues](https://github.com/parsinat0r/Bejonb/issues) ثبت کنید.
 
 ---
 
@@ -45,7 +45,7 @@ flowchart LR
 
 ## نصب نسخه بتا روی اندروید
 
-1. وارد بخش [Releases](https://github.com/theParsosa/Bejonb/releases) شوید و فایل `Bejonb-v*.apk` را دانلود کنید.
+1. وارد بخش [Releases](https://github.com/parsinat0r/Bejonb/releases) شوید و فایل `Bejonb-v*.apk` را دانلود کنید.
 2. فایل را روی گوشی اندروید ۸ به بالا نصب کنید.
 3. از آن پس برنامه به‌صورت خودکار (یا از بخش **تنظیمات ← به‌روزرسانی برنامه**) نسخه‌های جدید را بررسی، دانلود و نصب می‌کند.
 
@@ -69,7 +69,7 @@ flowchart LR
 
 ## مشارکت‌کنندگان (Contributors)
 
-- **Parsa Khoshsima** ([@theParsosa](https://github.com/theParsosa)) — طراح محصول و توسعه‌دهنده اصلی
+- **Parsa Khoshsima** ([@parsinat0r](https://github.com/parsinat0r)) — طراح محصول و توسعه‌دهنده اصلی
 - **Antigravity (Google DeepMind)** — مهندسی نرم‌افزار، معماری و طراحی رابط کاربری
 
 </div>

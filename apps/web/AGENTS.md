@@ -33,7 +33,7 @@ If `STATE.md` and the plan disagree, **`STATE.md`'s "Next action" wins** for the
 ## Environment
 
 - Node 22 LTS (verified: `v22.23.1`), pnpm 10 (installed at `~/.local/bin/pnpm`; if missing: `npm i -g pnpm@10` or `npx pnpm@10`), macOS.
-- The Git repository root is `../..` (`theParsosa/Bejonb`). Web CI lives at `../../.github/workflows/web-ci.yml`.
+- The Git repository root is `../..` (`parsinat0r/Bejonb`). Web CI lives at `../../.github/workflows/web-ci.yml`.
 - Package manager is **pnpm** (`pnpm-lock.yaml` committed). Do not switch to npm/yarn.
 - Time zone for tests: `Asia/Tehran` where a zone matters; dates are local-date `YYYY-MM-DD` via `todayIso()` helpers — never `toISOString().slice(0,10)`.
 

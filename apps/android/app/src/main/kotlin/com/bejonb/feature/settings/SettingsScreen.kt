@@ -963,11 +963,11 @@ fun SettingsScreen(
                         )
                         SegmentedActionRow(
                             title = "توسعه‌دهنده",
-                            subtitle = "ساخته‌شده توسط ${"theParsosa".bidiIsolate()} در ${"GitHub".bidiIsolate()}",
+                            subtitle = "ساخته‌شده توسط ${"parsinat0r".bidiIsolate()} در ${"GitHub".bidiIsolate()}",
                             icon = Icons.Rounded.Code,
                             iconContainerColor = cs.primaryContainer,
                             iconContentColor = cs.onPrimaryContainer,
-                            onClick = { openExternalUrl("https://github.com/theParsosa") },
+                            onClick = { openExternalUrl("https://github.com/parsinat0r") },
                         )
                         SegmentedActionRow(
                             title = "حمایت از توسعه‌دهنده",

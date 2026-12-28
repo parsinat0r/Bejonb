@@ -2,7 +2,7 @@
 
 > **Bejonb (بجنب)** — formerly **Bejonb** — is a Persian-first, offline-first, Material 3 Expressive Android daily planner, focus timer, and tri-calendar app (`Kotlin`, `Jetpack Compose`, `Room`, `Koin`, `MVI`).
 
-- **Repository:** `https://github.com/theParsosa/Bejonb` (renamed from `BejonbApp`)
+- **Repository:** `https://github.com/parsinat0r/Bejonb` (renamed from `BejonbApp`)
 - **Current baseline:** `main` @ `2b6c62a` (`v1.0.0-rc.2`, `versionCode = 10002`)
 - **Note:** Internal `applicationId` is intentionally kept as `com.bejonb.app` to preserve existing installs and signing keystore.
 

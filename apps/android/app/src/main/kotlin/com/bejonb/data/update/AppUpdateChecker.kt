@@ -59,7 +59,7 @@ class AppUpdateChecker(
     ): Result<AvailableAppUpdate?> = withContext(Dispatchers.IO) {
         runCatching {
             val req = Request.Builder()
-                .url("https://api.github.com/repos/theParsosa/Bejonb/releases?per_page=10")
+                .url("https://api.github.com/repos/parsinat0r/Bejonb/releases?per_page=10")
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "Bejonb/${BuildConfig.VERSION_NAME}")
                 .build()
