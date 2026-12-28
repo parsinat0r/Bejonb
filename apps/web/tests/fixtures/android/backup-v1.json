@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "studyItems": {
+    "item-v1": {
+      "id": "item-v1",
+      "title": "تمرین v1",
+      "priority": "ESSENTIAL",
+      "updatedAt": 100
+    }
+  }
+}

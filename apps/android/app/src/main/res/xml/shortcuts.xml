@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="snap_and_tag_error"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_snap_error"
+        android:shortcutLongLabel="@string/shortcut_snap_error">
+        <intent
+            android:action="com.bejonb.action.SNAP_ERROR"
+            android:targetPackage="com.bejonb.app"
+            android:targetClass="com.bejonb.MainActivity" />
+    </shortcut>
+</shortcuts>

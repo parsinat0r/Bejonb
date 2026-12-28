@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release
+    paths: ["apps/android/**"]
     tags:
       - "v*"
   workflow_dispatch:
@@ -14,6 +15,9 @@ permissions:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,14 +39,14 @@ jobs:
 
       - name: Decode Release Keystore
         run: |
-          echo "${{ secrets.PULSE_KEYSTORE_BASE64 }}" | base64 --decode > "${{ runner.temp }}/pulse-release.jks"
+          echo "${{ secrets.BEJONB_KEYSTORE_BASE64 }}" | base64 --decode > "${{ runner.temp }}/bejonb-release.jks"
 
       - name: Build Public Beta APK
         env:
-          PULSE_KEYSTORE_PATH: ${{ runner.temp }}/pulse-release.jks
-          PULSE_KEYSTORE_PASSWORD: ${{ secrets.PULSE_KEYSTORE_PASSWORD }}
-          PULSE_KEY_ALIAS: ${{ secrets.PULSE_KEY_ALIAS }}
-          PULSE_KEY_PASSWORD: ${{ secrets.PULSE_KEY_PASSWORD }}
+          BEJONB_KEYSTORE_PATH: ${{ runner.temp }}/bejonb-release.jks
+          BEJONB_KEYSTORE_PASSWORD: ${{ secrets.BEJONB_KEYSTORE_PASSWORD }}
+          BEJONB_KEY_ALIAS: ${{ secrets.BEJONB_KEY_ALIAS }}
+          BEJONB_KEY_PASSWORD: ${{ secrets.BEJONB_KEY_PASSWORD }}
         run: ./gradlew :app:assemblePublicRelease --no-configuration-cache
 
       - name: Prepare Release APK
@@ -55,7 +59,7 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/public/release/app-public-release.apk "dist/Bejonb-${VERSION_TAG}.apk"
           echo "tag=${VERSION_TAG}" >> "$GITHUB_OUTPUT"
-          echo "apk=dist/Bejonb-${VERSION_TAG}.apk" >> "$GITHUB_OUTPUT"
+          echo "apk=apps/android/dist/Bejonb-${VERSION_TAG}.apk" >> "$GITHUB_OUTPUT"
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4

@@ -1,0 +1,689 @@
+<script lang="ts">
+  import { onMount, tick } from 'svelte';
+  import { app } from './lib/state/app.svelte';
+  import { closeOverlay, installNavigation, nav, openOverlay, pushTab, tabs } from './lib/state/navigation.svelte';
+  import { isRecurring } from './lib/domain/engine/recurrence';
+  import { reducedMotion } from './lib/motion/motion-tokens';
+  import type { EditScope } from './lib/domain/engine/task-actions';
+  import { undoQueue } from './lib/state/undo.svelte';
+  let focusModule = $state.raw<typeof import('./lib/state/focus-view.svelte')>();
+  let focusOpen = $state(false);
+  let focusMini = $state<Promise<typeof import('./routes/focus/FocusMiniBar.svelte')>>();
+  let focusOverlay = $state<Promise<typeof import('./routes/focus/FocusOverlay.svelte')>>();
+  let focusLauncher = $state<Promise<typeof import('./routes/focus/PomodoroLauncher.svelte')>>();
+  let storyOverlay = $state<Promise<typeof import('./routes/today/StudyStoryOverlay.svelte')>>();
+  let settingsOverlay = $state<Promise<typeof import('./routes/settings/SettingsOverlay.svelte')>>();
+  let guidanceHost = $state<Promise<typeof import('./routes/onboarding/GuidanceHost.svelte')>>();
+  let aiHost = $state<Promise<typeof import('./routes/ai/AssistantHost.svelte')>>();
+  let aiOpen = $state(false);
+  let aiTrigger = $state<HTMLElement | null>(null);
+
+  function openAi(trigger?: HTMLElement) {
+    aiTrigger = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    aiHost ??= import('./routes/ai/AssistantHost.svelte');
+    aiOpen = true;
+  }
+
+  function closeAi() {
+    aiOpen = false;
+    const t = aiTrigger;
+    aiTrigger = null;
+    void tick().then(() => t?.focus({ preventScroll: true }));
+  }
+
+  function loadFocusUI() {
+    focusLauncher ??= import('./routes/focus/PomodoroLauncher.svelte');
+    focusOverlay ??= import('./routes/focus/FocusOverlay.svelte');
+    focusMini ??= import('./routes/focus/FocusMiniBar.svelte');
+  }
+
+  $effect(() => {
+    if (nav.overlay === 'story') storyOverlay ??= import('./routes/today/StudyStoryOverlay.svelte');
+    if (nav.overlay === 'settings') settingsOverlay ??= import('./routes/settings/SettingsOverlay.svelte');
+  });
+
+  async function ensureFocus() {
+    focusModule ??= await import('./lib/state/focus-view.svelte');
+    return focusModule.focusView;
+  }
+
+  async function openFocus(item: StudyItem | null, date: string, trigger: HTMLElement) {
+    const view = await ensureFocus();
+    loadFocusUI();
+    if (item) view.openFor(item, date, trigger);
+    else view.openFree(trigger);
+    focusOpen = view.launcherOpen;
+  }
+
+  let directBusy = false;
+  async function directFocus(item: StudyItem, date: string, trigger: HTMLElement) {
+    if (directBusy) return;
+    directBusy = true;
+    try {
+      const view = await ensureFocus();
+      loadFocusUI();
+      await view.startDirect(item, date, trigger);
+    } finally {
+      directBusy = false;
+    }
+  }
+  import type { TodayOccurrence } from './routes/today/today-selectors';
+  import type { StudyItem } from './lib/domain/model';
+  import type { Overlay, Tab } from './lib/state/navigation.svelte';
+  import Dock from './lib/ui/Dock.svelte';
+  let undoBar = $state<Promise<typeof import('./lib/ui/UndoSnackbar.svelte')>>();
+  $effect(() => { if (undoQueue.current) undoBar ??= import('./lib/ui/UndoSnackbar.svelte'); });
+  import { createTodayActions } from './routes/today/today-actions.svelte';
+  import Icon from './lib/ui/Icon.svelte';
+  import RouteBoundary from './lib/ui/RouteBoundary.svelte';
+  import { clampedScrollIndex, isNearSnap, snapLeftForIndex } from './lib/ui/pager';
+  import Today from './routes/Today.svelte';
+
+  type LazyTab = Exclude<Tab, '/today'>;
+  type AnyRouteModule = { default: import('svelte').Component<any> };
+  const loaders = {
+    '/calendar': () => import('./routes/Calendar.svelte'),
+    '/plan': () => import('./routes/Plan.svelte'),
+    '/analytics': () => import('./routes/Analytics.svelte'),
+  };
+  const routeLoads = $state<Partial<Record<LazyTab, Promise<AnyRouteModule>>>>({});
+  let mountedTabs = $state<Record<Tab, boolean>>({
+    '/today': true,
+    '/calendar': false,
+    '/plan': false,
+    '/analytics': false,
+  });
+
+  function loadTab(tab: LazyTab): Promise<AnyRouteModule> {
+    let promise = routeLoads[tab];
+    if (!promise) {
+      promise = loaders[tab]() as Promise<AnyRouteModule>;
+      // The boundary owns the error even if its tab has not rendered yet.
+      void promise.catch(() => {});
+      routeLoads[tab] = promise;
+    }
+    return promise;
+  }
+
+  function retryTab(tab: LazyTab) {
+    delete routeLoads[tab];
+    void loadTab(tab);
+  }
+
+  const savedScroll: Partial<Record<Tab, number>> = {};
+
+  const overlayTitles: Record<Exclude<Overlay, null>, string> = {
+    settings: 'تنظیمات',
+    focus: 'تمرکز',
+    story: 'کارت امروز',
+  };
+
+  let pager: HTMLDivElement;
+  let closeButton = $state<HTMLButtonElement>();
+  let opener: HTMLElement | null = null;
+  let storyDate = $state('');
+  let storyWeekEnd = $state<string>();
+  function openStory(date: string, trigger: HTMLElement, weekEnd?: string) {
+    storyDate = date;
+    storyWeekEnd = weekEnd;
+    opener = trigger;
+    openOverlay('story');
+  }
+
+  let previousTab: Tab = '/today';
+  let previousOverlay: Overlay = null;
+  let pagerTarget: Tab | null = null;
+  let fromPager = false;
+  const todayActions = createTodayActions();
+  let sheetHost = $state<Promise<typeof import('./routes/today/TaskSheetHost.svelte')>>();
+  let editorOpen = $state(false);
+  let editorTrigger = $state<HTMLElement | null>(null);
+  let editorDate = $state(todayActions.selectedDate);
+  let editorToday = $state(todayActions.today);
+
+  let editingItem = $state.raw<StudyItem | null>(null);
+
+  function openEditor(trigger: HTMLElement, item: StudyItem | null = null, date = todayActions.selectedDate) {
+    if (editorOpen || todayActions.busy) return;
+    editorTrigger = trigger;
+    editingItem = item;
+    editorDate = date;
+    editorToday = todayActions.today;
+    sheetHost ??= import('./routes/today/TaskSheetHost.svelte');
+    editorOpen = true;
+  }
+
+  async function addFromDock(trigger: HTMLElement) {
+    if (nav.tab === '/plan') {
+      const { planView } = await loaders['/plan']();
+      const targetDate = planView.mode === 'LIST' && planView.section === 'inbox' ? '' : planView.selectedDate;
+      if (nav.tab === '/plan') openEditor(trigger, null, targetDate);
+      return;
+    }
+    if (nav.tab === '/calendar') {
+      const { calendarView } = await loaders['/calendar']();
+      if (nav.tab === '/calendar') openEditor(trigger, null, calendarView.selectedDate);
+      return;
+    }
+    openEditor(trigger, null, nav.tab === '/analytics' ? todayActions.today : todayActions.selectedDate);
+  }
+
+  let rowScopeOpen = $state(false);
+  let rowAction = $state.raw<{
+    kind: 'delete' | 'snooze'; row: TodayOccurrence; date: string; trigger: HTMLElement;
+  }>();
+  let rowError = $state('');
+
+  function onrowaction(kind: 'delete' | 'snooze', row: TodayOccurrence, trigger: HTMLElement, date = todayActions.selectedDate) {
+    if (rowScopeOpen || todayActions.busy) return;
+    rowAction = { kind, row, trigger, date };
+    rowError = '';
+    if (kind === 'snooze' && !isRecurring(row.item)) void applyRowAction('ALL');
+    else {
+      sheetHost ??= import('./routes/today/TaskSheetHost.svelte');
+      rowScopeOpen = true;
+    }
+  }
+
+  async function applyRowAction(scope: EditScope) {
+    if (!rowAction || todayActions.busy) return;
+    rowError = '';
+    try {
+      await todayActions.change(rowAction.kind, rowAction.row, rowAction.date, scope);
+      rowScopeOpen = false;
+    } catch {
+      rowError = 'ذخیره نشد. دوباره تلاش کن.';
+    }
+  }
+
+  let manager = $state<'groups' | 'goals' | null>(null);
+  let managerTrigger = $state<HTMLElement | null>(null);
+
+  function openGroups(trigger: HTMLElement) {
+    managerTrigger = trigger;
+    sheetHost ??= import('./routes/today/TaskSheetHost.svelte');
+    manager = 'groups';
+  }
+
+  function openGoals(trigger: HTMLElement) {
+    managerTrigger = trigger;
+    sheetHost ??= import('./routes/today/TaskSheetHost.svelte');
+    manager = 'goals';
+  }
+
+  let clearPagerSettle = () => {};
+  let userScrollArmed = false;
+  function movePager(tab: Tab, smooth = false) {
+    clearPagerSettle();
+    userScrollArmed = false;
+    pagerTarget = tab;
+    const width = pager.clientWidth;
+    if (width <= 0) return;
+    const instant = !smooth || reducedMotion();
+    const index = tabs.indexOf(tab);
+    pager.scrollTo({
+      left: snapLeftForIndex(index, width),
+      behavior: instant ? 'instant' : 'smooth',
+    });
+    if (instant) {
+      requestAnimationFrame(() => {
+        if (!pager || userScrollArmed || pagerTarget !== tab) return;
+        pager.scrollTo({ left: snapLeftForIndex(index, pager.clientWidth), behavior: 'instant' });
+      });
+    }
+  }
+
+  function showSettings(trigger?: HTMLElement) {
+    opener = trigger ?? null;
+    openOverlay('settings');
+  }
+
+  function onKeydown(event: KeyboardEvent) {
+    if (nav.overlay && event.key === 'Escape') {
+      event.preventDefault();
+      closeOverlay();
+    } else if (!event.defaultPrevented && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      userScrollArmed = true;
+    }
+  }
+
+  onMount(() => {
+    todayActions.restoreDate();
+    if (app.repository?.activeFocus() != null) {
+      focusOverlay ??= import('./routes/focus/FocusOverlay.svelte');
+      focusMini ??= import('./routes/focus/FocusMiniBar.svelte');
+      void ensureFocus().then((view) => view.recover());
+    }
+
+    let pointerDown = false;
+    let lockedHeight = 0;
+    let settleTimer = 0;
+    let settleRaf = 0;
+    let lastX = 0;
+    let stableFrames = 0;
+    let cancelled = false;
+    const initialTab = nav.tab;
+    let cancelPrewarm = () => {};
+    const prewarmTimer = window.setTimeout(() => {
+      void import('./lib/ui/prewarm-tabs').then(({ prewarmTabs }) => {
+        if (cancelled) return;
+        cancelPrewarm = prewarmTabs(tabs, initialTab, async (tab) => {
+          try {
+            await loadTab(tab);
+            if (!cancelled) mountedTabs[tab] = true;
+          } catch { /* The route boundary owns retry. */ }
+        }, () => pointerDown || lockedHeight > 0);
+      }).catch(() => {});
+    }, 250);
+
+    function lockHeight() {
+      if (lockedHeight > 0 || !pager) return;
+      const activePanel = pager.children[tabs.indexOf(nav.tab)] as HTMLElement | undefined;
+      const contentH = activePanel?.firstElementChild?.getBoundingClientRect().height ?? pager.clientHeight;
+      const remaining = Math.max(0, window.innerHeight - pager.getBoundingClientRect().top);
+      lockedHeight = Math.ceil(Math.max(contentH, remaining));
+      pager.style.blockSize = `${lockedHeight}px`;
+    }
+
+    function releaseHeight() {
+      if (!lockedHeight || !pager) return;
+      lockedHeight = 0;
+      pager.style.removeProperty('block-size');
+    }
+
+    function pagerBlocked() {
+      return nav.overlay || editorOpen || rowScopeOpen || manager || document.querySelector('dialog[open]');
+    }
+
+    function commitSettled() {
+      if (!pager || pointerDown) return;
+      const width = pager.clientWidth;
+      if (width <= 0) return;
+      const idx = clampedScrollIndex(pager.scrollLeft, width, tabs.length);
+      const tab = tabs[idx]!;
+      pagerTarget = null;
+      releaseHeight();
+      const fromUser = userScrollArmed;
+      userScrollArmed = false;
+      if (tab === nav.tab || pagerBlocked()) return;
+      // WebKit can snap back after the dock animation when it scrolls a control into view.
+      if (!fromUser) {
+        movePager(nav.tab);
+        return;
+      }
+      fromPager = true;
+      pushTab(tab);
+      fromPager = false;
+      const targetY = savedScroll[tab] ?? 0;
+      void tick().then(() => window.scrollTo({ top: targetY, behavior: 'instant' }));
+    }
+
+    function scheduleSettle() {
+      window.clearTimeout(settleTimer);
+      cancelAnimationFrame(settleRaf);
+      stableFrames = 0;
+      settleTimer = window.setTimeout(() => {
+        const check = () => {
+          if (!pager || pointerDown) return;
+          const x = pager.scrollLeft;
+          const w = pager.clientWidth;
+          if (Math.abs(x - lastX) <= 0.5 && isNearSnap(x, w, tabs.length, 1)) {
+            stableFrames += 1;
+            if (stableFrames >= 2) {
+              commitSettled();
+              return;
+            }
+          } else {
+            stableFrames = 0;
+            lastX = x;
+          }
+          settleRaf = requestAnimationFrame(check);
+        };
+        lastX = pager.scrollLeft;
+        settleRaf = requestAnimationFrame(check);
+      }, 80);
+    }
+
+    const onScroll = () => {
+      if (pagerTarget || pagerBlocked()) return;
+      if (lockedHeight === 0) lockHeight();
+      scheduleSettle();
+    };
+    const onScrollEnd = () => {
+      window.clearTimeout(settleTimer);
+      cancelAnimationFrame(settleRaf);
+      commitSettled();
+    };
+    clearPagerSettle = () => {
+      window.clearTimeout(settleTimer);
+      cancelAnimationFrame(settleRaf);
+      stableFrames = 0;
+    };
+    const onPointerDown = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
+      if (event instanceof WheelEvent && !event.deltaX && !event.shiftKey) return;
+      pointerDown = event.type !== 'wheel';
+      userScrollArmed = true;
+      pagerTarget = null;
+    };
+    const onPointerUp = () => {
+      if (!pointerDown) return;
+      pointerDown = false;
+      scheduleSettle();
+    };
+
+    const stop = installNavigation((tab, overlay, change) => {
+      mountedTabs[tab] = true;
+      if (tab !== '/today') void loadTab(tab);
+      if (tab !== previousTab) {
+        savedScroll[previousTab] = window.scrollY;
+      }
+      if (!fromPager && ((change === 'initial' && tab !== '/today') || (change !== 'initial' && tab !== previousTab))) {
+        pagerTarget = tab;
+        // WebKit can cancel the scroll when the active panel changes the pager's layout.
+        void tick().then(() => { if (nav.tab === tab) movePager(tab, change === 'tab'); });
+        if (change === 'initial' && tab !== '/today') {
+          void loadTab(tab).then(() => tick()).then(() => {
+            if (nav.tab === tab && !userScrollArmed) movePager(tab, false);
+          }).catch(() => {});
+        }
+      }
+      if (overlay && !previousOverlay) {
+        const active = document.activeElement;
+        opener ??= active instanceof HTMLElement ? active : null;
+        void tick().then(() => { if (nav.overlay) closeButton?.focus({ preventScroll: true }); });
+      } else if (!overlay && previousOverlay) {
+        if (previousOverlay === 'focus') focusModule?.focusView.handleOverlayDismissed();
+        const target = opener;
+        opener = null;
+        // Safari may still restore history focus while dispatching popstate.
+        requestAnimationFrame(() => { if (!nav.overlay) target?.focus({ preventScroll: true }); });
+      }
+      previousTab = tab;
+      previousOverlay = overlay;
+    });
+
+    pager.addEventListener('pointerdown', onPointerDown, { passive: true });
+    pager.addEventListener('pointerup', onPointerUp, { passive: true });
+    pager.addEventListener('pointercancel', onPointerUp, { passive: true });
+    pager.addEventListener('touchstart', onPointerDown, { passive: true });
+    pager.addEventListener('touchend', onPointerUp, { passive: true });
+    pager.addEventListener('touchcancel', onPointerUp, { passive: true });
+    pager.addEventListener('wheel', onPointerDown, { passive: true });
+    pager.addEventListener('scroll', onScroll, { passive: true });
+    pager.addEventListener('scrollend', onScrollEnd, { passive: true });
+    const handleVisibility = () => {
+      if (document.hidden) {
+        focusModule?.focusView.stopAudio();
+      } else {
+        todayActions.refreshToday();
+        focusModule?.focusView.handleVisibilityChange();
+      }
+    };
+    const handlePageHide = () => { focusModule?.focusView.stopAudio(); };
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', handlePageHide);
+    const dateTimer = window.setInterval(() => todayActions.refreshToday(), 60_000);
+
+    const onResize = () => { releaseHeight(); movePager(nav.tab); };
+    const viewport = window.visualViewport;
+    const updateKeyboardInset = () => {
+      const inset = viewport?.scale === 1
+        ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+        : 0;
+      document.documentElement.style.setProperty('--keyboard-inset', `${inset}px`);
+    };
+
+    let removeTouchGuard = () => {};
+    void import('./lib/ui/touch-chrome').then(({ installTouchChromeGuard }) => {
+      if (!cancelled) removeTouchGuard = installTouchChromeGuard(document);
+    }).catch(() => {});
+    const guidanceTimer = window.setTimeout(() => {
+      guidanceHost ??= import('./routes/onboarding/GuidanceHost.svelte');
+    }, 900);
+    window.addEventListener('resize', onResize);
+    viewport?.addEventListener('resize', updateKeyboardInset);
+    viewport?.addEventListener('scroll', updateKeyboardInset);
+    updateKeyboardInset();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(prewarmTimer);
+      cancelPrewarm();
+      window.clearTimeout(settleTimer);
+      cancelAnimationFrame(settleRaf);
+      releaseHeight();
+      stop();
+      pager.removeEventListener('pointerdown', onPointerDown);
+      pager.removeEventListener('pointerup', onPointerUp);
+      pager.removeEventListener('pointercancel', onPointerUp);
+      pager.removeEventListener('touchstart', onPointerDown);
+      pager.removeEventListener('touchend', onPointerUp);
+      pager.removeEventListener('touchcancel', onPointerUp);
+      pager.removeEventListener('wheel', onPointerDown);
+      pager.removeEventListener('scroll', onScroll);
+      pager.removeEventListener('scrollend', onScrollEnd);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', handlePageHide);
+      clearInterval(dateTimer);
+      removeTouchGuard();
+      window.clearTimeout(guidanceTimer);
+      window.removeEventListener('resize', onResize);
+      viewport?.removeEventListener('resize', updateKeyboardInset);
+      viewport?.removeEventListener('scroll', updateKeyboardInset);
+      document.documentElement.style.removeProperty('--keyboard-inset');
+    };
+  });
+</script>
+
+<svelte:window onkeydown={onKeydown} />
+
+<div inert={nav.overlay !== null}>
+  <main class="app-shell" lang="fa" dir="rtl">
+    <div class="tab-pager" bind:this={pager}>
+      {#each tabs as tab (tab)}
+        <section class="tab-panel" data-tab={tab} data-active={nav.tab === tab} aria-hidden={nav.tab !== tab} inert={nav.tab !== tab}>
+          <div class="tab-panel-inner">
+            {#if mountedTabs[tab] || nav.tab === tab}
+              {#if tab === '/today'}
+                <RouteBoundary>
+                  <Today date={todayActions.selectedDate} today={todayActions.today} busy={todayActions.busy}
+                    onselect={todayActions.pick} onadd={openEditor} onedit={openEditor} ontoggle={todayActions.toggle} {onrowaction} ongoals={openGoals}
+                    onfocus={openFocus} ondirectfocus={directFocus} onfreefocus={(trigger) => openFocus(null, todayActions.selectedDate, trigger)} focusMinimized={focusModule?.focusView.minimized} onstory={openStory} onsettings={showSettings} onai={openAi} />
+                </RouteBoundary>
+              {:else if routeLoads[tab]}
+                {#if tab === '/plan'}
+                  <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} props={{
+                    busy: todayActions.busy, active: nav.tab === tab, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error, onai: openAi, ondirectfocus: directFocus,
+                  }} />
+                {:else if tab === '/calendar'}
+                  <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} props={{
+                    busy: todayActions.busy, active: nav.tab === tab, openEditor, toggle: todayActions.toggle, rowAction: onrowaction, error: todayActions.error,
+                  }} />
+                {:else}
+                  <RouteBoundary load={routeLoads[tab]!} onretry={() => retryTab(tab)} props={{ onstory: openStory }} />
+                {/if}
+              {/if}
+            {/if}
+          </div>
+        </section>
+      {/each}
+    </div>
+  </main>
+
+  {#if todayActions.error}<p class="today-error" role="alert">{todayActions.error}</p>{/if}
+  {#if rowError && !rowScopeOpen}<p class="today-error" role="alert">{rowError}</p>{/if}
+  {#if undoBar}
+    {#await undoBar then { default: UndoSnackbar }}
+      <UndoSnackbar action={undoQueue.modalOpen ? undefined : undoQueue.current} busy={todayActions.busy}
+        onundo={todayActions.runUndo} />
+    {/await}
+  {/if}
+  {#if focusMini}
+    {#await focusMini then { default: MiniBar }}
+      <MiniBar />
+    {/await}
+  {/if}
+  <Dock tab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null || (focusOpen && Boolean(focusModule?.focusView.launcherOpen))} fabOnRight={app.preferences.fabOnRight}
+    onSelect={pushTab} onAdd={todayActions.busy ? undefined : addFromDock} />
+</div>
+
+{#snippet loadError(onretry: () => void, ondismiss: () => void)}
+  <div class="editor-load-error" role="alert">
+    <span>این بخش باز نشد.</span>
+    <div class="load-error-actions">
+      <button type="button" class="shell-action" onclick={onretry}>تلاش دوباره</button>
+      <button type="button" class="shell-action" onclick={ondismiss}>بستن</button>
+    </div>
+  </div>
+{/snippet}
+
+{#if sheetHost}
+  {#await sheetHost then { default: Host }}
+    <Host
+      {editorOpen} {editorDate} {editorToday} {editingItem} {editorTrigger} busy={todayActions.busy}
+      onsave={todayActions.save} oncloseEditor={() => { editorOpen = false; }}
+      {rowScopeOpen} {rowAction} {rowError}
+      onselectScope={applyRowAction} oncloseScope={() => { rowScopeOpen = false; rowError = ''; }}
+      {manager} {managerTrigger} oncloseManager={() => { manager = null; }}
+    />
+  {/await}
+{/if}
+
+{#if focusLauncher}
+  {#await focusLauncher then { default: Launcher }}
+    <Launcher />
+  {:catch}
+    {@render loadError(
+      () => { focusLauncher = import('./routes/focus/PomodoroLauncher.svelte'); },
+      () => { focusLauncher = undefined; },
+    )}
+  {/await}
+{/if}
+
+{#if nav.overlay === 'focus' && focusOverlay}
+  {#await focusOverlay then { default: Overlay }}
+    <Overlay />
+  {:catch}
+    {@render loadError(
+      () => { focusOverlay = import('./routes/focus/FocusOverlay.svelte'); },
+      () => { focusOverlay = undefined; closeOverlay(); },
+    )}
+  {/await}
+{:else if nav.overlay === 'story' && storyOverlay}
+  {#await storyOverlay then { default: Story }}
+    <Story initialDate={storyDate} weekEnd={storyWeekEnd} today={todayActions.today} onclose={closeOverlay} />
+  {:catch}
+    {@render loadError(
+      () => { storyOverlay = import('./routes/today/StudyStoryOverlay.svelte'); },
+      () => { storyOverlay = undefined; closeOverlay(); },
+    )}
+  {/await}
+{:else if nav.overlay}
+  <div class="shell-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <header class="shell-header">
+      <button class="shell-icon" type="button" aria-label="بستن" bind:this={closeButton} onclick={closeOverlay}>
+        <Icon name={nav.overlay === 'settings' ? 'arrow-back' : 'close'} size={22} />
+      </button>
+      <h2 id="overlay-title" class={['route-heading', { 'sr-only': nav.overlay === 'settings' }]}>{overlayTitles[nav.overlay]}</h2>
+      <span class="header-spacer" aria-hidden="true"></span>
+    </header>
+    {#if nav.overlay === 'settings' && settingsOverlay}
+      {#await settingsOverlay then { default: Settings }}
+        <Settings ongroups={openGroups} ongoals={openGoals} onai={openAi} onadd={() => { closeOverlay(); void addFromDock(document.querySelector<HTMLElement>('.dock-chrome .fab') ?? document.body); }} />
+      {:catch}
+        {@render loadError(
+          () => { settingsOverlay = import('./routes/settings/SettingsOverlay.svelte'); },
+          () => { settingsOverlay = undefined; closeOverlay(); },
+        )}
+      {/await}
+    {/if}
+  </div>
+{/if}
+
+{#if aiHost && aiOpen}
+  {#await aiHost then { default: Host }}
+    <Host open={aiOpen} returnFocus={aiTrigger} onclose={closeAi} />
+  {/await}
+{/if}
+
+{#if guidanceHost}
+  {#await guidanceHost then { default: Guidance }}
+    <Guidance activeTab={nav.tab} overlayOpen={nav.overlay !== null || editorOpen || rowScopeOpen || manager !== null || aiOpen || Boolean(focusModule?.focusView.launcherOpen) || Boolean(undoQueue.current)} oncreate={() => { void addFromDock(document.querySelector<HTMLElement>('.dock-chrome .fab') ?? document.body); }} />
+  {/await}
+{/if}
+
+<style>
+  .shell-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-block-size: 48px;
+  }
+  .shell-icon {
+    display: grid;
+    place-items: center;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--md-on-surface-variant);
+  }
+  .shell-icon:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+  .header-spacer { inline-size: 48px; }
+  .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .tab-pager {
+    display: flex;
+    align-items: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+    overflow-anchor: none;
+  }
+
+  .tab-panel {
+    position: relative;
+    flex: 0 0 100%;
+    min-inline-size: 0;
+    min-block-size: 1px;
+    scroll-snap-align: start;
+  }
+
+  .tab-panel[data-active='false'] .tab-panel-inner {
+    position: absolute;
+    inset: 0 0 auto;
+    overflow: hidden;
+  }
+
+  .today-error { pointer-events: none; }
+
+  .today-error, .editor-load-error {
+    position: fixed;
+    z-index: 3;
+    inset-block-end: 6rem;
+    inset-inline: var(--space-4);
+    margin: 0;
+    padding: var(--space-3);
+    background: var(--md-error-container);
+    color: var(--md-on-error-container);
+    border-radius: var(--radius-control);
+  }
+  .load-error-actions { display: flex; gap: var(--space-2); margin-block-start: var(--space-2); }
+
+  .shell-overlay {
+    position: fixed;
+    z-index: 2;
+    inset: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-block-start: max(var(--space-6), env(safe-area-inset-top));
+    padding-block-end: max(var(--space-6), env(safe-area-inset-bottom), var(--keyboard-inset, 0px));
+    padding-inline: max(var(--space-6), env(safe-area-inset-left), env(safe-area-inset-right));
+    background: var(--md-background);
+    color: var(--md-on-background);
+  }
+</style>

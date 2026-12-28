@@ -1,6 +1,6 @@
 # WORKER_UPGRADE_SPEC.md — Permanent Execution Checklist
 
-> Master roadmap for upgrading **Pulse (`PulseApp`)** from `v0.9.0-beta.5` (`cdf82d6`) to `v1.0.0`.
+> Master roadmap for upgrading **Bejonb (`BejonbApp`)** from `v0.9.0-beta.5` (`cdf82d6`) to `v1.0.0`.
 > See `docs/upgrade/IMPLEMENTATION_STATUS.md` for detailed per-item verification records.
 
 ## Status Summary

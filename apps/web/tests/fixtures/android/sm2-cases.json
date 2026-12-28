@@ -1,0 +1,53 @@
+{
+  "source": {
+    "commit": "2b6c62a",
+    "files": [
+      "core/domain/src/main/kotlin/com/bejonb/domain/engine/Sm2Scheduler.kt",
+      "core/domain/src/test/kotlin/com/bejonb/domain/engine/Sm2SchedulerTest.kt"
+    ]
+  },
+  "cases": [
+    {
+      "name": "first_good",
+      "rating": "GOOD",
+      "today": "2026-12-08",
+      "start": { "easeFactor": 2.5, "intervalDays": 0, "reps": 0 },
+      "expected": { "easeFactor": 2.5, "intervalDays": 1, "reps": 1, "dueDate": "2026-12-09" }
+    },
+    {
+      "name": "second_good",
+      "rating": "GOOD",
+      "today": "2026-12-09",
+      "start": { "easeFactor": 2.5, "intervalDays": 1, "reps": 1 },
+      "expected": { "easeFactor": 2.5, "intervalDays": 6, "reps": 2, "dueDate": "2026-12-15" }
+    },
+    {
+      "name": "third_hard",
+      "rating": "HARD",
+      "today": "2026-12-15",
+      "start": { "easeFactor": 2.5, "intervalDays": 6, "reps": 2 },
+      "expected": { "easeFactor": 2.36, "intervalDays": 14, "reps": 3, "dueDate": "2026-12-29" }
+    },
+    {
+      "name": "third_easy",
+      "rating": "EASY",
+      "today": "2026-12-15",
+      "start": { "easeFactor": 2.5, "intervalDays": 6, "reps": 2 },
+      "expected": { "easeFactor": 2.6, "intervalDays": 16, "reps": 3, "dueDate": "2026-12-31" }
+    },
+    {
+      "name": "again_resets_and_clamps_ease",
+      "rating": "AGAIN",
+      "today": "2026-12-08",
+      "start": { "easeFactor": 1.4, "intervalDays": 10, "reps": 3 },
+      "expected": { "easeFactor": 1.3, "intervalDays": 1, "reps": 0, "dueDate": "2026-12-09" }
+    },
+    {
+      "name": "leap_day_due_interval",
+      "rating": "GOOD",
+      "today": "2024-02-28",
+      "start": { "easeFactor": 2.5, "intervalDays": 0, "reps": 0 },
+      "expected": { "easeFactor": 2.5, "intervalDays": 1, "reps": 1, "dueDate": "2024-02-29" }
+    }
+  ]
+}

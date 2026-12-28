@@ -1,0 +1,20 @@
+AndroidX Compose Material Icons (Core & Extended Rounded 1.7.8)
+Copyright (c) The Android Open Source Project
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Provenance SHA-256:
+- androidx.compose.material:material-icons-core-android:1.7.8
+  332c06b25e662cc417fb087e76b8faa5cb249f4992ffa3360084a3d4ab882284
+- androidx.compose.material:material-icons-extended-android:1.7.8
+  64e86269f1106848981dd76f0046f81b46f3bd92efb22645de8fd044c0402b61
