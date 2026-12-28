@@ -504,6 +504,27 @@ class TodayViewModel(
             }
             is TodayIntent.StartFocus -> launchGuarded {
                 val occ = intent.occurrence
+                val active = FocusTimerService.timerState.value
+                when (
+                    com.pulse.system.FocusStartGuard.resolve(
+                        activeRunning = active.isRunning,
+                        activeItemId = active.itemId,
+                        activeOccurrenceKey = active.occurrenceKey,
+                        requestedItemId = occ.item.id,
+                        requestedOccurrenceKey = occ.occurrenceKey,
+                    )
+                ) {
+                    com.pulse.system.FocusStartDecision.OPEN_EXISTING -> {
+                        emitEffect(TodayEffect.OpenTimer(occ.item.id))
+                        return@launchGuarded
+                    }
+                    com.pulse.system.FocusStartDecision.CONFIRM_REPLACE -> {
+                        emitEffect(TodayEffect.ShowMessage("یه جلسهٔ تمرکز دیگه فعاله؛ اول تمومش یا لغوش کن."))
+                        emitEffect(TodayEffect.OpenTimer(active.itemId))
+                        return@launchGuarded
+                    }
+                    com.pulse.system.FocusStartDecision.START_NEW -> Unit
+                }
                 FocusTimerService.start(
                     context = appContext,
                     taskId = occ.item.legacyTaskId,
@@ -517,6 +538,27 @@ class TodayViewModel(
             }
             is TodayIntent.StartPomodoro -> launchGuarded {
                 val occ = intent.occurrence
+                val active = FocusTimerService.timerState.value
+                when (
+                    com.pulse.system.FocusStartGuard.resolve(
+                        activeRunning = active.isRunning,
+                        activeItemId = active.itemId,
+                        activeOccurrenceKey = active.occurrenceKey,
+                        requestedItemId = occ?.item?.id,
+                        requestedOccurrenceKey = occ?.occurrenceKey,
+                    )
+                ) {
+                    com.pulse.system.FocusStartDecision.OPEN_EXISTING -> {
+                        emitEffect(TodayEffect.OpenTimer(occ?.item?.id))
+                        return@launchGuarded
+                    }
+                    com.pulse.system.FocusStartDecision.CONFIRM_REPLACE -> {
+                        emitEffect(TodayEffect.ShowMessage("یه جلسهٔ تمرکز دیگه فعاله؛ اول تمومش یا لغوش کن."))
+                        emitEffect(TodayEffect.OpenTimer(active.itemId))
+                        return@launchGuarded
+                    }
+                    com.pulse.system.FocusStartDecision.START_NEW -> Unit
+                }
                 FocusTimerService.startPomodoro(
                     context = appContext,
                     taskId = occ?.item?.legacyTaskId,

@@ -64,6 +64,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,6 +109,44 @@ fun PlanRoute(
     reviewContent: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var savedDateIso by rememberSaveable { mutableStateOf(state.selectedDate.toString()) }
+    var savedTimeframe by rememberSaveable { mutableStateOf(state.timeframe.name) }
+    var savedViewMode by rememberSaveable { mutableStateOf(state.viewMode.name) }
+    var savedSubjectId by rememberSaveable { mutableStateOf(state.selectedSubjectId) }
+    var restoredOnce by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (!restoredOnce) {
+            restoredOnce = true
+            val restored = PlanViewStateSnapshot(
+                selectedDateIso = savedDateIso,
+                timeframeName = savedTimeframe,
+                viewModeName = savedViewMode,
+                selectedSubjectId = savedSubjectId,
+            ).restore(fallbackDate = state.today, reviewBoxEnabled = reviewBoxEnabled)
+            if (restored.selectedDate != state.selectedDate) {
+                viewModel.onIntent(PlanIntent.SelectDate(restored.selectedDate))
+            }
+            if (restored.timeframe != state.timeframe) {
+                viewModel.onIntent(PlanIntent.SetTimeframe(restored.timeframe))
+            }
+            if (restored.viewMode != state.viewMode) {
+                viewModel.onIntent(PlanIntent.SetViewMode(restored.viewMode))
+            }
+            if (restored.selectedSubjectId != state.selectedSubjectId) {
+                viewModel.onIntent(PlanIntent.SelectSubjectFilter(restored.selectedSubjectId))
+            }
+        }
+    }
+
+    LaunchedEffect(state.selectedDate, state.timeframe, state.viewMode, state.selectedSubjectId) {
+        if (restoredOnce) {
+            savedDateIso = state.selectedDate.toString()
+            savedTimeframe = state.timeframe.name
+            savedViewMode = state.viewMode.name
+            savedSubjectId = state.selectedSubjectId
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
