@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bejonb</string>
-    <string name="app_name_public">بجنب</string>
+    <string name="app_name_public">bejonb</string>
     <string name="app_name_personal">بجنب شخصی</string>
     <string name="shortcut_snap_error">ثبت سریع کارت مرور</string>
     <string name="notif_review_title">جعبه مرور بجنب</string>

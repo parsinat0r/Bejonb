@@ -721,6 +721,24 @@
           {/if}
         </div>
 
+        <a class="row-action joined-item" href="https://github.com/theParsosa" target="_blank" rel="noopener noreferrer">
+          <span class="badge p"><Icon name="code" size={20} /></span>
+          <span class="copy">
+            <span class="title">توسعه‌دهنده</span>
+            <span class="sub">ساخته‌شده توسط <bdi dir="ltr">theParsosa</bdi> در <bdi dir="ltr">GitHub</bdi></span>
+          </span>
+          <Icon name="chevron-left" size={20} class="trail" />
+        </a>
+
+        <a class="row-action joined-item" href="https://donito.me/parsinator" target="_blank" rel="noopener noreferrer">
+          <span class="badge s"><Icon name="sparkles" size={20} /></span>
+          <span class="copy">
+            <span class="title">حمایت از توسعه‌دهنده</span>
+            <span class="sub">اگر بجنب به دردت می‌خوره، می‌تونی ازش حمایت کنی.</span>
+          </span>
+          <Icon name="chevron-left" size={20} class="trail" />
+        </a>
+
         <a class="row-action joined-item" href="/licenses/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener noreferrer">
           <span class="badge n"><Icon name="info" size={20} /></span>
           <span class="copy">

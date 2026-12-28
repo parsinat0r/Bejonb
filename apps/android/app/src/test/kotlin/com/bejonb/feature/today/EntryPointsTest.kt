@@ -1,7 +1,9 @@
 package com.bejonb.feature.today
 
 import com.bejonb.resolveFabDraftDate
+import com.bejonb.resolveFabDraftDateOrNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
 
@@ -27,5 +29,30 @@ class EntryPointsTest {
     @Test
     fun `fab uses actual local today on analytics tab even when today tab is shifted`() {
         assertEquals(today, resolveFabDraftDate(3, picked, picked, picked, actualToday = today))
+    }
+
+    @Test
+    fun `fab returns null draft date when on Plan inbox section`() {
+        assertNull(
+            resolveFabDraftDateOrNull(
+                page = 2,
+                todayDate = today,
+                calendarDate = today,
+                planDate = picked,
+                actualToday = today,
+                planIsInbox = true,
+            ),
+        )
+        assertEquals(
+            picked,
+            resolveFabDraftDateOrNull(
+                page = 2,
+                todayDate = today,
+                calendarDate = today,
+                planDate = picked,
+                actualToday = today,
+                planIsInbox = false,
+            ),
+        )
     }
 }

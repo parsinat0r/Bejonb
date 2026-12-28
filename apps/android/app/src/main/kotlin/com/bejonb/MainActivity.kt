@@ -76,8 +76,11 @@ import com.bejonb.feature.analytics.AnalyticsRoute
 import com.bejonb.feature.analytics.AnalyticsViewModel
 import com.bejonb.feature.calendar.CalendarRoute
 import com.bejonb.feature.calendar.CalendarViewModel
+import com.bejonb.feature.common.SectionTourSheet
 import com.bejonb.feature.common.SubjectManagerSheet
 import com.bejonb.feature.common.TaskEditorSheet
+import com.bejonb.feature.common.TourSection
+import com.bejonb.feature.common.TourStatus
 import com.bejonb.feature.errors.ErrorsIntent
 import com.bejonb.feature.errors.ErrorsRoute
 import com.bejonb.feature.errors.ErrorsViewModel
@@ -168,13 +171,15 @@ private fun BejonbRoot(
     val todayState by todayVm.state.collectAsStateWithLifecycle()
     val calendarState by calendarVm.state.collectAsStateWithLifecycle()
     val planState by planVm.state.collectAsStateWithLifecycle()
+    val analyticsState by analyticsVm.state.collectAsStateWithLifecycle()
     val showReviewBox = settingsState.settings.reviewBoxEnabled
     val fabOnRight = settingsState.settings.fabOnRight
     var showGlobalTaskEditor by remember { mutableStateOf(false) }
-    var globalTaskDraftDate by remember { mutableStateOf(todayState.selectedDate) }
+    var globalTaskDraftDate by remember { mutableStateOf<java.time.LocalDate?>(todayState.selectedDate) }
     var showGlobalSubjectManager by remember { mutableStateOf(false) }
     var globalPreselectedSubjectId by remember { mutableStateOf<String?>(null) }
     var updateDialogDismissed by remember { mutableStateOf(false) }
+    var activeAutoTourSection by remember { mutableStateOf<TourSection?>(null) }
 
     LaunchedEffect(Unit) {
         settingsVm.onIntent(SettingsIntent.CheckForUpdateSilent)
@@ -331,13 +336,16 @@ private fun BejonbRoot(
                         onShowMessage = { postMessage(BejonbMessage(it)) },
                         onShowUndo = postUndo,
                         reviewBoxEnabled = showReviewBox,
-                        reviewContent = {
+                        onStartFocus = { occ -> todayVm.onIntent(TodayIntent.StartFocus(occ)) },
+                        onStartPomodoro = { occ -> todayVm.onIntent(TodayIntent.StartPomodoro(occurrence = occ)) },
+                        reviewContent = { onSessionChange ->
                             ErrorsRoute(
                                 viewModel = errorsVm,
                                 attachmentStore = attachmentStore,
                                 onShowMessage = { postMessage(BejonbMessage(it)) },
                                 onShowUndo = postUndo,
                                 embedded = true,
+                                onSessionChange = onSessionChange,
                             )
                         },
                     )
@@ -368,11 +376,12 @@ private fun BejonbRoot(
                     ) {
                         Surface(
                             onClick = {
-                                globalTaskDraftDate = resolveFabDraftDate(
+                                globalTaskDraftDate = resolveFabDraftDateOrNull(
                                     page = pagerState.targetPage,
                                     todayDate = todayState.selectedDate,
                                     calendarDate = calendarState.selectedDate,
                                     planDate = planState.selectedDate,
+                                    planIsInbox = planState.isInboxSection,
                                 )
                                 showGlobalTaskEditor = true
                             },
@@ -505,7 +514,7 @@ private fun BejonbRoot(
                 TaskEditorSheet(
                     initialItem = null,
                     subjects = todayState.subjects,
-                    defaultDate = globalTaskDraftDate.toString(),
+                    defaultDate = globalTaskDraftDate?.toString(),
                     preselectedSubjectId = globalPreselectedSubjectId,
                     reviewBoxEnabled = showReviewBox,
                     onDismiss = {
@@ -537,7 +546,82 @@ private fun BejonbRoot(
             }
 
             val availUpd = settingsState.availableUpdate
-            if (availUpd != null && !updateDialogDismissed && overlay == null) {
+            val showUpdateDialog = availUpd != null && !updateDialogDismissed && overlay == null
+            val autoTourCandidate = resolveAutoTourSection(
+                settingsLoaded = settingsState.settingsLoaded,
+                tourProgressLoaded = settingsState.tourProgressLoaded,
+                tourAutoEnabled = settingsState.settings.tourAutoEnabled,
+                isDemoMode = settingsState.settings.isDemoMode,
+                isBlockedByModal = todayState.showOnboarding ||
+                    showUpdateDialog ||
+                    showGlobalTaskEditor ||
+                    showGlobalSubjectManager ||
+                    showMiniBarCancelConfirm,
+                overlay = overlay,
+                page = pagerState.currentPage,
+                showReviewBox = showReviewBox,
+                planViewMode = planState.viewMode,
+                tourProgress = settingsState.tourProgress,
+            )
+            LaunchedEffect(autoTourCandidate, settingsState.settings.tourAutoEnabled) {
+                if (!settingsState.settings.tourAutoEnabled || autoTourCandidate == null) {
+                    activeAutoTourSection = null
+                    return@LaunchedEffect
+                }
+                delay(800L)
+                activeAutoTourSection = autoTourCandidate
+            }
+            activeAutoTourSection?.let { section ->
+                val saved = settingsState.tourProgress[section.key]
+                val resumeStep = if (saved?.first == TourStatus.IN_PROGRESS.name) {
+                    saved.second
+                } else {
+                    null
+                }
+                val isEmptyState = when (section) {
+                    TourSection.TODAY -> !todayState.hasTasksForDay
+                    TourSection.ANALYTICS -> analyticsState.overallDoneTasks == 0 && analyticsState.todayStudyMinutes == 0
+                    else -> false
+                }
+                SectionTourSheet(
+                    section = section,
+                    isEmptyState = isEmptyState,
+                    initialStepId = resumeStep,
+                    onStepShown = { sec, stepId ->
+                        settingsVm.onIntent(
+                            SettingsIntent.UpdateTourProgress(
+                                sectionKey = sec.key,
+                                status = TourStatus.IN_PROGRESS.name,
+                                lastStepId = stepId,
+                            ),
+                        )
+                    },
+                    onDisableAutoTours = {
+                        settingsVm.onIntent(SettingsIntent.SetTourAutoEnabled(false))
+                    },
+                    onComplete = { sec ->
+                        settingsVm.onIntent(
+                            SettingsIntent.UpdateTourProgress(
+                                sectionKey = sec.key,
+                                status = TourStatus.COMPLETED.name,
+                                lastStepId = null,
+                            ),
+                        )
+                        activeAutoTourSection = null
+                    },
+                    onSkip = { sec, lastStepId ->
+                        settingsVm.onIntent(
+                            SettingsIntent.UpdateTourProgress(
+                                sectionKey = sec.key,
+                                status = TourStatus.SKIPPED.name,
+                                lastStepId = lastStepId,
+                            ),
+                        )
+                        activeAutoTourSection = null
+                    },
+                )
+            }
+            if (showUpdateDialog) {
                 AlertDialog(
                     onDismissRequest = { if (!settingsState.isDownloadingUpdate) updateDialogDismissed = true },
                     title = { Text("نسخه جدید ${availUpd.versionTag}") },
@@ -613,4 +697,57 @@ internal fun resolveFabDraftDate(
     2 -> planDate
     3 -> actualToday
     else -> todayDate
+}
+
+internal fun resolveFabDraftDateOrNull(
+    page: Int,
+    todayDate: java.time.LocalDate,
+    calendarDate: java.time.LocalDate,
+    planDate: java.time.LocalDate,
+    actualToday: java.time.LocalDate = java.time.LocalDate.now(),
+    planIsInbox: Boolean = false,
+): java.time.LocalDate? = if (page == 2 && planIsInbox) {
+    null
+} else {
+    resolveFabDraftDate(
+        page = page,
+        todayDate = todayDate,
+        calendarDate = calendarDate,
+        planDate = planDate,
+        actualToday = actualToday,
+    )
+}
+
+internal fun resolveAutoTourSection(
+    settingsLoaded: Boolean,
+    tourProgressLoaded: Boolean,
+    tourAutoEnabled: Boolean,
+    isDemoMode: Boolean,
+    isBlockedByModal: Boolean,
+    overlay: OverlayDest?,
+    page: Int,
+    showReviewBox: Boolean,
+    planViewMode: PlanViewMode,
+    tourProgress: Map<String, Pair<String, String?>>,
+): TourSection? {
+    if (!settingsLoaded || !tourProgressLoaded || !tourAutoEnabled || isDemoMode || isBlockedByModal) {
+        return null
+    }
+    val candidate = when {
+        overlay == OverlayDest.Settings -> TourSection.SETTINGS
+        overlay is OverlayDest.Timer -> TourSection.FOCUS
+        page == 0 -> TourSection.TODAY
+        page == 1 -> TourSection.CALENDAR
+        page == 2 && showReviewBox && planViewMode == PlanViewMode.REVIEW -> TourSection.REVIEW
+        page == 2 -> TourSection.PLAN
+        page == 3 -> TourSection.ANALYTICS
+        else -> null
+    } ?: return null
+
+    val status = tourProgress[candidate.key]?.first
+    return if (status == TourStatus.COMPLETED.name || status == TourStatus.SKIPPED.name) {
+        null
+    } else {
+        candidate
+    }
 }

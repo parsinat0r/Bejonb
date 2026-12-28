@@ -44,12 +44,14 @@ import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
@@ -93,6 +95,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -153,6 +156,11 @@ fun SettingsScreen(
     }
     val openSystemSettings: (() -> Unit) -> Unit = { open ->
         runCatching(open).onFailure { onShowMessage("صفحه تنظیمات سیستم باز نشد") }
+    }
+    val uriHandler = LocalUriHandler.current
+    val openExternalUrl: (String) -> Unit = { targetUrl ->
+        runCatching { uriHandler.openUri(targetUrl) }
+            .onFailure { onShowMessage("باز کردن لینک انجام نشد") }
     }
 
     val planPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -952,6 +960,22 @@ fun SettingsScreen(
                             iconContainerColor = cs.primaryContainer,
                             iconContentColor = cs.onPrimaryContainer,
                             onClick = { showOnboardingReplay = true },
+                        )
+                        SegmentedActionRow(
+                            title = "توسعه‌دهنده",
+                            subtitle = "ساخته‌شده توسط ${"theParsosa".bidiIsolate()} در ${"GitHub".bidiIsolate()}",
+                            icon = Icons.Rounded.Code,
+                            iconContainerColor = cs.primaryContainer,
+                            iconContentColor = cs.onPrimaryContainer,
+                            onClick = { openExternalUrl("https://github.com/theParsosa") },
+                        )
+                        SegmentedActionRow(
+                            title = "حمایت از توسعه‌دهنده",
+                            subtitle = "اگر بجنب به دردت می‌خوره، می‌تونی ازش حمایت کنی.",
+                            icon = Icons.Rounded.Favorite,
+                            iconContainerColor = cs.secondaryContainer,
+                            iconContentColor = cs.onSecondaryContainer,
+                            onClick = { openExternalUrl("https://donito.me/parsinator") },
                         )
                         SegmentedBlock {
                             Column(

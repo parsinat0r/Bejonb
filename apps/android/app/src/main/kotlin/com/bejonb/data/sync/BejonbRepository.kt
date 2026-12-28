@@ -1,6 +1,7 @@
 package com.bejonb.data.sync
 
 import android.content.Context
+import androidx.room.withTransaction
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
@@ -17,6 +18,9 @@ import com.bejonb.data.database.replacePlanManifestAtomically
 import com.bejonb.data.database.toDomain
 import com.bejonb.data.database.toEntity
 import com.bejonb.data.preferences.BejonbPreferences
+import com.bejonb.domain.engine.PlanSections
+import com.bejonb.domain.engine.RecurrenceEditScope
+import com.bejonb.domain.engine.RecurrenceEngine
 import com.bejonb.domain.engine.Sm2Scheduler
 import com.bejonb.domain.model.DayOverride
 import com.bejonb.domain.model.ErrorCard
@@ -39,8 +43,30 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+
+data class BatchMoveRequest(
+    val itemId: String,
+    val fromDate: String?,
+    val toDate: String,
+    val scope: RecurrenceEditScope = RecurrenceEditScope.ALL,
+)
+
+data class BatchMoveUndoState(
+    val previousItems: List<StudyItem>,
+    val createdItemIds: List<String>,
+    val previousCompletions: List<ItemCompletion>,
+    val createdCompletionKeys: List<Pair<String, String>>,
+)
+
+data class ToggleUndoState(
+    val itemId: String,
+    val occurrenceKey: String,
+    val previousCompletion: ItemCompletion?,
+    val previousStatus: StudyItemStatus?,
+)
 
 class BejonbRepository(
     private val context: Context,
@@ -195,6 +221,199 @@ class BejonbRepository(
         enqueueSync(now)
     }
 
+    suspend fun toggleItemCompletionWithUndo(
+        itemId: String,
+        occurrenceKey: String,
+        completed: Boolean,
+        addedMinutes: Int = 0,
+    ): ToggleUndoState? {
+        val now = System.currentTimeMillis()
+        val db = dbHolder.currentDb
+        val undo = db.withTransaction {
+            val dao = db.universalDao()
+            val prevEntity = dao.getStudyItemById(itemId) ?: return@withTransaction null
+            val prevCompletion = dao.getCompletion(itemId, occurrenceKey)?.toDomain()
+            val prevStatus = if (occurrenceKey == ItemCompletion.ONCE) {
+                runCatching { StudyItemStatus.valueOf(prevEntity.status) }.getOrDefault(StudyItemStatus.TODO)
+            } else {
+                null
+            }
+            val next = com.bejonb.feature.plan.buildUpdatedCompletion(
+                previous = prevCompletion,
+                itemId = itemId,
+                occurrenceKey = occurrenceKey,
+                completed = completed,
+                addedMinutes = addedMinutes,
+                nowMs = now,
+            )
+            dao.upsertCompletion(next.toEntity())
+            if (prevStatus != null) {
+                val nextStatus = com.bejonb.feature.plan.resolveItemStatusAfterCompletionToggle(
+                    currentStatus = prevStatus,
+                    completed = completed,
+                )
+                if (nextStatus != prevStatus) {
+                    dao.upsertStudyItem(prevEntity.copy(status = nextStatus.name, updatedAt = now))
+                }
+            }
+            ToggleUndoState(
+                itemId = itemId,
+                occurrenceKey = occurrenceKey,
+                previousCompletion = prevCompletion,
+                previousStatus = prevStatus,
+            )
+        }
+        if (undo != null) enqueueSync(now)
+        return undo
+    }
+
+    suspend fun restoreToggleUndo(undo: ToggleUndoState) {
+        val now = System.currentTimeMillis()
+        val db = dbHolder.currentDb
+        db.withTransaction {
+            val dao = db.universalDao()
+            val prevComp = undo.previousCompletion
+            if (prevComp != null) {
+                dao.upsertCompletion(prevComp.copy(updatedAt = now).toEntity())
+            } else {
+                dao.getCompletion(undo.itemId, undo.occurrenceKey)?.let { current ->
+                    dao.upsertCompletion(current.copy(done = false, completedAt = null, deletedAt = now, updatedAt = now))
+                }
+            }
+            if (undo.previousStatus != null) {
+                dao.getStudyItemById(undo.itemId)?.let { entity ->
+                    dao.upsertStudyItem(entity.copy(status = undo.previousStatus.name, updatedAt = now))
+                }
+            }
+        }
+        enqueueSync(now)
+    }
+
+    suspend fun applyBatchMove(
+        requests: List<BatchMoveRequest>,
+        idGenerator: () -> String = { "item-${UUID.randomUUID()}" },
+    ): Result<BatchMoveUndoState> {
+        if (requests.isEmpty()) return Result.failure(IllegalArgumentException("Empty batch"))
+        val now = System.currentTimeMillis()
+        val db = dbHolder.currentDb
+        return runCatching {
+            val undo = db.withTransaction {
+                val dao = db.universalDao()
+                val allCompletions = dao.getAllCompletions().associate { (it.itemId to it.occurrenceDate) to it.toDomain() }
+                val previousItems = ArrayList<StudyItem>()
+                val createdItemIds = ArrayList<String>()
+                val previousCompletions = ArrayList<ItemCompletion>()
+                val createdCompletionKeys = ArrayList<Pair<String, String>>()
+                val seenIds = HashSet<String>()
+
+                for (req in requests) {
+                    val toDate = LocalDate.parse(req.toDate)
+                    val fromDate = req.fromDate?.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
+                    require(req.fromDate != req.toDate) { "Destination matches source date" }
+                    require(seenIds.add(req.itemId)) { "Duplicate item in batch" }
+
+                    val original = dao.getStudyItemById(req.itemId)?.toDomain()
+                        ?: error("Task no longer exists")
+                    require(original.deletedAt == null && !original.isArchived) { "Task is inactive" }
+
+                    if (!original.isRecurring) {
+                        previousItems += original
+                        val moved = original.copy(
+                            originalDate = original.originalDate ?: original.scheduledDate,
+                            scheduledDate = req.toDate,
+                            updatedAt = now,
+                        )
+                        dao.upsertStudyItem(moved.toEntity())
+                    } else {
+                        require(fromDate != null && RecurrenceEngine.occursOn(original, fromDate)) {
+                            "Recurring occurrence has changed"
+                        }
+                        val allowed = PlanSections.availableMoveScopes(original, fromDate, toDate, allCompletions)
+                        require(req.scope in allowed) { "Requested recurrence scope is not valid" }
+
+                        previousItems += original
+                        val edited = original.copy(scheduledDate = req.toDate)
+                        val splitId = idGenerator()
+                        val rows = RecurrenceEngine.applyScopedEdit(
+                            original = original,
+                            edited = edited,
+                            occurrenceDate = fromDate,
+                            scope = req.scope,
+                            newItemId = splitId,
+                            nowMs = now,
+                        )
+                        if (rows.size == 2) {
+                            val updatedSeries = rows[0].copy(scheduledDate = original.scheduledDate)
+                            val splitItem = rows[1].copy(
+                                scheduledDate = req.toDate,
+                                originalDate = original.originalDate ?: fromDate.toString(),
+                                legacyTaskId = null,
+                            )
+                            createdItemIds += splitItem.id
+                            dao.upsertStudyItem(updatedSeries.toEntity())
+                            dao.upsertStudyItem(splitItem.toEntity())
+
+                            if (req.scope == RecurrenceEditScope.THIS_ONLY) {
+                                val oldKey = original.id to fromDate.toString()
+                                val existingComp = allCompletions[oldKey]?.takeIf { it.deletedAt == null }
+                                if (existingComp != null) {
+                                    previousCompletions += existingComp
+                                    createdCompletionKeys += splitItem.id to ItemCompletion.ONCE
+                                    dao.upsertCompletion(existingComp.copy(deletedAt = now, updatedAt = now).toEntity())
+                                    dao.upsertCompletion(
+                                        existingComp.copy(
+                                            itemId = splitItem.id,
+                                            occurrenceDate = ItemCompletion.ONCE,
+                                            updatedAt = now,
+                                            deletedAt = null,
+                                        ).toEntity(),
+                                    )
+                                }
+                            }
+                        } else {
+                            val moved = rows.single().copy(
+                                scheduledDate = req.toDate,
+                                originalDate = original.originalDate ?: original.scheduledDate,
+                            )
+                            dao.upsertStudyItem(moved.toEntity())
+                        }
+                    }
+                }
+                BatchMoveUndoState(
+                    previousItems = previousItems,
+                    createdItemIds = createdItemIds,
+                    previousCompletions = previousCompletions,
+                    createdCompletionKeys = createdCompletionKeys,
+                )
+            }
+            enqueueSync(now)
+            undo
+        }
+    }
+
+    suspend fun restoreBatchMove(undo: BatchMoveUndoState) {
+        val now = System.currentTimeMillis()
+        val db = dbHolder.currentDb
+        db.withTransaction {
+            val dao = db.universalDao()
+            undo.createdItemIds.forEach { createdId ->
+                dao.softDeleteStudyItem(createdId, now)
+            }
+            undo.previousItems.forEach { prev ->
+                dao.upsertStudyItem(prev.copy(updatedAt = now).toEntity())
+            }
+            undo.createdCompletionKeys.forEach { (itemId, occKey) ->
+                dao.getCompletion(itemId, occKey)?.let { current ->
+                    dao.upsertCompletion(current.copy(deletedAt = now, updatedAt = now))
+                }
+            }
+            undo.previousCompletions.forEach { prev ->
+                dao.upsertCompletion(prev.copy(updatedAt = now).toEntity())
+            }
+        }
+        enqueueSync(now)
+    }
+
     suspend fun moveItemToDate(itemId: String, targetDate: String?) {
         val now = System.currentTimeMillis()
         val dao = dbHolder.currentDb.universalDao()
@@ -231,7 +450,7 @@ class BejonbRepository(
         enqueueSync(now)
     }
 
-    suspend fun updateDayCap(localDate: String, newCapMinutes: Int) {
+    suspend fun updateDayCap(localDate: String, newCapMinutes: Int?) {
         val now = System.currentTimeMillis()
         val userDao = dbHolder.currentDb.userDao()
         val existing = userDao.getAllDayOverrides().firstOrNull { it.localDate == localDate }?.toDomain()

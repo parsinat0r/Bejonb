@@ -52,6 +52,8 @@ data class SettingsUiState(
     val updateStatusText: String? = null,
     val pendingBackupPreview: Pair<Uri, BackupStats>? = null,
     val tourProgress: Map<String, Pair<String, String?>> = emptyMap(),
+    val settingsLoaded: Boolean = false,
+    val tourProgressLoaded: Boolean = false,
 )
 
 sealed interface SettingsIntent {
@@ -136,7 +138,9 @@ class SettingsViewModel(
             }
         }
         prefs.tourProgressBySection
-            .onEach { progress -> updateState { copy(tourProgress = progress) } }
+            .onEach { progress ->
+                updateState { copy(tourProgress = progress, tourProgressLoaded = true) }
+            }
             .launchIn(viewModelScope)
         val aiFlow = if (aiKeyStore != null) {
             combine(aiKeyStore.providerConfig, aiKeyStore.hasApiKey(), isTestingAiFlow) { cfg, hasKey, testing ->
@@ -166,6 +170,7 @@ class SettingsViewModel(
                     isDownloadingUpdate = slice.update.downloading,
                     downloadProgress = slice.update.progress,
                     updateStatusText = slice.update.statusText,
+                    settingsLoaded = true,
                 )
             }
         }.launchIn(viewModelScope)

@@ -112,4 +112,91 @@ class PlanModesTest {
         }
         assertFalse(afterUndo.timeframeItems.any { f -> f.item.id == "math-overdue" })
     }
+
+    @Test
+    fun `inbox completion uses canonical ONCE key and moves task to logbook`() = runBlocking {
+        repo.upsertStudyItem(
+            StudyItem(
+                id = "inbox-1",
+                title = "خرید دفترچه",
+                estimatedMinutes = 15,
+                scheduledDate = null,
+            ),
+        )
+        val initial = withTimeout(5_000) {
+            vm.state.first { it.inboxItems.any { r -> r.item.id == "inbox-1" } }
+        }
+        assertEquals(ItemCompletion.ONCE, initial.inboxItems.single { it.item.id == "inbox-1" }.occurrenceKey)
+
+        vm.onIntent(PlanIntent.ToggleItem("inbox-1", ItemCompletion.ONCE, true))
+        val afterDone = withTimeout(5_000) {
+            vm.state.first { it.inboxItems.none { r -> r.item.id == "inbox-1" } }
+        }
+        assertTrue(afterDone.inboxItems.none { it.item.id == "inbox-1" })
+
+        vm.onIntent(PlanIntent.SetSection(com.bejonb.domain.engine.PlanSection.LOGBOOK))
+        val logbook = withTimeout(5_000) {
+            vm.state.first { it.logbookGroups.any { g -> g.date == null && g.rows.any { r -> r.item.id == "inbox-1" } } }
+        }
+        assertEquals(1, logbook.logbookGroups.single { it.date == null }.rows.size)
+    }
+
+    @Test
+    fun `atomic batch move splits recurring THIS_ONLY, migrates completion, and undo reverses cleanly`() = runBlocking {
+        val today = LocalDate.now()
+        val tomorrow = today.plusDays(1)
+        repo.upsertStudyItem(
+            StudyItem(
+                id = "daily-1",
+                title = "مطالعه روزانه",
+                estimatedMinutes = 25,
+                scheduledDate = today.toString(),
+                recurrence = com.bejonb.domain.model.RecurrenceRule(type = com.bejonb.domain.model.RecurrenceType.DAILY),
+            ),
+        )
+        repo.toggleItemCompletion("daily-1", today.toString(), completed = true, addedMinutes = 20)
+
+        val undo = repo.applyBatchMove(
+            requests = listOf(
+                com.bejonb.data.sync.BatchMoveRequest(
+                    itemId = "daily-1",
+                    fromDate = today.toString(),
+                    toDate = tomorrow.toString(),
+                    scope = com.bejonb.domain.engine.RecurrenceEditScope.THIS_ONLY,
+                ),
+            ),
+            idGenerator = { "daily-1-split" },
+        ).getOrThrow()
+
+        val itemsAfter = repo.studyItems.first().associateBy { it.id }
+        assertTrue(today.toString() in itemsAfter["daily-1"]!!.recurrence!!.skippedDates)
+        assertEquals(tomorrow.toString(), itemsAfter["daily-1-split"]!!.scheduledDate)
+        val compsAfter = repo.completionsMap.first()
+        assertTrue(compsAfter["daily-1-split" to ItemCompletion.ONCE]?.done == true)
+        assertEquals(20, compsAfter["daily-1-split" to ItemCompletion.ONCE]?.actualMinutes)
+
+        repo.restoreBatchMove(undo)
+        val itemsRestored = repo.studyItems.first().associateBy { it.id }
+        assertFalse(today.toString() in itemsRestored["daily-1"]!!.recurrence!!.skippedDates)
+        assertTrue(itemsRestored["daily-1-split"] == null || itemsRestored["daily-1-split"]!!.deletedAt != null)
+        val compsRestored = repo.completionsMap.first()
+        assertTrue(compsRestored["daily-1" to today.toString()]?.done == true)
+        assertEquals(20, compsRestored["daily-1" to today.toString()]?.actualMinutes)
+    }
+
+    @Test
+    fun `nullable day cap resets day override back to default 240`() = runBlocking {
+        val todayStr = LocalDate.now().toString()
+        vm.onIntent(PlanIntent.UpdateDayCap(todayStr, 0))
+        val zeroCap = withTimeout(5_000) {
+            vm.state.first { it.dayGroups.firstOrNull()?.capMinutes == 0 }
+        }
+        assertTrue(zeroCap.dayGroups.first().isClosed)
+
+        vm.onIntent(PlanIntent.UpdateDayCap(todayStr, null))
+        val resetCap = withTimeout(5_000) {
+            vm.state.first { it.dayGroups.firstOrNull()?.capMinutes == 240 }
+        }
+        assertFalse(resetCap.dayGroups.first().isClosed)
+    }
 }

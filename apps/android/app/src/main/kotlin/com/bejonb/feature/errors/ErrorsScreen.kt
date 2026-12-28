@@ -86,6 +86,7 @@ fun ErrorsRoute(
     onShowMessage: (String) -> Unit,
     onShowUndo: (String, () -> Unit) -> Unit = { text, _ -> onShowMessage(text) },
     embedded: Boolean = false,
+    onSessionChange: (Boolean) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showAll by remember { mutableStateOf(false) }
@@ -93,6 +94,10 @@ fun ErrorsRoute(
     // G15: snapshot of due-card ids for the one-at-a-time review session; null = list mode.
     var reviewQueue by rememberSaveable { mutableStateOf<List<String>?>(null) }
     var showPickTaskSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(reviewQueue) {
+        onSessionChange(reviewQueue != null)
+    }
 
     val baseList = if (showAll) state.allCards else state.dueCards
     val subjects = remember(state.allCards, state.availableSubjects) {

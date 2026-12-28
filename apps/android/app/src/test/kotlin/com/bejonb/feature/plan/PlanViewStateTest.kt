@@ -38,4 +38,22 @@ class PlanViewStateTest {
         assertEquals(PlanViewMode.LIST, restored.viewMode)
         assertNull(restored.selectedSubjectId)
     }
+
+    @Test
+    fun `restore validates section and clamps upcomingStart and logbookEnd bounds`() {
+        val today = LocalDate.of(2026, 12, 27)
+        val snap = PlanViewStateSnapshot(
+            selectedDateIso = "2026-12-27",
+            timeframeName = PlanTimeframe.TODAY.name,
+            viewModeName = PlanViewMode.LIST.name,
+            selectedSubjectId = null,
+            sectionName = "UPCOMING",
+            upcomingStartIso = "2026-12-20", // before tomorrow -> clamp to Dec 28
+            logbookEndIso = "2027-01-10", // after today -> clamp to Dec 27
+        )
+        val restored = snap.restore(today, reviewBoxEnabled = false)
+        assertEquals(com.bejonb.domain.engine.PlanSection.UPCOMING, restored.section)
+        assertEquals(LocalDate.of(2026, 12, 28), restored.upcomingStart)
+        assertEquals(today, restored.logbookEnd)
+    }
 }
