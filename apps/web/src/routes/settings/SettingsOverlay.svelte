@@ -720,6 +720,15 @@
             </div>
           {/if}
         </div>
+
+        <a class="row-action joined-item" href="/licenses/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener noreferrer">
+          <span class="badge n"><Icon name="info" size={20} /></span>
+          <span class="copy">
+            <span class="title">مجوزهای متن‌باز</span>
+            <span class="sub">فونت، آیکون‌ها و کتابخانه‌های استفاده‌شده</span>
+          </span>
+          <Icon name="chevron-left" size={20} class="trail" />
+        </a>
       </div>
     {/if}
   </section>
@@ -832,6 +841,7 @@
     border-end-end-radius: 20px;
   }
   .joined-pad, .joined-inner-pad { padding: 12px 16px; }
+  a.row-action { text-decoration: none; }
   .row-action, .switch-row, .notif-row {
     inline-size: 100%;
     max-inline-size: 100%;
