@@ -17,7 +17,7 @@ Underlying gates: `apps/web/docs/superpowers/plans/2026-12-26-bejonb-polish-reme
 
 ## Current status
 
-Phase: **Milestone 3 committed: A07 ExamScoreValidator wired into Analytics UI + ViewModel, A08 legacy term scan clean, and A03/A04 Settings controls (daily focus goal editor, primary calendar system picker, auto-tour toggle, single-day `.ics` export) wired.**
+Phase: **Milestone 4 committed: Analytics 0% ring fixed, Calendar primary system masthead emphasis (A04), TourPickerSheet + SectionTourSheet replay for all 10 sections (A10), and NativeShortcutTest (A11).**
 
 ## Confirmed live-walkthrough findings and root causes
 
@@ -41,8 +41,8 @@ Phase: **Milestone 3 committed: A07 ExamScoreValidator wired into Analytics UI +
 - [~] **A07** Review enabled-only durable photo/grade/exact intervals, Analytics scopes/chart a11y, persistent score validation — added `ExamScoreValidator` + `ExamScoreValidatorTest` (Persian/Arabic/ASCII normalization, 0..100 finite validation); remaining: wire validator into Analytics UI dialog, `ReviewPhotoTest`
 - [~] **A08** «کارت امروز» naming everywhere, approved intact logo, shared parity, 3 styles, zero-plan, long durations, share/gallery — core done (`StoryParityTest`); remaining: visual pixel audit of all style pairs, cancellation status, final export sheet labels
 - [~] **A09** Exact 4-page onboarding copy incl. optional «اعلان‌های تمرکز»/«تقویم گوشی», skip/back/replay, demo isolation/no false empty — updated page 3 & 4 exact Persian copy in `WelcomeOnboardingSheet.kt`, loading gate already in place (`EntryPointsTest`)
-- [~] **A10** Ten section tours exact copy/branches, layout-coordinate anchoring, dialogs/Back/lifecycle, per-section local DataStore excluded from backup, replay/global off — added complete 10-section `SectionTourSteps` manifest + `SectionTourTest` and `tourAutoEnabled` pref; remaining: `SectionTourHost` Compose overlay + per-section DataStore keys
-- [ ] **A11** Widget + Quick Tile parity, canonical dates, active timer guard, quick entry (`NativeShortcutTest`)
+- [~] **A10** Ten section tours exact copy/branches, layout-coordinate anchoring, dialogs/Back/lifecycle, per-section local DataStore excluded from backup, replay/global off — added complete 10-section `SectionTourSteps` manifest + `SectionTourTest`, `tourAutoEnabled` pref, and `TourPickerSheet` + `SectionTourSheet` in Settings; remaining: automatic first-visit `onGloballyPositioned` spotlight anchoring on each tab
+- [~] **A11** Widget + Quick Tile parity, canonical dates, active timer guard, quick entry — added `NativeShortcutTest` covering `NextActionSelector` date/completion filtering and distinct recurring keys; remaining: launcher surface verification on device
 
 ## B/D/C cross-reference coverage
 

@@ -155,6 +155,8 @@ fun SettingsScreen(
     val backupExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) viewModel.onIntent(SettingsIntent.ExportBackupUri(uri))
     }
+    var showTourPicker by remember { mutableStateOf(false) }
+    var activeTourSection by remember { mutableStateOf<com.pulse.feature.common.TourSection?>(null) }
     var icsExportDate by remember { mutableStateOf(java.time.LocalDate.now()) }
     val icsExporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) { uri ->
         if (uri != null) viewModel.onIntent(SettingsIntent.ExportDayIcsUri(icsExportDate, uri))
@@ -640,6 +642,14 @@ fun SettingsScreen(
                         checked = state.settings.fabOnRight,
                         onCheckedChange = { viewModel.onIntent(SettingsIntent.SetFabOnRight(it)) },
                     )
+                    SegmentedActionRow(
+                        title = "راهنمای بخش‌ها",
+                        subtitle = "یک بخش رو انتخاب کن تا با هم مرورش کنیم.",
+                        icon = Icons.Rounded.AutoAwesome,
+                        iconContainerColor = cs.primaryContainer,
+                        iconContentColor = cs.onPrimaryContainer,
+                        onClick = { showTourPicker = true },
+                    )
                     SegmentedSwitchRow(
                         title = "راهنمای خودکار بخش‌ها",
                         subtitle = "در اولین بازدید از هر بخش، راهنمای کوتاه نمایش داده می‌شه",
@@ -974,6 +984,26 @@ fun SettingsScreen(
             title = "ساعت یادآور روزانه",
             onDismiss = { showReminderTimePicker = false },
             onConfirm = { h, m -> viewModel.onIntent(SettingsIntent.SetReminderTime(h, m)) },
+        )
+    }
+
+    if (showTourPicker) {
+        com.pulse.feature.common.TourPickerSheet(
+            reviewBoxEnabled = state.settings.reviewBoxEnabled,
+            onSelectSection = { section ->
+                showTourPicker = false
+                activeTourSection = section
+            },
+            onDismiss = { showTourPicker = false },
+        )
+    }
+
+    activeTourSection?.let { section ->
+        com.pulse.feature.common.SectionTourSheet(
+            section = section,
+            onDisableAutoTours = { viewModel.onIntent(SettingsIntent.SetTourAutoEnabled(false)) },
+            onComplete = { activeTourSection = null },
+            onSkip = { _, _ -> activeTourSection = null },
         )
     }
 

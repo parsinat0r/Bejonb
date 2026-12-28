@@ -174,10 +174,23 @@ fun CalendarScreen(
                         .padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    val primaryIsGregorian = state.primaryCalendarSystem == "gregorian"
+                    val primaryIsHijri = state.primaryCalendarSystem == "hijri"
+                    val primaryText = when {
+                        primaryIsGregorian -> "\u2066${state.gregorianEn}\u2069"
+                        primaryIsHijri -> state.hijriLong
+                        else -> state.jalaliLong
+                    }
                     Text(
-                        text = state.jalaliLong,
-                        style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold,
+                        text = primaryText,
+                        style = if (primaryIsGregorian) {
+                            MaterialTheme.typography.headlineLarge.copy(
+                                fontFamily = FontFamily.SansSerif,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        } else {
+                            MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
+                        },
                         color = cs.primary,
                     )
                     HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.6f))
@@ -187,18 +200,49 @@ fun CalendarScreen(
                             .height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        AlmanacColumn(
-                            label = "میلادی",
-                            value = "\u2066${state.gregorianEn}\u2069",
-                            isLatin = true,
-                            modifier = Modifier.weight(1f),
-                        )
-                        VerticalDivider(color = cs.outlineVariant.copy(alpha = 0.6f))
-                        AlmanacColumn(
-                            label = "قمری",
-                            value = state.hijriLong,
-                            modifier = Modifier.weight(1f),
-                        )
+                        when {
+                            primaryIsGregorian -> {
+                                AlmanacColumn(
+                                    label = "شمسی",
+                                    value = state.jalaliLong,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                VerticalDivider(color = cs.outlineVariant.copy(alpha = 0.6f))
+                                AlmanacColumn(
+                                    label = "قمری",
+                                    value = state.hijriLong,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            primaryIsHijri -> {
+                                AlmanacColumn(
+                                    label = "شمسی",
+                                    value = state.jalaliLong,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                VerticalDivider(color = cs.outlineVariant.copy(alpha = 0.6f))
+                                AlmanacColumn(
+                                    label = "میلادی",
+                                    value = "\u2066${state.gregorianEn}\u2069",
+                                    isLatin = true,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            else -> {
+                                AlmanacColumn(
+                                    label = "میلادی",
+                                    value = "\u2066${state.gregorianEn}\u2069",
+                                    isLatin = true,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                VerticalDivider(color = cs.outlineVariant.copy(alpha = 0.6f))
+                                AlmanacColumn(
+                                    label = "قمری",
+                                    value = state.hijriLong,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
                     }
                 }
             }

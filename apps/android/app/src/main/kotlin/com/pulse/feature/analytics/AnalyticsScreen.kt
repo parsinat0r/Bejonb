@@ -156,6 +156,8 @@ fun AnalyticsRoute(
                     ) {
                         CircularWavyProgressIndicator(
                             progress = { state.overallFraction },
+                            color = cs.onPrimaryContainer,
+                            trackColor = cs.onPrimaryContainer.copy(alpha = 0.22f),
                             modifier = Modifier.size(64.dp),
                         )
                         Column(modifier = Modifier.weight(1f)) {
