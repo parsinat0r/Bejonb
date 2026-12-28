@@ -1,4 +1,4 @@
-package com.pulse.ui.designsystem
+package com.bejonb.ui.designsystem
 
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.MutatePriority
@@ -86,7 +86,7 @@ fun SwipeRow(
             .coerceIn(-thresholdPx * MAX_OVERSHOOT, thresholdPx * MAX_OVERSHOOT)
         offsetPx = next
         val crossed = abs(next) >= thresholdPx
-        if (crossed && !haptic[0]) PulseHaptics.swipeThreshold(view)
+        if (crossed && !haptic[0]) BejonbHaptics.swipeThreshold(view)
         haptic[0] = crossed
     }
 

@@ -1,4 +1,4 @@
-package com.pulse.domain.text
+package com.bejonb.domain.text
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

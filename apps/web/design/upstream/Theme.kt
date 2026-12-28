@@ -1,4 +1,4 @@
-package com.pulse.ui.designsystem
+package com.bejonb.ui.designsystem
 
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
@@ -25,7 +25,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 
 @Immutable
-data class PulseAccentPreset(
+data class BejonbAccentPreset(
     val id: String,
     val labelFa: String,
     val swatchLight: Color,
@@ -35,7 +35,7 @@ data class PulseAccentPreset(
 )
 
 // Signature Bejonb Brand Palette — Indigo Dawn & Persian Rose
-private val PulseBrandLightColors = lightColorScheme(
+private val BejonbBrandLightColors = lightColorScheme(
     primary = Color(0xFF243150),             // Indigo Dawn (calm, distinctive, authoritative)
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFDCE3F5),
@@ -63,7 +63,7 @@ private val PulseBrandLightColors = lightColorScheme(
     outlineVariant = Color(0xFFCBC1C6),
 )
 
-private val PulseBrandDarkColors = darkColorScheme(
+private val BejonbBrandDarkColors = darkColorScheme(
     primary = Color(0xFFB5C7F2),             // Dawn Periwinkle-Indigo
     onPrimary = Color(0xFF162442),
     primaryContainer = Color(0xFF2B3B61),
@@ -476,15 +476,15 @@ private val WarmPaperDarkColors = darkColorScheme(
     outlineVariant = Color(0xFF4C4941),
 )
 
-val PulseAccentPresets: List<PulseAccentPreset> = listOf(
-    PulseAccentPreset("pulse", "بجنب", Color(0xFF243150), Color(0xFFF48FA0), PulseBrandLightColors, PulseBrandDarkColors),
-    PulseAccentPreset("lavender", "یاسی آرام", Color(0xFF6750A4), Color(0xFFCDBCFF), PastelLightColors, PastelDarkColors),
-    PulseAccentPreset("warm_paper", "کاغذ گرم", Color(0xFFB45235), Color(0xFFD9957E), WarmPaperLightColors, WarmPaperDarkColors),
-    PulseAccentPreset("iris", "نیلی زد", Color(0xFF5646D6), Color(0xFFC7BFFF), IrisLightColors, IrisDarkColors),
-    PulseAccentPreset("teal", "سبز آبی", Color(0xFF00796B), Color(0xFF6CD9CA), TealLightColors, TealDarkColors),
-    PulseAccentPreset("ocean", "اقیانوس", Color(0xFF1E63D0), Color(0xFFAAC7FF), OceanLightColors, OceanDarkColors),
-    PulseAccentPreset("rose", "رز پاستلی", Color(0xFFB2396A), Color(0xFFFFB0C8), RoseLightColors, RoseDarkColors),
-    PulseAccentPreset("amber", "کهربایی", Color(0xFF9E5D0E), Color(0xFFFFB870), AmberLightColors, AmberDarkColors),
+val BejonbAccentPresets: List<BejonbAccentPreset> = listOf(
+    BejonbAccentPreset("bejonb", "بجنب", Color(0xFF243150), Color(0xFFF48FA0), BejonbBrandLightColors, BejonbBrandDarkColors),
+    BejonbAccentPreset("lavender", "یاسی آرام", Color(0xFF6750A4), Color(0xFFCDBCFF), PastelLightColors, PastelDarkColors),
+    BejonbAccentPreset("warm_paper", "کاغذ گرم", Color(0xFFB45235), Color(0xFFD9957E), WarmPaperLightColors, WarmPaperDarkColors),
+    BejonbAccentPreset("iris", "نیلی زد", Color(0xFF5646D6), Color(0xFFC7BFFF), IrisLightColors, IrisDarkColors),
+    BejonbAccentPreset("teal", "سبز آبی", Color(0xFF00796B), Color(0xFF6CD9CA), TealLightColors, TealDarkColors),
+    BejonbAccentPreset("ocean", "اقیانوس", Color(0xFF1E63D0), Color(0xFFAAC7FF), OceanLightColors, OceanDarkColors),
+    BejonbAccentPreset("rose", "رز پاستلی", Color(0xFFB2396A), Color(0xFFFFB0C8), RoseLightColors, RoseDarkColors),
+    BejonbAccentPreset("amber", "کهربایی", Color(0xFF9E5D0E), Color(0xFFFFB870), AmberLightColors, AmberDarkColors),
 )
 
 private val InstantMotion = object : MotionScheme {
@@ -549,16 +549,16 @@ private fun rememberAnimatedColorScheme(
 }
 
 val LocalCalmMotion = staticCompositionLocalOf { false }
-val LocalPulseLightColorScheme = staticCompositionLocalOf { PulseBrandLightColors }
-val LocalPulseDarkColorScheme = staticCompositionLocalOf { PulseBrandDarkColors }
+val LocalBejonbLightColorScheme = staticCompositionLocalOf { BejonbBrandLightColors }
+val LocalBejonbDarkColorScheme = staticCompositionLocalOf { BejonbBrandDarkColors }
 
 @Composable
-fun PulseTheme(
+fun BejonbTheme(
     darkMode: String = "system",
     oledBlack: Boolean = false,
     dynamicColor: Boolean = false,
     calmMotion: Boolean = false,
-    accentPreset: String = "pulse",
+    accentPreset: String = "bejonb",
     content: @Composable () -> Unit,
 ) {
     val isDark = when (darkMode) {
@@ -567,7 +567,7 @@ fun PulseTheme(
         else -> isSystemInDarkTheme()
     }
     val context = LocalContext.current
-    val preset = PulseAccentPresets.firstOrNull { it.id == accentPreset } ?: PulseAccentPresets.first()
+    val preset = BejonbAccentPresets.firstOrNull { it.id == accentPreset } ?: BejonbAccentPresets.first()
     val useDynamic = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val lightBase = (if (useDynamic) dynamicLightColorScheme(context) else preset.light).dusk()
     val darkBase = (if (useDynamic) dynamicDarkColorScheme(context) else preset.dark).let {
@@ -579,13 +579,13 @@ fun PulseTheme(
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
         LocalCalmMotion provides calmMotion,
-        LocalPulseLightColorScheme provides lightBase,
-        LocalPulseDarkColorScheme provides darkBase,
+        LocalBejonbLightColorScheme provides lightBase,
+        LocalBejonbDarkColorScheme provides darkBase,
     ) {
         MaterialExpressiveTheme(
             colorScheme = scheme,
             motionScheme = if (calmMotion) InstantMotion else MotionScheme.expressive(),
-            typography = PulseTypography,
+            typography = BejonbTypography,
             content = content,
         )
     }

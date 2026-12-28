@@ -1,6 +1,6 @@
 {
   "commit": "2b6c62a",
-  "source": "core/domain/src/test/kotlin/com/pulse/domain/text/PersianTaskNlpParserTest.kt",
+  "source": "core/domain/src/test/kotlin/com/bejonb/domain/text/PersianTaskNlpParserTest.kt",
   "blob": "7d6f9f7d1f523a626de7be69478da14c1dbb86f2",
   "cases": [
     {

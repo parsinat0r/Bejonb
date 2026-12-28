@@ -1,4 +1,4 @@
-package com.pulse.ui.designsystem
+package com.bejonb.ui.designsystem
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -56,12 +56,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.pulse.domain.date.HijriCalendar
-import com.pulse.domain.date.IranianHolidays
-import com.pulse.domain.date.JalaliCalendar
-import com.pulse.domain.date.JalaliDate
-import com.pulse.domain.text.toPersianDigits
-import com.pulse.domain.text.toPersianDuration
+import com.bejonb.domain.date.HijriCalendar
+import com.bejonb.domain.date.IranianHolidays
+import com.bejonb.domain.date.JalaliCalendar
+import com.bejonb.domain.date.JalaliDate
+import com.bejonb.domain.text.toPersianDigits
+import com.bejonb.domain.text.toPersianDuration
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -121,7 +121,7 @@ fun JalaliMonthCalendar(
     }
 
     fun stepMonth(delta: Int) {
-        PulseHaptics.tap(view)
+        BejonbHaptics.tap(view)
         slideDirection = if (delta >= 0) 1 else -1
         var m = displayedMonth + delta
         var y = displayedYear
@@ -206,7 +206,7 @@ fun JalaliMonthCalendar(
                 if (showTodayJumpButton && showTodayJump) {
                     TextButton(
                         onClick = {
-                            PulseHaptics.tap(view)
+                            BejonbHaptics.tap(view)
                             val oldKey = displayedYear * 12 + displayedMonth
                             val newKey = todayJalali.year * 12 + todayJalali.month
                             slideDirection = if (newKey >= oldKey) 1 else -1
@@ -308,7 +308,7 @@ fun JalaliMonthCalendar(
                                         hasExternalEvent = cellDateKey in eventDates,
                                         showTriCalendarDigits = showTriCalendarDigits,
                                         onClick = {
-                                            PulseHaptics.tap(view)
+                                            BejonbHaptics.tap(view)
                                             onSelectDate(cellDateKey)
                                         },
                                         modifier = Modifier.weight(1f),
@@ -327,7 +327,7 @@ fun JalaliMonthCalendar(
                 val isFriday = remember(selectedLocal) { selectedLocal.dayOfWeek == DayOfWeek.FRIDAY }
 
                 Surface(
-                    shape = PulseShapes.Control,
+                    shape = BejonbShapes.Control,
                     color = cs.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -424,7 +424,7 @@ private fun CalendarDayCell(
         else -> null
     }
 
-    val shape = PulseShapes.Chip
+    val shape = BejonbShapes.Chip
     val a11yLabel = buildString {
         append(dayNumber.toPersianDigits())
         if (isToday) append(" امروز")

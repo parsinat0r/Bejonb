@@ -1,8 +1,8 @@
-package com.pulse.feature.today
+package com.bejonb.feature.today
 
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.BorderStroke
-import com.pulse.ui.designsystem.PulseShapes
+import com.bejonb.ui.designsystem.BejonbShapes
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.rounded.EventAvailable
@@ -10,8 +10,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.produceState
-import com.pulse.data.sync.SyncStatus
-import com.pulse.data.sync.SyncPhase
+import com.bejonb.data.sync.SyncStatus
+import com.bejonb.data.sync.SyncPhase
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.Layout
@@ -41,7 +41,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import android.os.Build
 import android.content.pm.PackageManager
 import android.Manifest
-import com.pulse.ui.designsystem.swipeRowActionsSemantics
+import com.bejonb.ui.designsystem.swipeRowActionsSemantics
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope
@@ -60,7 +60,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.input.pointer.pointerInput
-import com.pulse.ui.designsystem.LocalCalmMotion
+import com.bejonb.ui.designsystem.LocalCalmMotion
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.ripple
 import androidx.compose.animation.fadeIn
@@ -156,37 +156,37 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.FloatingActionButton
-import com.pulse.domain.engine.ResolvedStudyOccurrence
-import com.pulse.domain.model.StudyItem
-import com.pulse.domain.model.TaskPriority
-import com.pulse.domain.text.bidiIsolate
-import com.pulse.domain.text.toPersianDigits
-import com.pulse.domain.text.toPersianDuration
-import com.pulse.domain.text.toPersianDurationCompact
-import com.pulse.feature.ai.AiAssistantSheet
-import com.pulse.feature.ai.AiAssistantViewModel
-import com.pulse.feature.common.SubjectManagerSheet
-import com.pulse.feature.common.TaskEditorSheet
-import com.pulse.feature.common.WelcomeOnboardingSheet
-import com.pulse.feature.common.subjectPaletteFor
-import com.pulse.ui.designsystem.BentoStatTile
-import com.pulse.ui.designsystem.CalendarDayUiMarker
-import com.pulse.ui.designsystem.CelebrationBurst
-import com.pulse.ui.designsystem.HeroFactChip
-import com.pulse.ui.designsystem.JalaliMonthCalendar
-import com.pulse.ui.designsystem.MorphBlob
-import com.pulse.ui.designsystem.PulseHaptics
-import com.pulse.ui.designsystem.RollingCounter
-import com.pulse.ui.designsystem.StatusPill
-import com.pulse.ui.designsystem.StudyStoryData
-import com.pulse.ui.designsystem.StudyStorySheet
-import com.pulse.ui.designsystem.SwipeRow
-import com.pulse.ui.designsystem.expressiveMotif
-import com.pulse.ui.designsystem.rememberSegmentedItemShape
-import com.pulse.ui.designsystem.reveal
-import com.pulse.ui.designsystem.segmentedItemShape
-import com.pulse.ui.designsystem.springClick
-import com.pulse.ui.designsystem.tabular
+import com.bejonb.domain.engine.ResolvedStudyOccurrence
+import com.bejonb.domain.model.StudyItem
+import com.bejonb.domain.model.TaskPriority
+import com.bejonb.domain.text.bidiIsolate
+import com.bejonb.domain.text.toPersianDigits
+import com.bejonb.domain.text.toPersianDuration
+import com.bejonb.domain.text.toPersianDurationCompact
+import com.bejonb.feature.ai.AiAssistantSheet
+import com.bejonb.feature.ai.AiAssistantViewModel
+import com.bejonb.feature.common.SubjectManagerSheet
+import com.bejonb.feature.common.TaskEditorSheet
+import com.bejonb.feature.common.WelcomeOnboardingSheet
+import com.bejonb.feature.common.subjectPaletteFor
+import com.bejonb.ui.designsystem.BentoStatTile
+import com.bejonb.ui.designsystem.CalendarDayUiMarker
+import com.bejonb.ui.designsystem.CelebrationBurst
+import com.bejonb.ui.designsystem.HeroFactChip
+import com.bejonb.ui.designsystem.JalaliMonthCalendar
+import com.bejonb.ui.designsystem.MorphBlob
+import com.bejonb.ui.designsystem.BejonbHaptics
+import com.bejonb.ui.designsystem.RollingCounter
+import com.bejonb.ui.designsystem.StatusPill
+import com.bejonb.ui.designsystem.StudyStoryData
+import com.bejonb.ui.designsystem.StudyStorySheet
+import com.bejonb.ui.designsystem.SwipeRow
+import com.bejonb.ui.designsystem.expressiveMotif
+import com.bejonb.ui.designsystem.rememberSegmentedItemShape
+import com.bejonb.ui.designsystem.reveal
+import com.bejonb.ui.designsystem.segmentedItemShape
+import com.bejonb.ui.designsystem.springClick
+import com.bejonb.ui.designsystem.tabular
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -233,7 +233,7 @@ fun TodayRoute(
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                TodayEffect.PlayFloorCelebrationHaptic -> PulseHaptics.floorCelebration(view)
+                TodayEffect.PlayFloorCelebrationHaptic -> BejonbHaptics.floorCelebration(view)
                 is TodayEffect.OpenTimer -> onOpenTimer(effect.itemId?.hashCode() ?: -1)
                 is TodayEffect.ShowMessage -> onShowMessage(effect.text)
                 is TodayEffect.ShowUndo -> onShowUndo(effect.text) { viewModel.onIntent(effect.undo) }
@@ -484,7 +484,7 @@ fun TodayScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 10.dp),
-                        shape = PulseShapes.Control,
+                        shape = BejonbShapes.Control,
                         color = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.tertiary,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)),
@@ -647,7 +647,7 @@ fun TodayScreen(
                 item(key = "completed-header") {
                     Surface(
                         onClick = { onIntent(TodayIntent.ToggleShowCompleted) },
-                        shape = PulseShapes.Control,
+                        shape = BejonbShapes.Control,
                         color = Color.Transparent,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -762,24 +762,24 @@ fun TodayScreen(
         )
     }
 
-    val pendingRecovery by com.pulse.system.FocusTimerService.pendingRecovery.collectAsStateWithLifecycle()
+    val pendingRecovery by com.bejonb.system.FocusTimerService.pendingRecovery.collectAsStateWithLifecycle()
     pendingRecovery?.let { rec ->
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val remainMins = (rec.remainingSecondsAtSave / 60).coerceAtLeast(1)
         AlertDialog(
-            onDismissRequest = { com.pulse.system.FocusTimerService.dismissRecovery(ctx) },
+            onDismissRequest = { com.bejonb.system.FocusTimerService.dismissRecovery(ctx) },
             title = { Text("یه جلسه‌ی تمرکز نیمه‌کاره داری") },
             text = {
                 val label = rec.taskTitle.takeIf { it.isNotBlank() }?.let { "«${it.bidiIsolate()}» · " }.orEmpty()
                 Text("${label}${remainMins.toPersianDigits()} دقیقه از آخرین وضعیت مطمئن باقی مونده بود. می‌خوای ادامه‌ش بدی؟")
             },
             confirmButton = {
-                Button(onClick = { com.pulse.system.FocusTimerService.resumeRecovery(ctx) }) {
+                Button(onClick = { com.bejonb.system.FocusTimerService.resumeRecovery(ctx) }) {
                     Text("ادامه بده")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { com.pulse.system.FocusTimerService.dismissRecovery(ctx) }) {
+                TextButton(onClick = { com.bejonb.system.FocusTimerService.dismissRecovery(ctx) }) {
                     Text("نادیده بگیر")
                 }
             },
@@ -941,7 +941,7 @@ private fun TodayHeroCard(
         prevFloorComplete = state.isFloorComplete
     }
 
-    val heroShape = PulseShapes.Hero
+    val heroShape = BejonbShapes.Hero
     val bgColor by animateColorAsState(
         targetValue = when {
             state.examBanner != null -> cs.tertiaryContainer
@@ -1109,7 +1109,7 @@ private fun TodayHeroCard(
                         if (state.totalFloorMinutes > 0) {
                         HeroFactChip(
                             onClick = {
-                                PulseHaptics.tap(view)
+                                BejonbHaptics.tap(view)
                                 detailsExpanded = !detailsExpanded
                             },
                             containerColor = contentColor.copy(alpha = 0.10f),
@@ -1125,7 +1125,7 @@ private fun TodayHeroCard(
                         if (subjectTotals.isNotEmpty()) {
                             HeroFactChip(
                                 onClick = {
-                                    PulseHaptics.tap(view)
+                                    BejonbHaptics.tap(view)
                                     detailsExpanded = !detailsExpanded
                                 },
                                 containerColor = contentColor.copy(alpha = 0.10f),
@@ -1232,7 +1232,7 @@ private fun TodayHeroCard(
                                     subjectTotals.forEach { (subject, pair) ->
                                         val (done, total) = pair
                                         Surface(
-                                            shape = PulseShapes.Chip,
+                                            shape = BejonbShapes.Chip,
                                             color = cs.surface.copy(alpha = 0.55f),
                                             contentColor = cs.onSurface,
                                         ) {
@@ -1247,10 +1247,10 @@ private fun TodayHeroCard(
                             }
                             Surface(
                                 onClick = {
-                                    PulseHaptics.tap(view)
+                                    BejonbHaptics.tap(view)
                                     onOpenStoryCard()
                                 },
-                                shape = PulseShapes.Chip,
+                                shape = BejonbShapes.Chip,
                                 color = cs.surface.copy(alpha = 0.72f),
                                 contentColor = cs.onSurface,
                             ) {
@@ -1294,13 +1294,13 @@ private fun UpNextCard(
         modifier = Modifier
             .fillMaxWidth()
             .springClick(onClick = onStartFocus),
-        shape = PulseShapes.Card,
+        shape = BejonbShapes.Card,
         color = cs.surfaceContainerHigh,
         contentColor = cs.onSurface,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(com.pulse.R.drawable.img_walking_steps),
+                painter = androidx.compose.ui.res.painterResource(com.bejonb.R.drawable.img_walking_steps),
                 contentDescription = null,
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(cs.primary),
                 alpha = 0.14f,
@@ -1382,7 +1382,7 @@ private fun TodayInsightBar(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = PulseShapes.Control,
+        shape = BejonbShapes.Control,
         color = Color.Transparent,
     ) {
         FlowRow(
@@ -1526,7 +1526,7 @@ private fun TaskRowCard(
                 role = Role.Button,
                 onClickLabel = "نمایش جزئیات",
             ) {
-                PulseHaptics.tap(view)
+                BejonbHaptics.tap(view)
                 onOpenDetails()
             }
             .swipeRowActionsSemantics(),
@@ -1789,7 +1789,7 @@ private fun WeekDayCell(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val shape = PulseShapes.Chip
+    val shape = BejonbShapes.Chip
     val fg = when {
         chip.isSelected -> scheme.onPrimary
         chip.isRedDay -> scheme.error
@@ -1895,7 +1895,7 @@ private fun relativeSyncLabel(atMs: Long, nowMs: Long): String {
 
 @Composable
 private fun CalendarEventsTodayBanner(
-    events: List<com.pulse.domain.model.ExternalCalendarEvent>,
+    events: List<com.bejonb.domain.model.ExternalCalendarEvent>,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }

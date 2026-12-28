@@ -1,6 +1,6 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
-import com.pulse.domain.model.StudySession
+import com.bejonb.domain.model.StudySession
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate

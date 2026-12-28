@@ -2,8 +2,8 @@
   "source": {
     "commit": "2b6c62a",
     "files": [
-      "core/domain/src/main/kotlin/com/pulse/domain/engine/FocusSessionRecovery.kt",
-      "app/src/main/kotlin/com/pulse/system/FocusTimerStore.kt"
+      "core/domain/src/main/kotlin/com/bejonb/domain/engine/FocusSessionRecovery.kt",
+      "app/src/main/kotlin/com/bejonb/system/FocusTimerStore.kt"
     ]
   },
   "defaults": {

@@ -39,10 +39,10 @@ function role(tokens: Record<string, string>, key: string): string {
  */
 export function resolveStoryPalette(
   style: StudyStoryStyle,
-  preset: AccentId = 'pulse',
+  preset: AccentId = 'bejonb',
   scheme: Scheme = 'light',
 ): StoryCardPalette {
-  const entry = themes.presets[preset] ?? themes.presets.pulse;
+  const entry = themes.presets[preset] ?? themes.presets.bejonb;
   const light = entry.light;
   const dark = entry.dark;
   const current = scheme === 'dark' ? dark : light;

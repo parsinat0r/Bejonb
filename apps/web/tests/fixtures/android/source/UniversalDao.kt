@@ -1,4 +1,4 @@
-package com.pulse.data.database
+package com.bejonb.data.database
 
 import androidx.room.Dao
 import androidx.room.Insert

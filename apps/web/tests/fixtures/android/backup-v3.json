@@ -69,7 +69,7 @@
     "oledBlack": false,
     "dynamicColor": true,
     "calmMotion": false,
-    "accentPreset": "pulse",
+    "accentPreset": "bejonb",
     "soundEffectsEnabled": true,
     "ambientNoiseMode": "rain",
     "finishBellStyle": "chime",

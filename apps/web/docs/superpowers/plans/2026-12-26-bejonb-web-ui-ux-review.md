@@ -14,7 +14,7 @@
 
 The strongest screen is the running timer (18/20). One large number tells you where you are, one dominant button pauses it, and every secondary action has a name. Apply that hierarchy to Today and Plan. The biggest remaining cost is the space spent on controls before a person can see their work.
 
-[Open the comparison gallery](/Users/parsosa/.codex/visualizations/2026/12/25/01a2af36-d26d-7942-a290-f016ef7898a4/remediation/index.html). Reviewed 58 VP24 and 56 local frames, pulse light and dark, 390 × 844, entry `index-BB9-SIFx.js`. Numbers below refer to **local** frames. Case 23 is a VP24-only paint diagnostic. The gallery is local to the original machine. U01 reproduces the current views elsewhere.
+[Open the comparison gallery](/Users/parsosa/.codex/visualizations/2026/12/25/01a2af36-d26d-7942-a290-f016ef7898a4/remediation/index.html). Reviewed 58 VP24 and 56 local frames, bejonb light and dark, 390 × 844, entry `index-BB9-SIFx.js`. Numbers below refer to **local** frames. Case 23 is a VP24-only paint diagnostic. The gallery is local to the original machine. U01 reproduces the current views elsewhere.
 
 | Evidence | What works | What still gets in the way |
 |---|---|---|

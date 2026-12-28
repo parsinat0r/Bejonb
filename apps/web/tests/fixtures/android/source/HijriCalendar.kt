@@ -1,6 +1,6 @@
-package com.pulse.domain.date
+package com.bejonb.domain.date
 
-import com.pulse.domain.text.toPersianDigits
+import com.bejonb.domain.text.toPersianDigits
 import java.time.LocalDate
 import kotlin.math.floor
 

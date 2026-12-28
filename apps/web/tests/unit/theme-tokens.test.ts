@@ -18,7 +18,7 @@ function fakeRoot() {
 describe('theme tokens', () => {
   it('exposes the Android accent order and all eight presets', () => {
     expect([...accentIds]).toEqual([
-      'pulse',
+      'bejonb',
       'lavender',
       'warm_paper',
       'iris',
@@ -28,7 +28,7 @@ describe('theme tokens', () => {
       'amber',
     ]);
     expect(Object.keys(themes.presets)).toEqual([...accentIds]);
-    expect(presetLabels.pulse).toBe('بجنب');
+    expect(presetLabels.bejonb).toBe('بجنب');
     expect(presetLabels.warm_paper).toBe('کاغذ گرم');
   });
 
@@ -42,7 +42,7 @@ describe('theme tokens', () => {
 
   it('overrides only dark surface roles for dark + OLED', () => {
     const root = fakeRoot();
-    applyTheme(root as unknown as HTMLElement, { accent: 'pulse', scheme: 'dark', oledBlack: true });
+    applyTheme(root as unknown as HTMLElement, { accent: 'bejonb', scheme: 'dark', oledBlack: true });
     expect(root.properties.get('--md-background')).toBe('#000');
     expect(root.properties.get('--md-surface')).toBe('#000');
     expect(root.properties.get('--md-surface-container-lowest')).toBe('#000');
@@ -56,12 +56,12 @@ describe('theme tokens', () => {
 
   it('does not apply OLED overrides in light mode or when OLED is off', () => {
     const root = fakeRoot();
-    applyTheme(root as unknown as HTMLElement, { accent: 'pulse', scheme: 'dark', oledBlack: false });
+    applyTheme(root as unknown as HTMLElement, { accent: 'bejonb', scheme: 'dark', oledBlack: false });
     expect(root.properties.size).toBe(0);
-    applyTheme(root as unknown as HTMLElement, { accent: 'pulse', scheme: 'light', oledBlack: true });
+    applyTheme(root as unknown as HTMLElement, { accent: 'bejonb', scheme: 'light', oledBlack: true });
     expect(root.properties.size).toBe(0);
-    applyTheme(root as unknown as HTMLElement, { accent: 'pulse', scheme: 'dark', oledBlack: true });
-    applyTheme(root as unknown as HTMLElement, { accent: 'pulse', scheme: 'dark', oledBlack: false });
+    applyTheme(root as unknown as HTMLElement, { accent: 'bejonb', scheme: 'dark', oledBlack: true });
+    applyTheme(root as unknown as HTMLElement, { accent: 'bejonb', scheme: 'dark', oledBlack: false });
     expect(root.properties.size).toBe(0);
   });
 

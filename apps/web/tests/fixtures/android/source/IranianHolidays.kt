@@ -1,4 +1,4 @@
-package com.pulse.domain.date
+package com.bejonb.domain.date
 
 import java.time.DayOfWeek
 import java.time.LocalDate

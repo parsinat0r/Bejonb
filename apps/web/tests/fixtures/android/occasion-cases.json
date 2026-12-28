@@ -2,10 +2,10 @@
   "source": {
     "commit": "2b6c62a",
     "files": [
-      "core/domain/src/main/kotlin/com/pulse/domain/date/CalendarOccasions.kt",
-      "core/domain/src/main/kotlin/com/pulse/domain/date/IranianHolidays.kt",
-      "core/domain/src/test/kotlin/com/pulse/domain/date/CalendarOccasionsTest.kt",
-      "core/domain/src/test/kotlin/com/pulse/domain/engine/StudyRhythmAndHolidayTest.kt"
+      "core/domain/src/main/kotlin/com/bejonb/domain/date/CalendarOccasions.kt",
+      "core/domain/src/main/kotlin/com/bejonb/domain/date/IranianHolidays.kt",
+      "core/domain/src/test/kotlin/com/bejonb/domain/date/CalendarOccasionsTest.kt",
+      "core/domain/src/test/kotlin/com/bejonb/domain/engine/StudyRhythmAndHolidayTest.kt"
     ]
   },
   "cases": [

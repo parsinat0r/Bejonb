@@ -1,4 +1,4 @@
-package com.pulse.feature.today
+package com.bejonb.feature.today
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -44,14 +44,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.pulse.domain.date.JalaliCalendar
-import com.pulse.domain.engine.ResolvedStudyOccurrence
-import com.pulse.domain.engine.SmartBacklogPlanner
-import com.pulse.domain.text.bidiIsolate
-import com.pulse.domain.text.toPersianDigits
-import com.pulse.domain.text.toPersianDurationCompact
-import com.pulse.ui.designsystem.PulseDatePickerDialog
-import com.pulse.ui.designsystem.segmentedItemShape
+import com.bejonb.domain.date.JalaliCalendar
+import com.bejonb.domain.engine.ResolvedStudyOccurrence
+import com.bejonb.domain.engine.SmartBacklogPlanner
+import com.bejonb.domain.text.bidiIsolate
+import com.bejonb.domain.text.toPersianDigits
+import com.bejonb.domain.text.toPersianDurationCompact
+import com.bejonb.ui.designsystem.BejonbDatePickerDialog
+import com.bejonb.ui.designsystem.segmentedItemShape
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -293,7 +293,7 @@ private fun BacklogOccurrenceCard(
                     if (dayMenuExpanded) {
                         val todayDate = runCatching { LocalDate.parse(todayIso) }.getOrDefault(LocalDate.now())
                         val pickedDate = moveTarget?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: todayDate
-                        PulseDatePickerDialog(
+                        BejonbDatePickerDialog(
                             initialDate = pickedDate,
                             today = todayDate,
                             allowClear = false,

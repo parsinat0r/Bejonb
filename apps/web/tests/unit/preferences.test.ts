@@ -16,7 +16,7 @@ describe('preferences normalization & persistence (M8 W1)', () => {
 
   it('normalizes missing, partial, null, and malformed fields safely', () => {
     const fresh = toWebPreferences(null);
-    expect(fresh.accentPreset).toBe('pulse');
+    expect(fresh.accentPreset).toBe('bejonb');
     expect(fresh.darkMode).toBe('system');
     expect(fresh.dailyFocusGoalMinutes).toBe(0);
     expect(fresh.enabledOccasionCategories).toEqual([
@@ -35,7 +35,7 @@ describe('preferences normalization & persistence (M8 W1)', () => {
       enabledOccasionCategories: ['RELIGIOUS', 'RELIGIOUS', 'UNKNOWN_CAT'],
     });
     expect(normalized.darkMode).toBe('system');
-    expect(normalized.accentPreset).toBe('pulse');
+    expect(normalized.accentPreset).toBe('bejonb');
     expect(normalized.ambientNoiseMode).toBe('off');
     expect(normalized.finishBellStyle).toBe('chime');
     expect(normalized.dailyFocusGoalMinutes).toBe(0);

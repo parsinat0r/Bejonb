@@ -74,7 +74,7 @@ describe('snapshot repository', () => {
     expect(repo.completions()).toEqual({});
     expect(repo.activePlan()).toBeNull();
     expect(repo.preferences()).toMatchObject({
-      accentPreset: 'pulse',
+      accentPreset: 'bejonb',
       enabledOccasionCategories: [
         'IRAN_NATIONAL_ANCIENT', 'RELIGIOUS', 'WORLD_FAMOUS', 'ON_THIS_DAY_BIO',
       ],
@@ -116,7 +116,7 @@ describe('snapshot repository', () => {
     });
     const repo = await openRepo();
     expect(repo.items().map(({ id }) => id)).toEqual(['demo-a']);
-    expect(repo.preferences().accentPreset).toBe('pulse');
+    expect(repo.preferences().accentPreset).toBe('bejonb');
     await repo.saveItem(item('demo-b'));
     expect(await storedSnapshot()).toBeUndefined();
     expect((await storedSnapshot('demo_state'))?.studyItems['demo-b']).toBeDefined();

@@ -39,7 +39,7 @@
   --type-label-l: 600 0.8125rem/1.125rem Estedad, Vazirmatn, Tahoma, sans-serif;
   --type-label-m: 500 0.6875rem/1rem Estedad, Vazirmatn, Tahoma, sans-serif;
   --type-label-s: 500 0.625rem/0.875rem Estedad, Vazirmatn, Tahoma, sans-serif;
-  /* Expressive shape radii (PulseShapes.kt) */
+  /* Expressive shape radii (BejonbShapes.kt) */
   --radius-chip: 14px;
   --radius-control: 18px;
   --radius-card: 24px;

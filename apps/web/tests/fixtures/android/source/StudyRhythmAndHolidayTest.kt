@@ -1,13 +1,13 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
-import com.pulse.domain.date.IranianHolidays
-import com.pulse.domain.model.PlanDay
-import com.pulse.domain.model.PlanManifest
-import com.pulse.domain.model.PlanPhase
-import com.pulse.domain.model.StudySession
-import com.pulse.domain.model.StudyTask
-import com.pulse.domain.model.StudyTier
-import com.pulse.domain.model.TaskProgress
+import com.bejonb.domain.date.IranianHolidays
+import com.bejonb.domain.model.PlanDay
+import com.bejonb.domain.model.PlanManifest
+import com.bejonb.domain.model.PlanPhase
+import com.bejonb.domain.model.StudySession
+import com.bejonb.domain.model.StudyTask
+import com.bejonb.domain.model.StudyTier
+import com.bejonb.domain.model.TaskProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

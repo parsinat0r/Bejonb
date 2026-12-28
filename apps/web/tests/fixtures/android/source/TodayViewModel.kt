@@ -1,34 +1,34 @@
-package com.pulse.feature.today
+package com.bejonb.feature.today
 
 import android.content.Context
 import androidx.lifecycle.viewModelScope
-import com.pulse.core.edition.ContentLocalizer
-import com.pulse.core.edition.EditionConfig
-import com.pulse.core.edition.PassThroughContentLocalizer
-import com.pulse.core.mvi.BaseViewModel
-import com.pulse.data.calendar.DeviceCalendarRepository
-import com.pulse.data.preferences.PulsePreferences
-import com.pulse.data.preferences.PulseSettings
-import com.pulse.data.sync.PulseRepository
-import com.pulse.data.sync.SyncStatus
-import com.pulse.domain.date.IranianHolidays
-import com.pulse.domain.date.JalaliCalendar
-import com.pulse.domain.engine.NextActionSelector
-import com.pulse.domain.engine.RecurrenceEngine
-import com.pulse.domain.engine.ResolvedStudyOccurrence
-import com.pulse.domain.engine.UniversalPlanEngine
-import com.pulse.domain.model.DayOverride
-import com.pulse.domain.model.ExternalCalendarEvent
-import com.pulse.domain.model.GoalEvent
-import com.pulse.domain.model.ItemCompletion
-import com.pulse.domain.model.StudyItem
-import com.pulse.domain.model.StudyPlan
-import com.pulse.domain.model.Subject
-import com.pulse.domain.model.TaskPriority
-import com.pulse.domain.text.toPersianDigits
-import com.pulse.system.FocusTimerService
-import com.pulse.system.PulseAudioEngine
-import com.pulse.system.TimerServiceState
+import com.bejonb.core.edition.ContentLocalizer
+import com.bejonb.core.edition.EditionConfig
+import com.bejonb.core.edition.PassThroughContentLocalizer
+import com.bejonb.core.mvi.BaseViewModel
+import com.bejonb.data.calendar.DeviceCalendarRepository
+import com.bejonb.data.preferences.BejonbPreferences
+import com.bejonb.data.preferences.BejonbSettings
+import com.bejonb.data.sync.BejonbRepository
+import com.bejonb.data.sync.SyncStatus
+import com.bejonb.domain.date.IranianHolidays
+import com.bejonb.domain.date.JalaliCalendar
+import com.bejonb.domain.engine.NextActionSelector
+import com.bejonb.domain.engine.RecurrenceEngine
+import com.bejonb.domain.engine.ResolvedStudyOccurrence
+import com.bejonb.domain.engine.UniversalPlanEngine
+import com.bejonb.domain.model.DayOverride
+import com.bejonb.domain.model.ExternalCalendarEvent
+import com.bejonb.domain.model.GoalEvent
+import com.bejonb.domain.model.ItemCompletion
+import com.bejonb.domain.model.StudyItem
+import com.bejonb.domain.model.StudyPlan
+import com.bejonb.domain.model.Subject
+import com.bejonb.domain.model.TaskPriority
+import com.bejonb.domain.text.toPersianDigits
+import com.bejonb.system.FocusTimerService
+import com.bejonb.system.BejonbAudioEngine
+import com.bejonb.system.TimerServiceState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -47,9 +47,9 @@ import java.time.temporal.ChronoUnit
 
 class TodayViewModel(
     private val appContext: Context,
-    private val repository: PulseRepository,
-    private val prefs: PulsePreferences? = null,
-    private val audio: PulseAudioEngine? = null,
+    private val repository: BejonbRepository,
+    private val prefs: BejonbPreferences? = null,
+    private val audio: BejonbAudioEngine? = null,
     private val editionConfig: EditionConfig = EditionConfig(
         isPersonal = false,
         enablePrivateSync = false,
@@ -83,7 +83,7 @@ class TodayViewModel(
             }
         }
 
-        val settingsFlow = prefs?.settings ?: flowOf(PulseSettings())
+        val settingsFlow = prefs?.settings ?: flowOf(BejonbSettings())
         val baseFlow = combine(
             selectedDate,
             repository.subjects,
@@ -366,7 +366,7 @@ class TodayViewModel(
                 if (original == null) {
                     repository.upsertStudyItem(intent.edited)
                 } else {
-                    val itemsToSave = com.pulse.domain.engine.RecurrenceEngine.applyScopedEdit(
+                    val itemsToSave = com.bejonb.domain.engine.RecurrenceEngine.applyScopedEdit(
                         original = original,
                         edited = intent.edited,
                         occurrenceDate = intent.occurrenceDate,
@@ -384,7 +384,7 @@ class TodayViewModel(
             }
             is TodayIntent.DeleteRecurringScoped -> launchGuarded {
                 val original = repository.studyItems.first().firstOrNull { it.id == intent.itemId } ?: return@launchGuarded
-                val updated = com.pulse.domain.engine.RecurrenceEngine.applyScopedDelete(
+                val updated = com.bejonb.domain.engine.RecurrenceEngine.applyScopedDelete(
                     item = original,
                     occurrenceDate = intent.occurrenceDate,
                     scope = intent.scope,
@@ -392,15 +392,15 @@ class TodayViewModel(
                 )
                 repository.upsertStudyItem(updated)
                 val msg = when (intent.scope) {
-                    com.pulse.domain.engine.RecurrenceEditScope.THIS_ONLY -> "فقط همین نوبت حذف شد"
-                    com.pulse.domain.engine.RecurrenceEditScope.THIS_AND_FUTURE -> "این نوبت و بعدی‌ها حذف شدند"
-                    com.pulse.domain.engine.RecurrenceEditScope.ALL -> "همه‌ی موارد حذف شدند"
+                    com.bejonb.domain.engine.RecurrenceEditScope.THIS_ONLY -> "فقط همین نوبت حذف شد"
+                    com.bejonb.domain.engine.RecurrenceEditScope.THIS_AND_FUTURE -> "این نوبت و بعدی‌ها حذف شدند"
+                    com.bejonb.domain.engine.RecurrenceEditScope.ALL -> "همه‌ی موارد حذف شدند"
                 }
                 emitEffect(TodayEffect.ShowMessage(msg))
             }
             is TodayIntent.SkipOccurrence -> launchGuarded {
                 val item = repository.studyItems.first().firstOrNull { it.id == intent.itemId } ?: return@launchGuarded
-                val updated = com.pulse.domain.engine.RecurrenceEngine.skipOccurrence(item, intent.date)
+                val updated = com.bejonb.domain.engine.RecurrenceEngine.skipOccurrence(item, intent.date)
                 repository.upsertStudyItem(updated)
                 emitEffect(
                     TodayEffect.ShowUndo(
@@ -411,7 +411,7 @@ class TodayViewModel(
             }
             is TodayIntent.UndoSkipOccurrence -> launchGuarded {
                 val item = repository.studyItems.first().firstOrNull { it.id == intent.itemId } ?: return@launchGuarded
-                val restored = com.pulse.domain.engine.RecurrenceEngine.unskipOccurrence(item, intent.date)
+                val restored = com.bejonb.domain.engine.RecurrenceEngine.unskipOccurrence(item, intent.date)
                 repository.upsertStudyItem(restored)
             }
             is TodayIntent.SaveSubject -> launchGuarded {
@@ -568,7 +568,7 @@ class TodayViewModel(
     private data class EnvInputs(
         val todayDate: LocalDate,
         val sync: SyncStatus,
-        val settings: PulseSettings,
+        val settings: BejonbSettings,
         val nextActionCycleIndex: Int = 0,
     )
 }

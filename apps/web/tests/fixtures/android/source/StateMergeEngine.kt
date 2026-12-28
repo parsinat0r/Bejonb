@@ -1,15 +1,15 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
-import com.pulse.domain.model.DayOverride
-import com.pulse.domain.model.ErrorCard
-import com.pulse.domain.model.GoalEvent
-import com.pulse.domain.model.ItemCompletion
-import com.pulse.domain.model.MockResult
-import com.pulse.domain.model.StudyItem
-import com.pulse.domain.model.StudyPlan
-import com.pulse.domain.model.StudySession
-import com.pulse.domain.model.Subject
-import com.pulse.domain.model.TaskProgress
+import com.bejonb.domain.model.DayOverride
+import com.bejonb.domain.model.ErrorCard
+import com.bejonb.domain.model.GoalEvent
+import com.bejonb.domain.model.ItemCompletion
+import com.bejonb.domain.model.MockResult
+import com.bejonb.domain.model.StudyItem
+import com.bejonb.domain.model.StudyPlan
+import com.bejonb.domain.model.StudySession
+import com.bejonb.domain.model.Subject
+import com.bejonb.domain.model.TaskProgress
 import kotlinx.serialization.Serializable
 
 @Serializable

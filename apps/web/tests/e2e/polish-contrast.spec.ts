@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const ACCENTS = ['pulse', 'lavender', 'warm_paper', 'iris', 'teal', 'ocean', 'rose', 'amber'] as const;
+const ACCENTS = ['bejonb', 'lavender', 'warm_paper', 'iris', 'teal', 'ocean', 'rose', 'amber'] as const;
 
 function parseHex(color: string): [number, number, number] {
   const m = color.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);

@@ -1,4 +1,4 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
 /**
  * Durable snapshot of an active focus/Pomodoro session used to reconstruct

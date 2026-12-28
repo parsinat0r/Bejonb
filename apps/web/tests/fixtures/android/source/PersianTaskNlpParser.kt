@@ -1,9 +1,9 @@
-package com.pulse.domain.text
+package com.bejonb.domain.text
 
-import com.pulse.domain.date.JalaliCalendar
-import com.pulse.domain.model.RecurrenceRule
-import com.pulse.domain.model.RecurrenceType
-import com.pulse.domain.model.TaskPriority
+import com.bejonb.domain.date.JalaliCalendar
+import com.bejonb.domain.model.RecurrenceRule
+import com.bejonb.domain.model.RecurrenceType
+import com.bejonb.domain.model.TaskPriority
 import java.time.DayOfWeek
 import java.time.LocalDate
 

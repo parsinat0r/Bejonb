@@ -6,8 +6,8 @@
         android:shortcutShortLabel="@string/shortcut_snap_error"
         android:shortcutLongLabel="@string/shortcut_snap_error">
         <intent
-            android:action="com.pulse.action.SNAP_ERROR"
-            android:targetPackage="com.pulse.study"
-            android:targetClass="com.pulse.MainActivity" />
+            android:action="com.bejonb.action.SNAP_ERROR"
+            android:targetPackage="com.bejonb.app"
+            android:targetClass="com.bejonb.MainActivity" />
     </shortcut>
 </shortcuts>

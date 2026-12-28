@@ -1,9 +1,9 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
-import com.pulse.domain.model.ItemCompletion
-import com.pulse.domain.model.RecurrenceRule
-import com.pulse.domain.model.RecurrenceType
-import com.pulse.domain.model.StudyItem
+import com.bejonb.domain.model.ItemCompletion
+import com.bejonb.domain.model.RecurrenceRule
+import com.bejonb.domain.model.RecurrenceType
+import com.bejonb.domain.model.StudyItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

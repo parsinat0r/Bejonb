@@ -1,4 +1,4 @@
-package com.pulse.domain.text
+package com.bejonb.domain.text
 
 private const val LRI = "\u2066"
 private const val PDI = "\u2069"

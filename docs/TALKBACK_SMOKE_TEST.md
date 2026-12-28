@@ -1,6 +1,6 @@
-# Pulse: TalkBack smoke test (by hand)
+# Bejonb: TalkBack smoke test (by hand)
 
-Device: Redmi Note 9 Pro (LineageOS, Android 15). App: `com.pulse.study` (debug build installed).
+Device: Redmi Note 9 Pro (LineageOS, Android 15). App: `com.bejonb.app` (debug build installed).
 Time needed: about 20–25 minutes. Areas: swipe actions, the Undo message, the focus screen, and the analytics charts in RTL.
 
 Why by hand: TalkBack ignores taps and swipes sent from the computer over adb, so every gesture below has to be done on the phone.
@@ -16,7 +16,7 @@ Why by hand: TalkBack ignores taps and swipes sent from the computer over adb, s
 - **Optional shortcut:** in Settings → Accessibility → TalkBack, turn on the **TalkBack shortcut** and pick "Hold volume keys". Then holding both volume keys for 3 seconds toggles TalkBack.
 
 ### 0.2 Persian speech (important)
-The phone's language is English, but Pulse is in Persian. If the speech engine has no Persian voice, TalkBack may skip Persian text or read it badly.
+The phone's language is English, but Bejonb is in Persian. If the speech engine has no Persian voice, TalkBack may skip Persian text or read it badly.
 1. Settings → System → Languages → **Text-to-speech output** → Preferred engine: **Speech Services by Google**.
 2. Tap the gear icon → **Install voice data** → **Persian (فارسی)** → download.
 3. Go back and press **Play** to check it works.
@@ -36,7 +36,7 @@ If Persian isn't available, still run the test and note "no Persian voice". Focu
 The item with focus has a **green rectangle** around it.
 
 ### 0.4 Setup
-1. Open Pulse on the **Today** (امروز) tab, in **portrait**.
+1. Open Bejonb on the **Today** (امروز) tab, in **portrait**.
 2. Keep this file or a notes app open on the computer and write the result of each step as you go.
 
 ---
@@ -50,7 +50,7 @@ The item with focus has a **green rectangle** around it.
    - [ ] **1c** Week days: each should be read like "۱۷، شروع‌نشده، امروز".
    - [ ] **1d** Tabs at the bottom: are they read as "checked / not checked" (a known bug) or as "tab, 1 of 4"?
    - [ ] **1e** Is the selected tab name **امروز** read twice?
-   - [ ] **1f** Is there an extra stop on the grey "Pulse" title bar at the very top?
+   - [ ] **1f** Is there an extra stop on the grey "Bejonb" title bar at the very top?
 
 ---
 
@@ -156,7 +156,7 @@ Anything unexpected is worth a line, even if it isn't on this list.
 | T2 | Bottom tabs | Read as checkboxes instead of tabs |
 | T3 | Bottom tabs | Selected tab name read twice |
 | T6 | Today header | Subtitle and past days have very low contrast |
-| T7 | Top of app | Legacy "Pulse" title bar, extra TalkBack stop |
+| T7 | Top of app | Legacy "Bejonb" title bar, extra TalkBack stop |
 | U1 | Undo message | Disappears after a fixed 6 s, ignores "Time to take action" |
 | U2 | Undo message | A queued Undo can be dropped when more than 3 messages pile up |
 | U3 | Undo message | Message and button may be announced separately |

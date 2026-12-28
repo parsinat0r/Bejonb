@@ -1,7 +1,7 @@
-package com.pulse.domain.text
+package com.bejonb.domain.text
 
-import com.pulse.domain.model.RecurrenceType
-import com.pulse.domain.model.TaskPriority
+import com.bejonb.domain.model.RecurrenceType
+import com.bejonb.domain.model.TaskPriority
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

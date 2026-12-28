@@ -23,12 +23,12 @@
     </queries>
 
     <application
-        android:name=".PulseApplication"
+        android:name=".BejonbApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="${appName}"
-        android:theme="@style/Theme.Pulse"
+        android:theme="@style/Theme.Bejonb"
         android:supportsRtl="true">
 
         <activity
@@ -54,7 +54,7 @@
         </service>
 
         <service
-            android:name=".system.PulseQuickTileService"
+            android:name=".system.BejonbQuickTileService"
             android:exported="true"
             android:label="شروع پالس"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
@@ -64,25 +64,25 @@
         </service>
 
         <receiver
-            android:name=".widget.PulseSmallWidgetReceiver"
+            android:name=".widget.BejonbSmallWidgetReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/pulse_small_widget_info" />
+                android:resource="@xml/bejonb_small_widget_info" />
         </receiver>
 
         <receiver
-            android:name=".widget.PulseMediumWidgetReceiver"
+            android:name=".widget.BejonbMediumWidgetReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/pulse_medium_widget_info" />
+                android:resource="@xml/bejonb_medium_widget_info" />
         </receiver>
 
         <receiver

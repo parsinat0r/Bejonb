@@ -271,7 +271,7 @@ export function defaultPreferences(): BackupPreferences {
 export function firstRunPreferences(): BackupPreferences {
   return {
     ...defaultPreferences(),
-    accentPreset: 'pulse',
+    accentPreset: 'bejonb',
     dailyFocusGoalMinutes: 0,
     enabledOccasionCategories: [
       'IRAN_NATIONAL_ANCIENT',

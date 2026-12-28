@@ -1,4 +1,4 @@
-package com.pulse.feature.common
+package com.bejonb.feature.common
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories

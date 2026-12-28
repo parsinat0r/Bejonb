@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.pulse"
+    namespace = "com.bejonb"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.pulse.study"
+        applicationId = "com.bejonb.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 10002
@@ -24,7 +24,7 @@ android {
     productFlavors {
         create("public") {
             dimension = "edition"
-            applicationId = "com.pulse.study"
+            applicationId = "com.bejonb.app"
             buildConfigField("boolean", "ENABLE_PRIVATE_SYNC", "false")
             buildConfigField("boolean", "ENABLE_MEDOFAST", "false")
             buildConfigField("boolean", "SEED_PERSONAL_PLAN", "false")
@@ -33,27 +33,27 @@ android {
         }
         create("personal") {
             dimension = "edition"
-            applicationId = "com.pulse.study"
+            applicationId = "com.bejonb.app"
             applicationIdSuffix = ".personal"
             versionNameSuffix = "-personal"
             buildConfigField("boolean", "ENABLE_PRIVATE_SYNC", "true")
             buildConfigField("boolean", "ENABLE_MEDOFAST", "true")
             buildConfigField("boolean", "SEED_PERSONAL_PLAN", "true")
-            buildConfigField("String", "DEFAULT_WORKER_URL", "\"https://pulse-study-private.pages.dev\"")
+            buildConfigField("String", "DEFAULT_WORKER_URL", "\"https://bejonb-study-private.pages.dev\"")
             manifestPlaceholders["appName"] = "@string/app_name_personal"
         }
     }
 
     signingConfigs {
-        val ksPath = System.getenv("PULSE_KEYSTORE_PATH")
-            ?: "/Users/parsosa/.gemini/antigravity/scratch/pulse-release.jks"
+        val ksPath = System.getenv("BEJONB_KEYSTORE_PATH")
+            ?: "/Users/parsosa/.gemini/antigravity/scratch/bejonb-release.jks"
         val ksFile = file(ksPath)
         if (ksFile.exists()) {
             create("release") {
                 storeFile = ksFile
-                storePassword = System.getenv("PULSE_KEYSTORE_PASSWORD") ?: "PulseRelease#2026"
-                keyAlias = System.getenv("PULSE_KEY_ALIAS") ?: "pulse-release"
-                keyPassword = System.getenv("PULSE_KEY_PASSWORD") ?: "PulseRelease#2026"
+                storePassword = System.getenv("BEJONB_KEYSTORE_PASSWORD") ?: "BejonbRelease#2026"
+                keyAlias = System.getenv("BEJONB_KEY_ALIAS") ?: "bejonb-release"
+                keyPassword = System.getenv("BEJONB_KEY_PASSWORD") ?: "BejonbRelease#2026"
             }
         }
     }

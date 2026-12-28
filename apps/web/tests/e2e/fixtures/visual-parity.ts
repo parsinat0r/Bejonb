@@ -42,7 +42,7 @@ export function buildRichSnapshot(): UniversalBackupSnapshot {
   snap.preferences = {
     ...firstRunPreferences(),
     darkMode: 'system',
-    accentPreset: 'pulse',
+    accentPreset: 'bejonb',
     oledBlack: false,
     calmMotion: false,
     reviewBoxEnabled: true,

@@ -1,4 +1,4 @@
-package com.pulse.ui.designsystem
+package com.bejonb.ui.designsystem
 
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
-object PulseHaptics {
+object BejonbHaptics {
     fun tap(view: View) {
         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
     }
@@ -76,7 +76,7 @@ fun Modifier.springClick(
             onClickLabel = onClickLabel,
             role = role,
         ) {
-            PulseHaptics.tap(view)
+            BejonbHaptics.tap(view)
             onClick()
         }
 }

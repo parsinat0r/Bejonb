@@ -1,10 +1,10 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
-import com.pulse.domain.model.PlanPhase
-import com.pulse.domain.model.PlanDay
-import com.pulse.domain.model.PlanManifest
-import com.pulse.domain.model.StudyTask
-import com.pulse.domain.model.StudyTier
+import com.bejonb.domain.model.PlanPhase
+import com.bejonb.domain.model.PlanDay
+import com.bejonb.domain.model.PlanManifest
+import com.bejonb.domain.model.StudyTask
+import com.bejonb.domain.model.StudyTier
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -48,8 +48,8 @@ class SmartBacklogPlannerTest {
     @Test
     fun `distributeUniversal respects today capacity and priority order`() {
         val today = LocalDate.of(2026, 12, 21)
-        fun occ(id: String, min: Int, priority: com.pulse.domain.model.TaskPriority) = ResolvedStudyOccurrence(
-            item = com.pulse.domain.model.StudyItem(
+        fun occ(id: String, min: Int, priority: com.bejonb.domain.model.TaskPriority) = ResolvedStudyOccurrence(
+            item = com.bejonb.domain.model.StudyItem(
                 id = id,
                 title = "Task $id",
                 estimatedMinutes = min,
@@ -63,9 +63,9 @@ class SmartBacklogPlannerTest {
         )
 
         val items = listOf(
-            occ("low", 45, com.pulse.domain.model.TaskPriority.P4),
-            occ("p1", 45, com.pulse.domain.model.TaskPriority.P1),
-            occ("p2", 45, com.pulse.domain.model.TaskPriority.P2),
+            occ("low", 45, com.bejonb.domain.model.TaskPriority.P4),
+            occ("p1", 45, com.bejonb.domain.model.TaskPriority.P1),
+            occ("p2", 45, com.bejonb.domain.model.TaskPriority.P2),
         )
         val result = SmartBacklogPlanner.distributeUniversal(
             items = items,

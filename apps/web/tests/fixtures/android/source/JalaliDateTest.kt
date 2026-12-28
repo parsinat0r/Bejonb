@@ -1,4 +1,4 @@
-package com.pulse.domain.date
+package com.bejonb.domain.date
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

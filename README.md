@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-141619)](https://github.com/theParsosa/Bejonb/releases)
 [![Language](https://img.shields.io/badge/Kotlin-Compose%20Material%203-0E7F78)](#معماری-فنی)
 
-![پوستر معرفی بجنب](docs/assets/pulse-poster.png)
+![پوستر معرفی بجنب](docs/assets/bejonb-poster.png)
 
 > **نسخه آزمایشی عمومی (`1.0.0-rc.2`)**  
 > این نسخه برای آزمایش امکانات، کشف باگ‌ها و دریافت پیشنهادهای شما پیش از انتشار نسخه `1.0.0` منتشر شده است. نظر یا پیشنهادتان را در بخش [Issues](https://github.com/theParsosa/Bejonb/issues) ثبت کنید.

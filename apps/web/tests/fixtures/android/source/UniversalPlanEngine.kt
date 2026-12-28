@@ -1,12 +1,12 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
-import com.pulse.domain.model.DayOverride
-import com.pulse.domain.model.ItemCompletion
-import com.pulse.domain.model.StudyItem
-import com.pulse.domain.model.StudyPlan
-import com.pulse.domain.model.StudySession
-import com.pulse.domain.model.Subject
-import com.pulse.domain.model.TaskPriority
+import com.bejonb.domain.model.DayOverride
+import com.bejonb.domain.model.ItemCompletion
+import com.bejonb.domain.model.StudyItem
+import com.bejonb.domain.model.StudyPlan
+import com.bejonb.domain.model.StudySession
+import com.bejonb.domain.model.Subject
+import com.bejonb.domain.model.TaskPriority
 import java.time.LocalDate
 
 enum class PlanTimeframe {
@@ -151,9 +151,9 @@ object UniversalPlanEngine {
                 resolveForDates(dates, activeItems, completions, subjects)
             }
             PlanTimeframe.MONTH -> {
-                val j = com.pulse.domain.date.JalaliCalendar.fromLocalDate(anchorDate)
-                val len = com.pulse.domain.date.JalaliCalendar.monthLength(j.year, j.month)
-                val start = com.pulse.domain.date.JalaliCalendar.toLocalDate(j.year, j.month, 1)
+                val j = com.bejonb.domain.date.JalaliCalendar.fromLocalDate(anchorDate)
+                val len = com.bejonb.domain.date.JalaliCalendar.monthLength(j.year, j.month)
+                val start = com.bejonb.domain.date.JalaliCalendar.toLocalDate(j.year, j.month, 1)
                 val dates = (0L until len.toLong()).map { start.plusDays(it) }
                 resolveForDates(dates, activeItems, completions, subjects)
             }

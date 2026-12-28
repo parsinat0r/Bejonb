@@ -1,7 +1,7 @@
-package com.pulse
+package com.bejonb
 
 import androidx.compose.ui.res.stringResource
-import com.pulse.ui.designsystem.PulseMessage
+import com.bejonb.ui.designsystem.BejonbMessage
 import androidx.compose.runtime.mutableStateListOf
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -68,43 +68,43 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pulse.data.preferences.PulsePreferences
-import com.pulse.data.preferences.PulseSettings
+import com.bejonb.data.preferences.BejonbPreferences
+import com.bejonb.data.preferences.BejonbSettings
 import androidx.compose.material.icons.rounded.ViewAgenda
-import com.pulse.feature.analytics.AnalyticsRoute
-import com.pulse.feature.analytics.AnalyticsViewModel
-import com.pulse.feature.calendar.CalendarRoute
-import com.pulse.feature.calendar.CalendarViewModel
-import com.pulse.feature.common.SubjectManagerSheet
-import com.pulse.feature.common.TaskEditorSheet
-import com.pulse.feature.errors.ErrorsIntent
-import com.pulse.feature.errors.ErrorsRoute
-import com.pulse.feature.errors.ErrorsViewModel
-import com.pulse.feature.plan.PlanIntent
-import com.pulse.feature.plan.PlanRoute
-import com.pulse.feature.plan.PlanViewMode
-import com.pulse.feature.plan.PlanViewModel
-import com.pulse.feature.settings.SettingsIntent
-import com.pulse.feature.settings.SettingsScreen
-import com.pulse.feature.settings.SettingsViewModel
-import com.pulse.feature.today.CancelFocusConfirmDialog
-import com.pulse.feature.today.FocusTimerScreen
-import com.pulse.feature.today.TodayIntent
-import com.pulse.feature.today.TodayRoute
-import com.pulse.feature.today.TodayViewModel
-import com.pulse.feature.today.focusSharedKey
-import com.pulse.domain.text.bidiIsolate
-import com.pulse.domain.text.toPersianDigits
-import com.pulse.domain.text.toPersianTaskTitle
-import com.pulse.system.PomodoroPhase
-import com.pulse.system.StudyReminderScheduler
-import com.pulse.system.ErrorAttachmentStore
-import com.pulse.system.FocusTimerService
-import com.pulse.ui.designsystem.DockDestination
-import com.pulse.ui.designsystem.ExpressiveDock
-import com.pulse.ui.designsystem.FocusMiniBar
-import com.pulse.ui.designsystem.OrionMessage
-import com.pulse.ui.designsystem.PulseTheme
+import com.bejonb.feature.analytics.AnalyticsRoute
+import com.bejonb.feature.analytics.AnalyticsViewModel
+import com.bejonb.feature.calendar.CalendarRoute
+import com.bejonb.feature.calendar.CalendarViewModel
+import com.bejonb.feature.common.SubjectManagerSheet
+import com.bejonb.feature.common.TaskEditorSheet
+import com.bejonb.feature.errors.ErrorsIntent
+import com.bejonb.feature.errors.ErrorsRoute
+import com.bejonb.feature.errors.ErrorsViewModel
+import com.bejonb.feature.plan.PlanIntent
+import com.bejonb.feature.plan.PlanRoute
+import com.bejonb.feature.plan.PlanViewMode
+import com.bejonb.feature.plan.PlanViewModel
+import com.bejonb.feature.settings.SettingsIntent
+import com.bejonb.feature.settings.SettingsScreen
+import com.bejonb.feature.settings.SettingsViewModel
+import com.bejonb.feature.today.CancelFocusConfirmDialog
+import com.bejonb.feature.today.FocusTimerScreen
+import com.bejonb.feature.today.TodayIntent
+import com.bejonb.feature.today.TodayRoute
+import com.bejonb.feature.today.TodayViewModel
+import com.bejonb.feature.today.focusSharedKey
+import com.bejonb.domain.text.bidiIsolate
+import com.bejonb.domain.text.toPersianDigits
+import com.bejonb.domain.text.toPersianTaskTitle
+import com.bejonb.system.PomodoroPhase
+import com.bejonb.system.StudyReminderScheduler
+import com.bejonb.system.ErrorAttachmentStore
+import com.bejonb.system.FocusTimerService
+import com.bejonb.ui.designsystem.DockDestination
+import com.bejonb.ui.designsystem.ExpressiveDock
+import com.bejonb.ui.designsystem.FocusMiniBar
+import com.bejonb.ui.designsystem.OrionMessage
+import com.bejonb.ui.designsystem.BejonbTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -116,16 +116,16 @@ sealed interface OverlayDest {
 }
 
 class MainActivity : ComponentActivity() {
-    private val prefs: PulsePreferences by inject()
+    private val prefs: BejonbPreferences by inject()
     private val attachmentStore: ErrorAttachmentStore by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val snapShortcut = intent?.action == "com.pulse.action.SNAP_ERROR"
+        val snapShortcut = intent?.action == "com.bejonb.action.SNAP_ERROR"
 
         setContent {
-            val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = PulseSettings())
+            val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = BejonbSettings())
             LaunchedEffect(settings.reminderEnabled, settings.reminderHour, settings.reminderMinute) {
                 StudyReminderScheduler.sync(
                     this@MainActivity,
@@ -134,14 +134,14 @@ class MainActivity : ComponentActivity() {
                     settings.reminderMinute,
                 )
             }
-            PulseTheme(
+            BejonbTheme(
                 darkMode = settings.darkMode,
                 oledBlack = settings.oledBlack,
                 dynamicColor = settings.dynamicColor,
                 calmMotion = settings.calmMotion,
                 accentPreset = settings.accentPreset,
             ) {
-                PulseRoot(
+                BejonbRoot(
                     openSnapErrorOnStart = snapShortcut,
                     attachmentStore = attachmentStore,
                 )
@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun PulseRoot(
+private fun BejonbRoot(
     openSnapErrorOnStart: Boolean,
     attachmentStore: ErrorAttachmentStore,
 ) {
@@ -198,8 +198,8 @@ private fun PulseRoot(
     }
 
     // G20: queued messages (no overwrite), optional action (Undo), longer dwell when actionable.
-    val messages = remember { mutableStateListOf<PulseMessage>() }
-    val postMessage: (PulseMessage) -> Unit = { m ->
+    val messages = remember { mutableStateListOf<BejonbMessage>() }
+    val postMessage: (BejonbMessage) -> Unit = { m ->
         val duplicate = m.onAction == null && messages.any { it.onAction == null && it.text == m.text }
         if (!duplicate) {
             messages.add(m)
@@ -223,7 +223,7 @@ private fun PulseRoot(
     }
     val undoLabel = stringResource(R.string.action_undo)
     val postUndo: (String, () -> Unit) -> Unit = { text, undo ->
-        postMessage(PulseMessage(text, actionLabel = undoLabel, onAction = undo))
+        postMessage(BejonbMessage(text, actionLabel = undoLabel, onAction = undo))
     }
 
     var dockVisible by remember { mutableStateOf(true) }
@@ -305,7 +305,7 @@ private fun PulseRoot(
                         openTimerTaskId = (overlay as? OverlayDest.Timer)?.taskId,
                         onOpenTimer = { id -> overlay = OverlayDest.Timer(id) },
                         onOpenSettings = { overlay = OverlayDest.Settings },
-                        onShowMessage = { postMessage(PulseMessage(it)) },
+                        onShowMessage = { postMessage(BejonbMessage(it)) },
                         onShowUndo = postUndo,
                     )
                     page == 1 -> CalendarRoute(
@@ -315,14 +315,14 @@ private fun PulseRoot(
                     page == 2 -> PlanRoute(
                         viewModel = planVm,
                         onOpenSettings = { overlay = OverlayDest.Settings },
-                        onShowMessage = { postMessage(PulseMessage(it)) },
+                        onShowMessage = { postMessage(BejonbMessage(it)) },
                         onShowUndo = postUndo,
                         reviewBoxEnabled = showReviewBox,
                         reviewContent = {
                             ErrorsRoute(
                                 viewModel = errorsVm,
                                 attachmentStore = attachmentStore,
-                                onShowMessage = { postMessage(PulseMessage(it)) },
+                                onShowMessage = { postMessage(BejonbMessage(it)) },
                                 onShowUndo = postUndo,
                                 embedded = true,
                             )
@@ -331,7 +331,7 @@ private fun PulseRoot(
                     else -> AnalyticsRoute(
                         viewModel = analyticsVm,
                         onOpenSettings = { overlay = OverlayDest.Settings },
-                        onShowMessage = { postMessage(PulseMessage(it)) },
+                        onShowMessage = { postMessage(BejonbMessage(it)) },
                     )
                 }
             }
@@ -446,7 +446,7 @@ private fun PulseRoot(
                 SettingsScreen(
                     viewModel = settingsVm,
                     onBack = { overlay = null },
-                    onShowMessage = { postMessage(PulseMessage(it)) },
+                    onShowMessage = { postMessage(BejonbMessage(it)) },
                 )
             }
 
@@ -487,7 +487,7 @@ private fun PulseRoot(
                     onDismiss = { showGlobalTaskEditor = false },
                     onSave = { item ->
                         todayVm.onIntent(TodayIntent.SaveStudyItem(item))
-                        postMessage(PulseMessage("وظیفه ذخیره شد"))
+                        postMessage(BejonbMessage("وظیفه ذخیره شد"))
                     },
                     onDuplicate = { copy -> todayVm.onIntent(TodayIntent.SaveStudyItem(copy)) },
                     onDelete = { id -> todayVm.onIntent(TodayIntent.DeleteStudyItem(id)) },
@@ -514,7 +514,7 @@ private fun PulseRoot(
                             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                text = availUpd.releaseNotes.ifBlank { "به‌روزرسانی جدید Pulse آماده دانلود و نصب است." }
+                                text = availUpd.releaseNotes.ifBlank { "به‌روزرسانی جدید Bejonb آماده دانلود و نصب است." }
                                     .take(260),
                                 style = MaterialTheme.typography.bodySmall,
                             )

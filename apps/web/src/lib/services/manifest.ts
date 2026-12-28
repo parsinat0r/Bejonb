@@ -3,7 +3,7 @@ import tokens from '../theme/tokens.generated.json';
 /**
  * Single source of truth for the installable manifest. VitePWA consumes this
  * object in vite.config.ts; tests assert it directly without a build step.
- * Colours come from the generated Pulse brand tokens (never hand-typed).
+ * Colours come from the generated Bejonb brand tokens (never hand-typed).
  */
 export interface PwaIcon {
   src: string;
@@ -37,7 +37,7 @@ export interface PwaManifest {
   shortcuts: PwaShortcut[];
 }
 
-const pulse = tokens.presets.pulse;
+const bejonb = tokens.presets.bejonb;
 const shortcutIcon: PwaIcon = {
   src: '/icons/icon-192.png',
   sizes: '192x192',
@@ -56,10 +56,10 @@ export const pwaManifest: PwaManifest = {
   orientation: 'portrait',
   start_url: '/today',
   scope: '/',
-  // Status/navigation chrome uses the dark Pulse surface; the splash uses the
+  // Status/navigation chrome uses the dark Bejonb surface; the splash uses the
   // light paper background so the first frame matches index.html.
-  theme_color: pulse.dark.background,
-  background_color: pulse.light.background,
+  theme_color: bejonb.dark.background,
+  background_color: bejonb.light.background,
   icons: [
     { src: '/icons/icon-180.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
     { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

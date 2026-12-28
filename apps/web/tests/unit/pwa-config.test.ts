@@ -29,8 +29,8 @@ describe('PWA manifest', () => {
   });
 
   it('derives theme and background colours from the generated brand tokens', () => {
-    expect(pwaManifest.theme_color).toBe(tokens.presets.pulse.dark.background);
-    expect(pwaManifest.background_color).toBe(tokens.presets.pulse.light.background);
+    expect(pwaManifest.theme_color).toBe(tokens.presets.bejonb.dark.background);
+    expect(pwaManifest.background_color).toBe(tokens.presets.bejonb.light.background);
     expect(pwaManifest.theme_color).toBe('#0f121a');
     expect(pwaManifest.background_color).toBe('#fbf8f7');
   });

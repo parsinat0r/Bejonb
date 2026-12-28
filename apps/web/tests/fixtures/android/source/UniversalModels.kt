@@ -1,4 +1,4 @@
-package com.pulse.domain.model
+package com.bejonb.domain.model
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable

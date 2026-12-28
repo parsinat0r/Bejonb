@@ -1,7 +1,7 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
-import com.pulse.domain.model.StudyItem
-import com.pulse.domain.model.TaskPriority
+import com.bejonb.domain.model.StudyItem
+import com.bejonb.domain.model.TaskPriority
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

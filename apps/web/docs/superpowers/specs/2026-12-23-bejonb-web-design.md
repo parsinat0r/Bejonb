@@ -144,14 +144,14 @@ The [Full-App Audit & Polish Plan](../plans/2026-12-23-bejonb-web-implementation
 
 ## 5. Visual system
 
-**Single source:** `app/src/main/kotlin/com/pulse/ui/designsystem/Theme.kt` color schemes and `PulseAccentPresets`. They are mechanically converted to CSS custom properties — no re-picking colours.
+**Single source:** `app/src/main/kotlin/com/bejonb/ui/designsystem/Theme.kt` color schemes and `BejonbAccentPresets`. They are mechanically converted to CSS custom properties — no re-picking colours.
 
-- **8 presets** keyed by the same ids: `pulse` («بجنب» default), `lavender`, `warm_paper`, `iris`, `teal`, `ocean`, `rose`, `amber`.
+- **8 presets** keyed by the same ids: `bejonb` («بجنب» default), `lavender`, `warm_paper`, `iris`, `teal`, `ocean`, `rose`, `amber`.
 - Each preset = light + dark `ColorScheme` token set (surface, surfaceContainerLowest…Highest, primary/primaryContainer, secondary, tertiary, outline, on* roles…).
 - Default brand anchors: dark `bg #0F121A`, `surface #1B202E`, `primary #B5C7F2`, `primaryContainer #2B3B61`, `secondary #F48FA0`, `secondaryContainer #692234`, `tertiary #F29B8E`; light `bg #FBF8F7`, `primary #243150`, `secondary #C4455E`, `tertiary #B53029`.
 - **Mode:** `system | light | dark` (media query), `oledBlack` overrides dark backgrounds to `#000`, `calmMotion` → motion-reduce tokens.
 - **Type:** Estedad (variable) subset to Persian + Latin + digits + ZWNJ + bidi controls. One preloaded woff2 (~85 KB target) instead of Android's 2.2 MB of TTFs. `font-display: swap` + fallback metric `size-adjust` to keep CLS ≤ 0.02. Fallback stack: `Estedad, Vazirmatn, Tahoma, sans-serif`.
-- **Shape & spacing:** port `PulseShapes` radii and 4 px spacing scale as CSS vars. 48 px minimum touch target.
+- **Shape & spacing:** port `BejonbShapes` radii and 4 px spacing scale as CSS vars. 48 px minimum touch target.
 - **Background:** the Today ambient multi-hue glow is pure CSS radial gradients (no image), static unless motion is allowed.
 - **Brand assets:** `docs/brand/bejonb_logo_color.png` → WebP (64/128 px) for in-app; iOS icons 180 px (apple-touch-icon), 192/512 + maskable 512 generated from the same art; `img_walking_steps.png` → WebP.
 - **Icons:** one inline SVG sprite (≈30 icons from Material Symbols used in Android) instead of an icon font.
@@ -304,7 +304,7 @@ interface Repository {
 }
 ```
 
-Port legs mirror `PulseRepository.kt` one-to-one (upsert sets `createdAt/updatedAt`, `isPrimaryCountdown` uniqueness, `toggleItemCompletion` also flips `StudyItem.status`, `logStudySession` adds `actualMinutes` to the completion's occurrence).
+Port legs mirror `BejonbRepository.kt` one-to-one (upsert sets `createdAt/updatedAt`, `isPrimaryCountdown` uniqueness, `toggleItemCompletion` also flips `StudyItem.status`, `logStudySession` adds `actualMinutes` to the completion's occurrence).
 
 ### 7.4 Backup compatibility (important)
 
@@ -313,7 +313,7 @@ Export/import uses exactly the Kotlin serialization JSON shape, so a JSON export
 - `TaskPriority` serializes as `"P1"…"P4"`; `StudyItem.recurrence` is `RecurrenceRule | null`; `itemCompletions` keys are `"<itemId>|<occurrenceDate>"`; `itemCompletions[].occurrenceDate` is `"ONCE"` for one-off items.
 - Import: accept `schemaVersion` 1–3, `ignoreUnknownKeys`, inclusive 16 MiB UTF-8 guard, same error messages as Android (`"فایل پشتیبان خالیه."`, `"نسخه فایل پشتیبان (n) پشتیبانی نمی‌شه."`).
 - `preferences` maps to the web settings subset (darkMode, oledBlack, calmMotion, accentPreset, soundEffectsEnabled, ambientNoiseMode, finishBellStyle, floorShieldDefault, reminderEnabled, enabledOccasionCategories, reviewBoxEnabled, fabOnRight, dailyFocusGoalMinutes). Preserve `dynamicColor`, `reminderHour` and `reminderMinute` through edits and re-export without Web controls or scheduling. `UniversalPreferences` aliases `BackupPreferences`. See the [complete key map](../plans/2026-12-23-bejonb-web-implementation-plan.md#preference-and-backup-contract).
-- Keep v3. A null/absent preferences block preserves local values in merge and replace. A present block uses Kotlin wire defaults (lavender and empty categories) for omitted legacy fields. Empty incoming categories retain local choices. First run uses pulse and all four. New `dailyFocusGoalMinutes` is a nullable optional wire integer. Absent/null keeps local, 0 clears, 1–720 sets the daily target. Export an integer. Older readers can drop it. Sum live positive session minutes once per ID on today’s stored local date.
+- Keep v3. A null/absent preferences block preserves local values in merge and replace. A present block uses Kotlin wire defaults (lavender and empty categories) for omitted legacy fields. Empty incoming categories retain local choices. First run uses bejonb and all four. New `dailyFocusGoalMinutes` is a nullable optional wire integer. Absent/null keeps local, 0 clears, 1–720 sets the daily target. Export an integer. Older readers can drop it. Sum live positive session minutes once per ID on today’s stored local date.
 - Web restore atomically commits records and effective preferences. Android applies DataStore preferences after Room and reports partial failure. Android public UI offers merge only. Web requires explicit merge or replace confirmation.
 - Preview + confirm shows counts exactly like `SettingsScreen` (tasks, groups, focus sessions, review cards).
 - Legacy v1/v2 snapshots load with defaults for missing fields.

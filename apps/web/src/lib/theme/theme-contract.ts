@@ -1,5 +1,5 @@
 export const accentIds = [
-  'pulse',
+  'bejonb',
   'lavender',
   'warm_paper',
   'iris',

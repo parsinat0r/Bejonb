@@ -18,7 +18,7 @@ copy the Android expectations and add separate cases for IANA wall-time
 resolution, the exact tabular Hijri date 2026-06-25, and ASCII numeric isolates
 in Persian text. The latter is the web behavior specified by Task 1.2.
 
-Task 1.3 pins `PulseRepository.kt`, `UniversalDao.kt` and `UserDao.kt` for
+Task 1.3 pins `BejonbRepository.kt`, `UniversalDao.kt` and `UserDao.kt` for
 record behavior and read ordering. The storage transport is web-specific:
 `repository.test.ts` exercises real IndexedDB transactions through
 `fake-indexeddb`, including a transaction aborted after its put request succeeds.
@@ -43,7 +43,7 @@ parser on the JVM with its pinned Jalali and model dependencies. Dates and
 priorities are serialized as strings and Kotlin sets as arrays in iteration
 order. Each original case records the corresponding test method and line.
 
-Task 2.2 pins `PulsePickers.kt` for the Persian date, time and duration
+Task 2.2 pins `BejonbPickers.kt` for the Persian date, time and duration
 picker labels. The editor reuses the already pinned `TaskEditorSheet.kt` for
 suggestion and quick-edit copy. The web duration slider uses the 1–360 minute
 range specified in the web design.

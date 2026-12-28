@@ -87,10 +87,10 @@ describe('canonical model', () => {
     });
   });
 
-  it('starts a new installation with the pulse palette and all occasion categories', () => {
+  it('starts a new installation with the bejonb palette and all occasion categories', () => {
     const first = firstRunPreferences();
     expect(first).toMatchObject({
-      accentPreset: 'pulse',
+      accentPreset: 'bejonb',
       dailyFocusGoalMinutes: 0,
       enabledOccasionCategories: [
         'IRAN_NATIONAL_ANCIENT',

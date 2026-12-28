@@ -271,14 +271,14 @@ describe('story rendering (Task 7.3)', () => {
   });
 
   it('keeps SOFT_PASTEL light and QUIET_NIGHT dark regardless of ambient UI scheme', () => {
-    expect(resolveStoryPalette('SOFT_PASTEL', 'pulse', 'light')).toEqual(
-      resolveStoryPalette('SOFT_PASTEL', 'pulse', 'dark'),
+    expect(resolveStoryPalette('SOFT_PASTEL', 'bejonb', 'light')).toEqual(
+      resolveStoryPalette('SOFT_PASTEL', 'bejonb', 'dark'),
     );
-    expect(resolveStoryPalette('QUIET_NIGHT', 'pulse', 'light')).toEqual(
-      resolveStoryPalette('QUIET_NIGHT', 'pulse', 'dark'),
+    expect(resolveStoryPalette('QUIET_NIGHT', 'bejonb', 'light')).toEqual(
+      resolveStoryPalette('QUIET_NIGHT', 'bejonb', 'dark'),
     );
-    expect(resolveStoryPalette('EDITORIAL_TINT', 'pulse', 'light').bgTop).not.toBe(
-      resolveStoryPalette('EDITORIAL_TINT', 'pulse', 'dark').bgTop,
+    expect(resolveStoryPalette('EDITORIAL_TINT', 'bejonb', 'light').bgTop).not.toBe(
+      resolveStoryPalette('EDITORIAL_TINT', 'bejonb', 'dark').bgTop,
     );
   });
 });

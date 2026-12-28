@@ -161,7 +161,7 @@ export async function renderStory(
 
   const preset = options.preset
     ?? (typeof document !== 'undefined' ? (document.documentElement.dataset.accent as AccentId | undefined) : undefined)
-    ?? 'pulse';
+    ?? 'bejonb';
   const scheme = options.scheme
     ?? (typeof document !== 'undefined' ? (document.documentElement.dataset.theme as Scheme | undefined) : undefined)
     ?? 'light';

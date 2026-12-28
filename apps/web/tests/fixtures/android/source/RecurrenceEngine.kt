@@ -1,9 +1,9 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
-import com.pulse.domain.date.JalaliCalendar
-import com.pulse.domain.model.ItemCompletion
-import com.pulse.domain.model.RecurrenceType
-import com.pulse.domain.model.StudyItem
+import com.bejonb.domain.date.JalaliCalendar
+import com.bejonb.domain.model.ItemCompletion
+import com.bejonb.domain.model.RecurrenceType
+import com.bejonb.domain.model.StudyItem
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit

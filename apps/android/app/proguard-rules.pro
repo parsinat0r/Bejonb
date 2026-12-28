@@ -1,4 +1,4 @@
-# Pulse Android ProGuard / R8 Rules
+# Bejonb Android ProGuard / R8 Rules
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
 # Preserve kotlinx.serialization generated serializers and Companions across :app and :core:domain
@@ -19,8 +19,8 @@
 -keepclassmembers class <1>$$serializer {
     *;
 }
--keep,includedescriptorclasses class com.pulse.domain.**$$serializer { *; }
--keep,includedescriptorclasses class com.pulse.data.network.**$$serializer { *; }
+-keep,includedescriptorclasses class com.bejonb.domain.**$$serializer { *; }
+-keep,includedescriptorclasses class com.bejonb.data.network.**$$serializer { *; }
 
 # Keep Ktor / OkHttp service loaders and ContentNegotiation
 -keep class io.ktor.** { *; }

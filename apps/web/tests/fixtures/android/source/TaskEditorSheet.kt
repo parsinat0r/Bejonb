@@ -1,10 +1,10 @@
-package com.pulse.feature.common
+package com.bejonb.feature.common
 
-import com.pulse.domain.text.bidiIsolate
+import com.bejonb.domain.text.bidiIsolate
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.BorderStroke
-import com.pulse.ui.designsystem.PulseShapes
+import com.bejonb.ui.designsystem.BejonbShapes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -62,20 +62,20 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.pulse.domain.date.JalaliCalendar
-import com.pulse.domain.engine.RecurrenceEditScope
-import com.pulse.domain.model.RecurrenceRule
-import com.pulse.domain.model.RecurrenceType
-import com.pulse.domain.model.StudyItem
-import com.pulse.domain.model.StudyItemStatus
-import com.pulse.domain.model.Subject
-import com.pulse.domain.model.TaskPriority
-import com.pulse.domain.text.PersianTaskNlpParser
-import com.pulse.domain.text.toPersianDigits
-import com.pulse.domain.text.toPersianDurationCompact
-import com.pulse.ui.designsystem.PulseDatePickerDialog
-import com.pulse.ui.designsystem.PulseDurationPickerDialog
-import com.pulse.ui.designsystem.PulseTimePickerDialog
+import com.bejonb.domain.date.JalaliCalendar
+import com.bejonb.domain.engine.RecurrenceEditScope
+import com.bejonb.domain.model.RecurrenceRule
+import com.bejonb.domain.model.RecurrenceType
+import com.bejonb.domain.model.StudyItem
+import com.bejonb.domain.model.StudyItemStatus
+import com.bejonb.domain.model.Subject
+import com.bejonb.domain.model.TaskPriority
+import com.bejonb.domain.text.PersianTaskNlpParser
+import com.bejonb.domain.text.toPersianDigits
+import com.bejonb.domain.text.toPersianDurationCompact
+import com.bejonb.ui.designsystem.BejonbDatePickerDialog
+import com.bejonb.ui.designsystem.BejonbDurationPickerDialog
+import com.bejonb.ui.designsystem.BejonbTimePickerDialog
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.util.UUID
@@ -258,7 +258,7 @@ fun TaskEditorSheet(
                 liveParsed?.let { parsed ->
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Surface(
-                            shape = PulseShapes.Chip,
+                            shape = BejonbShapes.Chip,
                             color = MaterialTheme.colorScheme.secondaryContainer,
                         ) {
                             Row(
@@ -533,7 +533,7 @@ fun TaskEditorSheet(
             // Expandable compact sub-panel
             AnimatedVisibility(visible = expandedPanel != QuickExpandPanel.NONE) {
                 Surface(
-                    shape = PulseShapes.Control,
+                    shape = BejonbShapes.Control,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth(),
@@ -554,7 +554,7 @@ fun TaskEditorSheet(
                                         val selected = priority == p
                                         Surface(
                                             onClick = { manualPriority = true; priority = p; expandedPanel = QuickExpandPanel.NONE },
-                                            shape = PulseShapes.Chip,
+                                            shape = BejonbShapes.Chip,
                                             color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                                             modifier = Modifier.weight(1f),
                                         ) {
@@ -778,7 +778,7 @@ fun TaskEditorSheet(
 
     if (showDatePicker) {
         val currentPicked = scheduledDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        PulseDatePickerDialog(
+        BejonbDatePickerDialog(
             initialDate = currentPicked,
             allowClear = true,
             onDismiss = { showDatePicker = false },
@@ -793,7 +793,7 @@ fun TaskEditorSheet(
         val parts = scheduledTime?.split(":")
         val initH = parts?.getOrNull(0)?.toIntOrNull() ?: 9
         val initM = parts?.getOrNull(1)?.toIntOrNull() ?: 0
-        PulseTimePickerDialog(
+        BejonbTimePickerDialog(
             initialHour = initH,
             initialMinute = initM,
             onDismiss = { showTimePicker = false },
@@ -809,7 +809,7 @@ fun TaskEditorSheet(
     }
 
     if (showDurationPicker) {
-        PulseDurationPickerDialog(
+        BejonbDurationPickerDialog(
             initialMinutes = estimatedMinutes,
             onDismiss = { showDurationPicker = false },
             onConfirm = { picked ->
@@ -889,7 +889,7 @@ private fun RecurrenceScopeDialog(
                 ).forEach { (scope, label) ->
                     Surface(
                         onClick = { onSelectScope(scope) },
-                        shape = PulseShapes.Chip,
+                        shape = BejonbShapes.Chip,
                         color = cs.surfaceContainerHigh,
                         modifier = Modifier.fillMaxWidth(),
                     ) {

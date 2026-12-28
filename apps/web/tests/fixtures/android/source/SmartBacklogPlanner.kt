@@ -1,11 +1,11 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
-import com.pulse.domain.model.DayOverride
-import com.pulse.domain.model.PlanDay
-import com.pulse.domain.model.PlanManifest
-import com.pulse.domain.model.StudyTask
-import com.pulse.domain.model.TaskProgress
-import com.pulse.domain.text.toPersianDurationCompact
+import com.bejonb.domain.model.DayOverride
+import com.bejonb.domain.model.PlanDay
+import com.bejonb.domain.model.PlanManifest
+import com.bejonb.domain.model.StudyTask
+import com.bejonb.domain.model.TaskProgress
+import com.bejonb.domain.text.toPersianDurationCompact
 import java.time.DayOfWeek
 import java.time.LocalDate
 

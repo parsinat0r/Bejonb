@@ -28,7 +28,7 @@ for (const scheme of schemes) {
     try {
       const entryHash = await seedVpPage(emptyPage, null, '/today');
       await expect(emptyPage.locator('html')).toHaveAttribute('data-theme', scheme);
-      await expect(emptyPage.locator('html')).toHaveAttribute('data-accent', 'pulse');
+      await expect(emptyPage.locator('html')).toHaveAttribute('data-accent', 'bejonb');
       await expect(
         emptyPage.getByRole('heading', { name: 'برای این روز وظیفه‌ای برنامه‌ریزی نشده' }),
       ).toBeVisible();
@@ -53,7 +53,7 @@ for (const scheme of schemes) {
     try {
       const entryHash = await seedVpPage(richPage, buildRichSnapshot(), '/today');
       await expect(richPage.locator('html')).toHaveAttribute('data-theme', scheme);
-      await expect(richPage.locator('html')).toHaveAttribute('data-accent', 'pulse');
+      await expect(richPage.locator('html')).toHaveAttribute('data-accent', 'bejonb');
       const hero = richPage.getByRole('region', { name: 'نمای سریع امروز' });
       await expect(hero.getByText('۳۰ دقیقه انجام‌شده', { exact: true })).toBeVisible();
       await expect(hero.getByText('از ۹۰ دقیقه برنامه')).toBeVisible();

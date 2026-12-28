@@ -1,4 +1,4 @@
-package com.pulse.feature.plan
+package com.bejonb.feature.plan
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
-import com.pulse.ui.designsystem.PulseShapes
+import com.bejonb.ui.designsystem.BejonbShapes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -72,28 +72,28 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pulse.domain.date.JalaliCalendar
-import com.pulse.domain.engine.PlanTimeframe
-import com.pulse.domain.engine.ResolvedStudyOccurrence
-import com.pulse.domain.model.GoalEvent
-import com.pulse.domain.model.StudyItem
-import com.pulse.domain.model.StudyItemStatus
-import com.pulse.domain.model.TaskPriority
-import com.pulse.domain.text.bidiIsolate
-import com.pulse.domain.text.toPersianDigits
-import com.pulse.domain.text.toPersianDuration
-import com.pulse.domain.text.toPersianDurationCompact
-import com.pulse.feature.ai.AiAssistantSheet
-import com.pulse.feature.ai.AiAssistantViewModel
-import com.pulse.feature.common.GoalEditorSheet
-import com.pulse.feature.common.SubjectManagerSheet
-import com.pulse.feature.common.TaskEditorSheet
-import com.pulse.feature.common.subjectPaletteFor
-import com.pulse.ui.designsystem.PulseDatePickerDialog
-import com.pulse.ui.designsystem.PulseHaptics
-import com.pulse.ui.designsystem.reveal
-import com.pulse.ui.designsystem.segmentedItemShape
-import com.pulse.ui.designsystem.tabular
+import com.bejonb.domain.date.JalaliCalendar
+import com.bejonb.domain.engine.PlanTimeframe
+import com.bejonb.domain.engine.ResolvedStudyOccurrence
+import com.bejonb.domain.model.GoalEvent
+import com.bejonb.domain.model.StudyItem
+import com.bejonb.domain.model.StudyItemStatus
+import com.bejonb.domain.model.TaskPriority
+import com.bejonb.domain.text.bidiIsolate
+import com.bejonb.domain.text.toPersianDigits
+import com.bejonb.domain.text.toPersianDuration
+import com.bejonb.domain.text.toPersianDurationCompact
+import com.bejonb.feature.ai.AiAssistantSheet
+import com.bejonb.feature.ai.AiAssistantViewModel
+import com.bejonb.feature.common.GoalEditorSheet
+import com.bejonb.feature.common.SubjectManagerSheet
+import com.bejonb.feature.common.TaskEditorSheet
+import com.bejonb.feature.common.subjectPaletteFor
+import com.bejonb.ui.designsystem.BejonbDatePickerDialog
+import com.bejonb.ui.designsystem.BejonbHaptics
+import com.bejonb.ui.designsystem.reveal
+import com.bejonb.ui.designsystem.segmentedItemShape
+import com.bejonb.ui.designsystem.tabular
 import java.time.LocalDate
 
 @Composable
@@ -168,7 +168,7 @@ fun PlanScreen(
         selectedItemIds = emptySet()
     }
     val toggleSelection: (String) -> Unit = { id ->
-        PulseHaptics.tap(view)
+        BejonbHaptics.tap(view)
         selectedItemIds = if (id in selectedItemIds) selectedItemIds - id else selectedItemIds + id
     }
 
@@ -214,7 +214,7 @@ fun PlanScreen(
             val isList = effectiveViewMode != PlanViewMode.KANBAN && effectiveViewMode != PlanViewMode.REVIEW
             Surface(
                 onClick = {
-                    PulseHaptics.tap(view)
+                    BejonbHaptics.tap(view)
                     onIntent(PlanIntent.SetViewMode(PlanViewMode.LIST))
                 },
                 shape = CircleShape,
@@ -244,7 +244,7 @@ fun PlanScreen(
             val isBoard = effectiveViewMode == PlanViewMode.KANBAN
             Surface(
                 onClick = {
-                    PulseHaptics.tap(view)
+                    BejonbHaptics.tap(view)
                     onIntent(PlanIntent.SetViewMode(PlanViewMode.KANBAN))
                 },
                 shape = CircleShape,
@@ -275,7 +275,7 @@ fun PlanScreen(
                 val isReview = effectiveViewMode == PlanViewMode.REVIEW
                 Surface(
                     onClick = {
-                        PulseHaptics.tap(view)
+                        BejonbHaptics.tap(view)
                         onIntent(PlanIntent.SetViewMode(PlanViewMode.REVIEW))
                     },
                     shape = CircleShape,
@@ -362,7 +362,7 @@ fun PlanScreen(
                             highlighted = state.inboxItems.isNotEmpty() && effectiveViewMode != PlanViewMode.KANBAN,
                             isAlert = false,
                             onClick = {
-                                PulseHaptics.tap(view)
+                                BejonbHaptics.tap(view)
                                 onIntent(PlanIntent.SetViewMode(PlanViewMode.KANBAN))
                             },
                             modifier = Modifier.weight(1f),
@@ -374,7 +374,7 @@ fun PlanScreen(
                             highlighted = state.overdueItems.isNotEmpty(),
                             isAlert = state.overdueItems.isNotEmpty(),
                             onClick = {
-                                PulseHaptics.tap(view)
+                                BejonbHaptics.tap(view)
                                 if (state.overdueItems.isNotEmpty()) {
                                     onIntent(PlanIntent.MoveOverdueToToday)
                                 } else {
@@ -390,7 +390,7 @@ fun PlanScreen(
                             highlighted = goalsExpanded,
                             isAlert = false,
                             onClick = {
-                                PulseHaptics.tap(view)
+                                BejonbHaptics.tap(view)
                                 goalsExpanded = !goalsExpanded
                             },
                             modifier = Modifier.weight(1f),
@@ -402,7 +402,7 @@ fun PlanScreen(
                 if (goalsExpanded) {
                     item(key = "goals-drawer") {
                         Surface(
-                            shape = PulseShapes.Control,
+                            shape = BejonbShapes.Control,
                             color = cs.surfaceContainerLow,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -756,7 +756,7 @@ fun PlanScreen(
                             item(key = "inbox-cta-footer") {
                                 Surface(
                                     onClick = { onIntent(PlanIntent.SetViewMode(PlanViewMode.KANBAN)) },
-                                    shape = PulseShapes.Control,
+                                    shape = BejonbShapes.Control,
                                     color = cs.secondaryContainer.copy(alpha = 0.5f),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -800,7 +800,7 @@ fun PlanScreen(
                 .padding(horizontal = 16.dp, vertical = 96.dp),
         ) {
             Surface(
-                shape = PulseShapes.Card,
+                shape = BejonbShapes.Card,
                 color = cs.primaryContainer,
                 tonalElevation = 4.dp,
                 shadowElevation = 6.dp,
@@ -865,7 +865,7 @@ fun PlanScreen(
     }
 
     if (showBatchDatePicker) {
-        PulseDatePickerDialog(
+        BejonbDatePickerDialog(
             initialDate = state.selectedDate,
             today = state.today,
             allowClear = true,
@@ -883,7 +883,7 @@ fun PlanScreen(
     if (reschedulingItem != null) {
         val targetItem = reschedulingItem!!
         val initDate = targetItem.scheduledDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        PulseDatePickerDialog(
+        BejonbDatePickerDialog(
             initialDate = initDate,
             today = state.today,
             allowClear = !targetItem.isRecurring,
@@ -979,7 +979,7 @@ private fun TriageSummaryTile(
     }
     Surface(
         onClick = onClick,
-        shape = PulseShapes.Control,
+        shape = BejonbShapes.Control,
         color = container,
         modifier = modifier,
     ) {
@@ -1214,7 +1214,7 @@ private fun KanbanGroupCard(
     onEdit: (ResolvedStudyOccurrence) -> Unit,
 ) {
     Surface(
-        shape = PulseShapes.Card,
+        shape = BejonbShapes.Card,
         color = Color.Transparent,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
@@ -1248,7 +1248,7 @@ private fun KanbanGroupCard(
                 items.forEach { occ ->
                     Surface(
                         onClick = { onEdit(occ) },
-                        shape = PulseShapes.Chip,
+                        shape = BejonbShapes.Chip,
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         modifier = Modifier.fillMaxWidth(),
                     ) {

@@ -1,7 +1,7 @@
-package com.pulse.domain.engine
+package com.bejonb.domain.engine
 
-import com.pulse.domain.model.ErrorCard
-import com.pulse.domain.model.ReviewRating
+import com.bejonb.domain.model.ErrorCard
+import com.bejonb.domain.model.ReviewRating
 import java.time.LocalDate
 import kotlin.math.max
 import kotlin.math.roundToInt

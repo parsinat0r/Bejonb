@@ -45,7 +45,7 @@ export function toWebPreferences(raw: Partial<UniversalPreferences> | null): Web
     : base.darkMode;
   const accentPreset = typeof src.accentPreset === 'string' && ACCENT_IDS.has(src.accentPreset as AccentId)
     ? (src.accentPreset as AccentId)
-    : 'pulse';
+    : 'bejonb';
   const ambientNoiseMode = typeof src.ambientNoiseMode === 'string'
     && AMBIENT_MODES.has(src.ambientNoiseMode as WebPreferences['ambientNoiseMode'])
     ? (src.ambientNoiseMode as WebPreferences['ambientNoiseMode'])

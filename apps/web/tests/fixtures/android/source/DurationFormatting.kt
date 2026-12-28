@@ -1,4 +1,4 @@
-package com.pulse.domain.text
+package com.bejonb.domain.text
 
 /**
  * Formats a duration in minutes to natural Persian:
