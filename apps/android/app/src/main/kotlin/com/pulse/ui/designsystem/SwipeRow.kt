@@ -41,6 +41,15 @@ import kotlin.math.abs
 /** Finger travel → row travel. 0.9 keeps the row under the finger without feeling heavy (G23). */
 private const val DRAG_MULTIPLIER = 0.9f
 private const val MAX_OVERSHOOT = 1.35f
+internal const val SWIPE_THRESHOLD_DP = 88
+
+internal enum class SwipeDecision { NONE, RIGHT, LEFT }
+
+internal fun resolveSwipeDecision(offsetPx: Float, thresholdPx: Float): SwipeDecision = when {
+    offsetPx >= thresholdPx -> SwipeDecision.RIGHT
+    offsetPx <= -thresholdPx -> SwipeDecision.LEFT
+    else -> SwipeDecision.NONE
+}
 
 /**
  * Accessibility actions mirroring the swipe gestures of the enclosing [SwipeRow].
@@ -71,7 +80,7 @@ fun SwipeRow(
     content: @Composable () -> Unit,
 ) {
     val view = LocalView.current
-    val thresholdPx = with(LocalDensity.current) { 88.dp.toPx() }
+    val thresholdPx = with(LocalDensity.current) { SWIPE_THRESHOLD_DP.dp.toPx() }
     val springSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val currentSwipeRight by rememberUpdatedState(onSwipeRight)
     val currentSwipeLeft by rememberUpdatedState(onSwipeLeft)
@@ -147,10 +156,10 @@ fun SwipeRow(
                     state = dragState,
                     orientation = Orientation.Horizontal,
                     onDragStopped = {
-                        val v = offsetPx
-                        when {
-                            v >= thresholdPx -> currentSwipeRight()
-                            v <= -thresholdPx -> currentSwipeLeft()
+                        when (resolveSwipeDecision(offsetPx, thresholdPx)) {
+                            SwipeDecision.RIGHT -> currentSwipeRight()
+                            SwipeDecision.LEFT -> currentSwipeLeft()
+                            SwipeDecision.NONE -> Unit
                         }
                         haptic[0] = false
                         // Runs under the drag mutex: a new touch cancels the spring cleanly.

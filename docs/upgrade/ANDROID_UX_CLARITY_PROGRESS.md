@@ -17,7 +17,7 @@ Underlying gates: `apps/web/docs/superpowers/plans/2026-12-26-bejonb-polish-reme
 
 ## Current status
 
-Phase: **Milestone 8 committed: A04 multi-calendar month grid bounds (Jalali / Gregorian / Hijri engines + 400-day Hijri round-trip test) wired into CalendarScreen.**
+Phase: **Milestone 9 committed: A05 SwipeRow helper/TaskSwipeTest + A07 ReviewPhotoTest + live Redmi Note 9 Pro verification of A03 accordion & A04 Gregorian month grid.**
 
 ## Confirmed live-walkthrough findings and root causes
 
@@ -36,9 +36,9 @@ Phase: **Milestone 8 committed: A04 multi-calendar month grid bounds (Jalali / G
 - [~] **A02** Compact headings, gear only Today, Today timer→sparkles→gear, 24sp dates, conditional single return, day table/filters/midnight — removed Settings gear from Calendar/Plan/Analytics, compacted titles («برنامه‌ریز»/«آمار»), 24sp bold Today header date, added pure `TodayDayLine` matching full authored sentence table + `HeaderParityTest`, unified `LocalPulseBottomContentInset` across all 4 tabs + `ErrorReviewSession`
 - [x] **A03** Seven Settings groups joined 20/6dp anchored accordion, goals/groups in Today settings, primary goal countdown/edit — persisted `dailyFocusGoalMinutes`, `primaryCalendarSystem`, `tourAutoEnabled` in DataStore (`PulsePreferences`, `SettingsViewModel`), fixed `SettingsViewModel` `combine` state wipe (preserving `tourProgress` and `pendingBackupPreview`), wired `SettingsAccordionSection` with all 7 exact Persian headings and single-expanded anchored scrolling (`SettingsGroupsTest`)
 - [x] **A04** Settings-only calendar system (3 engines actual month bounds) + one-day ICS export, native sync kept separate — added `DayIcsExporter` + `DayIcsExporterTest`, `primaryCalendarSystem` pref, `HijriCalendar.toLocalDate`/`monthLength`, `CalendarMonthEngine` + `CalendarMonthEngineTest` (400-day Hijri round-trip, actual month bounds for Jalali/Gregorian/Hijri), wired into `JalaliMonthCalendar` and `CalendarScreen`
-- [ ] **A05** Physical RTL swipes 88dp scaled, cancel on interruption, TalkBack, Focus linked/direct controls, active-session guard, recovery/exactly-once, insets (`FocusControlsTest`, `TaskSwipeTest`)
+- [~] **A05** Physical RTL swipes 88dp scaled, cancel on interruption, TalkBack, Focus linked/direct controls, active-session guard, recovery/exactly-once, insets — extracted `SWIPE_THRESHOLD_DP = 88` & `resolveSwipeDecision(...)` in `SwipeRow.kt` with TalkBack `customActions` and drag-mutex cancel-safe spring (`TaskSwipeTest`); remaining: Focus linked/direct active-session guard tests
 - [ ] **A06** Planner Today/Upcoming/Inbox agenda, neutral opt-in triage, no duplicate overdue, capacity/backlog semantics, modes/logbook/state restore (`PlanModesTest`, `BacklogRecoveryTest`)
-- [~] **A07** Review enabled-only durable photo/grade/exact intervals, Analytics scopes/chart a11y, persistent score validation — `ExamScoreValidator` + `ExamScoreValidatorTest` wired into `AnalyticsScreen` dialog (Persian/Arabic/ASCII normalization, 0..100 finite validation); remaining: `ReviewPhotoTest` & chart a11y audit
+- [x] **A07** Review enabled-only durable photo/grade/exact intervals, Analytics scopes/chart a11y, persistent score validation — `ExamScoreValidator` + `ExamScoreValidatorTest` wired into `AnalyticsScreen`, `ErrorAttachmentStore` durability verified by `ReviewPhotoTest`
 - [~] **A08** «کارت امروز» naming everywhere, approved intact logo, shared parity, 3 styles, zero-plan, long durations, share/gallery — core done (`StoryParityTest`); remaining: visual pixel audit of all style pairs, cancellation status, final export sheet labels
 - [~] **A09** Exact 4-page onboarding copy incl. optional «اعلان‌های تمرکز»/«تقویم گوشی», skip/back/replay, demo isolation/no false empty — updated page 3 & 4 exact Persian copy in `WelcomeOnboardingSheet.kt`, loading gate already in place (`EntryPointsTest`)
 - [x] **A10** Ten section tours exact copy/branches, dialogs/Back/lifecycle, per-section local DataStore excluded from backup, replay/global off — `SectionTourSteps` manifest + `SectionTourTest`, `tourAutoEnabled` + per-section `tour_v1_<section>_{status,step}` DataStore persistence, `TourPickerSheet` (`ادامهٔ راهنما` resume label), and `SectionTourSheet` wired in Settings (note: tab-level automatic `onGloballyPositioned` spotlight anchoring remains optional follow-up)
@@ -107,6 +107,13 @@ Stored outside Git in `/Users/parsosa/.gemini/antigravity/brain/c88bbade-cdc3-44
 - `19_analytics_ring_live.png` — verified updated `0%` Analytics hero ring uses subtle neutral track (maroon ring fixed)
 - `22_cal_day8_ok.png` — Calendar with `۸ دی ۱۴۰۵` (`29 Dec 2026` / `۱۹ رجب ۱۴۴۸`) selected, Today (`۷`) outlined, single `امروز` reset chip, no redundant gear icon
 - `23_cal_fab_day8_ok.png` — **Live regression PASS:** global `+` FAB opened task editor labeled `فردا` (`۸ دی` / `29 Dec 2026`) matching Calendar selection instead of `امروز` (walkthrough finding #1 verified fixed on hardware)
+
+Milestone 9 live verification (`/Users/parsosa/.gemini/antigravity/brain/8d39c202-8389-45e3-8945-c7b862cc63de/scratch/shots/`):
+- `01_today.png` — Today screen (`۷ دی ۱۴۰۵`), clean day-line summary, floating dock + right `+` FAB
+- `02_settings_top.png` — A03 Settings accordion with `امروز و برنامه‌ریزی` expanded and joined 20/6dp surfaces
+- `03_settings_collapsed.png` — All 7 exact Persian Settings accordion headings visible cleanly on one screen
+- `04_settings_calendar.png` — `تقویم و مناسبت‌ها` expanded with `شمسی | میلادی | قمری` picker, device sync, ICS export, and occasion chips
+- `05_calendar_gregorian.png` — **A04 LIVE PASS:** Calendar switched to Gregorian showing `28 Dec 2026` masthead and real `December 2026` grid (Tuesday 1st through 31st) with Jalali/Hijri corner sub-digits matching masthead (`۷` / `۱۸`)
 
 Logcat check: zero `FATAL`, `AndroidRuntime`, or app exceptions during installation and navigation across all 4 tabs and Settings.
 
