@@ -990,6 +990,7 @@ fun SettingsScreen(
     if (showTourPicker) {
         com.pulse.feature.common.TourPickerSheet(
             reviewBoxEnabled = state.settings.reviewBoxEnabled,
+            progressByKey = state.tourProgress,
             onSelectSection = { section ->
                 showTourPicker = false
                 activeTourSection = section
@@ -999,11 +1000,45 @@ fun SettingsScreen(
     }
 
     activeTourSection?.let { section ->
+        val saved = state.tourProgress[section.key]
+        val resumeStep = if (saved?.first == com.pulse.feature.common.TourStatus.IN_PROGRESS.name) {
+            saved.second
+        } else {
+            null
+        }
         com.pulse.feature.common.SectionTourSheet(
             section = section,
+            initialStepId = resumeStep,
+            onStepShown = { sec, stepId ->
+                viewModel.onIntent(
+                    SettingsIntent.UpdateTourProgress(
+                        sectionKey = sec.key,
+                        status = com.pulse.feature.common.TourStatus.IN_PROGRESS.name,
+                        lastStepId = stepId,
+                    ),
+                )
+            },
             onDisableAutoTours = { viewModel.onIntent(SettingsIntent.SetTourAutoEnabled(false)) },
-            onComplete = { activeTourSection = null },
-            onSkip = { _, _ -> activeTourSection = null },
+            onComplete = { sec ->
+                viewModel.onIntent(
+                    SettingsIntent.UpdateTourProgress(
+                        sectionKey = sec.key,
+                        status = com.pulse.feature.common.TourStatus.COMPLETED.name,
+                        lastStepId = null,
+                    ),
+                )
+                activeTourSection = null
+            },
+            onSkip = { sec, lastStepId ->
+                viewModel.onIntent(
+                    SettingsIntent.UpdateTourProgress(
+                        sectionKey = sec.key,
+                        status = com.pulse.feature.common.TourStatus.SKIPPED.name,
+                        lastStepId = lastStepId,
+                    ),
+                )
+                activeTourSection = null
+            },
         )
     }
 

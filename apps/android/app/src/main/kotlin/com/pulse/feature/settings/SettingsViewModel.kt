@@ -51,6 +51,7 @@ data class SettingsUiState(
     val downloadProgress: Float = 0f,
     val updateStatusText: String? = null,
     val pendingBackupPreview: Pair<Uri, BackupStats>? = null,
+    val tourProgress: Map<String, Pair<String, String?>> = emptyMap(),
 )
 
 sealed interface SettingsIntent {
@@ -68,6 +69,11 @@ sealed interface SettingsIntent {
     data class SetDailyStudyGoal(val minutes: Int) : SettingsIntent
     data class SetPrimaryCalendarSystem(val system: String) : SettingsIntent
     data class SetTourAutoEnabled(val enabled: Boolean) : SettingsIntent
+    data class UpdateTourProgress(
+        val sectionKey: String,
+        val status: String,
+        val lastStepId: String?,
+    ) : SettingsIntent
     data object RefreshCalendars : SettingsIntent
     data class ToggleCalendarSync(val enabled: Boolean) : SettingsIntent
     data class ToggleSelectedCalendarId(val calendarId: Long) : SettingsIntent
@@ -129,6 +135,9 @@ class SettingsViewModel(
                 calendarsFlow.value = calendarRepository.listDeviceCalendars()
             }
         }
+        prefs.tourProgressBySection
+            .onEach { progress -> updateState { copy(tourProgress = progress) } }
+            .launchIn(viewModelScope)
         val aiFlow = if (aiKeyStore != null) {
             combine(aiKeyStore.providerConfig, aiKeyStore.hasApiKey(), isTestingAiFlow) { cfg, hasKey, testing ->
                 Triple(cfg, hasKey, testing)
@@ -278,6 +287,9 @@ class SettingsViewModel(
             }
             is SettingsIntent.SetTourAutoEnabled -> launchGuarded {
                 prefs.setTourAutoEnabled(intent.enabled)
+            }
+            is SettingsIntent.UpdateTourProgress -> launchGuarded {
+                prefs.setTourProgress(intent.sectionKey, intent.status, intent.lastStepId)
             }
             SettingsIntent.RefreshCalendars -> launchGuarded {
                 val calRepo = calendarRepository ?: return@launchGuarded

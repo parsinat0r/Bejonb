@@ -239,6 +239,43 @@ class PulsePreferences(private val context: Context) {
         context.dataStore.edit { it[Keys.TOUR_AUTO_ENABLED] = enabled }
     }
 
+    private fun tourStatusKey(sectionKey: String) =
+        stringPreferencesKey("tour_v1_${sectionKey}_status")
+
+    private fun tourStepKey(sectionKey: String) =
+        stringPreferencesKey("tour_v1_${sectionKey}_step")
+
+    /**
+     * Observes local-only per-section walkthrough progress.
+     * Intentionally excluded from portable JSON backups.
+     */
+    val tourProgressBySection: Flow<Map<String, Pair<String, String?>>> =
+        context.dataStore.data.map { prefs ->
+            buildMap {
+                listOf(
+                    "today", "editor", "calendar", "plan", "review",
+                    "focus", "analytics", "story", "ai", "settings",
+                ).forEach { key ->
+                    val status = prefs[tourStatusKey(key)]
+                    val stepId = prefs[tourStepKey(key)]
+                    if (status != null || stepId != null) {
+                        put(key, (status ?: "NOT_STARTED") to stepId)
+                    }
+                }
+            }
+        }
+
+    suspend fun setTourProgress(sectionKey: String, status: String, lastStepId: String?) {
+        context.dataStore.edit { prefs ->
+            prefs[tourStatusKey(sectionKey)] = status
+            if (lastStepId.isNullOrBlank()) {
+                prefs.remove(tourStepKey(sectionKey))
+            } else {
+                prefs[tourStepKey(sectionKey)] = lastStepId
+            }
+        }
+    }
+
     /** Restores safe, non-secret user preferences from a backup snapshot in a single edit. */
     suspend fun applyBackupPreferences(p: com.pulse.domain.engine.BackupPreferences) {
         context.dataStore.edit {

@@ -43,6 +43,7 @@ import com.pulse.ui.designsystem.segmentedItemShape
 @Composable
 fun TourPickerSheet(
     reviewBoxEnabled: Boolean,
+    progressByKey: Map<String, Pair<String, String?>> = emptyMap(),
     onSelectSection: (TourSection) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -109,8 +110,9 @@ fun TourPickerSheet(
                             }
                         }
                         if (!disabledReview) {
+                            val inProgress = progressByKey[section.key]?.first == TourStatus.IN_PROGRESS.name
                             Text(
-                                text = "دیدن راهنما",
+                                text = if (inProgress) "ادامهٔ راهنما" else "دیدن راهنما",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                             )
@@ -131,6 +133,8 @@ fun TourPickerSheet(
 fun SectionTourSheet(
     section: TourSection,
     isEmptyState: Boolean = false,
+    initialStepId: String? = null,
+    onStepShown: (TourSection, stepId: String) -> Unit = { _, _ -> },
     onDisableAutoTours: () -> Unit,
     onComplete: (TourSection) -> Unit,
     onSkip: (TourSection, lastStepId: String?) -> Unit,
@@ -140,8 +144,13 @@ fun SectionTourSheet(
     }
     if (steps.isEmpty()) return
 
-    var index by remember(section) { mutableIntStateOf(0) }
+    var index by remember(section, initialStepId) {
+        mutableIntStateOf(SectionTourSteps.resumeIndexFor(steps, initialStepId))
+    }
     val current = steps[index.coerceIn(0, steps.lastIndex)]
+    androidx.compose.runtime.LaunchedEffect(section, current.id) {
+        onStepShown(section, current.id)
+    }
     val isFirst = index == 0
     val isLast = index >= steps.lastIndex
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
