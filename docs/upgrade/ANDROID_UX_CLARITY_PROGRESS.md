@@ -104,9 +104,11 @@ Stored outside Git in `/Users/parsosa/.gemini/antigravity/brain/c88bbade-cdc3-44
 - `05_settings.png`, `06_settings_mid.png`, `07_settings_low.png`, `08_settings_calendar.png` — live Settings screen showing `هدف روزانهٔ تمرکز`, `راهنمای خودکار بخش‌ها`, `تقویم اصلی`, `افزودن به تقویم گوشی`, backup/restore, and occasion filters
 - `09_calendar_selected.png`, `10_calendar_fab_editor.png` — live Task Editor opened from Today (clean bottom-anchored sheet, zero crashes)
 
-Logcat check: zero `FATAL`, `AndroidRuntime`, or app exceptions during installation and navigation across all 4 tabs and Settings.
+- `19_analytics_ring_live.png` — verified updated `0%` Analytics hero ring uses subtle neutral track (maroon ring fixed)
+- `22_cal_day8_ok.png` — Calendar with `۸ دی ۱۴۰۵` (`29 Dec 2026` / `۱۹ رجب ۱۴۴۸`) selected, Today (`۷`) outlined, single `امروز` reset chip, no redundant gear icon
+- `23_cal_fab_day8_ok.png` — **Live regression PASS:** global `+` FAB opened task editor labeled `فردا` (`۸ دی` / `29 Dec 2026`) matching Calendar selection instead of `امروز` (walkthrough finding #1 verified fixed on hardware)
 
-Note: USB connection dropped before the final Calendar `۸ دی` → global FAB tap check (`11_cal_day8.png` / `12_cal_fab_day8.png` empty). Re-run once phone reconnects.
+Logcat check: zero `FATAL`, `AndroidRuntime`, or app exceptions during installation and navigation across all 4 tabs and Settings.
 
 ## Known issues / limitations
 
